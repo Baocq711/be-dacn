@@ -1,0 +1,26 @@
+syntax = "proto3";
+package common.v1;
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/common/v1;commonv1";
+
+import "google/protobuf/timestamp.proto";
+
+message PaginationResponse {
+  int64 current_page = 1;
+  int64 page_size    = 2;
+  int64 total_items  = 3;
+  int64 total_pages  = 4;
+}
+
+message PaginationRequest {
+  optional int64                     page         = 1;
+  optional int64                     limit        = 2;
+  optional Order                     order        = 3;
+  optional string                    search       = 4;
+  optional google.protobuf.Timestamp created_from = 5;
+  optional google.protobuf.Timestamp created_to   = 6;
+}
+
+enum Order {
+  ORDER_DESC = 0;
+  ORDER_ASC  = 1;
+}

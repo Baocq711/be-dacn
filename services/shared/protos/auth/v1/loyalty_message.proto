@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+import "google/protobuf/timestamp.proto";
+
+enum PointTransactionType {
+  POINT_TRANSACTION_TYPE_UNSPECIFIED = 0;
+  POINT_TRANSACTION_TYPE_EARN        = 1;
+  POINT_TRANSACTION_TYPE_REDEEM      = 2;
+  POINT_TRANSACTION_TYPE_EXPIRE      = 3;
+  POINT_TRANSACTION_TYPE_ADJUST      = 4;
+}
+
+message PointTransaction {
+  string                    point_transaction_id = 1;
+  string                    user_id              = 2;
+  PointTransactionType      type                 = 3;
+  int64                     points               = 4;
+  int64                     balance_after        = 5;
+  optional string           reference_type       = 6;
+  optional string           reference_id         = 7;
+  optional string           description          = 8;
+  google.protobuf.Timestamp created_at           = 9;
+}
+
+// Get points balance
+message GetPointsBalanceRequest {
+  string user_id = 1;
+}
+
+message GetPointsBalanceResponse {
+  int64 points = 1;
+}
+
+// Get point history
+message GetPointHistoryRequest {
+  string         user_id  = 1;
+  optional int64 page     = 2;
+  optional int64 per_page = 3;
+}
+
+message GetPointHistoryResponse {
+  repeated PointTransaction transactions = 1;
+  int64                     total_items  = 2;
+  int64                     current_page = 3;
+  int64                     page_size    = 4;
+  int64                     total_pages  = 5;
+}
+
+// Earn points
+message EarnPointsRequest {
+  string          user_id        = 1;
+  int64           points         = 2;
+  optional string reference_type = 3;
+  optional string reference_id   = 4;
+  optional string description    = 5;
+}
+
+message EarnPointsResponse {
+  int64 balance_after = 1;
+}
+
+// Redeem points
+message RedeemPointsRequest {
+  string          user_id        = 1;
+  int64           points         = 2;
+  optional string reference_type = 3;
+  optional string reference_id   = 4;
+  optional string description    = 5;
+}
+
+message RedeemPointsResponse {
+  int64 balance_after = 1;
+}
+
+// Refund points
+message RefundPointsRequest {
+  string user_id        = 1;
+  string reference_type = 2;
+  string reference_id   = 3;
+}
+
+message RefundPointsResponse {
+  int64 balance_after = 1;
+}
+
+// Admin adjust points
+message AdjustPointsRequest {
+  string          user_id     = 1;
+  int64           points      = 2;
+  optional string description = 3;
+}
+
+message AdjustPointsResponse {
+  int64 balance_after = 1;
+}

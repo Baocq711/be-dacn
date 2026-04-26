@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+import "auth/v1/user_message.proto";
+import "google/protobuf/empty.proto";
+
+service UserService {
+  rpc GetMe(google.protobuf.Empty) returns (GetMeResponse);
+  rpc UpdateMe(UpdateMeRequest) returns (UpdateMeResponse);
+  rpc UploadAvatar(UploadAvatarRequest) returns (UploadAvatarResponse);
+}

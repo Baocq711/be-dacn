@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+import "auth/v1/auth_message.proto";
+import "google/protobuf/empty.proto";
+
+service AuthService {
+  rpc SignIn(SignInRequest) returns (SignInResponse);
+  rpc SignUp(SignUpRequest) returns (google.protobuf.Empty);
+  rpc SignOut(SignOutRequest) returns (google.protobuf.Empty);
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+  rpc ChangePassword(ChangePasswordRequest) returns (google.protobuf.Empty);
+  rpc SendSignUpOtp(SendSignUpOtpRequest) returns (google.protobuf.Empty);
+    // rpc SendChangePasswordOtp(SendChangePasswordOtpRequest) returns (SendChangePasswordOtpResponse);
+    // rpc SendResetPasswordOtp(SendResetPasswordOtpRequest) returns (SendResetPasswordOtpResponse);
+}

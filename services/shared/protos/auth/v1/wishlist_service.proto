@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+import "auth/v1/wishlist_message.proto";
+import "google/protobuf/empty.proto";
+
+service WishlistService {
+  rpc GetWishlist(GetWishlistRequest) returns (GetWishlistResponse);
+  rpc AddToWishlist(AddToWishlistRequest) returns (google.protobuf.Empty);
+  rpc RemoveFromWishlist(RemoveFromWishlistRequest) returns (google.protobuf.Empty);
+}

@@ -1,0 +1,56 @@
+syntax = "proto3";
+package auth.v1;
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+import "google/protobuf/timestamp.proto";
+
+message SignInRequest {
+  string email    = 1;
+  string password = 2;
+}
+
+message SignInResponse {
+  string                    access_token             = 1;
+  string                    refresh_token            = 2;
+  google.protobuf.Timestamp access_token_expires_at  = 3;
+  google.protobuf.Timestamp refresh_token_expires_at = 4;
+}
+
+message SignUpRequest {
+  string email    = 1;
+  string password = 2;
+  string name     = 3;
+  string otp      = 4;
+}
+
+message SignOutRequest {
+  string refresh_token_id = 1;
+}
+
+message RefreshTokenRequest {
+  string refresh_token_id = 1;
+}
+
+message RefreshTokenResponse {
+  string                    access_token             = 1;
+  string                    refresh_token            = 2;
+  google.protobuf.Timestamp access_token_expires_at  = 3;
+  google.protobuf.Timestamp refresh_token_expires_at = 4;
+}
+
+message ChangePasswordRequest {
+  string current_password = 1;
+  string confirm_password = 2;
+  string new_password     = 3;
+}
+
+message SendSignUpOtpRequest {
+  string email = 1;
+}
+
+// message SendChangePasswordOtpRequest {}
+// message SendChangePasswordOtpResponse {}
+// message SendResetPasswordOtpRequest {
+//   string email = 1;
+// }
+// message SendResetPasswordOtpResponse {}

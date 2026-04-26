@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+import "common/v1/pagination.proto";
+import "google/protobuf/timestamp.proto";
+
+message WishlistItem {
+  string                    wishlist_id = 1;
+  string                    product_id  = 2;
+  google.protobuf.Timestamp created_at  = 3;
+}
+
+message GetWishlistRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+}
+
+message GetWishlistResponse {
+  repeated WishlistItem        items               = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message AddToWishlistRequest {
+  repeated string product_ids = 1;
+}
+
+message RemoveFromWishlistRequest {
+  repeated string product_ids = 1;
+}

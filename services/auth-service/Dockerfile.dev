@@ -1,0 +1,20 @@
+FROM golang:1.26.2-alpine
+
+RUN apk add --no-cache git
+RUN go install github.com/air-verse/air@latest
+
+# Thư mục gốc chứa cả 2 service
+WORKDIR /app
+
+# Copy các thư mục gomod của các service cần thiết vào để load trước
+COPY shared/go.mod shared/go.sum ./shared/
+COPY auth-service/go.mod auth-service/go.sum ./auth-service/
+
+# Di chuyển vào folder auth-service và tải dependencies
+WORKDIR /app/auth-service
+RUN go mod download
+
+# Khai báo port nội bộ mà auth-service sẽ sử dụng cho gRPC
+EXPOSE 4001
+
+CMD ["air", "-c", ".air.toml"]

@@ -1,0 +1,95 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"strings"
+
+	"github.com/Baocq711/be-dacn/shared/pkg/seed"
+	"github.com/Baocq711/be-dacn/shared/pkg/utils/hasher"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type userSeed struct {
+	id            uuid.UUID
+	authID        uuid.UUID
+	email         string
+	name          string
+	phone         string
+	gender        string
+	dateOfBirth   string // YYYY-MM-DD
+	emailVerified bool
+	phoneVerified bool
+	roleID        uuid.UUID
+}
+
+var users = []userSeed{
+	{seed.UserAdminID, seed.AuthAdminID, "admin@gmail.com", "Admin", "0901234567", "male", "1990-01-01", true, true, seed.RoleAdminID},
+	{seed.UserModeratorID, seed.AuthModeratorID, "moderator@gmail.com", "Moderator", "0912345678", "male", "1992-06-15", true, true, seed.RoleModeratorID},
+	{seed.UserNormalID, seed.AuthNormalID, "user@gmail.com", "User", "0923456789", "female", "1995-03-20", true, false, seed.RoleUserID},
+}
+
+func avatarURL(name string) string {
+	var initials strings.Builder
+	words := []rune(name)
+	count := 0
+	prev := ' '
+	for _, r := range words {
+		if prev == ' ' && r != ' ' && count < 2 {
+			initials.WriteString(string(r))
+			count++
+		}
+		prev = r
+	}
+	colors := []string{"7C3AED", "2563EB", "DC2626", "059669", "D97706", "DB2777", "4F46E5", "0891B2"}
+	idx := int(name[0]+name[len(name)-1]) % len(colors)
+	return fmt.Sprintf("https://placehold.co/200x200/%s/FFF?text=%s", colors[idx], initials.String())
+}
+
+func seedUsers(ctx context.Context, pool *pgxpool.Pool) {
+	log.Println("Computing argon2id hash for Password@123 ...")
+	h, err := hasher.NewHasher(hasher.DefaultConfig())
+	if err != nil {
+		log.Fatalf("hasher error: %v", err)
+	}
+	passwordHash, err := h.HashPassword("Password@123")
+	if err != nil {
+		log.Fatalf("hash error: %v", err)
+	}
+	log.Println("Argon2id hash computed")
+
+	log.Println("Seeding users, auth, and notification_settings ...")
+	for _, u := range users {
+		avatar := avatarURL(u.name)
+
+		_, err := pool.Exec(ctx, `
+			INSERT INTO users (id, email, name, phone, avatar, date_of_birth, gender, email_verified, phone_verified, role_id)
+			VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9, $10)`,
+			u.id, u.email, u.name, u.phone, avatar, u.dateOfBirth, u.gender, u.emailVerified, u.phoneVerified, u.roleID,
+		)
+		if err != nil {
+			log.Printf("WARN: insert user %s: %v", u.name, err)
+		}
+
+		_, err = pool.Exec(ctx, `
+			INSERT INTO auth (id, user_id, password_hash, provider)
+			VALUES ($1, $2, $3, 'LOCAL')`,
+			u.authID, u.id, passwordHash,
+		)
+		if err != nil {
+			log.Printf("WARN: insert auth for %s: %v", u.name, err)
+		}
+
+		_, err = pool.Exec(ctx, `
+			INSERT INTO notification_settings (user_id)
+			VALUES ($1)`,
+			u.id,
+		)
+		if err != nil {
+			log.Printf("WARN: insert notification_settings for %s: %v", u.name, err)
+		}
+	}
+	log.Printf("Seeded %d users + auth + notification_settings", len(users))
+}

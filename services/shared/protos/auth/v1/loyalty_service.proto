@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+import "auth/v1/loyalty_message.proto";
+
+service LoyaltyService {
+  rpc GetPointsBalance(GetPointsBalanceRequest) returns (GetPointsBalanceResponse);
+  rpc GetPointHistory(GetPointHistoryRequest) returns (GetPointHistoryResponse);
+  rpc EarnPoints(EarnPointsRequest) returns (EarnPointsResponse);
+  rpc RedeemPoints(RedeemPointsRequest) returns (RedeemPointsResponse);
+  rpc RefundPoints(RefundPointsRequest) returns (RefundPointsResponse);
+}
+
+service LoyaltyManagementService {
+  rpc AdjustPoints(AdjustPointsRequest) returns (AdjustPointsResponse);
+}
