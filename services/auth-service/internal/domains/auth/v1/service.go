@@ -3,10 +3,12 @@ package v1
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/Baocq711/be-dacn/auth-service/config"
 	"github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
+	"github.com/Baocq711/be-dacn/auth-service/internal/clients/google"
 	"github.com/Baocq711/be-dacn/auth-service/internal/clients/nats"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/dto"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
@@ -28,6 +30,8 @@ type ServiceDeps struct {
 	UserRepository userV1.Repository
 	AuthRepository Repository
 	Cache          *cache.RefreshTokenCache
+	GoogleClient   *google.Client
+	GoogleState    *GoogleStateStore
 
 	Env       *config.Env
 	Grpc      *grpc.Error
@@ -45,12 +49,16 @@ type Service interface {
 	SignOut(context.Context, *dto.SignOutInput, metadata.RequestMetadata) error
 	RefreshToken(context.Context, *dto.RefreshTokenInput, metadata.RequestMetadata) (*dto.RefreshTokenResponse, error)
 	ChangePassword(context.Context, *dto.ChangePasswordInput, metadata.RequestMetadata) error
+	GetGoogleAuthUrl(context.Context, *dto.GetGoogleAuthUrlInput, metadata.RequestMetadata) (*dto.GetGoogleAuthUrlResponse, error)
+	GoogleCallback(context.Context, *dto.GoogleCallbackInput, metadata.RequestMetadata) (*dto.GoogleCallbackResponse, error)
 }
 
 type service struct {
 	userRepository userV1.Repository
 	authRepository Repository
 	cache          *cache.RefreshTokenCache
+	googleClient   *google.Client
+	googleState    *GoogleStateStore
 
 	env       *config.Env
 	grpc      *grpc.Error
@@ -66,6 +74,8 @@ func NewService(deps ServiceDeps) Service {
 		userRepository: deps.UserRepository,
 		authRepository: deps.AuthRepository,
 		cache:          deps.Cache,
+		googleClient:   deps.GoogleClient,
+		googleState:    deps.GoogleState,
 		env:            deps.Env,
 		hasher:         deps.Hasher,
 		log:            deps.Logger,
@@ -353,4 +363,176 @@ func (s *service) ChangePassword(ctx context.Context, input *dto.ChangePasswordI
 	}
 
 	return nil
+}
+
+func (s *service) GetGoogleAuthUrl(ctx context.Context, input *dto.GetGoogleAuthUrlInput, md metadata.RequestMetadata) (*dto.GetGoogleAuthUrlResponse, error) {
+	if s.googleClient == nil || s.googleState == nil {
+		return nil, s.grpc.WithLoggerMessage("Google OAuth chưa được cấu hình").Internal()
+	}
+
+	state, err := s.googleState.Generate(ctx, GoogleStateData{
+		RedirectURI: strings.TrimSpace(input.RedirectUri),
+	})
+	if err != nil {
+		return nil, s.grpc.WithLoggerMessage("Lỗi khi tạo state OAuth").WithErr(err).Internal()
+	}
+
+	return &dto.GetGoogleAuthUrlResponse{
+		AuthUrl: s.googleClient.AuthCodeURL(state),
+		State:   state,
+	}, nil
+}
+
+func (s *service) GoogleCallback(ctx context.Context, input *dto.GoogleCallbackInput, md metadata.RequestMetadata) (*dto.GoogleCallbackResponse, error) {
+	if s.googleClient == nil || s.googleState == nil {
+		return nil, s.grpc.WithLoggerMessage("Google OAuth chưa được cấu hình").Internal()
+	}
+
+	stateData, err := s.googleState.Consume(ctx, input.State)
+	if err != nil {
+		if errors.Is(err, ErrInvalidOAuthState) {
+			return nil, s.grpc.AsWarn().WithLoggerMessage("State OAuth không hợp lệ").Unauthenticated("State không hợp lệ hoặc đã hết hạn")
+		}
+		return nil, s.grpc.WithLoggerMessage("Lỗi khi đọc state OAuth").WithErr(err).Internal()
+	}
+
+	oauthToken, err := s.googleClient.Exchange(ctx, input.Code)
+	if err != nil {
+		return nil, s.grpc.WithLoggerMessage("Lỗi khi đổi authorization code").WithErr(err).Unauthenticated("Đăng nhập Google thất bại")
+	}
+
+	info, err := s.googleClient.FetchUserInfo(ctx, oauthToken)
+	if err != nil {
+		return nil, s.grpc.WithLoggerMessage("Lỗi khi lấy thông tin Google user").WithErr(err).Internal()
+	}
+	if !info.EmailVerified {
+		return nil, s.grpc.AsWarn().WithLoggerMessage("Email Google chưa được xác thực").Unauthenticated("Email Google chưa được xác thực")
+	}
+
+	providerId := info.Sub
+	email := strings.ToLower(strings.TrimSpace(info.Email))
+	var refreshToken *string
+	if oauthToken.RefreshToken != "" {
+		rt := oauthToken.RefreshToken
+		refreshToken = &rt
+	}
+
+	var (
+		authId uuid.UUID
+		userId uuid.UUID
+		roleId uuid.UUID
+	)
+
+	authRow, err := s.authRepository.GetAuthByProviderId(ctx, &dto.GetAuthByProviderIdParams{
+		Provider:   enum.AuthProviderGOOGLE,
+		ProviderId: &providerId,
+	})
+	switch {
+	case err == nil:
+		authId = authRow.AuthId
+		userId = authRow.UserId
+		roleId = authRow.RoleId
+		if refreshToken != nil {
+			_ = s.authRepository.UpdateProviderRefreshTokenById(ctx, &dto.UpdateProviderRefreshTokenByIdParams{
+				AuthId:               authId,
+				ProviderRefreshToken: refreshToken,
+			})
+		}
+	case errors.Is(err, ErrAuthNotFound):
+		userRow, errLookup := s.authRepository.GetUserIdByEmail(ctx, &dto.GetUserIdByEmailParams{Email: email})
+		if errLookup != nil && !errors.Is(errLookup, ErrUserNotFound) {
+			return nil, s.grpc.WithLoggerMessage("Lỗi khi tra cứu user theo email").WithErr(errLookup).Internal()
+		}
+
+		if errLookup == nil {
+			userId = userRow.UserId
+			roleId = userRow.RoleId
+			created, errCreate := s.authRepository.CreateAuthForExistingUser(ctx, &dto.CreateAuthForExistingUserParams{
+				UserId:               userId,
+				Provider:             enum.AuthProviderGOOGLE,
+				ProviderId:           &providerId,
+				ProviderRefreshToken: refreshToken,
+			})
+			if errCreate != nil {
+				if errors.Is(errCreate, ErrAuthAlreadyExists) {
+					return nil, s.grpc.AsWarn().WithLoggerMessage("Tài khoản Google đã được liên kết").Unauthenticated("Tài khoản đã được liên kết")
+				}
+				return nil, s.grpc.WithLoggerMessage("Lỗi khi liên kết Google").WithErr(errCreate).Internal()
+			}
+			authId = created.AuthId
+		} else {
+			defaultRoleId, errParse := uuid.Parse(s.env.GoogleOAuthDefaultRole)
+			if errParse != nil {
+				return nil, s.grpc.WithLoggerMessage("Cấu hình GOOGLE_OAUTH_DEFAULT_ROLE_ID không hợp lệ").WithErr(errParse).Internal()
+			}
+			name := strings.TrimSpace(info.Name)
+			namePtr := &name
+			if name == "" {
+				namePtr = nil
+			}
+			errTx := s.tx.ExecTx(ctx, func(q *sqlc.Queries) error {
+				userRepo := userV1.NewRepository(q)
+				authRepo := NewRepository(q)
+				userResult, errCreate := userRepo.CreateUser(ctx, &userDtoV1.CreateUserParams{
+					Email:  email,
+					Name:   namePtr,
+					RoleId: defaultRoleId,
+				})
+				if errCreate != nil {
+					return errCreate
+				}
+				userId = userResult.UserId
+				roleId = defaultRoleId
+				created, errCreateAuth := authRepo.CreateAuthForExistingUser(ctx, &dto.CreateAuthForExistingUserParams{
+					UserId:               userId,
+					Provider:             enum.AuthProviderGOOGLE,
+					ProviderId:           &providerId,
+					ProviderRefreshToken: refreshToken,
+				})
+				if errCreateAuth != nil {
+					return errCreateAuth
+				}
+				authId = created.AuthId
+				return nil
+			})
+			if errTx != nil {
+				return nil, s.grpc.WithLoggerMessage("Lỗi khi tạo user từ Google").WithErr(errTx).Internal()
+			}
+		}
+	default:
+		return nil, s.grpc.WithLoggerMessage("Lỗi khi truy vấn auth theo provider id").WithErr(err).Internal()
+	}
+
+	accessToken, claims, err := s.token.GenerateAccessToken(token.AccessTokenParams{
+		UserId: userId,
+		AuthId: authId,
+		RoleId: roleId,
+	})
+	if err != nil {
+		return nil, s.grpc.WithLoggerMessage("Lỗi khi tạo access token").WithErr(err).Internal()
+	}
+
+	createRefreshTokenResult, err := s.authRepository.CreateRefreshToken(ctx, &dto.CreateRefreshTokenParams{
+		AuthId:    authId,
+		ExpiresAt: time.Now().Add(s.env.RefreshTokenExpire),
+	})
+	if err != nil {
+		return nil, s.grpc.WithLoggerMessage("Lỗi khi tạo refresh token").WithErr(err).Internal()
+	}
+
+	if s.cache != nil {
+		_ = s.cache.Set(ctx, createRefreshTokenResult.RefreshTokenId, &cache.RefreshTokenData{
+			AuthId: authId,
+			UserId: userId,
+			RoleId: roleId,
+		}, s.env.RefreshTokenExpire)
+	}
+
+	return &dto.GoogleCallbackResponse{
+		AccessToken:           accessToken,
+		RefreshToken:          createRefreshTokenResult.RefreshTokenId.String(),
+		AccessTokenExpiresAt:  claims.ExpiresAt,
+		RefreshTokenExpiresAt: createRefreshTokenResult.ExpiresAt,
+		RedirectUri:           stateData.RedirectURI,
+	}, nil
 }

@@ -29,6 +29,7 @@ type HandlerMapper interface {
 	ToRefreshTokenInput(req *RefreshTokenRequest) *RefreshTokenInput
 	ToChangePasswordInput(req *ChangePasswordRequest) *ChangePasswordInput
 	ToSendSignUpOtpInput(req *SendSignUpOtpRequest) *SendSignUpOtpInput
+	ToGetGoogleAuthUrlInput(req *GetGoogleAuthUrlRequest) *GetGoogleAuthUrlInput
 
 	ToSignInResponse(res *SignInResult) *SignInResponse
 	ToRefreshTokenResponse(res *RefreshTokenResult) *RefreshTokenResponse
@@ -60,7 +61,11 @@ type ClientMapper interface {
 	ToRefreshTokenRequest(input *RefreshTokenInput) *authv1.RefreshTokenRequest
 	ToChangePasswordRequest(input *ChangePasswordInput) *authv1.ChangePasswordRequest
 	ToSendSignUpOtpRequest(input *SendSignUpOtpInput) *authv1.SendSignUpOtpRequest
+	ToGetGoogleAuthUrlRequest(input *GetGoogleAuthUrlInput) *authv1.GetGoogleAuthUrlRequest
+	ToGoogleCallbackRequest(input *GoogleCallbackInput) *authv1.GoogleCallbackRequest
 
 	ToSignInResult(res *authv1.SignInResponse) *SignInResult
 	ToRefreshTokenResult(res *authv1.RefreshTokenResponse) *RefreshTokenResult
+	ToGetGoogleAuthUrlResult(res *authv1.GetGoogleAuthUrlResponse) *GetGoogleAuthUrlResult
+	ToGoogleCallbackResult(res *authv1.GoogleCallbackResponse) *GoogleCallbackResult
 }

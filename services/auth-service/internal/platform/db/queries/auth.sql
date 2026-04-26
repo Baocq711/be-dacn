@@ -6,6 +6,52 @@ VALUES
 RETURNING
   id AS auth_id;
 
+-- name: CreateAuthForExistingUser :one
+INSERT INTO
+  auth (
+    user_id,
+    provider,
+    provider_id,
+    provider_refresh_token
+  )
+VALUES
+  ($1, $2, $3, $4)
+RETURNING
+  id AS auth_id;
+
+-- name: GetAuthByProviderId :one
+SELECT
+  a.id AS auth_id,
+  u.id AS user_id,
+  u.email,
+  u.role_id
+FROM
+  users u
+  JOIN auth a ON u.id = a.user_id
+WHERE
+  a.provider = $1
+  AND a.provider_id = $2
+  AND u.deleted_at IS NULL
+  AND a.deleted_at IS NULL;
+
+-- name: GetUserIdByEmail :one
+SELECT
+  id AS user_id,
+  role_id
+FROM
+  users
+WHERE
+  email = $1
+  AND deleted_at IS NULL;
+
+-- name: UpdateProviderRefreshTokenById :exec
+UPDATE auth
+SET
+  provider_refresh_token = $1,
+  updated_at = NOW()
+WHERE
+  id = sqlc.arg (auth_id);
+
 -- name: GetAuthByEmail :one
 SELECT
   a.id AS auth_id,
@@ -104,7 +150,8 @@ INSERT INTO
   refresh_tokens (auth_id, expires_at)
 VALUES
   ($1, $2)
-ON CONFLICT (auth_id) DO UPDATE SET
+ON CONFLICT (auth_id) DO UPDATE
+SET
   id = DEFAULT,
   expires_at = EXCLUDED.expires_at,
   updated_at = NOW()

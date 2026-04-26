@@ -13,6 +13,8 @@ func getPublicMethods() []string {
 		"/auth.v1.AuthService/SignUp",
 		"/auth.v1.AuthService/RefreshToken",
 		"/auth.v1.AuthService/SendSignUpOtp",
+		"/auth.v1.AuthService/GetGoogleAuthUrl",
+		"/auth.v1.AuthService/GoogleCallback",
 	}
 }
 

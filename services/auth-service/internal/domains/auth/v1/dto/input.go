@@ -30,3 +30,12 @@ type ChangePasswordInput struct {
 	CurrentPassword string
 	NewPassword     string
 }
+
+type GetGoogleAuthUrlInput struct {
+	RedirectUri string
+}
+
+type GoogleCallbackInput struct {
+	Code  string
+	State string
+}

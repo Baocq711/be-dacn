@@ -38,6 +38,13 @@ type Env struct {
 	RedisPort     string `env:"REDIS_PORT" envDefault:"6379"`
 	RedisPassword string `env:"REDIS_PASSWORD" envDefault:""`
 	RedisDB       int    `env:"REDIS_DB" envDefault:"0"`
+
+	// Google OAuth2
+	GoogleOAuthClientId     string        `env:"GOOGLE_OAUTH_CLIENT_ID,required"`
+	GoogleOAuthClientSecret string        `env:"GOOGLE_OAUTH_CLIENT_SECRET,required"`
+	GoogleOAuthRedirectURL  string        `env:"GOOGLE_OAUTH_REDIRECT_URL,required"`
+	GoogleOAuthDefaultRole  string        `env:"GOOGLE_OAUTH_DEFAULT_ROLE_ID" envDefault:"019d7bb6-c149-7787-b4a2-c6729961de34"`
+	OAuthStateTTL           time.Duration `env:"OAUTH_STATE_TTL" envDefault:"10m"`
 }
 
 func NewEnv() (*Env, error) {

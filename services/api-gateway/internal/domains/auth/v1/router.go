@@ -17,6 +17,12 @@ func RegisterRoutes(rg *gin.RouterGroup, h Handler, authMw gin.HandlerFunc) {
 
 			authGroup.POST("/refresh-token", h.RefreshToken)
 
+			googleGroup := authGroup.Group("/google")
+			{
+				googleGroup.GET("", h.StartGoogleLogin)
+				googleGroup.GET("/callback", h.GoogleCallback)
+			}
+
 			authenticatedGroup := authGroup.Group("")
 			authenticatedGroup.Use(authMw)
 			{

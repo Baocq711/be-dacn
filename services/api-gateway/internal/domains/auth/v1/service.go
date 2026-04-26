@@ -9,6 +9,8 @@ type Service interface {
 	SignOut(ctx context.Context, req *SignOutInput) error
 	RefreshToken(ctx context.Context, req *RefreshTokenInput) (*RefreshTokenResult, error)
 	ChangePassword(ctx context.Context, req *ChangePasswordInput) error
+	GetGoogleAuthUrl(ctx context.Context, req *GetGoogleAuthUrlInput) (*GetGoogleAuthUrlResult, error)
+	GoogleCallback(ctx context.Context, req *GoogleCallbackInput) (*GoogleCallbackResult, error)
 }
 
 type service struct {
@@ -47,4 +49,12 @@ func (s *service) RefreshToken(ctx context.Context, req *RefreshTokenInput) (*Re
 
 func (s *service) ChangePassword(ctx context.Context, req *ChangePasswordInput) error {
 	return s.client.ChangePassword(ctx, req)
+}
+
+func (s *service) GetGoogleAuthUrl(ctx context.Context, req *GetGoogleAuthUrlInput) (*GetGoogleAuthUrlResult, error) {
+	return s.client.GetGoogleAuthUrl(ctx, req)
+}
+
+func (s *service) GoogleCallback(ctx context.Context, req *GoogleCallbackInput) (*GoogleCallbackResult, error) {
+	return s.client.GoogleCallback(ctx, req)
 }

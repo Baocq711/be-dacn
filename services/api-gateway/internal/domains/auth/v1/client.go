@@ -22,6 +22,8 @@ type Client interface {
 	SignOut(ctx context.Context, req *SignOutInput) error
 	RefreshToken(ctx context.Context, req *RefreshTokenInput) (*RefreshTokenResult, error)
 	ChangePassword(ctx context.Context, req *ChangePasswordInput) error
+	GetGoogleAuthUrl(ctx context.Context, req *GetGoogleAuthUrlInput) (*GetGoogleAuthUrlResult, error)
+	GoogleCallback(ctx context.Context, req *GoogleCallbackInput) (*GoogleCallbackResult, error)
 }
 
 type ClientDeps struct {
@@ -166,6 +168,46 @@ func (c *client) ChangePassword(ctx context.Context, req *ChangePasswordInput) e
 	}
 
 	return nil
+}
+
+func (c *client) GetGoogleAuthUrl(ctx context.Context, req *GetGoogleAuthUrlInput) (*GetGoogleAuthUrlResult, error) {
+	var resp *authv1.GetGoogleAuthUrlResponse
+	err := c.grpcCall(ctx, c.timeout.GetGoogleAuthUrl, c.timeWait.GetGoogleAuthUrl, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.client.GetGoogleAuthUrl(grpcCtx, c.mapper.ToGetGoogleAuthUrlRequest(req))
+		return err
+	})
+
+	if err != nil {
+		code, msg, err := converter.GRPCErrorToHTTP(err)
+		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+	}
+
+	if resp == nil {
+		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+	}
+
+	return c.mapper.ToGetGoogleAuthUrlResult(resp), nil
+}
+
+func (c *client) GoogleCallback(ctx context.Context, req *GoogleCallbackInput) (*GoogleCallbackResult, error) {
+	var resp *authv1.GoogleCallbackResponse
+	err := c.grpcCall(ctx, c.timeout.GoogleCallback, c.timeWait.GoogleCallback, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.client.GoogleCallback(grpcCtx, c.mapper.ToGoogleCallbackRequest(req))
+		return err
+	})
+
+	if err != nil {
+		code, msg, err := converter.GRPCErrorToHTTP(err)
+		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+	}
+
+	if resp == nil {
+		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+	}
+
+	return c.mapper.ToGoogleCallbackResult(resp), nil
 }
 
 func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, call func(context.Context) error) error {

@@ -43,6 +43,52 @@ func (q *Queries) CreateAuth(ctx context.Context, arg *CreateAuthParams) (uuid.U
 	return auth_id, err
 }
 
+const createAuthForExistingUser = `-- name: CreateAuthForExistingUser :one
+INSERT INTO
+  auth (
+    user_id,
+    provider,
+    provider_id,
+    provider_refresh_token
+  )
+VALUES
+  ($1, $2, $3, $4)
+RETURNING
+  id AS auth_id
+`
+
+type CreateAuthForExistingUserParams struct {
+	UserId               uuid.UUID         `db:"user_id"`
+	Provider             enum.AuthProvider `db:"provider"`
+	ProviderId           *string           `db:"provider_id"`
+	ProviderRefreshToken *string           `db:"provider_refresh_token"`
+}
+
+// CreateAuthForExistingUser
+//
+//	INSERT INTO
+//	  auth (
+//	    user_id,
+//	    provider,
+//	    provider_id,
+//	    provider_refresh_token
+//	  )
+//	VALUES
+//	  ($1, $2, $3, $4)
+//	RETURNING
+//	  id AS auth_id
+func (q *Queries) CreateAuthForExistingUser(ctx context.Context, arg *CreateAuthForExistingUserParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, createAuthForExistingUser,
+		arg.UserId,
+		arg.Provider,
+		arg.ProviderId,
+		arg.ProviderRefreshToken,
+	)
+	var auth_id uuid.UUID
+	err := row.Scan(&auth_id)
+	return auth_id, err
+}
+
 const createOtp = `-- name: CreateOtp :exec
 INSERT INTO
   email_otp (email, otp, type, expires_at, created_at)
@@ -433,6 +479,61 @@ func (q *Queries) GetAuthById(ctx context.Context, arg *GetAuthByIdParams) (*Get
 	return &i, err
 }
 
+const getAuthByProviderId = `-- name: GetAuthByProviderId :one
+SELECT
+  a.id AS auth_id,
+  u.id AS user_id,
+  u.email,
+  u.role_id
+FROM
+  users u
+  JOIN auth a ON u.id = a.user_id
+WHERE
+  a.provider = $1
+  AND a.provider_id = $2
+  AND u.deleted_at IS NULL
+  AND a.deleted_at IS NULL
+`
+
+type GetAuthByProviderIdParams struct {
+	Provider   enum.AuthProvider `db:"provider"`
+	ProviderId *string           `db:"provider_id"`
+}
+
+type GetAuthByProviderIdRow struct {
+	AuthId uuid.UUID `db:"auth_id"`
+	UserId uuid.UUID `db:"user_id"`
+	Email  string    `db:"email"`
+	RoleId uuid.UUID `db:"role_id"`
+}
+
+// GetAuthByProviderId
+//
+//	SELECT
+//	  a.id AS auth_id,
+//	  u.id AS user_id,
+//	  u.email,
+//	  u.role_id
+//	FROM
+//	  users u
+//	  JOIN auth a ON u.id = a.user_id
+//	WHERE
+//	  a.provider = $1
+//	  AND a.provider_id = $2
+//	  AND u.deleted_at IS NULL
+//	  AND a.deleted_at IS NULL
+func (q *Queries) GetAuthByProviderId(ctx context.Context, arg *GetAuthByProviderIdParams) (*GetAuthByProviderIdRow, error) {
+	row := q.db.QueryRow(ctx, getAuthByProviderId, arg.Provider, arg.ProviderId)
+	var i GetAuthByProviderIdRow
+	err := row.Scan(
+		&i.AuthId,
+		&i.UserId,
+		&i.Email,
+		&i.RoleId,
+	)
+	return &i, err
+}
+
 const getOtpByEmailAndType = `-- name: GetOtpByEmailAndType :one
 SELECT
   id AS otp_id,
@@ -517,6 +618,43 @@ func (q *Queries) GetPasswordHashByUserId(ctx context.Context, arg *GetPasswordH
 	return &i, err
 }
 
+const getUserIdByEmail = `-- name: GetUserIdByEmail :one
+SELECT
+  id AS user_id,
+  role_id
+FROM
+  users
+WHERE
+  email = $1
+  AND deleted_at IS NULL
+`
+
+type GetUserIdByEmailParams struct {
+	Email string `db:"email"`
+}
+
+type GetUserIdByEmailRow struct {
+	UserId uuid.UUID `db:"user_id"`
+	RoleId uuid.UUID `db:"role_id"`
+}
+
+// GetUserIdByEmail
+//
+//	SELECT
+//	  id AS user_id,
+//	  role_id
+//	FROM
+//	  users
+//	WHERE
+//	  email = $1
+//	  AND deleted_at IS NULL
+func (q *Queries) GetUserIdByEmail(ctx context.Context, arg *GetUserIdByEmailParams) (*GetUserIdByEmailRow, error) {
+	row := q.db.QueryRow(ctx, getUserIdByEmail, arg.Email)
+	var i GetUserIdByEmailRow
+	err := row.Scan(&i.UserId, &i.RoleId)
+	return &i, err
+}
+
 const updateFailedAttemptsOtpById = `-- name: UpdateFailedAttemptsOtpById :execrows
 UPDATE email_otp
 SET
@@ -566,5 +704,32 @@ type UpdatePasswordHashParams struct {
 //	  id = $2
 func (q *Queries) UpdatePasswordHash(ctx context.Context, arg *UpdatePasswordHashParams) error {
 	_, err := q.db.Exec(ctx, updatePasswordHash, arg.PasswordHash, arg.AuthId)
+	return err
+}
+
+const updateProviderRefreshTokenById = `-- name: UpdateProviderRefreshTokenById :exec
+UPDATE auth
+SET
+  provider_refresh_token = $1,
+  updated_at = NOW()
+WHERE
+  id = $2
+`
+
+type UpdateProviderRefreshTokenByIdParams struct {
+	ProviderRefreshToken *string   `db:"provider_refresh_token"`
+	AuthId               uuid.UUID `db:"auth_id"`
+}
+
+// UpdateProviderRefreshTokenById
+//
+//	UPDATE auth
+//	SET
+//	  provider_refresh_token = $1,
+//	  updated_at = NOW()
+//	WHERE
+//	  id = $2
+func (q *Queries) UpdateProviderRefreshTokenById(ctx context.Context, arg *UpdateProviderRefreshTokenByIdParams) error {
+	_, err := q.db.Exec(ctx, updateProviderRefreshTokenById, arg.ProviderRefreshToken, arg.AuthId)
 	return err
 }

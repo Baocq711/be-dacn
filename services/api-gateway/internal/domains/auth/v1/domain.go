@@ -45,3 +45,25 @@ type ChangePasswordInput struct {
 	ConfirmPassword string
 	NewPassword     string
 }
+
+type GetGoogleAuthUrlInput struct {
+	RedirectUri string
+}
+
+type GetGoogleAuthUrlResult struct {
+	AuthUrl string
+	State   string
+}
+
+type GoogleCallbackInput struct {
+	Code  string
+	State string
+}
+
+type GoogleCallbackResult struct {
+	AccessToken           string
+	RefreshToken          string
+	AccessTokenExpiresAt  time.Time
+	RefreshTokenExpiresAt time.Time
+	RedirectUri           string
+}

@@ -21,6 +21,48 @@ func (c *ClientMapperImpl) ToChangePasswordRequest(source *ChangePasswordInput) 
 	}
 	return pAuthv1ChangePasswordRequest
 }
+func (c *ClientMapperImpl) ToGetGoogleAuthUrlRequest(source *GetGoogleAuthUrlInput) *v1.GetGoogleAuthUrlRequest {
+	var pAuthv1GetGoogleAuthUrlRequest *v1.GetGoogleAuthUrlRequest
+	if source != nil {
+		var authv1GetGoogleAuthUrlRequest v1.GetGoogleAuthUrlRequest
+		authv1GetGoogleAuthUrlRequest.RedirectUri = (*source).RedirectUri
+		pAuthv1GetGoogleAuthUrlRequest = &authv1GetGoogleAuthUrlRequest
+	}
+	return pAuthv1GetGoogleAuthUrlRequest
+}
+func (c *ClientMapperImpl) ToGetGoogleAuthUrlResult(source *v1.GetGoogleAuthUrlResponse) *GetGoogleAuthUrlResult {
+	var pV1GetGoogleAuthUrlResult *GetGoogleAuthUrlResult
+	if source != nil {
+		var v1GetGoogleAuthUrlResult GetGoogleAuthUrlResult
+		v1GetGoogleAuthUrlResult.AuthUrl = (*source).AuthUrl
+		v1GetGoogleAuthUrlResult.State = (*source).State
+		pV1GetGoogleAuthUrlResult = &v1GetGoogleAuthUrlResult
+	}
+	return pV1GetGoogleAuthUrlResult
+}
+func (c *ClientMapperImpl) ToGoogleCallbackRequest(source *GoogleCallbackInput) *v1.GoogleCallbackRequest {
+	var pAuthv1GoogleCallbackRequest *v1.GoogleCallbackRequest
+	if source != nil {
+		var authv1GoogleCallbackRequest v1.GoogleCallbackRequest
+		authv1GoogleCallbackRequest.Code = (*source).Code
+		authv1GoogleCallbackRequest.State = (*source).State
+		pAuthv1GoogleCallbackRequest = &authv1GoogleCallbackRequest
+	}
+	return pAuthv1GoogleCallbackRequest
+}
+func (c *ClientMapperImpl) ToGoogleCallbackResult(source *v1.GoogleCallbackResponse) *GoogleCallbackResult {
+	var pV1GoogleCallbackResult *GoogleCallbackResult
+	if source != nil {
+		var v1GoogleCallbackResult GoogleCallbackResult
+		v1GoogleCallbackResult.AccessToken = (*source).AccessToken
+		v1GoogleCallbackResult.RefreshToken = (*source).RefreshToken
+		v1GoogleCallbackResult.AccessTokenExpiresAt = converter.TimestampToTime((*source).AccessTokenExpiresAt)
+		v1GoogleCallbackResult.RefreshTokenExpiresAt = converter.TimestampToTime((*source).RefreshTokenExpiresAt)
+		v1GoogleCallbackResult.RedirectUri = (*source).RedirectUri
+		pV1GoogleCallbackResult = &v1GoogleCallbackResult
+	}
+	return pV1GoogleCallbackResult
+}
 func (c *ClientMapperImpl) ToRefreshTokenRequest(source *RefreshTokenInput) *v1.RefreshTokenRequest {
 	var pAuthv1RefreshTokenRequest *v1.RefreshTokenRequest
 	if source != nil {
@@ -107,6 +149,15 @@ func (c *HandlerMapperImpl) ToChangePasswordInput(source *ChangePasswordRequest)
 		pV1ChangePasswordInput = &v1ChangePasswordInput
 	}
 	return pV1ChangePasswordInput
+}
+func (c *HandlerMapperImpl) ToGetGoogleAuthUrlInput(source *GetGoogleAuthUrlRequest) *GetGoogleAuthUrlInput {
+	var pV1GetGoogleAuthUrlInput *GetGoogleAuthUrlInput
+	if source != nil {
+		var v1GetGoogleAuthUrlInput GetGoogleAuthUrlInput
+		v1GetGoogleAuthUrlInput.RedirectUri = (*source).RedirectUri
+		pV1GetGoogleAuthUrlInput = &v1GetGoogleAuthUrlInput
+	}
+	return pV1GetGoogleAuthUrlInput
 }
 func (c *HandlerMapperImpl) ToRefreshTokenInput(source *RefreshTokenRequest) *RefreshTokenInput {
 	var pV1RefreshTokenInput *RefreshTokenInput

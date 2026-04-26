@@ -32,6 +32,8 @@ type HandlerMapper interface {
 	ToSignOutRequest(*authv1.SignOutRequest) *SignOutRequest
 	ToRefreshTokenRequest(*authv1.RefreshTokenRequest) *RefreshTokenRequest
 	ToChangePasswordRequest(*authv1.ChangePasswordRequest) *ChangePasswordRequest
+	ToGetGoogleAuthUrlRequest(*authv1.GetGoogleAuthUrlRequest) *GetGoogleAuthUrlRequest
+	ToGoogleCallbackRequest(*authv1.GoogleCallbackRequest) *GoogleCallbackRequest
 
 	ToSignInInput(*SignInRequest) *SignInInput
 	ToSignUpInput(*SignUpRequest) *SignUpInput
@@ -39,9 +41,13 @@ type HandlerMapper interface {
 	ToSignOutInput(*SignOutRequest) *SignOutInput
 	ToRefreshTokenInput(*RefreshTokenRequest) *RefreshTokenInput
 	ToChangePasswordInput(*ChangePasswordRequest) *ChangePasswordInput
+	ToGetGoogleAuthUrlInput(*GetGoogleAuthUrlRequest) *GetGoogleAuthUrlInput
+	ToGoogleCallbackInput(*GoogleCallbackRequest) *GoogleCallbackInput
 
 	ToSignInResponse(*SignInResponse) *authv1.SignInResponse
 	ToRefreshTokenResponse(*RefreshTokenResponse) *authv1.RefreshTokenResponse
+	ToGetGoogleAuthUrlResponse(*GetGoogleAuthUrlResponse) *authv1.GetGoogleAuthUrlResponse
+	ToGoogleCallbackResponse(*GoogleCallbackResponse) *authv1.GoogleCallbackResponse
 }
 
 // goverter:converter
@@ -80,6 +86,11 @@ type RepositoryMapper interface {
 	ToDeleteRefreshTokenByIdParams(*DeleteRefreshTokenByIdParams) *sqlc.DeleteRefreshTokenByIdParams
 	ToDeleteAllByAuthIdParams(*DeleteAllByAuthIdParams) *sqlc.DeleteAllByAuthIdParams
 
+	ToGetAuthByProviderIdParams(*GetAuthByProviderIdParams) *sqlc.GetAuthByProviderIdParams
+	ToCreateAuthForExistingUserParams(*CreateAuthForExistingUserParams) *sqlc.CreateAuthForExistingUserParams
+	ToUpdateProviderRefreshTokenByIdParams(*UpdateProviderRefreshTokenByIdParams) *sqlc.UpdateProviderRefreshTokenByIdParams
+	ToGetUserIdByEmailParams(*GetUserIdByEmailParams) *sqlc.GetUserIdByEmailParams
+
 	ToCreateRefreshTokenResult(*sqlc.CreateRefreshTokenRow) *CreateRefreshTokenResult
 	ToDeleteRefreshTokenByIdResult(*sqlc.DeleteRefreshTokenByIdRow) *DeleteRefreshTokenByIdResult
 	ToFindRefreshTokenByIdResult(*sqlc.FindRefreshTokenByIdRow) *FindRefreshTokenByIdResult
@@ -87,4 +98,6 @@ type RepositoryMapper interface {
 	ToGetAuthByIdResult(*sqlc.GetAuthByIdRow) *GetAuthByIdResult
 	ToGetOtpByEmailAndTypeResult(*sqlc.GetOtpByEmailAndTypeRow) *GetOtpByEmailAndTypeResult
 	ToGetPasswordHashByUserIdResult(*sqlc.GetPasswordHashByUserIdRow) *GetPasswordHashByUserIdResult
+	ToGetAuthByProviderIdResult(*sqlc.GetAuthByProviderIdRow) *GetAuthByProviderIdResult
+	ToGetUserIdByEmailResult(*sqlc.GetUserIdByEmailRow) *GetUserIdByEmailResult
 }

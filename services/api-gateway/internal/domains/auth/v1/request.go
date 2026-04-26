@@ -29,3 +29,7 @@ type ChangePasswordRequest struct {
 type SendSignUpOtpRequest struct {
 	Email string `json:"email" validate:"required,email"`
 }
+
+type GetGoogleAuthUrlRequest struct {
+	RedirectUri string `form:"redirect_uri" mod:"trim"`
+}

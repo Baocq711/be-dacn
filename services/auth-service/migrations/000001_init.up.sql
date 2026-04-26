@@ -94,12 +94,16 @@ CREATE TABLE IF NOT EXISTS auth (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ,
   CONSTRAINT pk_auth PRIMARY KEY (id),
-  CONSTRAINT fk_auth_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT fk_auth_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT uq_auth_user_id_provider UNIQUE (user_id, provider),
+  CONSTRAINT uq_auth_provider_provider_id UNIQUE (provider, provider_id)
 );
 
 CREATE INDEX idx_auth_user_id ON auth (user_id);
 
 CREATE INDEX idx_auth_deleted_at ON auth (deleted_at);
+
+CREATE INDEX idx_auth_provider_provider_id ON auth (provider, provider_id);
 
 CREATE TRIGGER update_auth_modtime BEFORE
 UPDATE ON auth FOR EACH ROW

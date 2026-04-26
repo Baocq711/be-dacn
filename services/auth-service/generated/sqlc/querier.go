@@ -65,6 +65,20 @@ type Querier interface {
 	//  RETURNING
 	//    id AS auth_id
 	CreateAuth(ctx context.Context, arg *CreateAuthParams) (uuid.UUID, error)
+	//CreateAuthForExistingUser
+	//
+	//  INSERT INTO
+	//    auth (
+	//      user_id,
+	//      provider,
+	//      provider_id,
+	//      provider_refresh_token
+	//    )
+	//  VALUES
+	//    ($1, $2, $3, $4)
+	//  RETURNING
+	//    id AS auth_id
+	CreateAuthForExistingUser(ctx context.Context, arg *CreateAuthForExistingUserParams) (uuid.UUID, error)
 	//CreateOtp
 	//
 	//  INSERT INTO
@@ -220,6 +234,22 @@ type Querier interface {
 	//    a.id = $1
 	//    AND a.deleted_at IS NULL
 	GetAuthById(ctx context.Context, arg *GetAuthByIdParams) (*GetAuthByIdRow, error)
+	//GetAuthByProviderId
+	//
+	//  SELECT
+	//    a.id AS auth_id,
+	//    u.id AS user_id,
+	//    u.email,
+	//    u.role_id
+	//  FROM
+	//    users u
+	//    JOIN auth a ON u.id = a.user_id
+	//  WHERE
+	//    a.provider = $1
+	//    AND a.provider_id = $2
+	//    AND u.deleted_at IS NULL
+	//    AND a.deleted_at IS NULL
+	GetAuthByProviderId(ctx context.Context, arg *GetAuthByProviderIdParams) (*GetAuthByProviderIdRow, error)
 	//GetOtpByEmailAndType
 	//
 	//  SELECT
@@ -287,6 +317,17 @@ type Querier interface {
 	//    id = $1
 	//    AND deleted_at IS NULL
 	GetUserById(ctx context.Context, arg *GetUserByIdParams) (*GetUserByIdRow, error)
+	//GetUserIdByEmail
+	//
+	//  SELECT
+	//    id AS user_id,
+	//    role_id
+	//  FROM
+	//    users
+	//  WHERE
+	//    email = $1
+	//    AND deleted_at IS NULL
+	GetUserIdByEmail(ctx context.Context, arg *GetUserIdByEmailParams) (*GetUserIdByEmailRow, error)
 	//GetUserLoyaltyPoints
 	//
 	//  SELECT
@@ -365,6 +406,15 @@ type Querier interface {
 	//  WHERE
 	//    id = $2
 	UpdatePasswordHash(ctx context.Context, arg *UpdatePasswordHashParams) error
+	//UpdateProviderRefreshTokenById
+	//
+	//  UPDATE auth
+	//  SET
+	//    provider_refresh_token = $1,
+	//    updated_at = NOW()
+	//  WHERE
+	//    id = $2
+	UpdateProviderRefreshTokenById(ctx context.Context, arg *UpdateProviderRefreshTokenByIdParams) error
 	//UpdateUserAvatar
 	//
 	//  UPDATE users

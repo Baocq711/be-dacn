@@ -15,3 +15,16 @@ type RefreshTokenResponse struct {
 	AccessTokenExpiresAt  time.Time
 	RefreshTokenExpiresAt time.Time
 }
+
+type GetGoogleAuthUrlResponse struct {
+	AuthUrl string
+	State   string
+}
+
+type GoogleCallbackResponse struct {
+	AccessToken           string
+	RefreshToken          string
+	AccessTokenExpiresAt  time.Time
+	RefreshTokenExpiresAt time.Time
+	RedirectUri           string
+}

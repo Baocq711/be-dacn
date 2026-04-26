@@ -29,3 +29,12 @@ type ChangePasswordRequest struct {
 	ConfirmPassword string `validate:"required,eqfield=NewPassword" mod:"trim"`
 	NewPassword     string `validate:"required,password_strong" mod:"trim"`
 }
+
+type GetGoogleAuthUrlRequest struct {
+	RedirectUri string `mod:"trim"`
+}
+
+type GoogleCallbackRequest struct {
+	Code  string `validate:"required" mod:"trim"`
+	State string `validate:"required" mod:"trim"`
+}

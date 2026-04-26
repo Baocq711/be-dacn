@@ -101,3 +101,25 @@ func (h *handler) ChangePassword(ctx context.Context, msg *authv1.ChangePassword
 	err = h.authService.ChangePassword(ctx, h.mapper.ToChangePasswordInput(req), md)
 	return &emptypb.Empty{}, err
 }
+
+func (h *handler) GetGoogleAuthUrl(ctx context.Context, msg *authv1.GetGoogleAuthUrlRequest) (*authv1.GetGoogleAuthUrlResponse, error) {
+	req := h.mapper.ToGetGoogleAuthUrlRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.authService.GetGoogleAuthUrl(ctx, h.mapper.ToGetGoogleAuthUrlInput(req), md)
+	return h.mapper.ToGetGoogleAuthUrlResponse(res), err
+}
+
+func (h *handler) GoogleCallback(ctx context.Context, msg *authv1.GoogleCallbackRequest) (*authv1.GoogleCallbackResponse, error) {
+	req := h.mapper.ToGoogleCallbackRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.authService.GoogleCallback(ctx, h.mapper.ToGoogleCallbackInput(req), md)
+	return h.mapper.ToGoogleCallbackResponse(res), err
+}

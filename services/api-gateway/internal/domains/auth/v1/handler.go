@@ -1,9 +1,12 @@
 package v1
 
 import (
+	"net/http"
+	"net/url"
+
 	"github.com/Baocq711/be-dacn/api-gateway/config"
 	"github.com/Baocq711/be-dacn/api-gateway/pkg/constants"
-	"github.com/Baocq711/be-dacn/shared/pkg/errors/http"
+	httperrors "github.com/Baocq711/be-dacn/shared/pkg/errors/http"
 	"github.com/Baocq711/be-dacn/shared/pkg/http/response"
 	"github.com/Baocq711/be-dacn/shared/pkg/http/validate"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
@@ -17,6 +20,8 @@ type Handler interface {
 	SignOut(c *gin.Context)
 	RefreshToken(c *gin.Context)
 	ChangePassword(c *gin.Context)
+	StartGoogleLogin(c *gin.Context)
+	GoogleCallback(c *gin.Context)
 }
 
 type handler struct {
@@ -103,7 +108,7 @@ func (h *handler) SendSignUpOtp(c *gin.Context) {
 func (h *handler) SignOut(c *gin.Context) {
 	refreshToken, err := c.Cookie(constants.RefreshTokenCookie)
 	if err != nil || refreshToken == "" {
-		c.Error(http.New().BadRequestError("Refresh token không tồn tại trong cookie").AsWarn())
+		c.Error(httperrors.New().BadRequestError("Refresh token không tồn tại trong cookie").AsWarn())
 		return
 	}
 
@@ -124,7 +129,7 @@ func (h *handler) SignOut(c *gin.Context) {
 func (h *handler) RefreshToken(c *gin.Context) {
 	refreshToken, err := c.Cookie(constants.RefreshTokenCookie)
 	if err != nil || refreshToken == "" {
-		c.Error(http.New().BadRequestError("Refresh token không tồn tại trong cookie").AsWarn())
+		c.Error(httperrors.New().BadRequestError("Refresh token không tồn tại trong cookie").AsWarn())
 		return
 	}
 
@@ -155,4 +160,66 @@ func (h *handler) ChangePassword(c *gin.Context) {
 	}
 
 	response.NoContent(c)
+}
+
+func (h *handler) StartGoogleLogin(c *gin.Context) {
+	req, err := validate.Query[GetGoogleAuthUrlRequest](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	input := h.mapper.ToGetGoogleAuthUrlInput(req)
+
+	res, err := h.service.GetGoogleAuthUrl(c.Request.Context(), input)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	c.Redirect(http.StatusFound, res.AuthUrl)
+}
+
+func (h *handler) GoogleCallback(c *gin.Context) {
+	fallbackURL := h.env.FrontendURL
+
+	code := c.Query("code")
+	state := c.Query("state")
+	if errParam := c.Query("error"); errParam != "" {
+		h.redirectWithError(c, fallbackURL, errParam)
+		return
+	}
+	if code == "" || state == "" {
+		h.redirectWithError(c, fallbackURL, "invalid_request")
+		return
+	}
+
+	input := &GoogleCallbackInput{Code: code, State: state}
+
+	res, err := h.service.GoogleCallback(c.Request.Context(), input)
+	if err != nil {
+		h.redirectWithError(c, fallbackURL, "google_auth_failed")
+		return
+	}
+
+	h.SetAccessToken(c, res.AccessToken, res.AccessTokenExpiresAt)
+	h.SetRefreshToken(c, res.RefreshToken, res.RefreshTokenExpiresAt)
+
+	redirectURL := res.RedirectUri
+	if redirectURL == "" {
+		redirectURL = fallbackURL
+	}
+	c.Redirect(http.StatusFound, redirectURL)
+}
+
+func (h *handler) redirectWithError(c *gin.Context, base, code string) {
+	u, err := url.Parse(base)
+	if err != nil || base == "" {
+		c.Redirect(http.StatusFound, base)
+		return
+	}
+	q := u.Query()
+	q.Set("error", code)
+	u.RawQuery = q.Encode()
+	c.Redirect(http.StatusFound, u.String())
 }

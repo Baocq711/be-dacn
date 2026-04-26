@@ -51,3 +51,19 @@ type GetPasswordHashByUserIdResult struct {
 	AuthId       uuid.UUID
 	PasswordHash *string
 }
+
+type GetAuthByProviderIdResult struct {
+	AuthId uuid.UUID
+	UserId uuid.UUID
+	Email  string
+	RoleId uuid.UUID
+}
+
+type CreateAuthForExistingUserResult struct {
+	AuthId uuid.UUID
+}
+
+type GetUserIdByEmailResult struct {
+	UserId uuid.UUID
+	RoleId uuid.UUID
+}

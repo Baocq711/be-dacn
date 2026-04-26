@@ -33,6 +33,9 @@ type Env struct {
 	// VNPay
 	VNPayFrontendReturnURL string `env:"VNPAY_FRONTEND_RETURN_URL,required"`
 
+	// OAuth
+	FrontendURL string `env:"FRONTEND_URL,required"`
+
 	// Redis
 	RedisHost     string `env:"REDIS_HOST" envDefault:"localhost"`
 	RedisPort     string `env:"REDIS_PORT" envDefault:"6379"`

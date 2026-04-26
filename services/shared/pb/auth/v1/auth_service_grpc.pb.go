@@ -20,12 +20,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthService_SignIn_FullMethodName         = "/auth.v1.AuthService/SignIn"
-	AuthService_SignUp_FullMethodName         = "/auth.v1.AuthService/SignUp"
-	AuthService_SignOut_FullMethodName        = "/auth.v1.AuthService/SignOut"
-	AuthService_RefreshToken_FullMethodName   = "/auth.v1.AuthService/RefreshToken"
-	AuthService_ChangePassword_FullMethodName = "/auth.v1.AuthService/ChangePassword"
-	AuthService_SendSignUpOtp_FullMethodName  = "/auth.v1.AuthService/SendSignUpOtp"
+	AuthService_SignIn_FullMethodName           = "/auth.v1.AuthService/SignIn"
+	AuthService_SignUp_FullMethodName           = "/auth.v1.AuthService/SignUp"
+	AuthService_SignOut_FullMethodName          = "/auth.v1.AuthService/SignOut"
+	AuthService_RefreshToken_FullMethodName     = "/auth.v1.AuthService/RefreshToken"
+	AuthService_ChangePassword_FullMethodName   = "/auth.v1.AuthService/ChangePassword"
+	AuthService_SendSignUpOtp_FullMethodName    = "/auth.v1.AuthService/SendSignUpOtp"
+	AuthService_GetGoogleAuthUrl_FullMethodName = "/auth.v1.AuthService/GetGoogleAuthUrl"
+	AuthService_GoogleCallback_FullMethodName   = "/auth.v1.AuthService/GoogleCallback"
 )
 
 // AuthServiceClient is the client API for AuthService service.
@@ -38,6 +40,8 @@ type AuthServiceClient interface {
 	RefreshToken(ctx context.Context, in *RefreshTokenRequest, opts ...grpc.CallOption) (*RefreshTokenResponse, error)
 	ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	SendSignUpOtp(ctx context.Context, in *SendSignUpOtpRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	GetGoogleAuthUrl(ctx context.Context, in *GetGoogleAuthUrlRequest, opts ...grpc.CallOption) (*GetGoogleAuthUrlResponse, error)
+	GoogleCallback(ctx context.Context, in *GoogleCallbackRequest, opts ...grpc.CallOption) (*GoogleCallbackResponse, error)
 }
 
 type authServiceClient struct {
@@ -108,6 +112,26 @@ func (c *authServiceClient) SendSignUpOtp(ctx context.Context, in *SendSignUpOtp
 	return out, nil
 }
 
+func (c *authServiceClient) GetGoogleAuthUrl(ctx context.Context, in *GetGoogleAuthUrlRequest, opts ...grpc.CallOption) (*GetGoogleAuthUrlResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGoogleAuthUrlResponse)
+	err := c.cc.Invoke(ctx, AuthService_GetGoogleAuthUrl_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) GoogleCallback(ctx context.Context, in *GoogleCallbackRequest, opts ...grpc.CallOption) (*GoogleCallbackResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GoogleCallbackResponse)
+	err := c.cc.Invoke(ctx, AuthService_GoogleCallback_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServiceServer is the server API for AuthService service.
 // All implementations must embed UnimplementedAuthServiceServer
 // for forward compatibility.
@@ -118,6 +142,8 @@ type AuthServiceServer interface {
 	RefreshToken(context.Context, *RefreshTokenRequest) (*RefreshTokenResponse, error)
 	ChangePassword(context.Context, *ChangePasswordRequest) (*emptypb.Empty, error)
 	SendSignUpOtp(context.Context, *SendSignUpOtpRequest) (*emptypb.Empty, error)
+	GetGoogleAuthUrl(context.Context, *GetGoogleAuthUrlRequest) (*GetGoogleAuthUrlResponse, error)
+	GoogleCallback(context.Context, *GoogleCallbackRequest) (*GoogleCallbackResponse, error)
 	mustEmbedUnimplementedAuthServiceServer()
 }
 
@@ -145,6 +171,12 @@ func (UnimplementedAuthServiceServer) ChangePassword(context.Context, *ChangePas
 }
 func (UnimplementedAuthServiceServer) SendSignUpOtp(context.Context, *SendSignUpOtpRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendSignUpOtp not implemented")
+}
+func (UnimplementedAuthServiceServer) GetGoogleAuthUrl(context.Context, *GetGoogleAuthUrlRequest) (*GetGoogleAuthUrlResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGoogleAuthUrl not implemented")
+}
+func (UnimplementedAuthServiceServer) GoogleCallback(context.Context, *GoogleCallbackRequest) (*GoogleCallbackResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GoogleCallback not implemented")
 }
 func (UnimplementedAuthServiceServer) mustEmbedUnimplementedAuthServiceServer() {}
 func (UnimplementedAuthServiceServer) testEmbeddedByValue()                     {}
@@ -275,6 +307,42 @@ func _AuthService_SendSignUpOtp_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_GetGoogleAuthUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGoogleAuthUrlRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).GetGoogleAuthUrl(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_GetGoogleAuthUrl_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).GetGoogleAuthUrl(ctx, req.(*GetGoogleAuthUrlRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_GoogleCallback_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GoogleCallbackRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).GoogleCallback(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_GoogleCallback_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).GoogleCallback(ctx, req.(*GoogleCallbackRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AuthService_ServiceDesc is the grpc.ServiceDesc for AuthService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -305,6 +373,14 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SendSignUpOtp",
 			Handler:    _AuthService_SendSignUpOtp_Handler,
+		},
+		{
+			MethodName: "GetGoogleAuthUrl",
+			Handler:    _AuthService_GetGoogleAuthUrl_Handler,
+		},
+		{
+			MethodName: "GoogleCallback",
+			Handler:    _AuthService_GoogleCallback_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

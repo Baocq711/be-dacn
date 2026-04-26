@@ -11,6 +11,7 @@ import (
 
 type Repository interface {
 	CreateAuth(context.Context, *dto.CreateAuthParams) (*dto.CreateAuthResult, error)
+	CreateAuthForExistingUser(context.Context, *dto.CreateAuthForExistingUserParams) (*dto.CreateAuthForExistingUserResult, error)
 	CreateOtp(context.Context, *dto.CreateOtpParams) error
 	CreateRefreshToken(context.Context, *dto.CreateRefreshTokenParams) (*dto.CreateRefreshTokenResult, error)
 	DeleteAllByAuthId(context.Context, *dto.DeleteAllByAuthIdParams) (int64, error)
@@ -22,10 +23,13 @@ type Repository interface {
 	FindRefreshTokenById(context.Context, *dto.FindRefreshTokenByIdParams) (*dto.FindRefreshTokenByIdResult, error)
 	GetAuthByEmail(context.Context, *dto.GetAuthByEmailParams) (*dto.GetAuthByEmailResult, error)
 	GetAuthById(context.Context, *dto.GetAuthByIdParams) (*dto.GetAuthByIdResult, error)
+	GetAuthByProviderId(context.Context, *dto.GetAuthByProviderIdParams) (*dto.GetAuthByProviderIdResult, error)
 	GetOtpByEmailAndType(context.Context, *dto.GetOtpByEmailAndTypeParams) (*dto.GetOtpByEmailAndTypeResult, error)
 	GetPasswordHashByUserId(context.Context, *dto.GetPasswordHashByUserIdParams) (*dto.GetPasswordHashByUserIdResult, error)
+	GetUserIdByEmail(context.Context, *dto.GetUserIdByEmailParams) (*dto.GetUserIdByEmailResult, error)
 	UpdateFailedAttemptsOtpById(context.Context, *dto.UpdateFailedAttemptsOtpByIdParams) (int64, error)
 	UpdatePasswordHash(context.Context, *dto.UpdatePasswordHashParams) error
+	UpdateProviderRefreshTokenById(context.Context, *dto.UpdateProviderRefreshTokenByIdParams) error
 }
 
 type repository struct {
@@ -165,4 +169,44 @@ func (r *repository) UpdateFailedAttemptsOtpById(ctx context.Context, params *dt
 func (r *repository) UpdatePasswordHash(ctx context.Context, params *dto.UpdatePasswordHashParams) error {
 	err := r.q.UpdatePasswordHash(ctx, r.mapper.ToUpdatePasswordHashParams(params))
 	return db.HandleDBError(err)
+}
+
+func (r *repository) GetAuthByProviderId(ctx context.Context, params *dto.GetAuthByProviderIdParams) (*dto.GetAuthByProviderIdResult, error) {
+	res, err := r.q.GetAuthByProviderId(ctx, r.mapper.ToGetAuthByProviderIdParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return nil, ErrAuthNotFound
+		}
+		return nil, dbError
+	}
+	return r.mapper.ToGetAuthByProviderIdResult(res), nil
+}
+
+func (r *repository) CreateAuthForExistingUser(ctx context.Context, params *dto.CreateAuthForExistingUserParams) (*dto.CreateAuthForExistingUserResult, error) {
+	authId, err := r.q.CreateAuthForExistingUser(ctx, r.mapper.ToCreateAuthForExistingUserParams(params))
+	if err != nil {
+		if dbError := db.HandleDBError(err); dbError != nil {
+			if errors.Is(dbError, db.ErrUniqueViolation) {
+				return nil, ErrAuthAlreadyExists
+			}
+			return nil, dbError
+		}
+	}
+	return &dto.CreateAuthForExistingUserResult{AuthId: authId}, nil
+}
+
+func (r *repository) UpdateProviderRefreshTokenById(ctx context.Context, params *dto.UpdateProviderRefreshTokenByIdParams) error {
+	err := r.q.UpdateProviderRefreshTokenById(ctx, r.mapper.ToUpdateProviderRefreshTokenByIdParams(params))
+	return db.HandleDBError(err)
+}
+
+func (r *repository) GetUserIdByEmail(ctx context.Context, params *dto.GetUserIdByEmailParams) (*dto.GetUserIdByEmailResult, error) {
+	res, err := r.q.GetUserIdByEmail(ctx, r.mapper.ToGetUserIdByEmailParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return nil, ErrUserNotFound
+		}
+		return nil, dbError
+	}
+	return r.mapper.ToGetUserIdByEmailResult(res), nil
 }

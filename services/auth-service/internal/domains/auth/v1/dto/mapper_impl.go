@@ -36,6 +36,67 @@ func (c *HandlerMapperImpl) ToChangePasswordRequest(source *v1.ChangePasswordReq
 	}
 	return pDtoChangePasswordRequest
 }
+func (c *HandlerMapperImpl) ToGetGoogleAuthUrlInput(source *GetGoogleAuthUrlRequest) *GetGoogleAuthUrlInput {
+	var pDtoGetGoogleAuthUrlInput *GetGoogleAuthUrlInput
+	if source != nil {
+		var dtoGetGoogleAuthUrlInput GetGoogleAuthUrlInput
+		dtoGetGoogleAuthUrlInput.RedirectUri = (*source).RedirectUri
+		pDtoGetGoogleAuthUrlInput = &dtoGetGoogleAuthUrlInput
+	}
+	return pDtoGetGoogleAuthUrlInput
+}
+func (c *HandlerMapperImpl) ToGetGoogleAuthUrlRequest(source *v1.GetGoogleAuthUrlRequest) *GetGoogleAuthUrlRequest {
+	var pDtoGetGoogleAuthUrlRequest *GetGoogleAuthUrlRequest
+	if source != nil {
+		var dtoGetGoogleAuthUrlRequest GetGoogleAuthUrlRequest
+		dtoGetGoogleAuthUrlRequest.RedirectUri = (*source).RedirectUri
+		pDtoGetGoogleAuthUrlRequest = &dtoGetGoogleAuthUrlRequest
+	}
+	return pDtoGetGoogleAuthUrlRequest
+}
+func (c *HandlerMapperImpl) ToGetGoogleAuthUrlResponse(source *GetGoogleAuthUrlResponse) *v1.GetGoogleAuthUrlResponse {
+	var pAuthv1GetGoogleAuthUrlResponse *v1.GetGoogleAuthUrlResponse
+	if source != nil {
+		var authv1GetGoogleAuthUrlResponse v1.GetGoogleAuthUrlResponse
+		authv1GetGoogleAuthUrlResponse.AuthUrl = (*source).AuthUrl
+		authv1GetGoogleAuthUrlResponse.State = (*source).State
+		pAuthv1GetGoogleAuthUrlResponse = &authv1GetGoogleAuthUrlResponse
+	}
+	return pAuthv1GetGoogleAuthUrlResponse
+}
+func (c *HandlerMapperImpl) ToGoogleCallbackInput(source *GoogleCallbackRequest) *GoogleCallbackInput {
+	var pDtoGoogleCallbackInput *GoogleCallbackInput
+	if source != nil {
+		var dtoGoogleCallbackInput GoogleCallbackInput
+		dtoGoogleCallbackInput.Code = (*source).Code
+		dtoGoogleCallbackInput.State = (*source).State
+		pDtoGoogleCallbackInput = &dtoGoogleCallbackInput
+	}
+	return pDtoGoogleCallbackInput
+}
+func (c *HandlerMapperImpl) ToGoogleCallbackRequest(source *v1.GoogleCallbackRequest) *GoogleCallbackRequest {
+	var pDtoGoogleCallbackRequest *GoogleCallbackRequest
+	if source != nil {
+		var dtoGoogleCallbackRequest GoogleCallbackRequest
+		dtoGoogleCallbackRequest.Code = (*source).Code
+		dtoGoogleCallbackRequest.State = (*source).State
+		pDtoGoogleCallbackRequest = &dtoGoogleCallbackRequest
+	}
+	return pDtoGoogleCallbackRequest
+}
+func (c *HandlerMapperImpl) ToGoogleCallbackResponse(source *GoogleCallbackResponse) *v1.GoogleCallbackResponse {
+	var pAuthv1GoogleCallbackResponse *v1.GoogleCallbackResponse
+	if source != nil {
+		var authv1GoogleCallbackResponse v1.GoogleCallbackResponse
+		authv1GoogleCallbackResponse.AccessToken = (*source).AccessToken
+		authv1GoogleCallbackResponse.RefreshToken = (*source).RefreshToken
+		authv1GoogleCallbackResponse.AccessTokenExpiresAt = c.timeTimeToPTimestamppbTimestamp((*source).AccessTokenExpiresAt)
+		authv1GoogleCallbackResponse.RefreshTokenExpiresAt = c.timeTimeToPTimestamppbTimestamp((*source).RefreshTokenExpiresAt)
+		authv1GoogleCallbackResponse.RedirectUri = (*source).RedirectUri
+		pAuthv1GoogleCallbackResponse = &authv1GoogleCallbackResponse
+	}
+	return pAuthv1GoogleCallbackResponse
+}
 func (c *HandlerMapperImpl) ToRefreshTokenInput(source *RefreshTokenRequest) *RefreshTokenInput {
 	var pDtoRefreshTokenInput *RefreshTokenInput
 	if source != nil {
@@ -165,6 +226,24 @@ func (c *HandlerMapperImpl) timeTimeToPTimestamppbTimestamp(source time.Time) *t
 
 type RepositoryMapperImpl struct{}
 
+func (c *RepositoryMapperImpl) ToCreateAuthForExistingUserParams(source *CreateAuthForExistingUserParams) *sqlc.CreateAuthForExistingUserParams {
+	var pSqlcCreateAuthForExistingUserParams *sqlc.CreateAuthForExistingUserParams
+	if source != nil {
+		var sqlcCreateAuthForExistingUserParams sqlc.CreateAuthForExistingUserParams
+		sqlcCreateAuthForExistingUserParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		sqlcCreateAuthForExistingUserParams.Provider = c.enumAuthProviderToEnumAuthProvider((*source).Provider)
+		if (*source).ProviderId != nil {
+			xstring := *(*source).ProviderId
+			sqlcCreateAuthForExistingUserParams.ProviderId = &xstring
+		}
+		if (*source).ProviderRefreshToken != nil {
+			xstring2 := *(*source).ProviderRefreshToken
+			sqlcCreateAuthForExistingUserParams.ProviderRefreshToken = &xstring2
+		}
+		pSqlcCreateAuthForExistingUserParams = &sqlcCreateAuthForExistingUserParams
+	}
+	return pSqlcCreateAuthForExistingUserParams
+}
 func (c *RepositoryMapperImpl) ToCreateAuthParams(source *CreateAuthParams) *sqlc.CreateAuthParams {
 	var pSqlcCreateAuthParams *sqlc.CreateAuthParams
 	if source != nil {
@@ -324,6 +403,31 @@ func (c *RepositoryMapperImpl) ToGetAuthByIdResult(source *sqlc.GetAuthByIdRow) 
 	}
 	return pDtoGetAuthByIdResult
 }
+func (c *RepositoryMapperImpl) ToGetAuthByProviderIdParams(source *GetAuthByProviderIdParams) *sqlc.GetAuthByProviderIdParams {
+	var pSqlcGetAuthByProviderIdParams *sqlc.GetAuthByProviderIdParams
+	if source != nil {
+		var sqlcGetAuthByProviderIdParams sqlc.GetAuthByProviderIdParams
+		sqlcGetAuthByProviderIdParams.Provider = c.enumAuthProviderToEnumAuthProvider((*source).Provider)
+		if (*source).ProviderId != nil {
+			xstring := *(*source).ProviderId
+			sqlcGetAuthByProviderIdParams.ProviderId = &xstring
+		}
+		pSqlcGetAuthByProviderIdParams = &sqlcGetAuthByProviderIdParams
+	}
+	return pSqlcGetAuthByProviderIdParams
+}
+func (c *RepositoryMapperImpl) ToGetAuthByProviderIdResult(source *sqlc.GetAuthByProviderIdRow) *GetAuthByProviderIdResult {
+	var pDtoGetAuthByProviderIdResult *GetAuthByProviderIdResult
+	if source != nil {
+		var dtoGetAuthByProviderIdResult GetAuthByProviderIdResult
+		dtoGetAuthByProviderIdResult.AuthId = c.uuidUUIDToUuidUUID((*source).AuthId)
+		dtoGetAuthByProviderIdResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoGetAuthByProviderIdResult.Email = (*source).Email
+		dtoGetAuthByProviderIdResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		pDtoGetAuthByProviderIdResult = &dtoGetAuthByProviderIdResult
+	}
+	return pDtoGetAuthByProviderIdResult
+}
 func (c *RepositoryMapperImpl) ToGetOtpByEmailAndTypeParams(source *GetOtpByEmailAndTypeParams) *sqlc.GetOtpByEmailAndTypeParams {
 	var pSqlcGetOtpByEmailAndTypeParams *sqlc.GetOtpByEmailAndTypeParams
 	if source != nil {
@@ -367,6 +471,25 @@ func (c *RepositoryMapperImpl) ToGetPasswordHashByUserIdResult(source *sqlc.GetP
 	}
 	return pDtoGetPasswordHashByUserIdResult
 }
+func (c *RepositoryMapperImpl) ToGetUserIdByEmailParams(source *GetUserIdByEmailParams) *sqlc.GetUserIdByEmailParams {
+	var pSqlcGetUserIdByEmailParams *sqlc.GetUserIdByEmailParams
+	if source != nil {
+		var sqlcGetUserIdByEmailParams sqlc.GetUserIdByEmailParams
+		sqlcGetUserIdByEmailParams.Email = (*source).Email
+		pSqlcGetUserIdByEmailParams = &sqlcGetUserIdByEmailParams
+	}
+	return pSqlcGetUserIdByEmailParams
+}
+func (c *RepositoryMapperImpl) ToGetUserIdByEmailResult(source *sqlc.GetUserIdByEmailRow) *GetUserIdByEmailResult {
+	var pDtoGetUserIdByEmailResult *GetUserIdByEmailResult
+	if source != nil {
+		var dtoGetUserIdByEmailResult GetUserIdByEmailResult
+		dtoGetUserIdByEmailResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoGetUserIdByEmailResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		pDtoGetUserIdByEmailResult = &dtoGetUserIdByEmailResult
+	}
+	return pDtoGetUserIdByEmailResult
+}
 func (c *RepositoryMapperImpl) ToUpdateFailedAttemptsOtpByIdParams(source *UpdateFailedAttemptsOtpByIdParams) *sqlc.UpdateFailedAttemptsOtpByIdParams {
 	var pSqlcUpdateFailedAttemptsOtpByIdParams *sqlc.UpdateFailedAttemptsOtpByIdParams
 	if source != nil {
@@ -388,6 +511,19 @@ func (c *RepositoryMapperImpl) ToUpdatePasswordHashParams(source *UpdatePassword
 		pSqlcUpdatePasswordHashParams = &sqlcUpdatePasswordHashParams
 	}
 	return pSqlcUpdatePasswordHashParams
+}
+func (c *RepositoryMapperImpl) ToUpdateProviderRefreshTokenByIdParams(source *UpdateProviderRefreshTokenByIdParams) *sqlc.UpdateProviderRefreshTokenByIdParams {
+	var pSqlcUpdateProviderRefreshTokenByIdParams *sqlc.UpdateProviderRefreshTokenByIdParams
+	if source != nil {
+		var sqlcUpdateProviderRefreshTokenByIdParams sqlc.UpdateProviderRefreshTokenByIdParams
+		if (*source).ProviderRefreshToken != nil {
+			xstring := *(*source).ProviderRefreshToken
+			sqlcUpdateProviderRefreshTokenByIdParams.ProviderRefreshToken = &xstring
+		}
+		sqlcUpdateProviderRefreshTokenByIdParams.AuthId = c.uuidUUIDToUuidUUID((*source).AuthId)
+		pSqlcUpdateProviderRefreshTokenByIdParams = &sqlcUpdateProviderRefreshTokenByIdParams
+	}
+	return pSqlcUpdateProviderRefreshTokenByIdParams
 }
 func (c *RepositoryMapperImpl) enumAuthProviderToEnumAuthProvider(source enum.AuthProvider) enum.AuthProvider {
 	var enumAuthProvider enum.AuthProvider

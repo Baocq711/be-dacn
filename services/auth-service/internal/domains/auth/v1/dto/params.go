@@ -72,3 +72,24 @@ type UpdatePasswordHashParams struct {
 	PasswordHash *string
 	AuthId       uuid.UUID
 }
+
+type GetAuthByProviderIdParams struct {
+	Provider   enum.AuthProvider
+	ProviderId *string
+}
+
+type CreateAuthForExistingUserParams struct {
+	UserId               uuid.UUID
+	Provider             enum.AuthProvider
+	ProviderId           *string
+	ProviderRefreshToken *string
+}
+
+type UpdateProviderRefreshTokenByIdParams struct {
+	ProviderRefreshToken *string
+	AuthId               uuid.UUID
+}
+
+type GetUserIdByEmailParams struct {
+	Email string
+}
