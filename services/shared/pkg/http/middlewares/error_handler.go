@@ -19,6 +19,9 @@ func NewErrorHandler() gin.HandlerFunc {
 		}
 
 		if httpErr, ok := err.Err.(*http.Error); ok {
+			if httpErr.StatusCode >= 500 {
+				httpErr = httpErr.AsError()
+			}
 			c.AbortWithStatusJSON(httpErr.StatusCode, httpErr)
 			return
 		}

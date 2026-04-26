@@ -22,3 +22,13 @@ services:
       - ./services/shared:/app/shared
     env_file:
       - ./services/auth-service/.env
+
+  mail_service:
+    build:
+      context: ./services
+      dockerfile: mail-service/Dockerfile.dev
+    volumes:
+      - ./services/mail-service:/app/mail-service
+      - ./services/shared:/app/shared
+    env_file:
+      - ./services/mail-service/.env

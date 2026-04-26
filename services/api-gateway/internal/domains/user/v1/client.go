@@ -57,8 +57,7 @@ func (c *client) GetMe(ctx context.Context) (*GetMeResult, error) {
 	})
 
 	if err != nil {
-		code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+		return nil, err
 	}
 
 	if resp == nil || resp.User == nil {
@@ -77,8 +76,7 @@ func (c *client) UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeRes
 	})
 
 	if err != nil {
-		code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+		return nil, err
 	}
 
 	if resp == nil || resp.User == nil {
@@ -90,6 +88,7 @@ func (c *client) UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeRes
 
 func (c *client) UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*UploadAvatarResult, error) {
 	var resp *authv1.UploadAvatarResponse
+
 	err := c.grpcCall(ctx, c.timeout.UploadAvatar, c.timeWait.UploadAvatar, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.client.UploadAvatar(grpcCtx, c.mapper.ToUploadAvatarRequest(req))
@@ -97,8 +96,7 @@ func (c *client) UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*Upl
 	})
 
 	if err != nil {
-		code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+		return nil, err
 	}
 
 	if resp == nil {
@@ -130,5 +128,9 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 	}
 
 	code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-	return http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+	httpErr := http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+	if code >= 500 {
+		httpErr = httpErr.AsError()
+	}
+	return httpErr
 }

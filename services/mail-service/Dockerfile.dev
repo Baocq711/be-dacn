@@ -1,0 +1,20 @@
+FROM golang:1.26.2-alpine
+
+RUN apk add --no-cache git
+RUN go install github.com/air-verse/air@latest
+
+# Thư mục gốc chứa cả 2 service
+WORKDIR /app
+
+# Copy các thư mục gomod của các service cần thiết vào để load trước
+COPY shared/go.mod shared/go.sum ./shared/
+COPY mail-service/go.mod mail-service/go.sum ./mail-service/
+
+# Di chuyển vào folder mail-service và tải dependencies
+WORKDIR /app/mail-service
+RUN go mod download
+
+# Khai báo port nội bộ mà mail-service sẽ sử dụng cho gRPC
+EXPOSE 50052
+
+CMD ["air", "-c", ".air.toml"]

@@ -53,28 +53,6 @@ func NewClient(deps ClientDeps) Client {
 }
 
 func (c *client) SignIn(ctx context.Context, req *SignInInput) (*SignInResult, error) {
-	// grpcCtx, cancel := context.WithTimeout(ctx, c.timeout.SignIn)
-	// defer cancel()
-
-	// var resp *authv1.SignInResponse
-	// var err error
-	// maxRetries := 3
-
-	// for i := range maxRetries {
-	// 	resp, err = c.client.SignIn(grpcCtx, c.mapper.ToSignInRequest(req))
-	// 	if err == nil {
-	// 		break
-	// 	}
-
-	// 	st, _ := status.FromError(err)
-	// 	if st.Code() != codes.Unavailable && st.Code() != codes.DeadlineExceeded {
-	// 		break
-	// 	}
-
-	// 	c.logger.Info(strings.Join([]string{"Lần gọi thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
-	// 	time.Sleep(c.timeWait.SignIn)
-	// }
-
 	var resp *authv1.SignInResponse
 	err := c.grpcCall(ctx, c.timeout.SignIn, c.timeWait.SignIn, func(grpcCtx context.Context) error {
 		var err error
@@ -83,8 +61,7 @@ func (c *client) SignIn(ctx context.Context, req *SignInInput) (*SignInResult, e
 	})
 
 	if err != nil {
-		code, msg, err := converter.GRPCErrorToHTTP(err)
-		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+		return nil, err
 	}
 
 	if resp == nil {
@@ -99,12 +76,9 @@ func (c *client) SignUp(ctx context.Context, req *SignUpInput) error {
 		_, err := c.client.SignUp(grpcCtx, c.mapper.ToSignUpRequest(req))
 		return err
 	})
-
 	if err != nil {
-		code, msg, err := converter.GRPCErrorToHTTP(err)
-		return http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+		return err
 	}
-
 	return nil
 }
 
@@ -115,8 +89,7 @@ func (c *client) SendSignUpOtp(ctx context.Context, req *SendSignUpOtpInput) err
 	})
 
 	if err != nil {
-		code, msg, err := converter.GRPCErrorToHTTP(err)
-		return http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+		return err
 	}
 
 	return nil
@@ -129,8 +102,7 @@ func (c *client) SignOut(ctx context.Context, req *SignOutInput) error {
 	})
 
 	if err != nil {
-		code, msg, err := converter.GRPCErrorToHTTP(err)
-		return http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+		return err
 	}
 
 	return nil
@@ -145,8 +117,7 @@ func (c *client) RefreshToken(ctx context.Context, req *RefreshTokenInput) (*Ref
 	})
 
 	if err != nil {
-		code, msg, err := converter.GRPCErrorToHTTP(err)
-		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+		return nil, err
 	}
 
 	if resp == nil {
@@ -163,8 +134,7 @@ func (c *client) ChangePassword(ctx context.Context, req *ChangePasswordInput) e
 	})
 
 	if err != nil {
-		code, msg, err := converter.GRPCErrorToHTTP(err)
-		return http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+		return err
 	}
 
 	return nil
@@ -179,8 +149,7 @@ func (c *client) GetGoogleAuthUrl(ctx context.Context, req *GetGoogleAuthUrlInpu
 	})
 
 	if err != nil {
-		code, msg, err := converter.GRPCErrorToHTTP(err)
-		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+		return nil, err
 	}
 
 	if resp == nil {
@@ -199,8 +168,7 @@ func (c *client) GoogleCallback(ctx context.Context, req *GoogleCallbackInput) (
 	})
 
 	if err != nil {
-		code, msg, err := converter.GRPCErrorToHTTP(err)
-		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: err})
+		return nil, err
 	}
 
 	if resp == nil {
@@ -232,5 +200,9 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 	}
 
 	code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-	return http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+	httpErr := http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+	if code >= 500 {
+		httpErr = httpErr.AsError()
+	}
+	return httpErr
 }

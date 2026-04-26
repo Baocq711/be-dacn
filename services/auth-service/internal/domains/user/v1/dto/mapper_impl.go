@@ -5,6 +5,7 @@ package dto
 
 import (
 	sqlc "github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
+	enum "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
 	v1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
 	converter "github.com/Baocq711/be-dacn/shared/pkg/utils/converter"
 	uuid "github.com/google/uuid"
@@ -172,6 +173,7 @@ func (c *RepositoryMapperImpl) ToCheckUserExistsByEmailParams(source *CheckUserE
 	if source != nil {
 		var sqlcCheckUserExistsByEmailParams sqlc.CheckUserExistsByEmailParams
 		sqlcCheckUserExistsByEmailParams.Email = (*source).Email
+		sqlcCheckUserExistsByEmailParams.Provider = c.enumAuthProviderToEnumAuthProvider((*source).Provider)
 		pSqlcCheckUserExistsByEmailParams = &sqlcCheckUserExistsByEmailParams
 	}
 	return pSqlcCheckUserExistsByEmailParams
@@ -251,6 +253,19 @@ func (c *RepositoryMapperImpl) ToUpdateUserByIdResult(source *sqlc.UpdateUserByI
 		pDtoUpdateUserByIdResult = &dtoUpdateUserByIdResult
 	}
 	return pDtoUpdateUserByIdResult
+}
+func (c *RepositoryMapperImpl) enumAuthProviderToEnumAuthProvider(source enum.AuthProvider) enum.AuthProvider {
+	var enumAuthProvider enum.AuthProvider
+	switch source {
+	case enum.AuthProviderGOOGLE:
+		enumAuthProvider = enum.AuthProviderGOOGLE
+	case enum.AuthProviderLOCAL:
+		enumAuthProvider = enum.AuthProviderLOCAL
+	case enum.AuthProviderUNSPECIFIED:
+		enumAuthProvider = enum.AuthProviderUNSPECIFIED
+	default: // ignored
+	}
+	return enumAuthProvider
 }
 func (c *RepositoryMapperImpl) pTimeTimeToPTimeTime2(source *time.Time) *time.Time {
 	var pTimeTime *time.Time

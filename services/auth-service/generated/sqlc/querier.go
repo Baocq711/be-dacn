@@ -32,10 +32,12 @@ type Querier interface {
 	//      SELECT
 	//        1
 	//      FROM
-	//        users
+	//        users u
+	//        JOIN auth a ON u.id = a.user_id
 	//      WHERE
-	//        email = $1
-	//        AND deleted_at IS NULL
+	//        u.email = $1
+	//        AND a.provider = $2
+	//        AND u.deleted_at IS NULL
 	//    )
 	CheckUserExistsByEmail(ctx context.Context, arg *CheckUserExistsByEmailParams) (bool, error)
 	//CountPointTransactions
@@ -123,7 +125,8 @@ type Querier interface {
 	//    refresh_tokens (auth_id, expires_at)
 	//  VALUES
 	//    ($1, $2)
-	//  ON CONFLICT (auth_id) DO UPDATE SET
+	//  ON CONFLICT (auth_id) DO UPDATE
+	//  SET
 	//    id = DEFAULT,
 	//    expires_at = EXCLUDED.expires_at,
 	//    updated_at = NOW()
@@ -137,6 +140,9 @@ type Querier interface {
 	//    users (email, name, role_id)
 	//  VALUES
 	//    ($1, $2, $3)
+	//  ON CONFLICT (email) DO UPDATE
+	//  SET
+	//    email = EXCLUDED.email
 	//  RETURNING
 	//    id AS user_id,
 	//    role_id

@@ -9,6 +9,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
 	"github.com/google/uuid"
 )
 
@@ -18,15 +19,18 @@ SELECT
     SELECT
       1
     FROM
-      users
+      users u
+      JOIN auth a ON u.id = a.user_id
     WHERE
-      email = $1
-      AND deleted_at IS NULL
+      u.email = $1
+      AND a.provider = $2
+      AND u.deleted_at IS NULL
   )
 `
 
 type CheckUserExistsByEmailParams struct {
-	Email string `db:"email"`
+	Email    string            `db:"email"`
+	Provider enum.AuthProvider `db:"provider"`
 }
 
 // Kiểm tra xem email đã tồn tại chưa (tránh lỗi duplicate key hoảng loạn)
@@ -36,13 +40,15 @@ type CheckUserExistsByEmailParams struct {
 //	    SELECT
 //	      1
 //	    FROM
-//	      users
+//	      users u
+//	      JOIN auth a ON u.id = a.user_id
 //	    WHERE
-//	      email = $1
-//	      AND deleted_at IS NULL
+//	      u.email = $1
+//	      AND a.provider = $2
+//	      AND u.deleted_at IS NULL
 //	  )
 func (q *Queries) CheckUserExistsByEmail(ctx context.Context, arg *CheckUserExistsByEmailParams) (bool, error) {
-	row := q.db.QueryRow(ctx, checkUserExistsByEmail, arg.Email)
+	row := q.db.QueryRow(ctx, checkUserExistsByEmail, arg.Email, arg.Provider)
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
@@ -53,6 +59,9 @@ INSERT INTO
   users (email, name, role_id)
 VALUES
   ($1, $2, $3)
+ON CONFLICT (email) DO UPDATE
+SET
+  email = EXCLUDED.email
 RETURNING
   id AS user_id,
   role_id
@@ -75,6 +84,9 @@ type CreateUserRow struct {
 //	  users (email, name, role_id)
 //	VALUES
 //	  ($1, $2, $3)
+//	ON CONFLICT (email) DO UPDATE
+//	SET
+//	  email = EXCLUDED.email
 //	RETURNING
 //	  id AS user_id,
 //	  role_id

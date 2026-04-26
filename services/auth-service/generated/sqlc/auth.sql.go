@@ -136,7 +136,8 @@ INSERT INTO
   refresh_tokens (auth_id, expires_at)
 VALUES
   ($1, $2)
-ON CONFLICT (auth_id) DO UPDATE SET
+ON CONFLICT (auth_id) DO UPDATE
+SET
   id = DEFAULT,
   expires_at = EXCLUDED.expires_at,
   updated_at = NOW()
@@ -161,7 +162,8 @@ type CreateRefreshTokenRow struct {
 //	  refresh_tokens (auth_id, expires_at)
 //	VALUES
 //	  ($1, $2)
-//	ON CONFLICT (auth_id) DO UPDATE SET
+//	ON CONFLICT (auth_id) DO UPDATE
+//	SET
 //	  id = DEFAULT,
 //	  expires_at = EXCLUDED.expires_at,
 //	  updated_at = NOW()

@@ -1,7 +1,6 @@
 package middlewares
 
 import (
-	"fmt"
 	"log/slog"
 	"strings"
 	"time"
@@ -56,7 +55,6 @@ func NewAccessLogger(deps AccessLoggerDependencies) gin.HandlerFunc {
 
 		level := "INFO"
 		if err := c.Errors.Last(); err != nil {
-			fmt.Println(err.Error())
 			if httpErr, ok := err.Err.(*http.Error); ok {
 				attr = append(attr, logger.Attr("Error", httpErr.Error()))
 				level = httpErr.GetLogLevel()

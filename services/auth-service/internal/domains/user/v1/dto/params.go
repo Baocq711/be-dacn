@@ -3,11 +3,13 @@ package dto
 import (
 	"time"
 
+	"github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
 	"github.com/google/uuid"
 )
 
 type CheckUserExistsByEmailParams struct {
-	Email string
+	Email    string
+	Provider enum.AuthProvider
 }
 
 type CreateUserParams struct {

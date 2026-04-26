@@ -188,7 +188,7 @@ func (s *service) SignUp(ctx context.Context, input *dto.SignUpInput, md metadat
 		createUserParams := userDtoV1.CreateUserParams{
 			Email:  input.Email,
 			Name:   &input.Name,
-			RoleId: uuid.MustParse("019d7bb6-c149-7787-b4a2-c6729961de34"),
+			RoleId: uuid.MustParse("019d90d3-68d4-7a48-bc79-e02b9ef22e12"),
 		}
 		createUserResult, err := userRepository.CreateUser(ctx, &createUserParams)
 		if err != nil {
@@ -214,7 +214,8 @@ func (s *service) SignUp(ctx context.Context, input *dto.SignUpInput, md metadat
 
 func (s *service) SendSignUpOtp(ctx context.Context, input *dto.SendSignUpOtpInput, md metadata.RequestMetadata) error {
 	checkUserExistsByEmailParams := userDtoV1.CheckUserExistsByEmailParams{
-		Email: input.Email,
+		Email:    input.Email,
+		Provider: enum.AuthProviderLOCAL,
 	}
 	exists, err := s.userRepository.CheckUserExistsByEmail(ctx, &checkUserExistsByEmailParams)
 	if err != nil {

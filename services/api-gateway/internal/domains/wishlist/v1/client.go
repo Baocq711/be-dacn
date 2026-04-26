@@ -56,8 +56,7 @@ func (c *client) GetWishlist(ctx context.Context, input *GetWishlistInput) (*Get
 	})
 
 	if err != nil {
-		code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-		return nil, http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+		return nil, err
 	}
 
 	if resp == nil {
