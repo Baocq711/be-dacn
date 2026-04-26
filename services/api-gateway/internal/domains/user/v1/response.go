@@ -1,0 +1,29 @@
+package v1
+
+import "time"
+
+type GetMeResponse struct {
+	User *UserResponse `json:"user"`
+}
+
+type UpdateMeResponse struct {
+	User *UserResponse `json:"user"`
+}
+
+type UploadAvatarResponse struct {
+	AvatarUrl string `json:"avatarUrl"`
+}
+
+type UserResponse struct {
+	UserId        string     `json:"id"`
+	Email         string     `json:"email"`
+	Name          *string    `json:"name,omitempty"`
+	Phone         *string    `json:"phone,omitempty"`
+	Avatar        *string    `json:"avatar,omitempty"`
+	DateOfBirth   *time.Time `json:"dateOfBirth,omitempty"`
+	Gender        *string    `json:"gender,omitempty"`
+	EmailVerified bool       `json:"emailVerified"`
+	PhoneVerified bool       `json:"phoneVerified"`
+	CreatedAt     *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt     *time.Time `json:"updatedAt,omitempty"`
+}

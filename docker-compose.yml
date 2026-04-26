@@ -1,15 +1,15 @@
 services:
   api_gateway:
     build:
-      context: ./services/api-gateway
-      dockerfile: Dockerfile.dev
+      context: ./services
+      dockerfile: api-gateway/Dockerfile.dev
     ports:
       - "4000:4000"
     volumes:
-      - ./services/api-gateway:/app
-    environment:
-      - AUTH_GRPC_URL=auth_service:4001
-      - NATS_URL=nats://nats:4222
+      - ./services/api-gateway:/app/api-gateway
+      - ./services/shared:/app/shared
+    env_file:
+      - ./services/api-gateway/.env
     depends_on:
       - auth_service
 

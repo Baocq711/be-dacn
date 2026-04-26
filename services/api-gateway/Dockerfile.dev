@@ -1,15 +1,16 @@
 FROM golang:1.26.2-alpine
 
 RUN apk add --no-cache git
+RUN go install github.com/air-verse/air@latest
 
 WORKDIR /app
 
-RUN go install github.com/air-verse/air@latest
+COPY shared/go.mod shared/go.sum ./shared/
+COPY api-gateway/go.mod api-gateway/go.sum ./api-gateway/
 
-COPY go.mod go.sum ./
+WORKDIR /app/api-gateway
 RUN go mod download
 
-# Gateway mở port 8080 để frontend Next.js gọi vào
-EXPOSE 8080
+EXPOSE 4000
 
 CMD ["air", "-c", ".air.toml"]

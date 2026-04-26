@@ -1,0 +1,47 @@
+package v1
+
+import "time"
+
+type SignInInput struct {
+	Email    string
+	Password string
+}
+
+type SignInResult struct {
+	AccessToken           string
+	RefreshToken          string
+	AccessTokenExpiresAt  time.Time
+	RefreshTokenExpiresAt time.Time
+}
+
+type SignUpInput struct {
+	Email    string
+	Password string
+	Name     string
+	Otp      string
+}
+
+type SendSignUpOtpInput struct {
+	Email string
+}
+
+type SignOutInput struct {
+	RefreshTokenId string
+}
+
+type RefreshTokenInput struct {
+	RefreshTokenId string
+}
+
+type RefreshTokenResult struct {
+	AccessToken           string
+	RefreshToken          string
+	AccessTokenExpiresAt  time.Time
+	RefreshTokenExpiresAt time.Time
+}
+
+type ChangePasswordInput struct {
+	CurrentPassword string
+	ConfirmPassword string
+	NewPassword     string
+}
