@@ -33,3 +33,9 @@ type SendSignUpOtpRequest struct {
 type GetGoogleAuthUrlRequest struct {
 	RedirectUri string `form:"redirect_uri" mod:"trim"`
 }
+
+type GoogleCallbackRequest struct {
+	Code  string `form:"code"`
+	State string `form:"state"`
+	Error string `form:"error"`
+}

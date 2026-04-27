@@ -181,24 +181,24 @@ func (h *handler) StartGoogleLogin(c *gin.Context) {
 }
 
 func (h *handler) GoogleCallback(c *gin.Context) {
-	fallbackURL := h.env.FrontendURL
-
-	code := c.Query("code")
-	state := c.Query("state")
-	if errParam := c.Query("error"); errParam != "" {
-		h.redirectWithError(c, fallbackURL, errParam)
-		return
-	}
-	if code == "" || state == "" {
-		h.redirectWithError(c, fallbackURL, "invalid_request")
-		return
-	}
-
-	input := &GoogleCallbackInput{Code: code, State: state}
-
-	res, err := h.service.GoogleCallback(c.Request.Context(), input)
+	req, err := validate.Query[GoogleCallbackRequest](c, h.validation)
 	if err != nil {
-		h.redirectWithError(c, fallbackURL, "google_auth_failed")
+		h.redirectWithError(c, h.env.FrontendURL, "invalid_request")
+		return
+	}
+
+	if req.Error != "" {
+		h.redirectWithError(c, h.env.FrontendURL, req.Error)
+		return
+	}
+	if req.Code == "" || req.State == "" {
+		h.redirectWithError(c, h.env.FrontendURL, "invalid_request")
+		return
+	}
+
+	res, err := h.service.GoogleCallback(c.Request.Context(), h.mapper.ToGoogleCallbackInput(req))
+	if err != nil {
+		h.redirectWithError(c, h.env.FrontendURL, "google_auth_failed")
 		return
 	}
 
@@ -207,7 +207,7 @@ func (h *handler) GoogleCallback(c *gin.Context) {
 
 	redirectURL := res.RedirectUri
 	if redirectURL == "" {
-		redirectURL = fallbackURL
+		redirectURL = h.env.FrontendURL
 	}
 	c.Redirect(http.StatusFound, redirectURL)
 }

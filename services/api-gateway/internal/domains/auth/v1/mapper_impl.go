@@ -159,6 +159,16 @@ func (c *HandlerMapperImpl) ToGetGoogleAuthUrlInput(source *GetGoogleAuthUrlRequ
 	}
 	return pV1GetGoogleAuthUrlInput
 }
+func (c *HandlerMapperImpl) ToGoogleCallbackInput(source *GoogleCallbackRequest) *GoogleCallbackInput {
+	var pV1GoogleCallbackInput *GoogleCallbackInput
+	if source != nil {
+		var v1GoogleCallbackInput GoogleCallbackInput
+		v1GoogleCallbackInput.Code = (*source).Code
+		v1GoogleCallbackInput.State = (*source).State
+		pV1GoogleCallbackInput = &v1GoogleCallbackInput
+	}
+	return pV1GoogleCallbackInput
+}
 func (c *HandlerMapperImpl) ToRefreshTokenInput(source *RefreshTokenRequest) *RefreshTokenInput {
 	var pV1RefreshTokenInput *RefreshTokenInput
 	if source != nil {

@@ -30,6 +30,7 @@ type HandlerMapper interface {
 	ToChangePasswordInput(req *ChangePasswordRequest) *ChangePasswordInput
 	ToSendSignUpOtpInput(req *SendSignUpOtpRequest) *SendSignUpOtpInput
 	ToGetGoogleAuthUrlInput(req *GetGoogleAuthUrlRequest) *GetGoogleAuthUrlInput
+	ToGoogleCallbackInput(req *GoogleCallbackRequest) *GoogleCallbackInput
 
 	ToSignInResponse(res *SignInResult) *SignInResponse
 	ToRefreshTokenResponse(res *RefreshTokenResult) *RefreshTokenResponse
