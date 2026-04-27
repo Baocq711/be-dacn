@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/pagination.proto";
+
+enum StockMovementType {
+  STOCK_MOVEMENT_TYPE_UNSPECIFIED = 0;
+  STOCK_MOVEMENT_TYPE_RESTOCK     = 1;
+  STOCK_MOVEMENT_TYPE_RESERVE     = 2;
+  STOCK_MOVEMENT_TYPE_RELEASE     = 3;
+  STOCK_MOVEMENT_TYPE_DEDUCT      = 4;
+  STOCK_MOVEMENT_TYPE_ADJUSTMENT  = 5;
+  STOCK_MOVEMENT_TYPE_RETURN      = 6;
+}
+
+message StockInfo {
+  string variant_id          = 1;
+  int64  stock               = 2;
+  int64  reserved_stock      = 3;
+  int64  low_stock_threshold = 4;
+  bool   allow_pre_order     = 5;
+  bool   is_low_stock        = 6;
+}
+
+message StockMovement {
+  string                    movement_id           = 1;
+  string                    variant_id            = 2;
+  StockMovementType         type                  = 3;
+  int64                     delta                 = 4;
+  int64                     stock_before          = 5;
+  int64                     stock_after           = 6;
+  int64                     reserved_stock_before = 7;
+  int64                     reserved_stock_after  = 8;
+  optional string           order_id              = 9;
+  optional string           note                  = 10;
+  google.protobuf.Timestamp created_at            = 11;
+}
+
+message StockMutationItem {
+  string variant_id = 1;
+  int64  quantity   = 2;
+}
+
+message CheckStockItem {
+  string variant_id = 1;
+  int64  quantity   = 2;
+}
+
+message CheckStockRequest {
+  repeated CheckStockItem items = 1;
+}
+
+message CheckStockResultItem {
+  string variant_id      = 1;
+  bool   available       = 2;
+  int64  stock           = 3;
+  int64  reserved_stock  = 4;
+  bool   allow_pre_order = 5;
+}
+
+message CheckStockResponse {
+  bool                          all_available = 1;
+  repeated CheckStockResultItem items         = 2;
+}
+
+message ReserveStockRequest {
+  string                     order_id = 1;
+  repeated StockMutationItem items    = 2;
+}
+
+message ReleaseStockRequest {
+  string                     order_id = 1;
+  repeated StockMutationItem items    = 2;
+}
+
+message DeductStockRequest {
+  string                     order_id = 1;
+  repeated StockMutationItem items    = 2;
+}
+
+message ReturnStockRequest {
+  string                     order_id = 1;
+  repeated StockMutationItem items    = 2;
+  optional string            note     = 3;
+}
+
+message GetStockInfoRequest {
+  string variant_id = 1;
+}
+
+message GetStockInfoResponse {
+  StockInfo stock_info = 1;
+}
+
+message UpdateStockRequest {
+  string          variant_id = 1;
+  int64           stock      = 2;
+  optional string note       = 3;
+}
+
+message UpdateStockResponse {
+  StockInfo stock_info = 1;
+}
+
+message SetLowStockThresholdRequest {
+  string variant_id = 1;
+  int64  threshold  = 2;
+}
+
+message SetLowStockThresholdResponse {
+  StockInfo stock_info = 1;
+}
+
+message SetAllowPreOrderRequest {
+  string variant_id      = 1;
+  bool   allow_pre_order = 2;
+}
+
+message SetAllowPreOrderResponse {
+  StockInfo stock_info = 1;
+}
+
+message ListLowStockVariantsRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+}
+
+message ListLowStockVariantsResponse {
+  repeated StockInfo           items               = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message GetStockMovementsRequest {
+  string                      variant_id         = 1;
+  common.v1.PaginationRequest pagination_request = 2;
+}
+
+message GetStockMovementsResponse {
+  repeated StockMovement       movements           = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}

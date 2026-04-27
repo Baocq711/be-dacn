@@ -12,6 +12,7 @@ services:
       - ./services/api-gateway/.env
     depends_on:
       - auth_service
+      - product_service
 
   auth_service:
     build:
@@ -32,3 +33,12 @@ services:
       - ./services/shared:/app/shared
     env_file:
       - ./services/mail-service/.env
+  product_service:
+    build:
+      context: ./services
+      dockerfile: product-service/Dockerfile.dev
+    volumes:
+      - ./services/product-service:/app/product-service
+      - ./services/shared:/app/shared
+    env_file:
+      - ./services/product-service/.env

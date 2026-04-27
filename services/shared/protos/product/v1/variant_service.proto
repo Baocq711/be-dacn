@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "product/v1/variant_message.proto";
+import "google/protobuf/empty.proto";
+
+service VariantService {
+  rpc GetVariantById(GetVariantByIdRequest) returns (GetVariantByIdResponse);
+  rpc GetVariantBySku(GetVariantBySkuRequest) returns (GetVariantBySkuResponse);
+  rpc ListVariantsByProductId(ListVariantsByProductIdRequest) returns (ListVariantsResponse);
+}
+
+service VariantManagementService {
+  rpc CreateVariant(CreateVariantRequest) returns (CreateVariantResponse);
+  rpc UpdateVariant(UpdateVariantRequest) returns (UpdateVariantResponse);
+  rpc DeleteVariant(DeleteVariantRequest) returns (google.protobuf.Empty);
+}
+
+service VariantInternalService {
+  rpc GetVariantsByIds(GetVariantsByIdsRequest) returns (GetVariantsByIdsResponse);
+}

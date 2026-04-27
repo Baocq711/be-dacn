@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "product/v1/tag_message.proto";
+import "google/protobuf/empty.proto";
+
+service TagService {
+  rpc GetTagById(GetTagByIdRequest) returns (GetTagByIdResponse);
+  rpc GetTagBySlug(GetTagBySlugRequest) returns (GetTagBySlugResponse);
+  rpc ListTags(ListTagsRequest) returns (ListTagsResponse);
+  rpc ListTagsByProductId(ListTagsByProductIdRequest) returns (ListTagsByProductIdResponse);
+}
+
+service TagManagementService {
+  rpc CreateTag(CreateTagRequest) returns (CreateTagResponse);
+  rpc UpdateTag(UpdateTagRequest) returns (UpdateTagResponse);
+  rpc DeleteTag(DeleteTagRequest) returns (google.protobuf.Empty);
+  rpc AddProductTag(AddProductTagRequest) returns (google.protobuf.Empty);
+  rpc RemoveProductTag(RemoveProductTagRequest) returns (google.protobuf.Empty);
+}

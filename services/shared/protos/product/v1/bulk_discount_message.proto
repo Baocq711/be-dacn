@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/pagination.proto";
+import "product/v1/promotion_message.proto";
+
+enum BulkDiscountTargetType {
+  BULK_DISCOUNT_TARGET_TYPE_UNSPECIFIED = 0;
+  BULK_DISCOUNT_TARGET_TYPE_PRODUCT     = 1;
+  BULK_DISCOUNT_TARGET_TYPE_CATEGORY    = 2;
+}
+
+message BulkDiscountTier {
+  string                    bulk_discount_tier_id = 1;
+  BulkDiscountTargetType    target_type           = 2;
+  optional string           product_id            = 3;
+  optional string           category_id           = 4;
+  int64                     min_quantity          = 5;
+  DiscountType              discount_type         = 6;
+  int64                     discount_value        = 7;
+  bool                      is_active             = 8;
+  google.protobuf.Timestamp created_at            = 9;
+  google.protobuf.Timestamp updated_at            = 10;
+}
+
+message CreateBulkDiscountTierRequest {
+  optional string product_id     = 1;
+  optional string category_id    = 2;
+  int64           min_quantity   = 3;
+  DiscountType    discount_type  = 4;
+  int64           discount_value = 5;
+}
+
+message CreateBulkDiscountTierResponse {
+  BulkDiscountTier bulk_discount_tier = 1;
+}
+
+message UpdateBulkDiscountTierRequest {
+  string         bulk_discount_tier_id = 1;
+  optional int64 min_quantity          = 2;
+  optional int64 discount_value        = 3;
+  optional bool  is_active             = 4;
+}
+
+message UpdateBulkDiscountTierResponse {
+  BulkDiscountTier bulk_discount_tier = 1;
+}
+
+message GetBulkDiscountTierByIdRequest {
+  string bulk_discount_tier_id = 1;
+}
+
+message GetBulkDiscountTierByIdResponse {
+  BulkDiscountTier bulk_discount_tier = 1;
+}
+
+message ListBulkDiscountTiersRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             product_id         = 2;
+  optional string             category_id        = 3;
+}
+
+message ListBulkDiscountTiersResponse {
+  repeated BulkDiscountTier    bulk_discount_tiers = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message DeleteBulkDiscountTierRequest {
+  string bulk_discount_tier_id = 1;
+}
+
+message GetBulkDiscountTiersForProductRequest {
+  string product_id = 1;
+}
+
+message GetBulkDiscountTiersForProductResponse {
+  repeated BulkDiscountTier bulk_discount_tiers = 1;
+}
+
+message BulkDiscountItem {
+  string product_id = 1;
+  int64  quantity   = 2;
+  int64  unit_price = 3;
+}
+
+message BulkDiscountResult {
+  string product_id      = 1;
+  int64  discount_amount = 2;
+}
+
+message CalculateBulkDiscountRequest {
+  repeated BulkDiscountItem items = 1;
+}
+
+message CalculateBulkDiscountResponse {
+  repeated BulkDiscountResult results = 1;
+}

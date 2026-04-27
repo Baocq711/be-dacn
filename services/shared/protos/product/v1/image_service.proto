@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/empty.proto";
+import "product/v1/image_message.proto";
+
+service ImageService {
+  rpc UploadImages(UploadImagesRequest) returns (UploadImagesResponse);
+  rpc DeleteImages(DeleteImagesRequest) returns (google.protobuf.Empty);
+}

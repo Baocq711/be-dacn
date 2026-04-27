@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+message UploadImagesRequest {
+  message ImageFile {
+    bytes  data         = 1;
+    string file_name    = 2;
+    string content_type = 3;
+  }
+
+  repeated ImageFile files  = 1;
+  string             folder = 2;
+}
+
+message UploadImagesResponse {
+  message Image {
+    string url        = 1;
+    string object_key = 2;
+  }
+  repeated Image images = 1;
+}
+
+message DeleteImagesRequest {
+  repeated string object_keys = 1;
+}

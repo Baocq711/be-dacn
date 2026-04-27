@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/pagination.proto";
+import "product/v1/category_message.proto";
+import "product/v1/variant_message.proto";
+import "product/v1/tag_message.proto";
+
+message Product {
+  string                    product_id  = 1;
+  string                    name        = 2;
+  string                    slug        = 3;
+  optional string           description = 4;
+  int64                     base_price  = 5;
+  map<string, string>       attributes  = 6;
+  bool                      is_active   = 7;
+  google.protobuf.Timestamp created_at  = 8;
+  google.protobuf.Timestamp updated_at  = 9;
+  optional string           category_id = 10;
+  repeated string           images      = 11;
+}
+
+message CreateProductRequest {
+  message Variant {
+    string              sku        = 1;
+    string              name       = 2;
+    int64               price      = 3;
+    repeated string     images     = 4;
+    map<string, string> attributes = 5;
+  }
+  string              name        = 1;
+  optional string     description = 2;
+  int64               base_price  = 3;
+  map<string, string> attributes  = 4;
+  optional string     category_id = 5;
+  repeated Variant    variants    = 6;
+  repeated string     images      = 7;
+}
+
+message CreateProductResponse {
+  Product          product  = 1;
+  repeated Variant variants = 2;
+}
+
+message GetAllProductRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+  optional string             category_id        = 3;
+  optional string             category_slug      = 4;
+}
+
+message GetAllProductResponse {
+  repeated Product             products            = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message GetProductByIdRequest {
+  string product_id = 1;
+}
+
+message GetProductByIdResponse {
+  Product           product  = 1;
+  repeated Variant  variants = 2;
+  optional Category category = 3;
+  repeated Tag      tags     = 4;
+}
+
+message GetProductBySlugRequest {
+  string slug = 1;
+}
+
+message GetProductBySlugResponse {
+  Product           product  = 1;
+  repeated Variant  variants = 2;
+  optional Category category = 3;
+  repeated Tag      tags     = 4;
+}
+
+message UpdateProductRequest {
+  message Variant {
+    optional string     variant_id = 1;
+    string              sku        = 2;
+    string              name       = 3;
+    int64               price      = 4;
+    repeated string     images     = 5;
+    map<string, string> attributes = 6;
+  }
+  string              product_id  = 1;
+  optional string     name        = 2;
+  optional string     description = 3;
+  optional int64      base_price  = 4;
+  map<string, string> attributes  = 5;
+  optional string     category_id = 6;
+  optional bool       is_active   = 7;
+  repeated Variant    variants    = 8;
+  repeated string     images      = 9;
+}
+
+message UpdateProductResponse {
+  Product           product  = 1;
+  repeated Variant  variants = 2;
+  optional Category category = 3;
+  repeated Tag      tags     = 4;
+}
+
+message DeleteProductRequest {
+  string product_id = 1;
+}
+
+message GetProductsByIdsRequest {
+  repeated string product_ids = 1;
+}
+
+message GetProductsByIdsResponse {
+  message ProductWithVariants {
+    Product          product  = 1;
+    repeated Variant variants = 2;
+  }
+  repeated ProductWithVariants products = 1;
+}
+
+message VirtualTryOnRequest {
+  string person_image_url    = 1;
+  string cloth_image_url     = 2;
+  string cloth_type          = 3;
+  int64  num_inference_steps = 4;
+}
+
+message VirtualTryOnResponse {
+  string result_image_url = 1;
+  double processing_time  = 2;
+}

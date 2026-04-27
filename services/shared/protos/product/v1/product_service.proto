@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/empty.proto";
+import "product/v1/product_message.proto";
+
+service ProductService {
+  rpc ListProducts(GetAllProductRequest) returns (GetAllProductResponse);
+  rpc GetProductById(GetProductByIdRequest) returns (GetProductByIdResponse);
+  rpc GetProductBySlug(GetProductBySlugRequest) returns (GetProductBySlugResponse);
+}
+
+service ProductManagementService {
+  rpc CreateProduct(CreateProductRequest) returns (CreateProductResponse);
+  rpc UpdateProduct(UpdateProductRequest) returns (UpdateProductResponse);
+  rpc DeleteProduct(DeleteProductRequest) returns (google.protobuf.Empty);
+}
+
+service ProductInternalService {
+  rpc GetProductsByIds(GetProductsByIdsRequest) returns (GetProductsByIdsResponse);
+}

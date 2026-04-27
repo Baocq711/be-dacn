@@ -4,5 +4,6 @@ use (
 	./api-gateway
 	./auth-service
 	./mail-service
+	./product-service
 	./shared
 )

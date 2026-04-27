@@ -1,0 +1,20 @@
+FROM golang:1.26.2-alpine
+
+RUN apk add --no-cache git
+RUN go install github.com/air-verse/air@latest
+
+# Thư mục gốc chứa cả 2 service
+WORKDIR /app
+
+# Copy các thư mục gomod của các service cần thiết vào để load trước
+COPY shared/go.mod shared/go.sum ./shared/
+COPY product-service/go.mod product-service/go.sum ./product-service/
+
+# Di chuyển vào folder product-service và tải dependencies
+WORKDIR /app/product-service
+RUN go mod download
+
+# Khai báo port nội bộ mà product-service sẽ sử dụng cho gRPC
+EXPOSE 4002
+
+CMD ["air", "-c", ".air.toml"]

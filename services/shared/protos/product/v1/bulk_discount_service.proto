@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/empty.proto";
+import "product/v1/bulk_discount_message.proto";
+
+service BulkDiscountService {
+  rpc GetBulkDiscountTiersForProduct(GetBulkDiscountTiersForProductRequest) returns (GetBulkDiscountTiersForProductResponse);
+}
+
+service BulkDiscountInternalService {
+  rpc CalculateBulkDiscount(CalculateBulkDiscountRequest) returns (CalculateBulkDiscountResponse);
+}
+
+service BulkDiscountManagementService {
+  rpc CreateBulkDiscountTier(CreateBulkDiscountTierRequest) returns (CreateBulkDiscountTierResponse);
+  rpc UpdateBulkDiscountTier(UpdateBulkDiscountTierRequest) returns (UpdateBulkDiscountTierResponse);
+  rpc GetBulkDiscountTierById(GetBulkDiscountTierByIdRequest) returns (GetBulkDiscountTierByIdResponse);
+  rpc ListBulkDiscountTiers(ListBulkDiscountTiersRequest) returns (ListBulkDiscountTiersResponse);
+  rpc DeleteBulkDiscountTier(DeleteBulkDiscountTierRequest) returns (google.protobuf.Empty);
+}

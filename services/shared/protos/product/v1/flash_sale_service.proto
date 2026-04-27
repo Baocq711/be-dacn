@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/empty.proto";
+import "product/v1/flash_sale_message.proto";
+
+service FlashSaleService {
+  rpc GetActiveFlashSales(google.protobuf.Empty) returns (GetActiveFlashSalesResponse);
+}
+
+service FlashSaleInternalService {
+  rpc GetFlashSalePrices(GetFlashSalePricesRequest) returns (GetFlashSalePricesResponse);
+  rpc IncrementFlashSaleItemSoldCount(IncrementFlashSaleItemSoldCountRequest) returns (google.protobuf.Empty);
+}
+
+service FlashSaleManagementService {
+  rpc CreateFlashSale(CreateFlashSaleRequest) returns (CreateFlashSaleResponse);
+  rpc UpdateFlashSale(UpdateFlashSaleRequest) returns (UpdateFlashSaleResponse);
+  rpc GetFlashSaleById(GetFlashSaleByIdRequest) returns (GetFlashSaleByIdResponse);
+  rpc ListFlashSales(ListFlashSalesRequest) returns (ListFlashSalesResponse);
+  rpc DeleteFlashSale(DeleteFlashSaleRequest) returns (google.protobuf.Empty);
+}

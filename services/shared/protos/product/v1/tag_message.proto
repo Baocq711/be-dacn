@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/pagination.proto";
+
+message Tag {
+  string                    tag_id      = 1;
+  string                    name        = 2;
+  string                    slug        = 3;
+  optional string           description = 4;
+  optional string           icon        = 5;
+  optional string           color       = 6;
+  bool                      is_active   = 7;
+  google.protobuf.Timestamp created_at  = 8;
+  google.protobuf.Timestamp updated_at  = 9;
+}
+
+message CreateTagRequest {
+  string          name        = 1;
+  optional string description = 2;
+  optional string icon        = 3;
+  optional string color       = 4;
+}
+
+message CreateTagResponse {
+  Tag tag = 1;
+}
+
+message GetTagByIdRequest {
+  string tag_id = 1;
+}
+
+message GetTagBySlugRequest {
+  string slug = 1;
+}
+
+message GetTagByIdResponse {
+  Tag tag = 1;
+}
+
+message GetTagBySlugResponse {
+  Tag tag = 1;
+}
+
+message ListTagsRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+}
+
+message ListTagsResponse {
+  repeated Tag                 tags                = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message UpdateTagRequest {
+  string          tag_id      = 1;
+  optional string name        = 2;
+  optional string description = 3;
+  optional string icon        = 4;
+  optional string color       = 5;
+  optional bool   is_active   = 6;
+}
+
+message UpdateTagResponse {
+  Tag tag = 1;
+}
+
+message DeleteTagRequest {
+  string tag_id = 1;
+}
+
+message AddProductTagRequest {
+  string product_id = 1;
+  string tag_id     = 2;
+}
+
+message RemoveProductTagRequest {
+  string product_id = 1;
+  string tag_id     = 2;
+}
+
+message ListTagsByProductIdRequest {
+  string product_id = 1;
+}
+
+message ListTagsByProductIdResponse {
+  repeated Tag tags = 1;
+}

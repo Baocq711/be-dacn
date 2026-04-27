@@ -39,13 +39,31 @@ func (c *Client) Upload(ctx context.Context, data []byte, folder string, fileNam
 	return resp.SecureURL, nil
 }
 
+func (c *Client) UploadWithObjectKey(ctx context.Context, data []byte, folder string, fileName string) (string, string, error) {
+	resp, err := c.cld.Upload.Upload(ctx, bytes.NewReader(data), uploader.UploadParams{
+		Folder:   folder,
+		PublicID: fileName,
+	})
+	if err != nil {
+		return "", "", fmt.Errorf("failed to upload image: %w", err)
+	}
+	return resp.SecureURL, resp.PublicID, nil
+}
+
 func (c *Client) Delete(ctx context.Context, url string) error {
 	publicID := extractPublicID(url)
 	if publicID == "" {
 		return fmt.Errorf("invalid cloudinary url: %s", url)
 	}
+	return c.DeleteByObjectKey(ctx, publicID)
+}
+
+func (c *Client) DeleteByObjectKey(ctx context.Context, objectKey string) error {
+	if strings.TrimSpace(objectKey) == "" {
+		return fmt.Errorf("invalid cloudinary object key")
+	}
 	_, err := c.cld.Upload.Destroy(ctx, uploader.DestroyParams{
-		PublicID: publicID,
+		PublicID: objectKey,
 	})
 	if err != nil {
 		return fmt.Errorf("failed to delete image: %w", err)

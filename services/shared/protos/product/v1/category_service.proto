@@ -1,0 +1,21 @@
+syntax = "proto3";
+package product.v1;
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "product/v1/category_message.proto";
+import "google/protobuf/empty.proto";
+
+service CategoryService {
+  rpc GetCategoryById(CategoryServiceGetCategoryByIdRequest) returns (CategoryServiceGetCategoryByIdResponse);
+  rpc GetCategoryBySlug(CategoryServiceGetCategoryBySlugRequest) returns (CategoryServiceGetCategoryBySlugResponse);
+  rpc ListCategories(CategoryServiceListCategoriesRequest) returns (CategoryServiceListCategoriesResponse);
+}
+
+service CategoryManagementService {
+  rpc CreateCategory(CreateCategoryRequest) returns (CreateCategoryResponse);
+  rpc GetCategoryById(CategoryManagementServiceGetCategoryByIdRequest) returns (CategoryManagementServiceGetCategoryByIdResponse);
+  rpc GetCategoryBySlug(CategoryManagementServiceGetCategoryBySlugRequest) returns (CategoryManagementServiceGetCategoryBySlugResponse);
+  rpc ListCategories(CategoryManagementServiceListCategoriesRequest) returns (CategoryManagementServiceListCategoriesResponse);
+  rpc UpdateCategory(UpdateCategoryRequest) returns (UpdateCategoryResponse);
+  rpc DeleteCategory(DeleteCategoryRequest) returns (google.protobuf.Empty);
+}

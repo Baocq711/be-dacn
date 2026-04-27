@@ -56,7 +56,6 @@ type HandlerMapper interface {
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type ClientMapper interface {
 	ToSignInRequest(input *SignInInput) *authv1.SignInRequest
-	// goverter:map Otp Otp
 	ToSignUpRequest(input *SignUpInput) *authv1.SignUpRequest
 	ToSignOutRequest(input *SignOutInput) *authv1.SignOutRequest
 	ToRefreshTokenRequest(input *RefreshTokenInput) *authv1.RefreshTokenRequest

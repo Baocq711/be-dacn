@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/pagination.proto";
+
+message Review {
+  string                    review_id   = 1;
+  string                    product_id  = 2;
+  string                    user_id     = 3;
+  string                    order_id    = 4;
+  int64                     rating      = 5;
+  optional string           comment     = 6;
+  repeated string           images      = 7;
+  optional bool             is_approved = 8;
+  google.protobuf.Timestamp created_at  = 9;
+  google.protobuf.Timestamp updated_at  = 10;
+}
+
+message CreateReviewRequest {
+  string          product_id = 1;
+  string          order_id   = 2;
+  int64           rating     = 3;
+  optional string comment    = 4;
+  repeated string images     = 5;
+}
+
+message CreateReviewResponse {
+  Review review = 1;
+}
+
+message ReviewServiceGetReviewByIdRequest {
+  string review_id = 1;
+}
+
+message ReviewServiceGetReviewByIdResponse {
+  Review review = 1;
+}
+
+message ReviewManagementServiceGetReviewByIdRequest {
+  string review_id = 1;
+}
+
+message ReviewManagementServiceGetReviewByIdResponse {
+  Review review = 1;
+}
+
+message ListReviewsByProductIdRequest {
+  string                      product_id         = 1;
+  common.v1.PaginationRequest pagination_request = 2;
+  optional string             order_by           = 3;
+}
+
+message ListReviewsByProductIdResponse {
+  repeated Review              reviews             = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message ListReviewsResponse {
+  repeated Review              reviews             = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message GetProductRatingStatsRequest {
+  string product_id = 1;
+}
+
+message GetProductRatingStatsResponse {
+  double average_rating = 1;
+  int64  total_reviews  = 2;
+}
+
+message ModerateReviewRequest {
+  string          review_id = 1;
+  bool            approved  = 2;
+  optional string reason    = 3;
+}
+
+message ModerateReviewResponse {
+  Review review = 1;
+}
+
+message DeleteReviewRequest {
+  string review_id = 1;
+}
+
+message ListReviewsRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             product_id         = 2;
+  optional string             user_id            = 3;
+  optional bool               is_approved        = 4;
+  optional int64              rating             = 5;
+  optional string             order_by           = 6;
+}

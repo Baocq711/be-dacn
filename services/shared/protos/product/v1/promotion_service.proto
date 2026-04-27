@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/empty.proto";
+import "product/v1/promotion_message.proto";
+
+service PromotionService {
+  rpc GetActivePromotions(GetActivePromotionsRequest) returns (GetActivePromotionsResponse);
+  rpc ValidatePromotion(ValidatePromotionRequest) returns (ValidatePromotionResponse);
+}
+
+service PromotionInternalService {
+  rpc RecordPromotionUsage(RecordPromotionUsageRequest) returns (google.protobuf.Empty);
+}
+
+service PromotionManagementService {
+  rpc CreatePromotion(CreatePromotionRequest) returns (CreatePromotionResponse);
+  rpc UpdatePromotion(UpdatePromotionRequest) returns (UpdatePromotionResponse);
+  rpc GetPromotionById(GetPromotionByIdRequest) returns (GetPromotionByIdResponse);
+  rpc ListPromotions(ListPromotionsRequest) returns (ListPromotionsResponse);
+  rpc DeletePromotion(DeletePromotionRequest) returns (google.protobuf.Empty);
+  rpc GetPromotionUsageStats(GetPromotionUsageStatsRequest) returns (GetPromotionUsageStatsResponse);
+}

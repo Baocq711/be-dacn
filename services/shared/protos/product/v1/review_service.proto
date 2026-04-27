@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "product/v1/review_message.proto";
+import "google/protobuf/empty.proto";
+
+service ReviewService {
+  rpc CreateReview(CreateReviewRequest) returns (CreateReviewResponse);
+  rpc GetReviewById(ReviewServiceGetReviewByIdRequest) returns (ReviewServiceGetReviewByIdResponse);
+  rpc ListReviewsByProductId(ListReviewsByProductIdRequest) returns (ListReviewsByProductIdResponse);
+  rpc GetProductRatingStats(GetProductRatingStatsRequest) returns (GetProductRatingStatsResponse);
+  rpc DeleteMyReview(DeleteReviewRequest) returns (google.protobuf.Empty);
+}
+
+service ReviewManagementService {
+  rpc GetReviewById(ReviewManagementServiceGetReviewByIdRequest) returns (ReviewManagementServiceGetReviewByIdResponse);
+  rpc ListReviews(ListReviewsRequest) returns (ListReviewsResponse);
+  rpc ModerateReview(ModerateReviewRequest) returns (ModerateReviewResponse);
+  rpc DeleteReview(DeleteReviewRequest) returns (google.protobuf.Empty);
+}

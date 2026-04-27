@@ -18,8 +18,8 @@ type Env struct {
 	Secure     bool   `env:"SECURE" envDefault:"false"`
 
 	// Địa chỉ gRPC Microservices
-	AuthServiceAddr string `env:"AUTH_SERVICE_ADDR,required"`
-	// ProductServiceAddr string `env:"PRODUCT_SERVICE_ADDR,required"`
+	AuthServiceAddr    string `env:"AUTH_SERVICE_ADDR,required"`
+	ProductServiceAddr string `env:"PRODUCT_SERVICE_ADDR,required"`
 	// CartServiceAddr    string `env:"CART_SERVICE_ADDR,required"`
 	// OrderServiceAddr   string `env:"ORDER_SERVICE_ADDR,required"`
 	// AddressServiceAddr string `env:"ADDRESS_SERVICE_ADDR,required"`

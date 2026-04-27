@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/product/v1;productv1";
+
+import "google/protobuf/empty.proto";
+import "product/v1/inventory_message.proto";
+
+service InventoryService {
+  rpc CheckStock(CheckStockRequest) returns (CheckStockResponse);
+  rpc GetStockInfo(GetStockInfoRequest) returns (GetStockInfoResponse);
+}
+
+service InventoryInternalService {
+  rpc ReserveStock(ReserveStockRequest) returns (google.protobuf.Empty);
+  rpc ReleaseStock(ReleaseStockRequest) returns (google.protobuf.Empty);
+  rpc DeductStock(DeductStockRequest) returns (google.protobuf.Empty);
+  rpc ReturnStock(ReturnStockRequest) returns (google.protobuf.Empty);
+}
+
+service InventoryManagementService {
+  rpc UpdateStock(UpdateStockRequest) returns (UpdateStockResponse);
+  rpc SetLowStockThreshold(SetLowStockThresholdRequest) returns (SetLowStockThresholdResponse);
+  rpc SetAllowPreOrder(SetAllowPreOrderRequest) returns (SetAllowPreOrderResponse);
+  rpc ListLowStockVariants(ListLowStockVariantsRequest) returns (ListLowStockVariantsResponse);
+  rpc GetStockMovements(GetStockMovementsRequest) returns (GetStockMovementsResponse);
+}
