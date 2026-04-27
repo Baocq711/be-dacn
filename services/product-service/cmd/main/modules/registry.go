@@ -1,0 +1,166 @@
+package modules
+
+import (
+	"github.com/Baocq711/be-dacn/product-service/generated/sqlc"
+	"github.com/Baocq711/be-dacn/product-service/internal/clients/tryon"
+	bulkDiscountV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/bulk_discount/v1"
+	categoryV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/category/v1"
+	flashSaleV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1"
+	inventoryV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1"
+	productV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/product/v1"
+	promotionV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1"
+	reviewV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/review/v1"
+	tagV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/tag/v1"
+	variantV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/variant/v1"
+	"github.com/Baocq711/be-dacn/product-service/internal/platform/cache"
+	"github.com/Baocq711/be-dacn/product-service/internal/platform/db"
+	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
+	"github.com/Baocq711/be-dacn/shared/pkg/cloudinary"
+	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/validation"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
+	"google.golang.org/grpc"
+)
+
+type RegisterAllServicesDeps struct {
+	Server       *grpc.Server
+	Pool         *pgxpool.Pool
+	Validation   *validation.Validation
+	Cloudinary   *cloudinary.Client
+	Redis        *redis.Client
+	TryOnBaseURL string
+}
+
+func RegisterAllServices(deps RegisterAllServicesDeps) {
+	querier := sqlc.New(deps.Pool)
+	txManager := db.NewRepository(db.RepositoryDeps{Pool: deps.Pool})
+	grpc := grpcError.New().WithComponent("Service")
+
+	// Phase 1: Create all repositories
+	productRepo := productV1.NewRepository(querier)
+	categoryRepo := categoryV1.NewRepository(querier)
+	variantRepo := variantV1.NewRepository(querier)
+	tagRepo := tagV1.NewRepository(querier)
+	reviewRepo := reviewV1.NewRepository(querier)
+	promotionRepo := promotionV1.NewRepository(querier)
+	inventoryRepo := inventoryV1.NewRepository(querier)
+	flashSaleRepo := flashSaleV1.NewRepository(querier)
+	bulkDiscountRepo := bulkDiscountV1.NewRepository(querier)
+
+	// Create cache layers
+	var productCache *cache.ProductCache
+	var categoryCache *cache.CategoryCache
+	if deps.Redis != nil {
+		productCache = cache.NewProductCache(deps.Redis)
+		categoryCache = cache.NewCategoryCache(deps.Redis)
+	}
+
+	// Create optional tryon client
+	var tryOnClient productV1.TryOnClient
+	if deps.TryOnBaseURL != "" {
+		tryOnRawClient := tryon.NewClient(deps.TryOnBaseURL)
+		tryOnClient = productV1.NewTryOnAdapter(tryOnRawClient)
+	}
+
+	// Phase 2: Init modules with cross-domain repos
+	productModule := InitProductModule(ProductModuleDeps{
+		ProductRepository:  productRepo,
+		CategoryRepository: categoryRepo,
+		VariantRepository:  variantRepo,
+		TagRepository:      tagRepo,
+		Cache:              productCache,
+		TryOnClient:        tryOnClient,
+		Tx:                 txManager,
+		Grpc:               grpc,
+		Validation:         deps.Validation,
+	})
+
+	categoryModule := InitCategoryModule(CategoryModuleDeps{
+		CategoryRepository: categoryRepo,
+		Cache:              categoryCache,
+		Tx:                 txManager,
+		Grpc:               grpc,
+		Validation:         deps.Validation,
+	})
+
+	tagModule := InitTagModule(TagModuleDeps{
+		TagRepository:     tagRepo,
+		ProductRepository: productRepo,
+		Grpc:              grpc,
+		Validation:        deps.Validation,
+	})
+
+	variantModule := InitVariantModule(VariantModuleDeps{
+		VariantRepository: variantRepo,
+		ProductRepository: productRepo,
+		Grpc:              grpc,
+		Validation:        deps.Validation,
+	})
+
+	reviewModule := InitReviewModule(ReviewModuleDeps{
+		ReviewRepository:  reviewRepo,
+		ProductRepository: productRepo,
+		Grpc:              grpc,
+		Validation:        deps.Validation,
+	})
+
+	promotionModule := InitPromotionModule(PromotionModuleDeps{
+		PromotionRepository: promotionRepo,
+		Tx:                  txManager,
+		Grpc:                grpc,
+		Validation:          deps.Validation,
+	})
+
+	inventoryModule := InitInventoryModule(InventoryModuleDeps{
+		InventoryRepository: inventoryRepo,
+		Grpc:                grpc,
+		Validation:          deps.Validation,
+	})
+
+	flashSaleModule := InitFlashSaleModule(FlashSaleModuleDeps{
+		FlashSaleRepository: flashSaleRepo,
+		Tx:                  txManager,
+		Grpc:                grpc,
+		Validation:          deps.Validation,
+	})
+
+	bulkDiscountModule := InitBulkDiscountModule(BulkDiscountModuleDeps{
+		BulkDiscountRepository: bulkDiscountRepo,
+		Grpc:                   grpc,
+		Validation:             deps.Validation,
+	})
+
+	imageHandler := InitImageModule(ImageModuleDeps{
+		Cloudinary: deps.Cloudinary,
+		Grpc:       grpc,
+		Validation: deps.Validation,
+	})
+
+	productv1.RegisterProductServiceServer(deps.Server, productModule.PublicHandler)
+	productv1.RegisterProductManagementServiceServer(deps.Server, productModule.ManagementHandler)
+	productv1.RegisterProductInternalServiceServer(deps.Server, productModule.InternalHandler)
+	productv1.RegisterCategoryServiceServer(deps.Server, categoryModule.PublicHandler)
+	productv1.RegisterCategoryManagementServiceServer(deps.Server, categoryModule.ManagementHandler)
+	productv1.RegisterTagServiceServer(deps.Server, tagModule.PublicHandler)
+	productv1.RegisterTagManagementServiceServer(deps.Server, tagModule.ManagementHandler)
+	productv1.RegisterVariantServiceServer(deps.Server, variantModule.PublicHandler)
+	productv1.RegisterVariantManagementServiceServer(deps.Server, variantModule.ManagementHandler)
+	productv1.RegisterVariantInternalServiceServer(deps.Server, variantModule.InternalHandler)
+	productv1.RegisterReviewServiceServer(deps.Server, reviewModule.PublicHandler)
+	productv1.RegisterReviewManagementServiceServer(deps.Server, reviewModule.ManagementHandler)
+	productv1.RegisterPromotionServiceServer(deps.Server, promotionModule.PublicHandler)
+	productv1.RegisterPromotionInternalServiceServer(deps.Server, promotionModule.InternalHandler)
+	productv1.RegisterPromotionManagementServiceServer(deps.Server, promotionModule.ManagementHandler)
+	productv1.RegisterInventoryServiceServer(deps.Server, inventoryModule.PublicHandler)
+	productv1.RegisterInventoryInternalServiceServer(deps.Server, inventoryModule.InternalHandler)
+	productv1.RegisterInventoryManagementServiceServer(deps.Server, inventoryModule.ManagementHandler)
+	productv1.RegisterImageServiceServer(deps.Server, imageHandler)
+	productv1.RegisterFlashSaleServiceServer(deps.Server, flashSaleModule.PublicHandler)
+	productv1.RegisterFlashSaleInternalServiceServer(deps.Server, flashSaleModule.InternalHandler)
+	productv1.RegisterFlashSaleManagementServiceServer(deps.Server, flashSaleModule.ManagementHandler)
+	productv1.RegisterBulkDiscountServiceServer(deps.Server, bulkDiscountModule.PublicHandler)
+	productv1.RegisterBulkDiscountInternalServiceServer(deps.Server, bulkDiscountModule.InternalHandler)
+	productv1.RegisterBulkDiscountManagementServiceServer(deps.Server, bulkDiscountModule.ManagementHandler)
+}

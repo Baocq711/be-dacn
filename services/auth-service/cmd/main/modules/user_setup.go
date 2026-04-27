@@ -1,0 +1,41 @@
+package modules
+
+import (
+	"github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
+	userV1 "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1"
+	userDto "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/dto"
+	authv1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
+	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/validation"
+)
+
+type UserModuleDeps struct {
+	Querier    sqlc.Querier
+	Grpc       *grpc.Error
+	Validation *validation.Validation
+}
+
+type UserModuleResult struct {
+	Handler    authv1.UserServiceServer
+	Repository userV1.Repository
+}
+
+func InitUserModule(deps UserModuleDeps) UserModuleResult {
+	repo := userV1.NewRepository(deps.Querier)
+
+	service := userV1.NewService(userV1.ServiceDeps{
+		UserRepository: repo,
+		Grpc:           deps.Grpc,
+	})
+
+	handler := userV1.NewHandler(userV1.HandlerDeps{
+		UserService: service,
+		Validation:  deps.Validation,
+		Mapper:      &userDto.HandlerMapperImpl{},
+	})
+
+	return UserModuleResult{
+		Handler:    handler,
+		Repository: repo,
+	}
+}

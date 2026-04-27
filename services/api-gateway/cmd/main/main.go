@@ -1,0 +1,285 @@
+package main
+
+import (
+	"log/slog"
+
+	"github.com/Baocq711/be-dacn/api-gateway/cmd/main/modules"
+	"github.com/Baocq711/be-dacn/api-gateway/config"
+	"github.com/Baocq711/be-dacn/api-gateway/internal/middlewares"
+	routes "github.com/Baocq711/be-dacn/api-gateway/internal/server"
+	"github.com/Baocq711/be-dacn/shared/pkg/logger"
+	"github.com/Baocq711/be-dacn/shared/pkg/token/paseto"
+	v "github.com/Baocq711/be-dacn/shared/pkg/validation"
+	"github.com/gin-gonic/gin"
+	"github.com/redis/go-redis/v9"
+)
+
+const (
+	serviceName = "ApiGateway"
+	levelLogger = "debug"
+)
+
+func main() {
+	loggerCfg := logger.Config{
+		ServiceName: serviceName,
+		Env:         logger.EnvDevelopment,
+		Level:       levelLogger,
+		Console: logger.ConsoleConfig{
+			Enabled:     true,
+			Pretty:      true,
+			EnableColor: true,
+		},
+		File: logger.FileConfig{
+			Enabled:          true,
+			Dir:              "./logs",
+			MaxSizeMB:        100,
+			MaxAgeDays:       7,
+			SplitByLevel:     true,
+			CompressOldFiles: false,
+		},
+	}
+	rootLog, err := logger.New(loggerCfg)
+	if err != nil {
+		slog.Error("Lỗi khi khởi tạo logger", slog.String("error", err.Error()))
+		return
+	}
+	defer rootLog.Close()
+
+	log := rootLog.WithComponent("Main")
+	log.Info("Starting API Gateway...")
+
+	env, err := config.NewEnv()
+	if err != nil {
+		log.Error("Lỗi khi tải biến môi trường", logger.Attr("error", err))
+		return
+	}
+	log.Info("Biến môi trường đã được tải thành công")
+
+	pasetoConfig := paseto.VerifierConfig{
+		Issuer:       env.TokenIssuer,
+		PublicKeyHex: env.PublicKeyHex,
+	}
+	tokenVerifier, err := paseto.NewVerifier(pasetoConfig)
+	if err != nil {
+		log.Error("Lỗi khi khởi tạo token maker", logger.Attr("error", err))
+		return
+	}
+	log.Info("Token maker đã được khởi tạo thành công")
+
+	validation := v.New()
+	v.RegisterJsonTagName(validation.Validator)
+
+	// Redis connection is temporarily disabled for local runs without Redis.
+	// redisClient, err := sharedRedis.NewClient(context.Background(), sharedRedis.Config{
+	// 	Host:     env.RedisHost,
+	// 	Port:     env.RedisPort,
+	// 	Password: env.RedisPassword,
+	// 	DB:       env.RedisDB,
+	// })
+	// if err != nil {
+	// 	log.Error("Lỗi khi kết nối Redis", logger.Attr("error", err))
+	// 	return
+	// }
+	// defer redisClient.Close()
+	// log.Info("Redis connected")
+	var redisClient = (*redis.Client)(nil)
+
+	authModuleDeps := modules.AuthModuleDeps{
+		Address:    env.AuthServiceAddr,
+		Env:        env,
+		Logger:     rootLog.WithComponent("AuthModule"),
+		Validation: validation,
+	}
+	authHandler, closeAuthModule := modules.InitAuthModule(authModuleDeps)
+	defer closeAuthModule()
+
+	userModuleDeps := modules.UserModuleDeps{
+		Address:    env.AuthServiceAddr,
+		Logger:     rootLog.WithComponent("UserModule"),
+		Validation: validation,
+	}
+	userHandler, closeUserModule := modules.InitUserModule(userModuleDeps)
+	defer closeUserModule()
+
+	wishlistModuleDeps := modules.WishlistModuleDeps{
+		Address:    env.AuthServiceAddr,
+		Logger:     rootLog.WithComponent("WishlistModule"),
+		Validation: validation,
+	}
+	wishlistHandler, closeWishlistModule := modules.InitWishlistModule(wishlistModuleDeps)
+	defer closeWishlistModule()
+
+	// addressModuleDeps := modules.AddressModuleDeps{
+	// 	Address:    env.AddressServiceAddr,
+	// 	Logger:     rootLog.WithComponent("AddressModule"),
+	// 	Validation: validation,
+	// }
+	// addressHandler, closeAddressModule := modules.InitAddressModule(addressModuleDeps)
+	// defer closeAddressModule()
+
+	// cartModuleDeps := modules.CartModuleDeps{
+	// 	Address:    env.CartServiceAddr,
+	// 	Logger:     rootLog.WithComponent("CartModule"),
+	// 	Validation: validation,
+	// }
+	// cartHandler, closeCartModule := modules.InitCartModule(cartModuleDeps)
+	// defer closeCartModule()
+
+	productModuleDeps := modules.ProductModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("ProductModule"),
+		Validation: validation,
+	}
+	productHandler, closeProductModule := modules.InitProductModule(productModuleDeps)
+	defer closeProductModule()
+
+	categoryModuleDeps := modules.CategoryModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("CategoryModule"),
+		Validation: validation,
+	}
+	categoryHandler, closeCategoryModule := modules.InitCategoryModule(categoryModuleDeps)
+	defer closeCategoryModule()
+
+	variantModuleDeps := modules.VariantModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("VariantModule"),
+		Validation: validation,
+	}
+	variantHandler, closeVariantModule := modules.InitVariantModule(variantModuleDeps)
+	defer closeVariantModule()
+
+	reviewModuleDeps := modules.ReviewModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("ReviewModule"),
+		Validation: validation,
+	}
+	reviewHandler, closeReviewModule := modules.InitReviewModule(reviewModuleDeps)
+	defer closeReviewModule()
+
+	tagModuleDeps := modules.TagModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("TagModule"),
+		Validation: validation,
+	}
+	tagHandler, closeTagModule := modules.InitTagModule(tagModuleDeps)
+	defer closeTagModule()
+
+	// orderModuleDeps := modules.OrderModuleDeps{
+	// 	Address:    env.OrderServiceAddr,
+	// 	Logger:     rootLog.WithComponent("OrderModule"),
+	// 	Validation: validation,
+	// }
+	// orderHandler, closeOrderModule := modules.InitOrderModule(orderModuleDeps)
+	// defer closeOrderModule()
+
+	// paymentModuleDeps := modules.PaymentModuleDeps{
+	// 	Address:           env.OrderServiceAddr,
+	// 	Logger:            rootLog.WithComponent("PaymentModule"),
+	// 	Validation:        validation,
+	// 	FrontendReturnURL: env.VNPayFrontendReturnURL,
+	// }
+	// paymentHandler, closePaymentModule := modules.InitPaymentModule(paymentModuleDeps)
+	// defer closePaymentModule()
+
+	// shipmentModuleDeps := modules.ShipmentModuleDeps{
+	// 	Address:    env.OrderServiceAddr,
+	// 	Logger:     rootLog.WithComponent("ShipmentModule"),
+	// 	Validation: validation,
+	// }
+	// shipmentHandler, closeShipmentModule := modules.InitShipmentModule(shipmentModuleDeps)
+	// defer closeShipmentModule()
+
+	imageModuleDeps := modules.ImageModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("ImageModule"),
+		Validation: validation,
+	}
+	imageHandler, closeImageModule := modules.InitImageModule(imageModuleDeps)
+	defer closeImageModule()
+
+	// inventoryModuleDeps := modules.InventoryModuleDeps{
+	// 	Address:    env.ProductServiceAddr,
+	// 	Logger:     rootLog.WithComponent("InventoryModule"),
+	// 	Validation: validation,
+	// }
+	// inventoryHandler, closeInventoryModule := modules.InitInventoryModule(inventoryModuleDeps)
+	// defer closeInventoryModule()
+
+	promotionModuleDeps := modules.PromotionModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("PromotionModule"),
+		Validation: validation,
+	}
+	promotionHandler, closePromotionModule := modules.InitPromotionModule(promotionModuleDeps)
+	defer closePromotionModule()
+
+	flashSaleModuleDeps := modules.FlashSaleModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("FlashSaleModule"),
+		Validation: validation,
+	}
+	flashSaleHandler, closeFlashSaleModule := modules.InitFlashSaleModule(flashSaleModuleDeps)
+	defer closeFlashSaleModule()
+
+	bulkDiscountModuleDeps := modules.BulkDiscountModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("BulkDiscountModule"),
+		Validation: validation,
+	}
+	bulkDiscountHandler, closeBulkDiscountModule := modules.InitBulkDiscountModule(bulkDiscountModuleDeps)
+	defer closeBulkDiscountModule()
+
+	// loyaltyModuleDeps := modules.LoyaltyModuleDeps{
+	// 	Address:    env.AuthServiceAddr,
+	// 	Logger:     rootLog.WithComponent("LoyaltyModule"),
+	// 	Validation: validation,
+	// }
+	// loyaltyHandler, closeLoyaltyModule := modules.InitLoyaltyModule(loyaltyModuleDeps)
+	// defer closeLoyaltyModule()
+
+	gin.SetMode(gin.ReleaseMode)
+	r := gin.New()
+	r.Use(gin.Recovery())
+	log.Info("Gin framework initialized")
+
+	middlewaresDeps := middlewares.Dependencies{
+		Token: tokenVerifier,
+		Redis: redisClient,
+	}
+	middlewaresMap := middlewares.SetupMiddlewares(r, rootLog, middlewaresDeps)
+
+	registerAllRoutesDeps := routes.RegisterAllRoutesDeps{
+		Logger:                  rootLog,
+		Router:                  r,
+		AuthMiddleware:          middlewaresMap[middlewares.AuthenticationMiddleware],
+		AuthorizationMiddleware: middlewaresMap[middlewares.AuthorizationMiddleware],
+		AuthHandler:             authHandler,
+		UserHandler:             userHandler,
+		WishlistHandler:         wishlistHandler,
+		// AddressHandler:          addressHandler,
+		// CartHandler:             cartHandler,
+		ProductHandler:  productHandler,
+		CategoryHandler: categoryHandler,
+		VariantHandler:  variantHandler,
+		ReviewHandler:   reviewHandler,
+		TagHandler:      tagHandler,
+		// OrderHandler:            orderHandler,
+		// PaymentHandler:          paymentHandler,
+		// ShipmentHandler:         shipmentHandler,
+		ImageHandler: imageHandler,
+		// InventoryHandler:    inventoryHandler,
+		PromotionHandler:    promotionHandler,
+		FlashSaleHandler:    flashSaleHandler,
+		BulkDiscountHandler: bulkDiscountHandler,
+		// LoyaltyHandler:          loyaltyHandler,
+	}
+
+	routes.RegisterAllRoutes(registerAllRoutesDeps)
+
+	// 7. Start server
+	log.Info("Server starting on port " + env.ServerPort)
+	if err := r.Run(":" + env.ServerPort); err != nil {
+		log.Error("Lỗi khi khởi động server", logger.Attr("error", err))
+	}
+}
