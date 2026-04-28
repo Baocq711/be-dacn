@@ -24,15 +24,15 @@ type VariantModuleResult struct {
 
 func InitVariantModule(deps VariantModuleDeps) VariantModuleResult {
 	service := variantV1.NewService(variantV1.ServiceDeps{
-		VariantRepository: deps.VariantRepository,
+		Repository:        deps.VariantRepository,
 		ProductRepository: deps.ProductRepository,
 		Grpc:              deps.Grpc,
 	})
 
 	handlerDeps := variantV1.HandlerDeps{
-		VariantService: service,
-		Validation:     deps.Validation,
-		Mapper:         &variantDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &variantDto.HandlerMapperImpl{},
 	}
 
 	return VariantModuleResult{

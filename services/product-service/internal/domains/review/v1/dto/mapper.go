@@ -25,7 +25,6 @@ import (
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringSliceToBytes
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
-
 type HandlerMapper interface {
 	ToCreateReviewRequest(*productv1.CreateReviewRequest) *CreateReviewRequest
 	ToGetReviewByIdRequest(*productv1.ReviewServiceGetReviewByIdRequest) *GetReviewByIdRequest

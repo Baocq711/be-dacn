@@ -33,7 +33,7 @@ type ProductModuleResult struct {
 
 func InitProductModule(deps ProductModuleDeps) ProductModuleResult {
 	service := productV1.NewService(productV1.ServiceDeps{
-		ProductRepository:  deps.ProductRepository,
+		Repository:         deps.ProductRepository,
 		CategoryRepository: deps.CategoryRepository,
 		VariantRepository:  deps.VariantRepository,
 		TagRepository:      deps.TagRepository,
@@ -44,9 +44,9 @@ func InitProductModule(deps ProductModuleDeps) ProductModuleResult {
 	})
 
 	handlerDeps := productV1.HandlerDeps{
-		ProductService: service,
-		Validation:     deps.Validation,
-		Mapper:         &productDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &productDto.HandlerMapperImpl{},
 	}
 
 	return ProductModuleResult{

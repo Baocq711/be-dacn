@@ -23,13 +23,13 @@ type TagModuleResult struct {
 
 func InitTagModule(deps TagModuleDeps) TagModuleResult {
 	service := tagV1.NewService(tagV1.ServiceDeps{
-		TagRepository:     deps.TagRepository,
+		Repository:        deps.TagRepository,
 		ProductRepository: deps.ProductRepository,
 		Grpc:              deps.Grpc,
 	})
 
 	handlerDeps := tagV1.HandlerDeps{
-		TagService: service,
+		Service:    service,
 		Validation: deps.Validation,
 		Mapper:     &tagDto.HandlerMapperImpl{},
 	}

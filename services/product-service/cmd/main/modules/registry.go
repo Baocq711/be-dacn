@@ -8,13 +8,19 @@ import (
 	categoryV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/category/v1"
 	categoryDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/category/v1/dto"
 	flashSaleV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1"
+	flashSaleDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/dto"
 	inventoryV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1"
 	inventoryDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1/dto"
 	productV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/product/v1"
+	productDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/product/v1/dto"
 	promotionV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1"
+	promotionDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/dto"
 	reviewV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/review/v1"
+	reviewDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/review/v1/dto"
 	tagV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/tag/v1"
+	tagDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/tag/v1/dto"
 	variantV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/variant/v1"
+	variantDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/variant/v1/dto"
 	"github.com/Baocq711/be-dacn/product-service/internal/platform/cache"
 	"github.com/Baocq711/be-dacn/product-service/internal/platform/db"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
@@ -42,14 +48,14 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	grpc := grpcError.New().WithComponent("Service")
 
 	// Phase 1: Create all repositories
-	productRepo := productV1.NewRepository(querier)
+	productRepo := productV1.NewRepository(querier, &productDtoV1.RepositoryMapperImpl{})
 	categoryRepo := categoryV1.NewRepository(querier, &categoryDtoV1.RepositoryMapperImpl{})
-	variantRepo := variantV1.NewRepository(querier)
-	tagRepo := tagV1.NewRepository(querier)
-	reviewRepo := reviewV1.NewRepository(querier)
-	promotionRepo := promotionV1.NewRepository(querier)
+	variantRepo := variantV1.NewRepository(querier, &variantDtoV1.RepositoryMapperImpl{})
+	tagRepo := tagV1.NewRepository(querier, &tagDtoV1.RepositoryMapperImpl{})
+	reviewRepo := reviewV1.NewRepository(querier, &reviewDtoV1.RepositoryMapperImpl{})
+	promotionRepo := promotionV1.NewRepository(querier, &promotionDtoV1.RepositoryMapperImpl{})
 	inventoryRepo := inventoryV1.NewRepository(querier, &inventoryDtoV1.RepositoryMapperImpl{})
-	flashSaleRepo := flashSaleV1.NewRepository(querier)
+	flashSaleRepo := flashSaleV1.NewRepository(querier, &flashSaleDtoV1.RepositoryMapperImpl{})
 	bulkDiscountRepo := bulkDiscountV1.NewRepository(querier, &bulkDiscountDtoV1.RepositoryMapperImpl{})
 
 	// Create cache layers
