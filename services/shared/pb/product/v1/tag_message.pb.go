@@ -962,7 +962,7 @@ const file_product_v1_tag_message_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\"B\n" +
 	"\x1bListTagsByProductIdResponse\x12#\n" +
-	"\x04tags\x18\x01 \x03(\v2\x0f.product.v1.TagR\x04tagsB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x04tags\x18\x01 \x03(\v2\x0f.product.v1.TagR\x04tagsB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_tag_message_proto_rawDescOnce sync.Once

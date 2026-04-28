@@ -37,7 +37,7 @@ const file_product_v1_review_service_proto_rawDesc = "" +
 	"\rGetReviewById\x127.product.v1.ReviewManagementServiceGetReviewByIdRequest\x1a8.product.v1.ReviewManagementServiceGetReviewByIdResponse\x12N\n" +
 	"\vListReviews\x12\x1e.product.v1.ListReviewsRequest\x1a\x1f.product.v1.ListReviewsResponse\x12W\n" +
 	"\x0eModerateReview\x12!.product.v1.ModerateReviewRequest\x1a\".product.v1.ModerateReviewResponse\x12G\n" +
-	"\fDeleteReview\x12\x1f.product.v1.DeleteReviewRequest\x1a\x16.google.protobuf.EmptyB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\fDeleteReview\x12\x1f.product.v1.DeleteReviewRequest\x1a\x16.google.protobuf.EmptyB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_review_service_proto_goTypes = []any{
 	(*CreateReviewRequest)(nil),                          // 0: product.v1.CreateReviewRequest

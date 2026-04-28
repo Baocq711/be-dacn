@@ -39,7 +39,7 @@ const file_product_v1_tag_service_proto_rawDesc = "" +
 	"\tUpdateTag\x12\x1c.product.v1.UpdateTagRequest\x1a\x1d.product.v1.UpdateTagResponse\x12A\n" +
 	"\tDeleteTag\x12\x1c.product.v1.DeleteTagRequest\x1a\x16.google.protobuf.Empty\x12I\n" +
 	"\rAddProductTag\x12 .product.v1.AddProductTagRequest\x1a\x16.google.protobuf.Empty\x12O\n" +
-	"\x10RemoveProductTag\x12#.product.v1.RemoveProductTagRequest\x1a\x16.google.protobuf.EmptyB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x10RemoveProductTag\x12#.product.v1.RemoveProductTagRequest\x1a\x16.google.protobuf.EmptyB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_tag_service_proto_goTypes = []any{
 	(*GetTagByIdRequest)(nil),           // 0: product.v1.GetTagByIdRequest

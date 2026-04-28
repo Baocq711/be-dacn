@@ -36,7 +36,7 @@ const file_product_v1_variant_service_proto_rawDesc = "" +
 	"\rUpdateVariant\x12 .product.v1.UpdateVariantRequest\x1a!.product.v1.UpdateVariantResponse\x12I\n" +
 	"\rDeleteVariant\x12 .product.v1.DeleteVariantRequest\x1a\x16.google.protobuf.Empty2w\n" +
 	"\x16VariantInternalService\x12]\n" +
-	"\x10GetVariantsByIds\x12#.product.v1.GetVariantsByIdsRequest\x1a$.product.v1.GetVariantsByIdsResponseB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x10GetVariantsByIds\x12#.product.v1.GetVariantsByIdsRequest\x1a$.product.v1.GetVariantsByIdsResponseB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_variant_service_proto_goTypes = []any{
 	(*GetVariantByIdRequest)(nil),           // 0: product.v1.GetVariantByIdRequest

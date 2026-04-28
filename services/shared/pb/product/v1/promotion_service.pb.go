@@ -38,7 +38,7 @@ const file_product_v1_promotion_service_proto_rawDesc = "" +
 	"\x10GetPromotionById\x12#.product.v1.GetPromotionByIdRequest\x1a$.product.v1.GetPromotionByIdResponse\x12W\n" +
 	"\x0eListPromotions\x12!.product.v1.ListPromotionsRequest\x1a\".product.v1.ListPromotionsResponse\x12M\n" +
 	"\x0fDeletePromotion\x12\".product.v1.DeletePromotionRequest\x1a\x16.google.protobuf.Empty\x12o\n" +
-	"\x16GetPromotionUsageStats\x12).product.v1.GetPromotionUsageStatsRequest\x1a*.product.v1.GetPromotionUsageStatsResponseB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x16GetPromotionUsageStats\x12).product.v1.GetPromotionUsageStatsRequest\x1a*.product.v1.GetPromotionUsageStatsResponseB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_promotion_service_proto_goTypes = []any{
 	(*GetActivePromotionsRequest)(nil),     // 0: product.v1.GetActivePromotionsRequest

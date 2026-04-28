@@ -1039,7 +1039,7 @@ const file_product_v1_bulk_discount_message_proto_rawDesc = "" +
 	"\x16BulkDiscountTargetType\x12)\n" +
 	"%BULK_DISCOUNT_TARGET_TYPE_UNSPECIFIED\x10\x00\x12%\n" +
 	"!BULK_DISCOUNT_TARGET_TYPE_PRODUCT\x10\x01\x12&\n" +
-	"\"BULK_DISCOUNT_TARGET_TYPE_CATEGORY\x10\x02B4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\"BULK_DISCOUNT_TARGET_TYPE_CATEGORY\x10\x02B<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_bulk_discount_message_proto_rawDescOnce sync.Once

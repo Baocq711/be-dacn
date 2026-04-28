@@ -1012,7 +1012,7 @@ const file_product_v1_review_message_proto_rawDesc = "" +
 	"\b_user_idB\x0e\n" +
 	"\f_is_approvedB\t\n" +
 	"\a_ratingB\v\n" +
-	"\t_order_byB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\t_order_byB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_review_message_proto_rawDescOnce sync.Once

@@ -37,7 +37,7 @@ const file_product_v1_category_service_proto_rawDesc = "" +
 	"\x11GetCategoryBySlug\x12=.product.v1.CategoryManagementServiceGetCategoryBySlugRequest\x1a>.product.v1.CategoryManagementServiceGetCategoryBySlugResponse\x12\x89\x01\n" +
 	"\x0eListCategories\x12:.product.v1.CategoryManagementServiceListCategoriesRequest\x1a;.product.v1.CategoryManagementServiceListCategoriesResponse\x12W\n" +
 	"\x0eUpdateCategory\x12!.product.v1.UpdateCategoryRequest\x1a\".product.v1.UpdateCategoryResponse\x12K\n" +
-	"\x0eDeleteCategory\x12!.product.v1.DeleteCategoryRequest\x1a\x16.google.protobuf.EmptyB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x0eDeleteCategory\x12!.product.v1.DeleteCategoryRequest\x1a\x16.google.protobuf.EmptyB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_category_service_proto_goTypes = []any{
 	(*CategoryServiceGetCategoryByIdRequest)(nil),              // 0: product.v1.CategoryServiceGetCategoryByIdRequest

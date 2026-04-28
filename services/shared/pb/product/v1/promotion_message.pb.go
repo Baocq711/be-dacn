@@ -1661,7 +1661,7 @@ const file_product_v1_promotion_message_proto_rawDesc = "" +
 	"!PROMOTION_TARGET_TYPE_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dPROMOTION_TARGET_TYPE_PRODUCT\x10\x01\x12\x1f\n" +
 	"\x1bPROMOTION_TARGET_TYPE_ORDER\x10\x02\x12\"\n" +
-	"\x1ePROMOTION_TARGET_TYPE_CATEGORY\x10\x03B4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x1ePROMOTION_TARGET_TYPE_CATEGORY\x10\x03B<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_promotion_message_proto_rawDescOnce sync.Once

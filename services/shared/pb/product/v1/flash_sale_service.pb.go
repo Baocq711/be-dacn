@@ -37,7 +37,7 @@ const file_product_v1_flash_sale_service_proto_rawDesc = "" +
 	"\x0fUpdateFlashSale\x12\".product.v1.UpdateFlashSaleRequest\x1a#.product.v1.UpdateFlashSaleResponse\x12]\n" +
 	"\x10GetFlashSaleById\x12#.product.v1.GetFlashSaleByIdRequest\x1a$.product.v1.GetFlashSaleByIdResponse\x12W\n" +
 	"\x0eListFlashSales\x12!.product.v1.ListFlashSalesRequest\x1a\".product.v1.ListFlashSalesResponse\x12M\n" +
-	"\x0fDeleteFlashSale\x12\".product.v1.DeleteFlashSaleRequest\x1a\x16.google.protobuf.EmptyB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x0fDeleteFlashSale\x12\".product.v1.DeleteFlashSaleRequest\x1a\x16.google.protobuf.EmptyB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_flash_sale_service_proto_goTypes = []any{
 	(*emptypb.Empty)(nil),                          // 0: google.protobuf.Empty

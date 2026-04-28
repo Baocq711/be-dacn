@@ -1429,7 +1429,7 @@ const file_product_v1_product_message_proto_rawDesc = "" +
 	"\x13num_inference_steps\x18\x04 \x01(\x03R\x11numInferenceSteps\"i\n" +
 	"\x14VirtualTryOnResponse\x12(\n" +
 	"\x10result_image_url\x18\x01 \x01(\tR\x0eresultImageUrl\x12'\n" +
-	"\x0fprocessing_time\x18\x02 \x01(\x01R\x0eprocessingTimeB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x0fprocessing_time\x18\x02 \x01(\x01R\x0eprocessingTimeB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_product_message_proto_rawDescOnce sync.Once

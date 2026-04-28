@@ -974,7 +974,7 @@ const file_product_v1_variant_message_proto_rawDesc = "" +
 	"\vvariant_ids\x18\x01 \x03(\tR\n" +
 	"variantIds\"K\n" +
 	"\x18GetVariantsByIdsResponse\x12/\n" +
-	"\bvariants\x18\x01 \x03(\v2\x13.product.v1.VariantR\bvariantsB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\bvariants\x18\x01 \x03(\v2\x13.product.v1.VariantR\bvariantsB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_variant_message_proto_rawDescOnce sync.Once

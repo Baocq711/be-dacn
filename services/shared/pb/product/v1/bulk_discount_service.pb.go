@@ -36,7 +36,7 @@ const file_product_v1_bulk_discount_service_proto_rawDesc = "" +
 	"\x16UpdateBulkDiscountTier\x12).product.v1.UpdateBulkDiscountTierRequest\x1a*.product.v1.UpdateBulkDiscountTierResponse\x12r\n" +
 	"\x17GetBulkDiscountTierById\x12*.product.v1.GetBulkDiscountTierByIdRequest\x1a+.product.v1.GetBulkDiscountTierByIdResponse\x12l\n" +
 	"\x15ListBulkDiscountTiers\x12(.product.v1.ListBulkDiscountTiersRequest\x1a).product.v1.ListBulkDiscountTiersResponse\x12[\n" +
-	"\x16DeleteBulkDiscountTier\x12).product.v1.DeleteBulkDiscountTierRequest\x1a\x16.google.protobuf.EmptyB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x16DeleteBulkDiscountTier\x12).product.v1.DeleteBulkDiscountTierRequest\x1a\x16.google.protobuf.EmptyB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_bulk_discount_service_proto_goTypes = []any{
 	(*GetBulkDiscountTiersForProductRequest)(nil),  // 0: product.v1.GetBulkDiscountTiersForProductRequest

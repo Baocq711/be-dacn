@@ -294,7 +294,7 @@ const file_product_v1_image_message_proto_rawDesc = "" +
 	"object_key\x18\x02 \x01(\tR\tobjectKey\"6\n" +
 	"\x13DeleteImagesRequest\x12\x1f\n" +
 	"\vobject_keys\x18\x01 \x03(\tR\n" +
-	"objectKeysB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"objectKeysB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_image_message_proto_rawDescOnce sync.Once

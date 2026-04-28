@@ -41,7 +41,7 @@ const file_product_v1_inventory_service_proto_rawDesc = "" +
 	"\x14SetLowStockThreshold\x12'.product.v1.SetLowStockThresholdRequest\x1a(.product.v1.SetLowStockThresholdResponse\x12]\n" +
 	"\x10SetAllowPreOrder\x12#.product.v1.SetAllowPreOrderRequest\x1a$.product.v1.SetAllowPreOrderResponse\x12i\n" +
 	"\x14ListLowStockVariants\x12'.product.v1.ListLowStockVariantsRequest\x1a(.product.v1.ListLowStockVariantsResponse\x12`\n" +
-	"\x11GetStockMovements\x12$.product.v1.GetStockMovementsRequest\x1a%.product.v1.GetStockMovementsResponseB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x11GetStockMovements\x12$.product.v1.GetStockMovementsRequest\x1a%.product.v1.GetStockMovementsResponseB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_inventory_service_proto_goTypes = []any{
 	(*CheckStockRequest)(nil),            // 0: product.v1.CheckStockRequest

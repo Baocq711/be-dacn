@@ -1288,7 +1288,7 @@ const file_product_v1_flash_sale_message_proto_rawDesc = "" +
 	"\x1dFLASH_SALE_STATUS_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bFLASH_SALE_STATUS_SCHEDULED\x10\x01\x12\x1c\n" +
 	"\x18FLASH_SALE_STATUS_ACTIVE\x10\x02\x12\x1b\n" +
-	"\x17FLASH_SALE_STATUS_ENDED\x10\x03B4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x17FLASH_SALE_STATUS_ENDED\x10\x03B<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_flash_sale_message_proto_rawDescOnce sync.Once

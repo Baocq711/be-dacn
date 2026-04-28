@@ -36,7 +36,7 @@ const file_product_v1_product_service_proto_rawDesc = "" +
 	"\rUpdateProduct\x12 .product.v1.UpdateProductRequest\x1a!.product.v1.UpdateProductResponse\x12I\n" +
 	"\rDeleteProduct\x12 .product.v1.DeleteProductRequest\x1a\x16.google.protobuf.Empty2w\n" +
 	"\x16ProductInternalService\x12]\n" +
-	"\x10GetProductsByIds\x12#.product.v1.GetProductsByIdsRequest\x1a$.product.v1.GetProductsByIdsResponseB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\x10GetProductsByIds\x12#.product.v1.GetProductsByIdsRequest\x1a$.product.v1.GetProductsByIdsResponseB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_product_service_proto_goTypes = []any{
 	(*GetAllProductRequest)(nil),     // 0: product.v1.GetAllProductRequest

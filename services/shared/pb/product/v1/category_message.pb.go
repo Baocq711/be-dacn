@@ -1031,7 +1031,7 @@ const file_product_v1_category_message_proto_rawDesc = "" +
 	"\bcategory\x18\x01 \x01(\v2\x14.product.v1.CategoryR\bcategory\"8\n" +
 	"\x15DeleteCategoryRequest\x12\x1f\n" +
 	"\vcategory_id\x18\x01 \x01(\tR\n" +
-	"categoryIdB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"categoryIdB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_category_message_proto_rawDescOnce sync.Once

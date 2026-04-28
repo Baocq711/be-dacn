@@ -29,7 +29,7 @@ const file_product_v1_image_service_proto_rawDesc = "" +
 	"product.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1eproduct/v1/image_message.proto2\xaa\x01\n" +
 	"\fImageService\x12Q\n" +
 	"\fUploadImages\x12\x1f.product.v1.UploadImagesRequest\x1a .product.v1.UploadImagesResponse\x12G\n" +
-	"\fDeleteImages\x12\x1f.product.v1.DeleteImagesRequest\x1a\x16.google.protobuf.EmptyB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
+	"\fDeleteImages\x12\x1f.product.v1.DeleteImagesRequest\x1a\x16.google.protobuf.EmptyB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_image_service_proto_goTypes = []any{
 	(*UploadImagesRequest)(nil),  // 0: product.v1.UploadImagesRequest
