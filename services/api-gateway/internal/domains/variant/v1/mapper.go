@@ -49,7 +49,7 @@ type ClientMapper interface {
 	ToUpdateVariantRequest(*UpdateVariantInput) *productv1.UpdateVariantRequest
 	ToDeleteVariantRequest(*DeleteVariantInput) *productv1.DeleteVariantRequest
 
-	ToListVariantsByProductIdResult(*productv1.ListVariantsResponse) *ListVariantsByProductIdResult
+	ToListVariantsByProductIdResult(*productv1.ListVariantsByProductIdResponse) *ListVariantsByProductIdResult
 	ToCreateVariantResult(*productv1.CreateVariantResponse) *CreateVariantResult
 	ToGetVariantByIdResult(*productv1.GetVariantByIdResponse) *GetVariantByIdResult
 	ToGetVariantBySkuResult(*productv1.GetVariantBySkuResponse) *GetVariantBySkuResult

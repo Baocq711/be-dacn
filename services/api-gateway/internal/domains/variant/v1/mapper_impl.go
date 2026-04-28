@@ -107,7 +107,7 @@ func (c *ClientMapperImpl) ToListVariantsByProductIdRequest(source *ListVariants
 	}
 	return pProductv1ListVariantsByProductIdRequest
 }
-func (c *ClientMapperImpl) ToListVariantsByProductIdResult(source *v1.ListVariantsResponse) *ListVariantsByProductIdResult {
+func (c *ClientMapperImpl) ToListVariantsByProductIdResult(source *v1.ListVariantsByProductIdResponse) *ListVariantsByProductIdResult {
 	var pV1ListVariantsByProductIdResult *ListVariantsByProductIdResult
 	if source != nil {
 		var v1ListVariantsByProductIdResult ListVariantsByProductIdResult
@@ -199,7 +199,6 @@ func (c *ClientMapperImpl) variantResponseToResult(source *v1.Variant) *Variant 
 		v1Variant.ReservedStock = (*source).ReservedStock
 		v1Variant.LowStockThreshold = (*source).LowStockThreshold
 		v1Variant.AllowPreOrder = (*source).AllowPreOrder
-		v1Variant.IsLowStock = (*source).IsLowStock
 		pV1Variant = &v1Variant
 	}
 	return pV1Variant
@@ -478,7 +477,6 @@ func (c *HandlerMapperImpl) variantToResponse(source *Variant) *VariantResponse 
 		v1VariantResponse.ReservedStock = (*source).ReservedStock
 		v1VariantResponse.LowStockThreshold = (*source).LowStockThreshold
 		v1VariantResponse.AllowPreOrder = (*source).AllowPreOrder
-		v1VariantResponse.IsLowStock = (*source).IsLowStock
 		pV1VariantResponse = &v1VariantResponse
 	}
 	return pV1VariantResponse

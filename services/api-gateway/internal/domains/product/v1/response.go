@@ -65,7 +65,6 @@ type ProductVariantResponse struct {
 	ReservedStock     int64             `json:"reservedStock"`
 	LowStockThreshold int64             `json:"lowStockThreshold"`
 	AllowPreOrder     bool              `json:"allowPreOrder"`
-	IsLowStock        bool              `json:"isLowStock"`
 }
 
 type CategoryResponse struct {

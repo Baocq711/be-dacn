@@ -367,7 +367,6 @@ func (c *ClientMapperImpl) productVariantResponseToResult(source *v1.Variant) *P
 		v1ProductVariant.ReservedStock = (*source).ReservedStock
 		v1ProductVariant.LowStockThreshold = (*source).LowStockThreshold
 		v1ProductVariant.AllowPreOrder = (*source).AllowPreOrder
-		v1ProductVariant.IsLowStock = (*source).IsLowStock
 		pV1ProductVariant = &v1ProductVariant
 	}
 	return pV1ProductVariant
@@ -790,7 +789,6 @@ func (c *HandlerMapperImpl) productVariantToResponse(source *ProductVariant) *Pr
 		v1ProductVariantResponse.ReservedStock = (*source).ReservedStock
 		v1ProductVariantResponse.LowStockThreshold = (*source).LowStockThreshold
 		v1ProductVariantResponse.AllowPreOrder = (*source).AllowPreOrder
-		v1ProductVariantResponse.IsLowStock = (*source).IsLowStock
 		pV1ProductVariantResponse = &v1ProductVariantResponse
 	}
 	return pV1ProductVariantResponse

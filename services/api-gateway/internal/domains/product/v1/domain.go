@@ -115,7 +115,6 @@ type ProductVariant struct {
 	ReservedStock     int64
 	LowStockThreshold int64
 	AllowPreOrder     bool
-	IsLowStock        bool
 }
 
 type Category struct {

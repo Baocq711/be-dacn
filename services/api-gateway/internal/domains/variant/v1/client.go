@@ -53,7 +53,7 @@ func NewClient(deps ClientDeps) Client {
 }
 
 func (c *client) ListVariantsByProductId(ctx context.Context, input *ListVariantsByProductIdInput) (*ListVariantsByProductIdResult, error) {
-	var resp *productv1.ListVariantsResponse
+	var resp *productv1.ListVariantsByProductIdResponse
 
 	err := c.grpcCall(ctx, c.timeout.ListVariantsByProductId, c.timeWait.ListVariantsByProductId, func(grpcCtx context.Context) error {
 		var err error
