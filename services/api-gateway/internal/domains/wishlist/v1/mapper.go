@@ -10,24 +10,19 @@ import authv1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
 // goverter:enum:unknown @ignore
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/http/dto:ToPaginationRequest
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/http/dto:ToPaginationResponse
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTimestamp
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTime
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTimePtr
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToTime
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToUUID
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:UUIDToString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:MapStringStringToBytes
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToMapStringString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringSliceToBytes
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type HandlerMapper interface {
-	ToGetWishlistInput(*GetWishlistQuery) *GetWishlistInput
+	// goverter:autoMap Query
+	ToGetWishlistInput(*GetWishlistRequest) *GetWishlistInput
+	// goverter:autoMap Body
 	ToAddToWishlistInput(*AddToWishlistRequest) *AddToWishlistInput
+	// goverter:autoMap Body
 	ToRemoveFromWishlistInput(*RemoveFromWishlistRequest) *RemoveFromWishlistInput
 
 	ToGetWishlistResponse(*GetWishlistResult) *GetWishlistResponse
+
+	wishlistItemToResponse(*WishlistItem) *WishlistItemResponse
 }
 
 // goverter:converter
@@ -36,22 +31,13 @@ type HandlerMapper interface {
 // goverter:enum:unknown @ignore
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/http/dto:ToPaginationRequest
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/http/dto:ToPaginationResponse
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTimestamp
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTime
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTimePtr
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToTime
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToUUID
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:UUIDToString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:MapStringStringToBytes
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToMapStringString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringSliceToBytes
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type ClientMapper interface {
 	ToGetWishlistRequest(*GetWishlistInput) *authv1.GetWishlistRequest
 	ToAddToWishlistRequest(*AddToWishlistInput) *authv1.AddToWishlistRequest
 	ToRemoveFromWishlistRequest(*RemoveFromWishlistInput) *authv1.RemoveFromWishlistRequest
 
 	ToGetWishlistResult(*authv1.GetWishlistResponse) *GetWishlistResult
+
+	wishlistItemToResult(*authv1.WishlistItem) *WishlistItem
 }

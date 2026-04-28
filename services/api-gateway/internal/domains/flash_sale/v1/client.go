@@ -61,7 +61,6 @@ func (c *client) GetActiveFlashSales(ctx context.Context, input *GetActiveFlashS
 		resp, err = c.public.GetActiveFlashSales(grpcCtx, &emptypb.Empty{})
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +80,6 @@ func (c *client) ListFlashSales(ctx context.Context, input *ListFlashSalesInput)
 		resp, err = c.management.ListFlashSales(grpcCtx, c.mapper.ToListFlashSalesRequest(input))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
@@ -101,13 +99,12 @@ func (c *client) CreateFlashSale(ctx context.Context, input *CreateFlashSaleInpu
 		resp, err = c.management.CreateFlashSale(grpcCtx, c.mapper.ToCreateFlashSaleRequest(input))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil || resp.FlashSale == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: flash sale trong response từ gRPC là nil").AsError()
+		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
 	}
 
 	return c.mapper.ToCreateFlashSaleResult(resp), nil
@@ -121,13 +118,12 @@ func (c *client) GetFlashSaleById(ctx context.Context, input *GetFlashSaleByIdIn
 		resp, err = c.management.GetFlashSaleById(grpcCtx, c.mapper.ToGetFlashSaleByIdRequest(input))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil || resp.FlashSale == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: flash sale trong response từ gRPC là nil").AsError()
+		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
 	}
 
 	return c.mapper.ToGetFlashSaleByIdResult(resp), nil
@@ -141,13 +137,12 @@ func (c *client) UpdateFlashSale(ctx context.Context, input *UpdateFlashSaleInpu
 		resp, err = c.management.UpdateFlashSale(grpcCtx, c.mapper.ToUpdateFlashSaleRequest(input))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
-	if resp == nil /*|| resp.FlashSaleId == nil*/ {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: flash sale trong response từ gRPC là nil").AsError()
+	if resp == nil || resp.FlashSale == nil {
+		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
 	}
 
 	return c.mapper.ToUpdateFlashSaleResult(resp), nil
@@ -166,7 +161,6 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 
 	maxRetries := 3
 	var err error
-
 	for i := range maxRetries {
 		err = call(grpcCtx)
 		if err == nil {
@@ -178,10 +172,7 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 			break
 		}
 
-		if c.logger != nil {
-			c.logger.Info(strings.Join([]string{"Lần gọi flash-sale-service thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
-		}
-
+		c.logger.Info(strings.Join([]string{"Lần gọi thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
 		time.Sleep(timeWait)
 	}
 
@@ -190,6 +181,5 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 	if code >= 500 {
 		httpErr = httpErr.AsError()
 	}
-
 	return httpErr
 }

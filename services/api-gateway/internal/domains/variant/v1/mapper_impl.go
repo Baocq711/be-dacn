@@ -206,56 +206,56 @@ func (c *ClientMapperImpl) variantResponseToResult(source *v1.Variant) *Variant 
 
 type HandlerMapperImpl struct{}
 
-func (c *HandlerMapperImpl) ToCreateVariantFromBodyInput(source *CreateVariantFromBodyMapperRequest) *CreateVariantInput {
+func (c *HandlerMapperImpl) ToCreateVariantByProductIdInput(source *CreateVariantByProductIdRequest) *CreateVariantInput {
 	var pV1CreateVariantInput *CreateVariantInput
 	if source != nil {
 		var v1CreateVariantInput CreateVariantInput
-		v1CreateVariantInput.ProductId = (*source).Request.ProductId
-		v1CreateVariantInput.Sku = (*source).Request.Sku
-		v1CreateVariantInput.Name = (*source).Request.Name
-		v1CreateVariantInput.Price = (*source).Request.Price
-		if (*source).Request.Images != nil {
-			v1CreateVariantInput.Images = make([]string, len((*source).Request.Images))
-			for i := 0; i < len((*source).Request.Images); i++ {
-				v1CreateVariantInput.Images[i] = (*source).Request.Images[i]
+		v1CreateVariantInput.ProductId = (*source).Uri.ProductId
+		v1CreateVariantInput.Sku = (*source).Body.Sku
+		v1CreateVariantInput.Name = (*source).Body.Name
+		v1CreateVariantInput.Price = (*source).Body.Price
+		if (*source).Body.Images != nil {
+			v1CreateVariantInput.Images = make([]string, len((*source).Body.Images))
+			for i := 0; i < len((*source).Body.Images); i++ {
+				v1CreateVariantInput.Images[i] = (*source).Body.Images[i]
 			}
 		}
-		if (*source).Request.Attributes != nil {
-			v1CreateVariantInput.Attributes = make(map[string]string, len((*source).Request.Attributes))
-			for key, value := range (*source).Request.Attributes {
+		if (*source).Body.Attributes != nil {
+			v1CreateVariantInput.Attributes = make(map[string]string, len((*source).Body.Attributes))
+			for key, value := range (*source).Body.Attributes {
 				v1CreateVariantInput.Attributes[key] = value
 			}
 		}
-		v1CreateVariantInput.Stock = (*source).Request.Stock
-		v1CreateVariantInput.LowStockThreshold = (*source).Request.LowStockThreshold
-		v1CreateVariantInput.AllowPreOrder = (*source).Request.AllowPreOrder
+		v1CreateVariantInput.Stock = (*source).Body.Stock
+		v1CreateVariantInput.LowStockThreshold = (*source).Body.LowStockThreshold
+		v1CreateVariantInput.AllowPreOrder = (*source).Body.AllowPreOrder
 		pV1CreateVariantInput = &v1CreateVariantInput
 	}
 	return pV1CreateVariantInput
 }
-func (c *HandlerMapperImpl) ToCreateVariantInput(source *CreateVariantMapperRequest) *CreateVariantInput {
+func (c *HandlerMapperImpl) ToCreateVariantInput(source *CreateVariantRequest) *CreateVariantInput {
 	var pV1CreateVariantInput *CreateVariantInput
 	if source != nil {
 		var v1CreateVariantInput CreateVariantInput
-		v1CreateVariantInput.ProductId = (*source).Request.ProductId
-		v1CreateVariantInput.Sku = (*source).Request.Sku
-		v1CreateVariantInput.Name = (*source).Request.Name
-		v1CreateVariantInput.Price = (*source).Request.Price
-		if (*source).Request.Images != nil {
-			v1CreateVariantInput.Images = make([]string, len((*source).Request.Images))
-			for i := 0; i < len((*source).Request.Images); i++ {
-				v1CreateVariantInput.Images[i] = (*source).Request.Images[i]
+		v1CreateVariantInput.ProductId = (*source).Body.ProductId
+		v1CreateVariantInput.Sku = (*source).Body.Sku
+		v1CreateVariantInput.Name = (*source).Body.Name
+		v1CreateVariantInput.Price = (*source).Body.Price
+		if (*source).Body.Images != nil {
+			v1CreateVariantInput.Images = make([]string, len((*source).Body.Images))
+			for i := 0; i < len((*source).Body.Images); i++ {
+				v1CreateVariantInput.Images[i] = (*source).Body.Images[i]
 			}
 		}
-		if (*source).Request.Attributes != nil {
-			v1CreateVariantInput.Attributes = make(map[string]string, len((*source).Request.Attributes))
-			for key, value := range (*source).Request.Attributes {
+		if (*source).Body.Attributes != nil {
+			v1CreateVariantInput.Attributes = make(map[string]string, len((*source).Body.Attributes))
+			for key, value := range (*source).Body.Attributes {
 				v1CreateVariantInput.Attributes[key] = value
 			}
 		}
-		v1CreateVariantInput.Stock = (*source).Request.Stock
-		v1CreateVariantInput.LowStockThreshold = (*source).Request.LowStockThreshold
-		v1CreateVariantInput.AllowPreOrder = (*source).Request.AllowPreOrder
+		v1CreateVariantInput.Stock = (*source).Body.Stock
+		v1CreateVariantInput.LowStockThreshold = (*source).Body.LowStockThreshold
+		v1CreateVariantInput.AllowPreOrder = (*source).Body.AllowPreOrder
 		pV1CreateVariantInput = &v1CreateVariantInput
 	}
 	return pV1CreateVariantInput
@@ -269,20 +269,20 @@ func (c *HandlerMapperImpl) ToCreateVariantResponse(source *CreateVariantResult)
 	}
 	return pV1CreateVariantResponse
 }
-func (c *HandlerMapperImpl) ToDeleteVariantInput(source *DeleteVariantUri) *DeleteVariantInput {
+func (c *HandlerMapperImpl) ToDeleteVariantInput(source *DeleteVariantRequest) *DeleteVariantInput {
 	var pV1DeleteVariantInput *DeleteVariantInput
 	if source != nil {
 		var v1DeleteVariantInput DeleteVariantInput
-		v1DeleteVariantInput.VariantId = (*source).VariantId
+		v1DeleteVariantInput.VariantId = (*source).Uri.VariantId
 		pV1DeleteVariantInput = &v1DeleteVariantInput
 	}
 	return pV1DeleteVariantInput
 }
-func (c *HandlerMapperImpl) ToGetVariantByIdInput(source *GetVariantByIdUri) *GetVariantByIdInput {
+func (c *HandlerMapperImpl) ToGetVariantByIdInput(source *GetVariantByIdRequest) *GetVariantByIdInput {
 	var pV1GetVariantByIdInput *GetVariantByIdInput
 	if source != nil {
 		var v1GetVariantByIdInput GetVariantByIdInput
-		v1GetVariantByIdInput.VariantId = (*source).VariantId
+		v1GetVariantByIdInput.VariantId = (*source).Uri.VariantId
 		pV1GetVariantByIdInput = &v1GetVariantByIdInput
 	}
 	return pV1GetVariantByIdInput
@@ -296,11 +296,11 @@ func (c *HandlerMapperImpl) ToGetVariantByIdResponse(source *GetVariantByIdResul
 	}
 	return pV1GetVariantByIdResponse
 }
-func (c *HandlerMapperImpl) ToGetVariantBySkuInput(source *GetVariantBySkuUri) *GetVariantBySkuInput {
+func (c *HandlerMapperImpl) ToGetVariantBySkuInput(source *GetVariantBySkuRequest) *GetVariantBySkuInput {
 	var pV1GetVariantBySkuInput *GetVariantBySkuInput
 	if source != nil {
 		var v1GetVariantBySkuInput GetVariantBySkuInput
-		v1GetVariantBySkuInput.Sku = (*source).Sku
+		v1GetVariantBySkuInput.Sku = (*source).Uri.Sku
 		pV1GetVariantBySkuInput = &v1GetVariantBySkuInput
 	}
 	return pV1GetVariantBySkuInput
@@ -314,11 +314,11 @@ func (c *HandlerMapperImpl) ToGetVariantBySkuResponse(source *GetVariantBySkuRes
 	}
 	return pV1GetVariantBySkuResponse
 }
-func (c *HandlerMapperImpl) ToListVariantsByProductIdInput(source *ListVariantsByProductIdMapperRequest) *ListVariantsByProductIdInput {
+func (c *HandlerMapperImpl) ToListVariantsByProductIdInput(source *ListVariantsByProductIdRequest) *ListVariantsByProductIdInput {
 	var pV1ListVariantsByProductIdInput *ListVariantsByProductIdInput
 	if source != nil {
 		var v1ListVariantsByProductIdInput ListVariantsByProductIdInput
-		v1ListVariantsByProductIdInput.ProductId = (*source).ProductId
+		v1ListVariantsByProductIdInput.ProductId = (*source).Uri.ProductId
 		v1ListVariantsByProductIdInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
 		if (*source).Query.OrderBy != nil {
 			xstring := *(*source).Query.OrderBy
@@ -343,41 +343,41 @@ func (c *HandlerMapperImpl) ToListVariantsByProductIdResponse(source *ListVarian
 	}
 	return pV1ListVariantsByProductIdResponse
 }
-func (c *HandlerMapperImpl) ToUpdateVariantInput(source *UpdateVariantMapperRequest) *UpdateVariantInput {
+func (c *HandlerMapperImpl) ToUpdateVariantInput(source *UpdateVariantRequest) *UpdateVariantInput {
 	var pV1UpdateVariantInput *UpdateVariantInput
 	if source != nil {
 		var v1UpdateVariantInput UpdateVariantInput
-		v1UpdateVariantInput.VariantId = (*source).VariantId
-		if (*source).Request.Sku != nil {
-			xstring := *(*source).Request.Sku
+		v1UpdateVariantInput.VariantId = (*source).Uri.VariantId
+		if (*source).Body.Sku != nil {
+			xstring := *(*source).Body.Sku
 			v1UpdateVariantInput.Sku = &xstring
 		}
-		if (*source).Request.Name != nil {
-			xstring2 := *(*source).Request.Name
+		if (*source).Body.Name != nil {
+			xstring2 := *(*source).Body.Name
 			v1UpdateVariantInput.Name = &xstring2
 		}
-		if (*source).Request.Price != nil {
-			xint64 := *(*source).Request.Price
+		if (*source).Body.Price != nil {
+			xint64 := *(*source).Body.Price
 			v1UpdateVariantInput.Price = &xint64
 		}
-		if (*source).Request.Images != nil {
-			v1UpdateVariantInput.Images = make([]string, len((*source).Request.Images))
-			for i := 0; i < len((*source).Request.Images); i++ {
-				v1UpdateVariantInput.Images[i] = (*source).Request.Images[i]
+		if (*source).Body.Images != nil {
+			v1UpdateVariantInput.Images = make([]string, len((*source).Body.Images))
+			for i := 0; i < len((*source).Body.Images); i++ {
+				v1UpdateVariantInput.Images[i] = (*source).Body.Images[i]
 			}
 		}
-		if (*source).Request.Attributes != nil {
-			v1UpdateVariantInput.Attributes = make(map[string]string, len((*source).Request.Attributes))
-			for key, value := range (*source).Request.Attributes {
+		if (*source).Body.Attributes != nil {
+			v1UpdateVariantInput.Attributes = make(map[string]string, len((*source).Body.Attributes))
+			for key, value := range (*source).Body.Attributes {
 				v1UpdateVariantInput.Attributes[key] = value
 			}
 		}
-		if (*source).Request.LowStockThreshold != nil {
-			xint642 := *(*source).Request.LowStockThreshold
+		if (*source).Body.LowStockThreshold != nil {
+			xint642 := *(*source).Body.LowStockThreshold
 			v1UpdateVariantInput.LowStockThreshold = &xint642
 		}
-		if (*source).Request.AllowPreOrder != nil {
-			xbool := *(*source).Request.AllowPreOrder
+		if (*source).Body.AllowPreOrder != nil {
+			xbool := *(*source).Body.AllowPreOrder
 			v1UpdateVariantInput.AllowPreOrder = &xbool
 		}
 		pV1UpdateVariantInput = &v1UpdateVariantInput

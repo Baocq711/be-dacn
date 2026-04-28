@@ -15,7 +15,7 @@ import (
 	imageV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/image/v1"
 
 	// inventoryV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/inventory/v1"
-	// loyaltyV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/loyalty/v1"
+	loyaltyV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/loyalty/v1"
 	// orderV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/order/v1"
 	// paymentV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/payment/v1"
 	productV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/product/v1"
@@ -56,7 +56,9 @@ type RegisterAllRoutesDeps struct {
 	PromotionHandler    promotionV1.Handler
 	FlashSaleHandler    flashSaleV1.Handler
 	BulkDiscountHandler bulkDiscountV1.Handler
-	// LoyaltyHandler          loyaltyV1.Handler
+	LoyaltyHandler      loyaltyV1.Handler
+
+	LoyaltyManagementHandler loyaltyV1.ManagementHandler
 }
 
 func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
@@ -85,7 +87,7 @@ func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
 		promotionV1.RegisterRoutes(apiGroup, deps.PromotionHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		flashSaleV1.RegisterRoutes(apiGroup, deps.FlashSaleHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		bulkDiscountV1.RegisterRoutes(apiGroup, deps.BulkDiscountHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
-		// loyaltyV1.RegisterRoutes(apiGroup, deps.LoyaltyHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
+		loyaltyV1.RegisterRoutes(apiGroup, deps.LoyaltyHandler, deps.LoyaltyManagementHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 	}
 }
 

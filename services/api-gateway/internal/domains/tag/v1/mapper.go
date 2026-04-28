@@ -13,18 +13,25 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTimePtr
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type HandlerMapper interface {
-	ToListTagsInput(*ListTagsQuery) *ListTagsInput
+	// goverter:autoMap Query
+	ToListTagsInput(*ListTagsRequest) *ListTagsInput
+	// goverter:autoMap Body
 	ToCreateTagInput(*CreateTagRequest) *CreateTagInput
-	ToGetTagByIdInput(*GetTagByIdUri) *GetTagByIdInput
-	ToGetTagBySlugInput(*GetTagBySlugUri) *GetTagBySlugInput
-
-	// goverter:autoMap Request
-	ToUpdateTagInput(*UpdateTagMapperRequest) *UpdateTagInput
-
-	ToDeleteTagInput(*DeleteTagUri) *DeleteTagInput
-	ToListTagsByProductIdInput(*ListTagsByProductIdUri) *ListTagsByProductIdInput
-	ToAddProductTagInput(*AddProductTagUri) *ProductTagInput
-	ToRemoveProductTagInput(*RemoveProductTagUri) *ProductTagInput
+	// goverter:autoMap Uri
+	ToGetTagByIdInput(*GetTagByIdRequest) *GetTagByIdInput
+	// goverter:autoMap Uri
+	ToGetTagBySlugInput(*GetTagBySlugRequest) *GetTagBySlugInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToUpdateTagInput(*UpdateTagRequest) *UpdateTagInput
+	// goverter:autoMap Uri
+	ToDeleteTagInput(*DeleteTagRequest) *DeleteTagInput
+	// goverter:autoMap Uri
+	ToListTagsByProductIdInput(*ListTagsByProductIdRequest) *ListTagsByProductIdInput
+	// goverter:autoMap Uri
+	ToAddProductTagInput(*AddProductTagRequest) *ProductTagInput
+	// goverter:autoMap Uri
+	ToRemoveProductTagInput(*RemoveProductTagRequest) *ProductTagInput
 
 	ToListTagsResponse(*ListTagsResult) *ListTagsResponse
 	ToCreateTagResponse(*CreateTagResult) *CreateTagResponse

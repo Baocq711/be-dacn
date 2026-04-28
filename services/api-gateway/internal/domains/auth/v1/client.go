@@ -45,115 +45,102 @@ type client struct {
 func NewClient(deps ClientDeps) Client {
 	return &client{
 		client:   authv1.NewAuthServiceClient(deps.Cc),
+		mapper:   deps.Mapper,
 		timeout:  deps.Timeout,
 		timeWait: deps.TimeWait,
-		mapper:   deps.Mapper,
 		logger:   deps.Logger,
 	}
 }
 
 func (c *client) SignIn(ctx context.Context, req *SignInInput) (*SignInResult, error) {
 	var resp *authv1.SignInResponse
+
 	err := c.grpcCall(ctx, c.timeout.SignIn, c.timeWait.SignIn, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.client.SignIn(grpcCtx, c.mapper.ToSignInRequest(req))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
 	}
 
 	return c.mapper.ToSignInResult(resp), nil
 }
 
 func (c *client) SignUp(ctx context.Context, req *SignUpInput) error {
-	err := c.grpcCall(ctx, c.timeout.SignUp, c.timeWait.SignUp, func(grpcCtx context.Context) error {
+	return c.grpcCall(ctx, c.timeout.SignUp, c.timeWait.SignUp, func(grpcCtx context.Context) error {
 		_, err := c.client.SignUp(grpcCtx, c.mapper.ToSignUpRequest(req))
 		return err
 	})
-	if err != nil {
-		return err
-	}
-	return nil
 }
 
 func (c *client) SendSignUpOtp(ctx context.Context, req *SendSignUpOtpInput) error {
-	err := c.grpcCall(ctx, c.timeout.SendSignUpOtp, c.timeWait.SendSignUpOtp, func(grpcCtx context.Context) error {
+	return c.grpcCall(ctx, c.timeout.SendSignUpOtp, c.timeWait.SendSignUpOtp, func(grpcCtx context.Context) error {
 		_, err := c.client.SendSignUpOtp(grpcCtx, c.mapper.ToSendSignUpOtpRequest(req))
 		return err
 	})
-
-	if err != nil {
-		return err
-	}
-
-	return nil
 }
 
 func (c *client) SignOut(ctx context.Context, req *SignOutInput) error {
-	err := c.grpcCall(ctx, c.timeout.SignOut, c.timeWait.SignOut, func(grpcCtx context.Context) error {
+	return c.grpcCall(ctx, c.timeout.SignOut, c.timeWait.SignOut, func(grpcCtx context.Context) error {
 		_, err := c.client.SignOut(grpcCtx, c.mapper.ToSignOutRequest(req))
 		return err
 	})
-
-	if err != nil {
-		return err
-	}
-
-	return nil
 }
 
 func (c *client) RefreshToken(ctx context.Context, req *RefreshTokenInput) (*RefreshTokenResult, error) {
 	var resp *authv1.RefreshTokenResponse
+
 	err := c.grpcCall(ctx, c.timeout.RefreshToken, c.timeWait.RefreshToken, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.client.RefreshToken(grpcCtx, c.mapper.ToRefreshTokenRequest(req))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
 	}
 
 	return c.mapper.ToRefreshTokenResult(resp), nil
 }
 
 func (c *client) ChangePassword(ctx context.Context, req *ChangePasswordInput) error {
-	err := c.grpcCall(ctx, c.timeout.ChangePassword, c.timeWait.ChangePassword, func(grpcCtx context.Context) error {
+	return c.grpcCall(ctx, c.timeout.ChangePassword, c.timeWait.ChangePassword, func(grpcCtx context.Context) error {
 		_, err := c.client.ChangePassword(grpcCtx, c.mapper.ToChangePasswordRequest(req))
 		return err
 	})
-
-	if err != nil {
-		return err
-	}
-
-	return nil
 }
 
 func (c *client) GetGoogleAuthUrl(ctx context.Context, req *GetGoogleAuthUrlInput) (*GetGoogleAuthUrlResult, error) {
 	var resp *authv1.GetGoogleAuthUrlResponse
+
 	err := c.grpcCall(ctx, c.timeout.GetGoogleAuthUrl, c.timeWait.GetGoogleAuthUrl, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.client.GetGoogleAuthUrl(grpcCtx, c.mapper.ToGetGoogleAuthUrlRequest(req))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
 	}
 
 	return c.mapper.ToGetGoogleAuthUrlResult(resp), nil
@@ -161,18 +148,21 @@ func (c *client) GetGoogleAuthUrl(ctx context.Context, req *GetGoogleAuthUrlInpu
 
 func (c *client) GoogleCallback(ctx context.Context, req *GoogleCallbackInput) (*GoogleCallbackResult, error) {
 	var resp *authv1.GoogleCallbackResponse
+
 	err := c.grpcCall(ctx, c.timeout.GoogleCallback, c.timeWait.GoogleCallback, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.client.GoogleCallback(grpcCtx, c.mapper.ToGoogleCallbackRequest(req))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
 	}
 
 	return c.mapper.ToGoogleCallbackResult(resp), nil
@@ -184,6 +174,7 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 
 	maxRetries := 3
 	var err error
+
 	for i := range maxRetries {
 		err = call(grpcCtx)
 		if err == nil {
@@ -195,14 +186,22 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 			break
 		}
 
-		c.logger.Info(strings.Join([]string{"Lần gọi thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
+		if c.logger != nil {
+			c.logger.Info(strings.Join([]string{"Lần gọi auth-service thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
+		}
+
 		time.Sleep(timeWait)
 	}
 
 	code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-	httpErr := http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+	httpErr := http.New().
+		WithStatusCode(code).
+		WithMessage(msg).
+		WithErrorDetail(http.ErrorDetail{Field: errDetail})
+
 	if code >= 500 {
 		httpErr = httpErr.AsError()
 	}
+
 	return httpErr
 }

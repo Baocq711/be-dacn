@@ -11,11 +11,10 @@ type GetActivePromotionsResponse struct {
 }
 
 type ValidatePromotionResponse struct {
-	Valid          bool               `json:"valid"`
-	Promotion      *PromotionResponse `json:"promotion,omitempty"`
-	DiscountAmount int64              `json:"discountAmount"`
-	FinalAmount    int64              `json:"finalAmount"`
-	Message        *string            `json:"message,omitempty"`
+	Valid          bool   `json:"valid"`
+	PromotionId    string `json:"promotionId,omitempty"`
+	DiscountAmount int64  `json:"discountAmount"`
+	Message        string `json:"message"`
 }
 
 type ListPromotionsResponse struct {
@@ -36,11 +35,18 @@ type UpdatePromotionResponse struct {
 }
 
 type GetPromotionUsageStatsResponse struct {
-	PromotionId         string `json:"promotionId"`
-	TotalUsage          int64  `json:"totalUsage"`
-	TotalDiscountAmount int64  `json:"totalDiscountAmount"`
-	UniqueUsers         int64  `json:"uniqueUsers"`
-	RemainingUsage      *int64 `json:"remainingUsage,omitempty"`
+	TotalUses     int64                         `json:"totalUses"`
+	TotalDiscount int64                         `json:"totalDiscount"`
+	RecentUsages  []*PromotionUsageItemResponse `json:"recentUsages"`
+}
+
+type PromotionUsageItemResponse struct {
+	UsageId        string     `json:"usageId"`
+	PromotionId    string     `json:"promotionId"`
+	UserId         string     `json:"userId"`
+	OrderId        string     `json:"orderId"`
+	DiscountAmount int64      `json:"discountAmount"`
+	CreatedAt      *time.Time `json:"createdAt,omitempty"`
 }
 
 type PromotionResponse struct {
@@ -51,10 +57,10 @@ type PromotionResponse struct {
 	DiscountValue     int64      `json:"discountValue"`
 	TargetType        string     `json:"targetType"`
 	CouponCode        *string    `json:"couponCode,omitempty"`
-	MinOrderAmount    *int64     `json:"minOrderAmount,omitempty"`
+	MinOrderAmount    int64      `json:"minOrderAmount"`
 	MaxDiscountAmount *int64     `json:"maxDiscountAmount,omitempty"`
 	UsageLimit        *int64     `json:"usageLimit,omitempty"`
-	UsedCount         int64      `json:"usedCount"`
+	UsageCount        int64      `json:"usegeCount"`
 	PerUserLimit      *int64     `json:"perUserLimit,omitempty"`
 	StartDate         *time.Time `json:"startDate,omitempty"`
 	EndDate           *time.Time `json:"endDate,omitempty"`

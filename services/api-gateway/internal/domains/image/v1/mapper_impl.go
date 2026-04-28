@@ -41,9 +41,9 @@ func (c *ClientMapperImpl) ToUploadImagesResult(source *v1.UploadImagesResponse)
 	if source != nil {
 		var v1UploadImagesResult UploadImagesResult
 		if (*source).Images != nil {
-			v1UploadImagesResult.Images = make([]*UploadImagesResult_Image, len((*source).Images))
+			v1UploadImagesResult.Images = make([]*Image, len((*source).Images))
 			for i := 0; i < len((*source).Images); i++ {
-				v1UploadImagesResult.Images[i] = c.pProductv1UploadImagesResponse_ImageToPV1UploadImagesResult_Image((*source).Images[i])
+				v1UploadImagesResult.Images[i] = c.imageResponseToResult((*source).Images[i])
 			}
 		}
 		pV1UploadImagesResult = &v1UploadImagesResult
@@ -66,15 +66,15 @@ func (c *ClientMapperImpl) imageFileToProto(source *ImageFile) *v1.UploadImagesR
 	}
 	return pProductv1UploadImagesRequest_ImageFile
 }
-func (c *ClientMapperImpl) pProductv1UploadImagesResponse_ImageToPV1UploadImagesResult_Image(source *v1.UploadImagesResponse_Image) *UploadImagesResult_Image {
-	var pV1UploadImagesResult_Image *UploadImagesResult_Image
+func (c *ClientMapperImpl) imageResponseToResult(source *v1.UploadImagesResponse_Image) *Image {
+	var pV1Image *Image
 	if source != nil {
-		var v1UploadImagesResult_Image UploadImagesResult_Image
-		v1UploadImagesResult_Image.Url = (*source).Url
-		v1UploadImagesResult_Image.ObjectKey = (*source).ObjectKey
-		pV1UploadImagesResult_Image = &v1UploadImagesResult_Image
+		var v1Image Image
+		v1Image.Url = (*source).Url
+		v1Image.ObjectKey = (*source).ObjectKey
+		pV1Image = &v1Image
 	}
-	return pV1UploadImagesResult_Image
+	return pV1Image
 }
 
 type HandlerMapperImpl struct{}
@@ -83,10 +83,10 @@ func (c *HandlerMapperImpl) ToDeleteImagesInput(source *DeleteImagesRequest) *De
 	var pV1DeleteImagesInput *DeleteImagesInput
 	if source != nil {
 		var v1DeleteImagesInput DeleteImagesInput
-		if (*source).ObjectKeys != nil {
-			v1DeleteImagesInput.ObjectKeys = make([]string, len((*source).ObjectKeys))
-			for i := 0; i < len((*source).ObjectKeys); i++ {
-				v1DeleteImagesInput.ObjectKeys[i] = (*source).ObjectKeys[i]
+		if (*source).Body.ObjectKeys != nil {
+			v1DeleteImagesInput.ObjectKeys = make([]string, len((*source).Body.ObjectKeys))
+			for i := 0; i < len((*source).Body.ObjectKeys); i++ {
+				v1DeleteImagesInput.ObjectKeys[i] = (*source).Body.ObjectKeys[i]
 			}
 		}
 		pV1DeleteImagesInput = &v1DeleteImagesInput
@@ -97,13 +97,13 @@ func (c *HandlerMapperImpl) ToUploadImagesInput(source *UploadImagesRequest) *Up
 	var pV1UploadImagesInput *UploadImagesInput
 	if source != nil {
 		var v1UploadImagesInput UploadImagesInput
-		if (*source).Files != nil {
-			v1UploadImagesInput.Files = make([]*ImageFile, len((*source).Files))
-			for i := 0; i < len((*source).Files); i++ {
-				v1UploadImagesInput.Files[i] = c.pV1ImageFileToPV1ImageFile((*source).Files[i])
+		if (*source).Form.Files != nil {
+			v1UploadImagesInput.Files = make([]*ImageFile, len((*source).Form.Files))
+			for i := 0; i < len((*source).Form.Files); i++ {
+				v1UploadImagesInput.Files[i] = c.pV1ImageFileToPV1ImageFile((*source).Form.Files[i])
 			}
 		}
-		v1UploadImagesInput.Folder = (*source).Folder
+		v1UploadImagesInput.Folder = (*source).Form.Folder
 		pV1UploadImagesInput = &v1UploadImagesInput
 	}
 	return pV1UploadImagesInput
@@ -113,30 +113,24 @@ func (c *HandlerMapperImpl) ToUploadImagesResponse(source *UploadImagesResult) *
 	if source != nil {
 		var v1UploadImagesResponse UploadImagesResponse
 		if (*source).Images != nil {
-			v1UploadImagesResponse.Images = make([]*UploadImagesResponse_Image, len((*source).Images))
+			v1UploadImagesResponse.Images = make([]*ImageResponse, len((*source).Images))
 			for i := 0; i < len((*source).Images); i++ {
-				v1UploadImagesResponse.Images[i] = c.pV1UploadImagesResult_ImageToPV1UploadImagesResponse_Image((*source).Images[i])
+				v1UploadImagesResponse.Images[i] = c.imageToResponse((*source).Images[i])
 			}
 		}
 		pV1UploadImagesResponse = &v1UploadImagesResponse
 	}
 	return pV1UploadImagesResponse
 }
-func (c *HandlerMapperImpl) imageFileToProto(source *ImageFile) *v1.UploadImagesRequest_ImageFile {
-	var pProductv1UploadImagesRequest_ImageFile *v1.UploadImagesRequest_ImageFile
+func (c *HandlerMapperImpl) imageToResponse(source *Image) *ImageResponse {
+	var pV1ImageResponse *ImageResponse
 	if source != nil {
-		var productv1UploadImagesRequest_ImageFile v1.UploadImagesRequest_ImageFile
-		if (*source).Data != nil {
-			productv1UploadImagesRequest_ImageFile.Data = make([]uint8, len((*source).Data))
-			for i := 0; i < len((*source).Data); i++ {
-				productv1UploadImagesRequest_ImageFile.Data[i] = (*source).Data[i]
-			}
-		}
-		productv1UploadImagesRequest_ImageFile.FileName = (*source).FileName
-		productv1UploadImagesRequest_ImageFile.ContentType = (*source).ContentType
-		pProductv1UploadImagesRequest_ImageFile = &productv1UploadImagesRequest_ImageFile
+		var v1ImageResponse ImageResponse
+		v1ImageResponse.Url = (*source).Url
+		v1ImageResponse.ObjectKey = (*source).ObjectKey
+		pV1ImageResponse = &v1ImageResponse
 	}
-	return pProductv1UploadImagesRequest_ImageFile
+	return pV1ImageResponse
 }
 func (c *HandlerMapperImpl) pV1ImageFileToPV1ImageFile(source *ImageFile) *ImageFile {
 	var pV1ImageFile *ImageFile
@@ -153,14 +147,4 @@ func (c *HandlerMapperImpl) pV1ImageFileToPV1ImageFile(source *ImageFile) *Image
 		pV1ImageFile = &v1ImageFile
 	}
 	return pV1ImageFile
-}
-func (c *HandlerMapperImpl) pV1UploadImagesResult_ImageToPV1UploadImagesResponse_Image(source *UploadImagesResult_Image) *UploadImagesResponse_Image {
-	var pV1UploadImagesResponse_Image *UploadImagesResponse_Image
-	if source != nil {
-		var v1UploadImagesResponse_Image UploadImagesResponse_Image
-		v1UploadImagesResponse_Image.Url = (*source).Url
-		v1UploadImagesResponse_Image.ObjectKey = (*source).ObjectKey
-		pV1UploadImagesResponse_Image = &v1UploadImagesResponse_Image
-	}
-	return pV1UploadImagesResponse_Image
 }

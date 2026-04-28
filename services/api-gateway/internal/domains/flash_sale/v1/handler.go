@@ -37,7 +37,9 @@ func NewHandler(deps HandlerDeps) Handler {
 }
 
 func (h *handler) GetActiveFlashSales(c *gin.Context) {
-	res, err := h.service.GetActiveFlashSales(c.Request.Context(), &GetActiveFlashSalesInput{})
+	req := &GetActiveFlashSalesRequest{}
+
+	res, err := h.service.GetActiveFlashSales(c.Request.Context(), h.mapper.ToGetActiveFlashSalesInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -53,7 +55,11 @@ func (h *handler) ListFlashSales(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.ListFlashSales(c.Request.Context(), h.mapper.ToListFlashSalesInput(query))
+	req := &ListFlashSalesRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.ListFlashSales(c.Request.Context(), h.mapper.ToListFlashSalesInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -63,10 +69,14 @@ func (h *handler) ListFlashSales(c *gin.Context) {
 }
 
 func (h *handler) CreateFlashSale(c *gin.Context) {
-	req, err := validate.JSON[CreateFlashSaleRequest](c, h.validation)
+	body, err := validate.JSON[CreateFlashSaleBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &CreateFlashSaleRequest{
+		Body: *body,
 	}
 
 	res, err := h.service.CreateFlashSale(c.Request.Context(), h.mapper.ToCreateFlashSaleInput(req))
@@ -85,7 +95,11 @@ func (h *handler) GetFlashSaleById(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetFlashSaleById(c.Request.Context(), h.mapper.ToGetFlashSaleByIdInput(uri))
+	req := &GetFlashSaleByIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetFlashSaleById(c.Request.Context(), h.mapper.ToGetFlashSaleByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -101,18 +115,18 @@ func (h *handler) UpdateFlashSale(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[UpdateFlashSaleRequest](c, h.validation)
+	body, err := validate.JSON[UpdateFlashSaleBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &UpdateFlashSaleMapperRequest{
-		FlashSaleId: uri.FlashSaleId,
-		Request:     *req,
+	req := &UpdateFlashSaleRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.UpdateFlashSale(c.Request.Context(), h.mapper.ToUpdateFlashSaleInput(mapperReq))
+	res, err := h.service.UpdateFlashSale(c.Request.Context(), h.mapper.ToUpdateFlashSaleInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -128,7 +142,11 @@ func (h *handler) DeleteFlashSale(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeleteFlashSale(c.Request.Context(), h.mapper.ToDeleteFlashSaleInput(uri))
+	req := &DeleteFlashSaleRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeleteFlashSale(c.Request.Context(), h.mapper.ToDeleteFlashSaleInput(req))
 	if err != nil {
 		c.Error(err)
 		return

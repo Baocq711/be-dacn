@@ -23,13 +23,19 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type HandlerMapper interface {
-	ToListProductsInput(*ListProductsQuery) *ListProductsInput
+	// goverter:autoMap Query
+	ToListProductsInput(*ListProductsRequest) *ListProductsInput
+	// goverter:autoMap Body
 	ToCreateProductInput(*CreateProductRequest) *CreateProductInput
-	ToGetProductByIdInput(*GetProductByIdUri) *GetProductByIdInput
-	ToGetProductBySlugInput(*GetProductBySlugUri) *GetProductBySlugInput
-	// goverter:autoMap Request
-	ToUpdateProductInput(*UpdateProductMapperRequest) *UpdateProductInput
-	ToDeleteProductInput(*DeleteProductUri) *DeleteProductInput
+	// goverter:autoMap Uri
+	ToGetProductByIdInput(*GetProductByIdRequest) *GetProductByIdInput
+	// goverter:autoMap Uri
+	ToGetProductBySlugInput(*GetProductBySlugRequest) *GetProductBySlugInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToUpdateProductInput(*UpdateProductRequest) *UpdateProductInput
+	// goverter:autoMap Uri
+	ToDeleteProductInput(*DeleteProductRequest) *DeleteProductInput
 
 	ToListProductsResponse(*ListProductsResult) *ListProductsResponse
 	ToCreateProductResponse(*CreateProductResult) *CreateProductResponse
@@ -37,7 +43,7 @@ type HandlerMapper interface {
 	ToGetProductBySlugResponse(*GetProductBySlugResult) *GetProductBySlugResponse
 	ToUpdateProductResponse(*UpdateProductResult) *UpdateProductResponse
 
-	productVariantRequestToInput(*ProductVariantRequest) *ProductVariantInput
+	productVariantBodyToInput(*ProductVariantBody) *ProductVariantInput
 	productToResponse(*Product) *ProductResponse
 	productVariantToResponse(*ProductVariant) *ProductVariantResponse
 	categoryToResponse(*Category) *CategoryResponse

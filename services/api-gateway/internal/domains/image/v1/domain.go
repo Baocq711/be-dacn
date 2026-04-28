@@ -6,10 +6,10 @@ type UploadImagesInput struct {
 }
 
 type UploadImagesResult struct {
-	Images []*UploadImagesResult_Image
+	Images []*Image
 }
 
-type UploadImagesResult_Image struct {
+type Image struct {
 	Url       string
 	ObjectKey string
 }

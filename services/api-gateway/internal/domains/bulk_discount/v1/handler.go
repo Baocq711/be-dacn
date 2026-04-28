@@ -43,7 +43,11 @@ func (h *handler) GetBulkDiscountTiersForProduct(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetBulkDiscountTiersForProduct(c.Request.Context(), h.mapper.ToGetBulkDiscountTiersForProductInput(uri))
+	req := &GetBulkDiscountTiersForProductRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetBulkDiscountTiersForProduct(c.Request.Context(), h.mapper.ToGetBulkDiscountTiersForProductInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -59,7 +63,11 @@ func (h *handler) ListBulkDiscountTiers(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.ListBulkDiscountTiers(c.Request.Context(), h.mapper.ToListBulkDiscountTiersInput(query))
+	req := &ListBulkDiscountTiersRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.ListBulkDiscountTiers(c.Request.Context(), h.mapper.ToListBulkDiscountTiersInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -69,10 +77,14 @@ func (h *handler) ListBulkDiscountTiers(c *gin.Context) {
 }
 
 func (h *handler) CreateBulkDiscountTier(c *gin.Context) {
-	req, err := validate.JSON[CreateBulkDiscountTierRequest](c, h.validation)
+	body, err := validate.JSON[CreateBulkDiscountTierBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &CreateBulkDiscountTierRequest{
+		Body: *body,
 	}
 
 	res, err := h.service.CreateBulkDiscountTier(c.Request.Context(), h.mapper.ToCreateBulkDiscountTierInput(req))
@@ -91,7 +103,11 @@ func (h *handler) GetBulkDiscountTierById(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetBulkDiscountTierById(c.Request.Context(), h.mapper.ToGetBulkDiscountTierByIdInput(uri))
+	req := &GetBulkDiscountTierByIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetBulkDiscountTierById(c.Request.Context(), h.mapper.ToGetBulkDiscountTierByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -107,18 +123,18 @@ func (h *handler) UpdateBulkDiscountTier(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[UpdateBulkDiscountTierRequest](c, h.validation)
+	body, err := validate.JSON[UpdateBulkDiscountTierBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &UpdateBulkDiscountTierMapperRequest{
-		BulkDiscountTierId: uri.BulkDiscountTierId,
-		Request:            *req,
+	req := &UpdateBulkDiscountTierRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.UpdateBulkDiscountTier(c.Request.Context(), h.mapper.ToUpdateBulkDiscountTierInput(mapperReq))
+	res, err := h.service.UpdateBulkDiscountTier(c.Request.Context(), h.mapper.ToUpdateBulkDiscountTierInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -134,7 +150,11 @@ func (h *handler) DeleteBulkDiscountTier(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeleteBulkDiscountTier(c.Request.Context(), h.mapper.ToDeleteBulkDiscountTierInput(uri))
+	req := &DeleteBulkDiscountTierRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeleteBulkDiscountTier(c.Request.Context(), h.mapper.ToDeleteBulkDiscountTierInput(req))
 	if err != nil {
 		c.Error(err)
 		return

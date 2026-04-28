@@ -43,18 +43,18 @@ func (h *handler) ListVariantsByProductId(c *gin.Context) {
 		return
 	}
 
-	query, err := validate.Query[ListVariantsQuery](c, h.validation)
+	query, err := validate.Query[ListVariantsByProductIdQuery](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &ListVariantsByProductIdMapperRequest{
-		ProductId: uri.ProductId,
-		Query:     *query,
+	req := &ListVariantsByProductIdRequest{
+		Uri:   *uri,
+		Query: *query,
 	}
 
-	res, err := h.service.ListVariantsByProductId(c.Request.Context(), h.mapper.ToListVariantsByProductIdInput(mapperReq))
+	res, err := h.service.ListVariantsByProductId(c.Request.Context(), h.mapper.ToListVariantsByProductIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -64,18 +64,25 @@ func (h *handler) ListVariantsByProductId(c *gin.Context) {
 }
 
 func (h *handler) CreateVariant(c *gin.Context) {
-	req, err := validate.JSON[CreateVariantRequest](c, h.validation)
-	if err != nil {
-		c.Error(err)
-		return
-	}
-
-	if productId := c.Param("productId"); productId != "" {
-		mapperReq := &CreateVariantMapperRequest{
-			Request: *req,
+	if c.Param("productId") != "" {
+		uri, err := validate.URI[CreateVariantByProductIdUri](c, h.validation)
+		if err != nil {
+			c.Error(err)
+			return
 		}
 
-		res, err := h.service.CreateVariant(c.Request.Context(), h.mapper.ToCreateVariantInput(mapperReq))
+		body, err := validate.JSON[CreateVariantByProductIdBody](c, h.validation)
+		if err != nil {
+			c.Error(err)
+			return
+		}
+
+		req := &CreateVariantByProductIdRequest{
+			Uri:  *uri,
+			Body: *body,
+		}
+
+		res, err := h.service.CreateVariant(c.Request.Context(), h.mapper.ToCreateVariantByProductIdInput(req))
 		if err != nil {
 			c.Error(err)
 			return
@@ -85,11 +92,17 @@ func (h *handler) CreateVariant(c *gin.Context) {
 		return
 	}
 
-	mapperReq := &CreateVariantFromBodyMapperRequest{
-		Request: *req,
+	body, err := validate.JSON[CreateVariantBody](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
 	}
 
-	res, err := h.service.CreateVariant(c.Request.Context(), h.mapper.ToCreateVariantFromBodyInput(mapperReq))
+	req := &CreateVariantRequest{
+		Body: *body,
+	}
+
+	res, err := h.service.CreateVariant(c.Request.Context(), h.mapper.ToCreateVariantInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -105,7 +118,11 @@ func (h *handler) GetVariantById(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetVariantById(c.Request.Context(), h.mapper.ToGetVariantByIdInput(uri))
+	req := &GetVariantByIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetVariantById(c.Request.Context(), h.mapper.ToGetVariantByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -121,7 +138,11 @@ func (h *handler) GetVariantBySku(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetVariantBySku(c.Request.Context(), h.mapper.ToGetVariantBySkuInput(uri))
+	req := &GetVariantBySkuRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetVariantBySku(c.Request.Context(), h.mapper.ToGetVariantBySkuInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -137,18 +158,18 @@ func (h *handler) UpdateVariant(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[UpdateVariantRequest](c, h.validation)
+	body, err := validate.JSON[UpdateVariantBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &UpdateVariantMapperRequest{
-		VariantId: uri.VariantId,
-		Request:   *req,
+	req := &UpdateVariantRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.UpdateVariant(c.Request.Context(), h.mapper.ToUpdateVariantInput(mapperReq))
+	res, err := h.service.UpdateVariant(c.Request.Context(), h.mapper.ToUpdateVariantInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -164,7 +185,11 @@ func (h *handler) DeleteVariant(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeleteVariant(c.Request.Context(), h.mapper.ToDeleteVariantInput(uri))
+	req := &DeleteVariantRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeleteVariant(c.Request.Context(), h.mapper.ToDeleteVariantInput(req))
 	if err != nil {
 		c.Error(err)
 		return

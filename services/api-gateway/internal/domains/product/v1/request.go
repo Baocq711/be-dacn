@@ -9,7 +9,11 @@ type ListProductsQuery struct {
 	CategorySlug *string `form:"categorySlug" validate:"omitempty,slug"`
 }
 
-type ProductVariantRequest struct {
+type ListProductsRequest struct {
+	Query ListProductsQuery
+}
+
+type ProductVariantBody struct {
 	VariantId  *string           `json:"variantId,omitempty" validate:"omitempty,uuidv7"`
 	Sku        string            `json:"sku" validate:"required,min=1,max=255"`
 	Name       string            `json:"name" validate:"required,min=1,max=255"`
@@ -18,44 +22,60 @@ type ProductVariantRequest struct {
 	Attributes map[string]string `json:"attributes" validate:"omitempty"`
 }
 
+type CreateProductBody struct {
+	Name        string                `json:"name" validate:"required,min=1,max=255"`
+	Description *string               `json:"description,omitempty" validate:"omitempty,min=1"`
+	BasePrice   int64                 `json:"basePrice" validate:"gte=0"`
+	Attributes  map[string]string     `json:"attributes" validate:"omitempty"`
+	CategoryId  *string               `json:"categoryId,omitempty" validate:"omitempty,uuidv7"`
+	Variants    []*ProductVariantBody `json:"variants" validate:"omitempty,dive"`
+	Images      []string              `json:"images" validate:"omitempty,dive,url"`
+}
+
 type CreateProductRequest struct {
-	Name        string                   `json:"name" validate:"required,min=1,max=255"`
-	Description *string                  `json:"description,omitempty" validate:"omitempty,min=1"`
-	BasePrice   int64                    `json:"basePrice" validate:"gte=0"`
-	Attributes  map[string]string        `json:"attributes" validate:"omitempty"`
-	CategoryId  *string                  `json:"categoryId,omitempty" validate:"omitempty,uuidv7"`
-	Variants    []*ProductVariantRequest `json:"variants" validate:"omitempty,dive"`
-	Images      []string                 `json:"images" validate:"omitempty,dive,url"`
+	Body CreateProductBody
 }
 
 type GetProductByIdUri struct {
 	ProductId string `uri:"productId" validate:"required,uuidv7"`
 }
 
+type GetProductByIdRequest struct {
+	Uri GetProductByIdUri
+}
+
 type GetProductBySlugUri struct {
 	Slug string `uri:"slug" validate:"required,slug"`
+}
+
+type GetProductBySlugRequest struct {
+	Uri GetProductBySlugUri
 }
 
 type UpdateProductUri struct {
 	ProductId string `uri:"productId" validate:"required,uuidv7"`
 }
 
-type UpdateProductRequest struct {
-	Name        *string                  `json:"name,omitempty" validate:"omitempty,min=1,max=255"`
-	Description *string                  `json:"description,omitempty" validate:"omitempty,min=1"`
-	BasePrice   *int64                   `json:"basePrice,omitempty" validate:"omitempty,gte=0"`
-	Attributes  map[string]string        `json:"attributes" validate:"omitempty"`
-	CategoryId  *string                  `json:"categoryId,omitempty" validate:"omitempty,uuidv7"`
-	IsActive    *bool                    `json:"isActive,omitempty" validate:"omitempty"`
-	Variants    []*ProductVariantRequest `json:"variants" validate:"omitempty,dive"`
-	Images      []string                 `json:"images" validate:"omitempty,dive,url"`
+type UpdateProductBody struct {
+	Name        *string               `json:"name,omitempty" validate:"omitempty,min=1,max=255"`
+	Description *string               `json:"description,omitempty" validate:"omitempty,min=1"`
+	BasePrice   *int64                `json:"basePrice,omitempty" validate:"omitempty,gte=0"`
+	Attributes  map[string]string     `json:"attributes" validate:"omitempty"`
+	CategoryId  *string               `json:"categoryId,omitempty" validate:"omitempty,uuidv7"`
+	IsActive    *bool                 `json:"isActive,omitempty" validate:"omitempty"`
+	Variants    []*ProductVariantBody `json:"variants" validate:"omitempty,dive"`
+	Images      []string              `json:"images" validate:"omitempty,dive,url"`
 }
 
-type UpdateProductMapperRequest struct {
-	ProductId string
-	Request   UpdateProductRequest
+type UpdateProductRequest struct {
+	Uri  UpdateProductUri
+	Body UpdateProductBody
 }
 
 type DeleteProductUri struct {
 	ProductId string `uri:"productId" validate:"required,uuidv7"`
+}
+
+type DeleteProductRequest struct {
+	Uri DeleteProductUri
 }

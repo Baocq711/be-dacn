@@ -45,7 +45,11 @@ func (h *handler) GetActivePromotions(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetActivePromotions(c.Request.Context(), h.mapper.ToGetActivePromotionsInput(query))
+	req := &GetActivePromotionsRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.GetActivePromotions(c.Request.Context(), h.mapper.ToGetActivePromotionsInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -55,10 +59,14 @@ func (h *handler) GetActivePromotions(c *gin.Context) {
 }
 
 func (h *handler) ValidatePromotion(c *gin.Context) {
-	req, err := validate.JSON[ValidatePromotionRequest](c, h.validation)
+	body, err := validate.JSON[ValidatePromotionBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &ValidatePromotionRequest{
+		Body: *body,
 	}
 
 	res, err := h.service.ValidatePromotion(c.Request.Context(), h.mapper.ToValidatePromotionInput(req))
@@ -77,7 +85,11 @@ func (h *handler) ListPromotions(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.ListPromotions(c.Request.Context(), h.mapper.ToListPromotionsInput(query))
+	req := &ListPromotionsRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.ListPromotions(c.Request.Context(), h.mapper.ToListPromotionsInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -87,10 +99,14 @@ func (h *handler) ListPromotions(c *gin.Context) {
 }
 
 func (h *handler) CreatePromotion(c *gin.Context) {
-	req, err := validate.JSON[CreatePromotionRequest](c, h.validation)
+	body, err := validate.JSON[CreatePromotionBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &CreatePromotionRequest{
+		Body: *body,
 	}
 
 	res, err := h.service.CreatePromotion(c.Request.Context(), h.mapper.ToCreatePromotionInput(req))
@@ -109,7 +125,11 @@ func (h *handler) GetPromotionById(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetPromotionById(c.Request.Context(), h.mapper.ToGetPromotionByIdInput(uri))
+	req := &GetPromotionByIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetPromotionById(c.Request.Context(), h.mapper.ToGetPromotionByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -125,18 +145,18 @@ func (h *handler) UpdatePromotion(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[UpdatePromotionRequest](c, h.validation)
+	body, err := validate.JSON[UpdatePromotionBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &UpdatePromotionMapperRequest{
-		PromotionId: uri.PromotionId,
-		Request:     *req,
+	req := &UpdatePromotionRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.UpdatePromotion(c.Request.Context(), h.mapper.ToUpdatePromotionInput(mapperReq))
+	res, err := h.service.UpdatePromotion(c.Request.Context(), h.mapper.ToUpdatePromotionInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -152,7 +172,11 @@ func (h *handler) DeletePromotion(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeletePromotion(c.Request.Context(), h.mapper.ToDeletePromotionInput(uri))
+	req := &DeletePromotionRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeletePromotion(c.Request.Context(), h.mapper.ToDeletePromotionInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -168,7 +192,11 @@ func (h *handler) GetPromotionUsageStats(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetPromotionUsageStats(c.Request.Context(), h.mapper.ToGetPromotionUsageStatsInput(uri))
+	req := &GetPromotionUsageStatsRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetPromotionUsageStats(c.Request.Context(), h.mapper.ToGetPromotionUsageStatsInput(req))
 	if err != nil {
 		c.Error(err)
 		return

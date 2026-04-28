@@ -8,12 +8,12 @@ import (
 )
 
 type Handler interface {
-	ListCategories(*gin.Context)
-	CreateCategory(*gin.Context)
-	GetCategoryById(*gin.Context)
-	GetCategoryBySlug(*gin.Context)
-	UpdateCategory(*gin.Context)
-	DeleteCategory(*gin.Context)
+	ListCategories(c *gin.Context)
+	CreateCategory(c *gin.Context)
+	GetCategoryById(c *gin.Context)
+	GetCategoryBySlug(c *gin.Context)
+	UpdateCategory(c *gin.Context)
+	DeleteCategory(c *gin.Context)
 }
 
 type handler struct {
@@ -43,7 +43,11 @@ func (h *handler) ListCategories(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.ListCategories(c.Request.Context(), h.mapper.ToListCategoriesInput(query))
+	req := &ListCategoriesRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.ListCategories(c.Request.Context(), h.mapper.ToListCategoriesInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -53,10 +57,14 @@ func (h *handler) ListCategories(c *gin.Context) {
 }
 
 func (h *handler) CreateCategory(c *gin.Context) {
-	req, err := validate.JSON[CreateCategoryRequest](c, h.validation)
+	body, err := validate.JSON[CreateCategoryBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &CreateCategoryRequest{
+		Body: *body,
 	}
 
 	res, err := h.service.CreateCategory(c.Request.Context(), h.mapper.ToCreateCategoryInput(req))
@@ -75,7 +83,11 @@ func (h *handler) GetCategoryById(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetCategoryById(c.Request.Context(), h.mapper.ToGetCategoryByIdInput(uri))
+	req := &GetCategoryByIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetCategoryById(c.Request.Context(), h.mapper.ToGetCategoryByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -91,7 +103,11 @@ func (h *handler) GetCategoryBySlug(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetCategoryBySlug(c.Request.Context(), h.mapper.ToGetCategoryBySlugInput(uri))
+	req := &GetCategoryBySlugRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetCategoryBySlug(c.Request.Context(), h.mapper.ToGetCategoryBySlugInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -107,18 +123,18 @@ func (h *handler) UpdateCategory(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[UpdateCategoryRequest](c, h.validation)
+	body, err := validate.JSON[UpdateCategoryBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &UpdateCategoryMapperRequest{
-		CategoryId: uri.CategoryId,
-		Request:    *req,
+	req := &UpdateCategoryRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.UpdateCategory(c.Request.Context(), h.mapper.ToUpdateCategoryInput(mapperReq))
+	res, err := h.service.UpdateCategory(c.Request.Context(), h.mapper.ToUpdateCategoryInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -134,7 +150,11 @@ func (h *handler) DeleteCategory(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeleteCategory(c.Request.Context(), h.mapper.ToDeleteCategoryInput(uri))
+	req := &DeleteCategoryRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeleteCategory(c.Request.Context(), h.mapper.ToDeleteCategoryInput(req))
 	if err != nil {
 		c.Error(err)
 		return

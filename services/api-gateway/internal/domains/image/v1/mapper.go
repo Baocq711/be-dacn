@@ -9,12 +9,14 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:ignoreUnexported
 // goverter:enum:unknown @ignore
 type HandlerMapper interface {
+	// goverter:autoMap Form
 	ToUploadImagesInput(*UploadImagesRequest) *UploadImagesInput
+	// goverter:autoMap Body
 	ToDeleteImagesInput(*DeleteImagesRequest) *DeleteImagesInput
 
 	ToUploadImagesResponse(*UploadImagesResult) *UploadImagesResponse
 
-	imageFileToProto(*ImageFile) *productv1.UploadImagesRequest_ImageFile
+	imageToResponse(*Image) *ImageResponse
 }
 
 // goverter:converter
@@ -28,4 +30,5 @@ type ClientMapper interface {
 	ToUploadImagesResult(*productv1.UploadImagesResponse) *UploadImagesResult
 
 	imageFileToProto(*ImageFile) *productv1.UploadImagesRequest_ImageFile
+	imageResponseToResult(*productv1.UploadImagesResponse_Image) *Image
 }

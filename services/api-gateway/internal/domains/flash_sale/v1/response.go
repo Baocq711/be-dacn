@@ -44,7 +44,7 @@ type FlashSaleItemResponse struct {
 	FlashSaleItemId string `json:"id"`
 	VariantId       string `json:"variantId"`
 	FlashPrice      int64  `json:"flashPrice"`
-	StockLimit      int64  `json:"stockLimit"`
 	OriginalPrice   int64  `json:"originalPrice"`
+	StockLimit      int64  `json:"stockLimit"`
 	SoldCount       int64  `json:"soldCount"`
 }

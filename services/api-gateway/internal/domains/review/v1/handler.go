@@ -45,18 +45,18 @@ func (h *handler) CreateReview(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[CreateReviewRequest](c, h.validation)
+	body, err := validate.JSON[CreateReviewBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &CreateReviewMapperRequest{
-		ProductId: uri.ProductId,
-		Request:   *req,
+	req := &CreateReviewRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.CreateReview(c.Request.Context(), h.mapper.ToCreateReviewInput(mapperReq))
+	res, err := h.service.CreateReview(c.Request.Context(), h.mapper.ToCreateReviewInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -72,7 +72,11 @@ func (h *handler) GetReviewById(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetReviewById(c.Request.Context(), h.mapper.ToGetReviewByIdInput(uri))
+	req := &GetReviewByIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetReviewById(c.Request.Context(), h.mapper.ToGetReviewByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -94,12 +98,12 @@ func (h *handler) ListReviewsByProductId(c *gin.Context) {
 		return
 	}
 
-	mapperReq := &ListReviewsByProductIdMapperRequest{
-		ProductId: uri.ProductId,
-		Query:     *query,
+	req := &ListReviewsByProductIdRequest{
+		Uri:   *uri,
+		Query: *query,
 	}
 
-	res, err := h.service.ListReviewsByProductId(c.Request.Context(), h.mapper.ToListReviewsByProductIdInput(mapperReq))
+	res, err := h.service.ListReviewsByProductId(c.Request.Context(), h.mapper.ToListReviewsByProductIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -115,7 +119,11 @@ func (h *handler) GetProductRatingStats(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetProductRatingStats(c.Request.Context(), h.mapper.ToGetProductRatingStatsInput(uri))
+	req := &GetProductRatingStatsRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetProductRatingStats(c.Request.Context(), h.mapper.ToGetProductRatingStatsInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -131,7 +139,11 @@ func (h *handler) DeleteMyReview(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeleteMyReview(c.Request.Context(), h.mapper.ToDeleteMyReviewInput(uri))
+	req := &DeleteMyReviewRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeleteMyReview(c.Request.Context(), h.mapper.ToDeleteMyReviewInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -147,7 +159,11 @@ func (h *handler) ListReviews(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.ListReviews(c.Request.Context(), h.mapper.ToListReviewsInput(query))
+	req := &ListReviewsRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.ListReviews(c.Request.Context(), h.mapper.ToListReviewsInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -163,18 +179,18 @@ func (h *handler) ModerateReview(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[ModerateReviewRequest](c, h.validation)
+	body, err := validate.JSON[ModerateReviewBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &ModerateReviewMapperRequest{
-		ReviewId: uri.ReviewId,
-		Request:  *req,
+	req := &ModerateReviewRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.ModerateReview(c.Request.Context(), h.mapper.ToModerateReviewInput(mapperReq))
+	res, err := h.service.ModerateReview(c.Request.Context(), h.mapper.ToModerateReviewInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -190,7 +206,11 @@ func (h *handler) DeleteReview(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeleteReview(c.Request.Context(), h.mapper.ToDeleteReviewInput(uri))
+	req := &DeleteReviewRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeleteReview(c.Request.Context(), h.mapper.ToDeleteReviewInput(req))
 	if err != nil {
 		c.Error(err)
 		return

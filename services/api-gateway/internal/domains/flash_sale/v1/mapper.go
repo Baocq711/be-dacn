@@ -16,14 +16,18 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/flash_sale/v1:FlashSaleStatusStringPtrToProtoPtr
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/flash_sale/v1:FlashSaleStatusProtoToString
 type HandlerMapper interface {
-	ToListFlashSalesInput(*ListFlashSalesQuery) *ListFlashSalesInput
+	ToGetActiveFlashSalesInput(*GetActiveFlashSalesRequest) *GetActiveFlashSalesInput
+	// goverter:autoMap Query
+	ToListFlashSalesInput(*ListFlashSalesRequest) *ListFlashSalesInput
+	// goverter:autoMap Body
 	ToCreateFlashSaleInput(*CreateFlashSaleRequest) *CreateFlashSaleInput
-	ToGetFlashSaleByIdInput(*GetFlashSaleByIdUri) *GetFlashSaleByIdInput
-
-	// goverter:autoMap Request
-	ToUpdateFlashSaleInput(*UpdateFlashSaleMapperRequest) *UpdateFlashSaleInput
-
-	ToDeleteFlashSaleInput(*DeleteFlashSaleUri) *DeleteFlashSaleInput
+	// goverter:autoMap Uri
+	ToGetFlashSaleByIdInput(*GetFlashSaleByIdRequest) *GetFlashSaleByIdInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToUpdateFlashSaleInput(*UpdateFlashSaleRequest) *UpdateFlashSaleInput
+	// goverter:autoMap Uri
+	ToDeleteFlashSaleInput(*DeleteFlashSaleRequest) *DeleteFlashSaleInput
 
 	ToGetActiveFlashSalesResponse(*GetActiveFlashSalesResult) *GetActiveFlashSalesResponse
 	ToListFlashSalesResponse(*ListFlashSalesResult) *ListFlashSalesResponse
@@ -31,10 +35,11 @@ type HandlerMapper interface {
 	ToGetFlashSaleByIdResponse(*GetFlashSaleByIdResult) *GetFlashSaleByIdResponse
 	ToUpdateFlashSaleResponse(*UpdateFlashSaleResult) *UpdateFlashSaleResponse
 
+	createFlashSaleItemBodyToInput(*CreateFlashSaleItemBody) *CreateFlashSaleItemInput
+	updateFlashSaleItemBodyToInput(*UpdateFlashSaleItemBody) *UpdateFlashSaleItemInput
+
 	flashSaleToResponse(*FlashSale) *FlashSaleResponse
 	flashSaleItemToResponse(*FlashSaleItem) *FlashSaleItemResponse
-	createFlashSaleItemRequestToInput(*CreateFlashSaleItemRequest) *CreateFlashSaleItemInput
-	updateFlashSaleItemRequestToInput(*UpdateFlashSaleItemRequest) *UpdateFlashSaleItemInput
 }
 
 // goverter:converter

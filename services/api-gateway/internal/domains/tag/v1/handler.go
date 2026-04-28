@@ -46,7 +46,11 @@ func (h *handler) ListTags(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.ListTags(c.Request.Context(), h.mapper.ToListTagsInput(query))
+	req := &ListTagsRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.ListTags(c.Request.Context(), h.mapper.ToListTagsInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -56,10 +60,14 @@ func (h *handler) ListTags(c *gin.Context) {
 }
 
 func (h *handler) CreateTag(c *gin.Context) {
-	req, err := validate.JSON[CreateTagRequest](c, h.validation)
+	body, err := validate.JSON[CreateTagBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &CreateTagRequest{
+		Body: *body,
 	}
 
 	res, err := h.service.CreateTag(c.Request.Context(), h.mapper.ToCreateTagInput(req))
@@ -78,7 +86,11 @@ func (h *handler) GetTagById(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetTagById(c.Request.Context(), h.mapper.ToGetTagByIdInput(uri))
+	req := &GetTagByIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetTagById(c.Request.Context(), h.mapper.ToGetTagByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -94,7 +106,11 @@ func (h *handler) GetTagBySlug(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetTagBySlug(c.Request.Context(), h.mapper.ToGetTagBySlugInput(uri))
+	req := &GetTagBySlugRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetTagBySlug(c.Request.Context(), h.mapper.ToGetTagBySlugInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -110,18 +126,18 @@ func (h *handler) UpdateTag(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[UpdateTagRequest](c, h.validation)
+	body, err := validate.JSON[UpdateTagBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &UpdateTagMapperRequest{
-		TagId:   uri.TagId,
-		Request: *req,
+	req := &UpdateTagRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.UpdateTag(c.Request.Context(), h.mapper.ToUpdateTagInput(mapperReq))
+	res, err := h.service.UpdateTag(c.Request.Context(), h.mapper.ToUpdateTagInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -137,7 +153,11 @@ func (h *handler) DeleteTag(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeleteTag(c.Request.Context(), h.mapper.ToDeleteTagInput(uri))
+	req := &DeleteTagRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeleteTag(c.Request.Context(), h.mapper.ToDeleteTagInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -153,7 +173,11 @@ func (h *handler) ListTagsByProductId(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.ListTagsByProductId(c.Request.Context(), h.mapper.ToListTagsByProductIdInput(uri))
+	req := &ListTagsByProductIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.ListTagsByProductId(c.Request.Context(), h.mapper.ToListTagsByProductIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -169,7 +193,11 @@ func (h *handler) AddProductTag(c *gin.Context) {
 		return
 	}
 
-	err = h.service.AddProductTag(c.Request.Context(), h.mapper.ToAddProductTagInput(uri))
+	req := &AddProductTagRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.AddProductTag(c.Request.Context(), h.mapper.ToAddProductTagInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -185,7 +213,11 @@ func (h *handler) RemoveProductTag(c *gin.Context) {
 		return
 	}
 
-	err = h.service.RemoveProductTag(c.Request.Context(), h.mapper.ToRemoveProductTagInput(uri))
+	req := &RemoveProductTagRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.RemoveProductTag(c.Request.Context(), h.mapper.ToRemoveProductTagInput(req))
 	if err != nil {
 		c.Error(err)
 		return

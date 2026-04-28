@@ -1,10 +1,10 @@
 package v1
 
 type UploadImagesResponse struct {
-	Images []*UploadImagesResponse_Image
+	Images []*ImageResponse `json:"images"`
 }
 
-type UploadImagesResponse_Image struct {
-	Url       string
-	ObjectKey string
+type ImageResponse struct {
+	Url       string `json:"url"`
+	ObjectKey string `json:"objectKey"`
 }

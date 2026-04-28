@@ -8,9 +8,9 @@ import (
 )
 
 type Handler interface {
-	GetWishlist(c *gin.Context)
-	AddToWishlist(c *gin.Context)
-	RemoveFromWishlist(c *gin.Context)
+	GetWishlist(*gin.Context)
+	AddToWishlist(*gin.Context)
+	RemoveFromWishlist(*gin.Context)
 }
 
 type handler struct {
@@ -40,7 +40,11 @@ func (h *handler) GetWishlist(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetWishlist(c.Request.Context(), h.mapper.ToGetWishlistInput(query))
+	req := &GetWishlistRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.GetWishlist(c.Request.Context(), h.mapper.ToGetWishlistInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -50,10 +54,14 @@ func (h *handler) GetWishlist(c *gin.Context) {
 }
 
 func (h *handler) AddToWishlist(c *gin.Context) {
-	req, err := validate.JSON[AddToWishlistRequest](c, h.validation)
+	body, err := validate.JSON[AddToWishlistBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &AddToWishlistRequest{
+		Body: *body,
 	}
 
 	err = h.service.AddToWishlist(c.Request.Context(), h.mapper.ToAddToWishlistInput(req))
@@ -62,14 +70,18 @@ func (h *handler) AddToWishlist(c *gin.Context) {
 		return
 	}
 
-	response.Created(c, nil, "Thêm vào danh sách yêu thích thành công")
+	response.NoContent(c)
 }
 
 func (h *handler) RemoveFromWishlist(c *gin.Context) {
-	req, err := validate.JSON[RemoveFromWishlistRequest](c, h.validation)
+	body, err := validate.JSON[RemoveFromWishlistBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &RemoveFromWishlistRequest{
+		Body: *body,
 	}
 
 	err = h.service.RemoveFromWishlist(c.Request.Context(), h.mapper.ToRemoveFromWishlistInput(req))

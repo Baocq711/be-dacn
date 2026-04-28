@@ -182,17 +182,17 @@ func (c *HandlerMapperImpl) ToCreateBulkDiscountTierInput(source *CreateBulkDisc
 	var pV1CreateBulkDiscountTierInput *CreateBulkDiscountTierInput
 	if source != nil {
 		var v1CreateBulkDiscountTierInput CreateBulkDiscountTierInput
-		if (*source).ProductId != nil {
-			xstring := *(*source).ProductId
+		if (*source).Body.ProductId != nil {
+			xstring := *(*source).Body.ProductId
 			v1CreateBulkDiscountTierInput.ProductId = &xstring
 		}
-		if (*source).CategoryId != nil {
-			xstring2 := *(*source).CategoryId
+		if (*source).Body.CategoryId != nil {
+			xstring2 := *(*source).Body.CategoryId
 			v1CreateBulkDiscountTierInput.CategoryId = &xstring2
 		}
-		v1CreateBulkDiscountTierInput.MinQuantity = (*source).MinQuantity
-		v1CreateBulkDiscountTierInput.DiscountType = (*source).DiscountType
-		v1CreateBulkDiscountTierInput.DiscountValue = (*source).DiscountValue
+		v1CreateBulkDiscountTierInput.MinQuantity = (*source).Body.MinQuantity
+		v1CreateBulkDiscountTierInput.DiscountType = (*source).Body.DiscountType
+		v1CreateBulkDiscountTierInput.DiscountValue = (*source).Body.DiscountValue
 		pV1CreateBulkDiscountTierInput = &v1CreateBulkDiscountTierInput
 	}
 	return pV1CreateBulkDiscountTierInput
@@ -206,20 +206,20 @@ func (c *HandlerMapperImpl) ToCreateBulkDiscountTierResponse(source *CreateBulkD
 	}
 	return pV1CreateBulkDiscountTierResponse
 }
-func (c *HandlerMapperImpl) ToDeleteBulkDiscountTierInput(source *DeleteBulkDiscountTierUri) *DeleteBulkDiscountTierInput {
+func (c *HandlerMapperImpl) ToDeleteBulkDiscountTierInput(source *DeleteBulkDiscountTierRequest) *DeleteBulkDiscountTierInput {
 	var pV1DeleteBulkDiscountTierInput *DeleteBulkDiscountTierInput
 	if source != nil {
 		var v1DeleteBulkDiscountTierInput DeleteBulkDiscountTierInput
-		v1DeleteBulkDiscountTierInput.BulkDiscountTierId = (*source).BulkDiscountTierId
+		v1DeleteBulkDiscountTierInput.BulkDiscountTierId = (*source).Uri.BulkDiscountTierId
 		pV1DeleteBulkDiscountTierInput = &v1DeleteBulkDiscountTierInput
 	}
 	return pV1DeleteBulkDiscountTierInput
 }
-func (c *HandlerMapperImpl) ToGetBulkDiscountTierByIdInput(source *GetBulkDiscountTierByIdUri) *GetBulkDiscountTierByIdInput {
+func (c *HandlerMapperImpl) ToGetBulkDiscountTierByIdInput(source *GetBulkDiscountTierByIdRequest) *GetBulkDiscountTierByIdInput {
 	var pV1GetBulkDiscountTierByIdInput *GetBulkDiscountTierByIdInput
 	if source != nil {
 		var v1GetBulkDiscountTierByIdInput GetBulkDiscountTierByIdInput
-		v1GetBulkDiscountTierByIdInput.BulkDiscountTierId = (*source).BulkDiscountTierId
+		v1GetBulkDiscountTierByIdInput.BulkDiscountTierId = (*source).Uri.BulkDiscountTierId
 		pV1GetBulkDiscountTierByIdInput = &v1GetBulkDiscountTierByIdInput
 	}
 	return pV1GetBulkDiscountTierByIdInput
@@ -233,11 +233,11 @@ func (c *HandlerMapperImpl) ToGetBulkDiscountTierByIdResponse(source *GetBulkDis
 	}
 	return pV1GetBulkDiscountTierByIdResponse
 }
-func (c *HandlerMapperImpl) ToGetBulkDiscountTiersForProductInput(source *GetBulkDiscountTiersForProductUri) *GetBulkDiscountTiersForProductInput {
+func (c *HandlerMapperImpl) ToGetBulkDiscountTiersForProductInput(source *GetBulkDiscountTiersForProductRequest) *GetBulkDiscountTiersForProductInput {
 	var pV1GetBulkDiscountTiersForProductInput *GetBulkDiscountTiersForProductInput
 	if source != nil {
 		var v1GetBulkDiscountTiersForProductInput GetBulkDiscountTiersForProductInput
-		v1GetBulkDiscountTiersForProductInput.ProductId = (*source).ProductId
+		v1GetBulkDiscountTiersForProductInput.ProductId = (*source).Uri.ProductId
 		pV1GetBulkDiscountTiersForProductInput = &v1GetBulkDiscountTiersForProductInput
 	}
 	return pV1GetBulkDiscountTiersForProductInput
@@ -256,17 +256,17 @@ func (c *HandlerMapperImpl) ToGetBulkDiscountTiersForProductResponse(source *Get
 	}
 	return pV1GetBulkDiscountTiersForProductResponse
 }
-func (c *HandlerMapperImpl) ToListBulkDiscountTiersInput(source *ListBulkDiscountTiersQuery) *ListBulkDiscountTiersInput {
+func (c *HandlerMapperImpl) ToListBulkDiscountTiersInput(source *ListBulkDiscountTiersRequest) *ListBulkDiscountTiersInput {
 	var pV1ListBulkDiscountTiersInput *ListBulkDiscountTiersInput
 	if source != nil {
 		var v1ListBulkDiscountTiersInput ListBulkDiscountTiersInput
-		v1ListBulkDiscountTiersInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).PaginationRequest)
-		if (*source).ProductId != nil {
-			xstring := *(*source).ProductId
+		v1ListBulkDiscountTiersInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
+		if (*source).Query.ProductId != nil {
+			xstring := *(*source).Query.ProductId
 			v1ListBulkDiscountTiersInput.ProductId = &xstring
 		}
-		if (*source).CategoryId != nil {
-			xstring2 := *(*source).CategoryId
+		if (*source).Query.CategoryId != nil {
+			xstring2 := *(*source).Query.CategoryId
 			v1ListBulkDiscountTiersInput.CategoryId = &xstring2
 		}
 		pV1ListBulkDiscountTiersInput = &v1ListBulkDiscountTiersInput
@@ -288,21 +288,21 @@ func (c *HandlerMapperImpl) ToListBulkDiscountTiersResponse(source *ListBulkDisc
 	}
 	return pV1ListBulkDiscountTiersResponse
 }
-func (c *HandlerMapperImpl) ToUpdateBulkDiscountTierInput(source *UpdateBulkDiscountTierMapperRequest) *UpdateBulkDiscountTierInput {
+func (c *HandlerMapperImpl) ToUpdateBulkDiscountTierInput(source *UpdateBulkDiscountTierRequest) *UpdateBulkDiscountTierInput {
 	var pV1UpdateBulkDiscountTierInput *UpdateBulkDiscountTierInput
 	if source != nil {
 		var v1UpdateBulkDiscountTierInput UpdateBulkDiscountTierInput
-		v1UpdateBulkDiscountTierInput.BulkDiscountTierId = (*source).BulkDiscountTierId
-		if (*source).Request.MinQuantity != nil {
-			xint64 := *(*source).Request.MinQuantity
+		v1UpdateBulkDiscountTierInput.BulkDiscountTierId = (*source).Uri.BulkDiscountTierId
+		if (*source).Body.MinQuantity != nil {
+			xint64 := *(*source).Body.MinQuantity
 			v1UpdateBulkDiscountTierInput.MinQuantity = &xint64
 		}
-		if (*source).Request.DiscountValue != nil {
-			xint642 := *(*source).Request.DiscountValue
+		if (*source).Body.DiscountValue != nil {
+			xint642 := *(*source).Body.DiscountValue
 			v1UpdateBulkDiscountTierInput.DiscountValue = &xint642
 		}
-		if (*source).Request.IsActive != nil {
-			xbool := *(*source).Request.IsActive
+		if (*source).Body.IsActive != nil {
+			xbool := *(*source).Body.IsActive
 			v1UpdateBulkDiscountTierInput.IsActive = &xbool
 		}
 		pV1UpdateBulkDiscountTierInput = &v1UpdateBulkDiscountTierInput

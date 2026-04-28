@@ -50,18 +50,21 @@ func NewClient(deps ClientDeps) Client {
 
 func (c *client) GetMe(ctx context.Context) (*GetMeResult, error) {
 	var resp *authv1.GetMeResponse
+
 	err := c.grpcCall(ctx, c.timeout.GetMe, c.timeWait.GetMe, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.client.GetMe(grpcCtx, &emptypb.Empty{})
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil || resp.User == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
 	}
 
 	return c.mapper.ToGetMeResult(resp), nil
@@ -69,18 +72,21 @@ func (c *client) GetMe(ctx context.Context) (*GetMeResult, error) {
 
 func (c *client) UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error) {
 	var resp *authv1.UpdateMeResponse
+
 	err := c.grpcCall(ctx, c.timeout.UpdateMe, c.timeWait.UpdateMe, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.client.UpdateMe(grpcCtx, c.mapper.ToUpdateMeRequest(req))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil || resp.User == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
 	}
 
 	return c.mapper.ToUpdateMeResult(resp), nil
@@ -94,13 +100,15 @@ func (c *client) UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*Upl
 		resp, err = c.client.UploadAvatar(grpcCtx, c.mapper.ToUploadAvatarRequest(req))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
 	}
 
 	return c.mapper.ToUploadAvatarResult(resp), nil
@@ -112,6 +120,7 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 
 	maxRetries := 3
 	var err error
+
 	for i := range maxRetries {
 		err = call(grpcCtx)
 		if err == nil {
@@ -123,14 +132,22 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 			break
 		}
 
-		c.logger.Info(strings.Join([]string{"Lần gọi thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
+		if c.logger != nil {
+			c.logger.Info(strings.Join([]string{"Lần gọi user-service thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
+		}
+
 		time.Sleep(timeWait)
 	}
 
 	code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-	httpErr := http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+	httpErr := http.New().
+		WithStatusCode(code).
+		WithMessage(msg).
+		WithErrorDetail(http.ErrorDetail{Field: errDetail})
+
 	if code >= 500 {
 		httpErr = httpErr.AsError()
 	}
+
 	return httpErr
 }

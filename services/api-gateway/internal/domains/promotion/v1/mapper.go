@@ -19,17 +19,23 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1:PromotionTargetTypeStringPtrToProtoPtr
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1:PromotionTargetTypeProtoToString
 type HandlerMapper interface {
-	ToGetActivePromotionsInput(*GetActivePromotionsQuery) *GetActivePromotionsInput
+	// goverter:autoMap Query
+	ToGetActivePromotionsInput(*GetActivePromotionsRequest) *GetActivePromotionsInput
+	// goverter:autoMap Body
 	ToValidatePromotionInput(*ValidatePromotionRequest) *ValidatePromotionInput
-	ToListPromotionsInput(*ListPromotionsQuery) *ListPromotionsInput
+	// goverter:autoMap Query
+	ToListPromotionsInput(*ListPromotionsRequest) *ListPromotionsInput
+	// goverter:autoMap Body
 	ToCreatePromotionInput(*CreatePromotionRequest) *CreatePromotionInput
-	ToGetPromotionByIdInput(*GetPromotionByIdUri) *GetPromotionByIdInput
-
-	// goverter:autoMap Request
-	ToUpdatePromotionInput(*UpdatePromotionMapperRequest) *UpdatePromotionInput
-
-	ToDeletePromotionInput(*DeletePromotionUri) *DeletePromotionInput
-	ToGetPromotionUsageStatsInput(*GetPromotionUsageStatsUri) *GetPromotionUsageStatsInput
+	// goverter:autoMap Uri
+	ToGetPromotionByIdInput(*GetPromotionByIdRequest) *GetPromotionByIdInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToUpdatePromotionInput(*UpdatePromotionRequest) *UpdatePromotionInput
+	// goverter:autoMap Uri
+	ToDeletePromotionInput(*DeletePromotionRequest) *DeletePromotionInput
+	// goverter:autoMap Uri
+	ToGetPromotionUsageStatsInput(*GetPromotionUsageStatsRequest) *GetPromotionUsageStatsInput
 
 	ToGetActivePromotionsResponse(*GetActivePromotionsResult) *GetActivePromotionsResponse
 	ToValidatePromotionResponse(*ValidatePromotionResult) *ValidatePromotionResponse
@@ -39,8 +45,11 @@ type HandlerMapper interface {
 	ToUpdatePromotionResponse(*UpdatePromotionResult) *UpdatePromotionResponse
 	ToGetPromotionUsageStatsResponse(*GetPromotionUsageStatsResult) *GetPromotionUsageStatsResponse
 
-	validatePromotionItemRequestToInput(*ValidatePromotionItemRequest) *ValidatePromotionItemInput
+	validatePromotionItemBodyToInput(*ValidatePromotionItemBody) *ValidatePromotionItemInput
+
 	promotionToResponse(*Promotion) *PromotionResponse
+
+	promotionUsageItemToResponse(*PromotionUsageItem) *PromotionUsageItemResponse
 }
 
 // goverter:converter
@@ -76,4 +85,5 @@ type ClientMapper interface {
 
 	validatePromotionItemInputToProto(*ValidatePromotionItemInput) *productv1.ValidatePromotionRequest_OrderItem
 	promotionResponseToResult(*productv1.Promotion) *Promotion
+	promotionUsageItemResponseToResult(*productv1.PromotionUsageItem) *PromotionUsageItem
 }

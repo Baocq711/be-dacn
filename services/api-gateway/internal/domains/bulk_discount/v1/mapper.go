@@ -15,13 +15,19 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/bulk_discount/v1:DiscountTypeStringToProto
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/bulk_discount/v1:DiscountTypeProtoToString
 type HandlerMapper interface {
-	ToGetBulkDiscountTiersForProductInput(*GetBulkDiscountTiersForProductUri) *GetBulkDiscountTiersForProductInput
-	ToListBulkDiscountTiersInput(*ListBulkDiscountTiersQuery) *ListBulkDiscountTiersInput
+	// goverter:autoMap Uri
+	ToGetBulkDiscountTiersForProductInput(*GetBulkDiscountTiersForProductRequest) *GetBulkDiscountTiersForProductInput
+	// goverter:autoMap Query
+	ToListBulkDiscountTiersInput(*ListBulkDiscountTiersRequest) *ListBulkDiscountTiersInput
+	// goverter:autoMap Body
 	ToCreateBulkDiscountTierInput(*CreateBulkDiscountTierRequest) *CreateBulkDiscountTierInput
-	ToGetBulkDiscountTierByIdInput(*GetBulkDiscountTierByIdUri) *GetBulkDiscountTierByIdInput
-	// goverter:autoMap Request
-	ToUpdateBulkDiscountTierInput(*UpdateBulkDiscountTierMapperRequest) *UpdateBulkDiscountTierInput
-	ToDeleteBulkDiscountTierInput(*DeleteBulkDiscountTierUri) *DeleteBulkDiscountTierInput
+	// goverter:autoMap Uri
+	ToGetBulkDiscountTierByIdInput(*GetBulkDiscountTierByIdRequest) *GetBulkDiscountTierByIdInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToUpdateBulkDiscountTierInput(*UpdateBulkDiscountTierRequest) *UpdateBulkDiscountTierInput
+	// goverter:autoMap Uri
+	ToDeleteBulkDiscountTierInput(*DeleteBulkDiscountTierRequest) *DeleteBulkDiscountTierInput
 
 	ToGetBulkDiscountTiersForProductResponse(*GetBulkDiscountTiersForProductResult) *GetBulkDiscountTiersForProductResponse
 	ToListBulkDiscountTiersResponse(*ListBulkDiscountTiersResult) *ListBulkDiscountTiersResponse

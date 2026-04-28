@@ -404,32 +404,32 @@ func (c *HandlerMapperImpl) ToCreateProductInput(source *CreateProductRequest) *
 	var pV1CreateProductInput *CreateProductInput
 	if source != nil {
 		var v1CreateProductInput CreateProductInput
-		v1CreateProductInput.Name = (*source).Name
-		if (*source).Description != nil {
-			xstring := *(*source).Description
+		v1CreateProductInput.Name = (*source).Body.Name
+		if (*source).Body.Description != nil {
+			xstring := *(*source).Body.Description
 			v1CreateProductInput.Description = &xstring
 		}
-		v1CreateProductInput.BasePrice = (*source).BasePrice
-		if (*source).Attributes != nil {
-			v1CreateProductInput.Attributes = make(map[string]string, len((*source).Attributes))
-			for key, value := range (*source).Attributes {
+		v1CreateProductInput.BasePrice = (*source).Body.BasePrice
+		if (*source).Body.Attributes != nil {
+			v1CreateProductInput.Attributes = make(map[string]string, len((*source).Body.Attributes))
+			for key, value := range (*source).Body.Attributes {
 				v1CreateProductInput.Attributes[key] = value
 			}
 		}
-		if (*source).CategoryId != nil {
-			xstring2 := *(*source).CategoryId
+		if (*source).Body.CategoryId != nil {
+			xstring2 := *(*source).Body.CategoryId
 			v1CreateProductInput.CategoryId = &xstring2
 		}
-		if (*source).Variants != nil {
-			v1CreateProductInput.Variants = make([]*ProductVariantInput, len((*source).Variants))
-			for i := 0; i < len((*source).Variants); i++ {
-				v1CreateProductInput.Variants[i] = c.productVariantRequestToInput((*source).Variants[i])
+		if (*source).Body.Variants != nil {
+			v1CreateProductInput.Variants = make([]*ProductVariantInput, len((*source).Body.Variants))
+			for i := 0; i < len((*source).Body.Variants); i++ {
+				v1CreateProductInput.Variants[i] = c.productVariantBodyToInput((*source).Body.Variants[i])
 			}
 		}
-		if (*source).Images != nil {
-			v1CreateProductInput.Images = make([]string, len((*source).Images))
-			for j := 0; j < len((*source).Images); j++ {
-				v1CreateProductInput.Images[j] = (*source).Images[j]
+		if (*source).Body.Images != nil {
+			v1CreateProductInput.Images = make([]string, len((*source).Body.Images))
+			for j := 0; j < len((*source).Body.Images); j++ {
+				v1CreateProductInput.Images[j] = (*source).Body.Images[j]
 			}
 		}
 		pV1CreateProductInput = &v1CreateProductInput
@@ -451,20 +451,20 @@ func (c *HandlerMapperImpl) ToCreateProductResponse(source *CreateProductResult)
 	}
 	return pV1CreateProductResponse
 }
-func (c *HandlerMapperImpl) ToDeleteProductInput(source *DeleteProductUri) *DeleteProductInput {
+func (c *HandlerMapperImpl) ToDeleteProductInput(source *DeleteProductRequest) *DeleteProductInput {
 	var pV1DeleteProductInput *DeleteProductInput
 	if source != nil {
 		var v1DeleteProductInput DeleteProductInput
-		v1DeleteProductInput.ProductId = (*source).ProductId
+		v1DeleteProductInput.ProductId = (*source).Uri.ProductId
 		pV1DeleteProductInput = &v1DeleteProductInput
 	}
 	return pV1DeleteProductInput
 }
-func (c *HandlerMapperImpl) ToGetProductByIdInput(source *GetProductByIdUri) *GetProductByIdInput {
+func (c *HandlerMapperImpl) ToGetProductByIdInput(source *GetProductByIdRequest) *GetProductByIdInput {
 	var pV1GetProductByIdInput *GetProductByIdInput
 	if source != nil {
 		var v1GetProductByIdInput GetProductByIdInput
-		v1GetProductByIdInput.ProductId = (*source).ProductId
+		v1GetProductByIdInput.ProductId = (*source).Uri.ProductId
 		pV1GetProductByIdInput = &v1GetProductByIdInput
 	}
 	return pV1GetProductByIdInput
@@ -491,11 +491,11 @@ func (c *HandlerMapperImpl) ToGetProductByIdResponse(source *GetProductByIdResul
 	}
 	return pV1GetProductByIdResponse
 }
-func (c *HandlerMapperImpl) ToGetProductBySlugInput(source *GetProductBySlugUri) *GetProductBySlugInput {
+func (c *HandlerMapperImpl) ToGetProductBySlugInput(source *GetProductBySlugRequest) *GetProductBySlugInput {
 	var pV1GetProductBySlugInput *GetProductBySlugInput
 	if source != nil {
 		var v1GetProductBySlugInput GetProductBySlugInput
-		v1GetProductBySlugInput.Slug = (*source).Slug
+		v1GetProductBySlugInput.Slug = (*source).Uri.Slug
 		pV1GetProductBySlugInput = &v1GetProductBySlugInput
 	}
 	return pV1GetProductBySlugInput
@@ -522,21 +522,21 @@ func (c *HandlerMapperImpl) ToGetProductBySlugResponse(source *GetProductBySlugR
 	}
 	return pV1GetProductBySlugResponse
 }
-func (c *HandlerMapperImpl) ToListProductsInput(source *ListProductsQuery) *ListProductsInput {
+func (c *HandlerMapperImpl) ToListProductsInput(source *ListProductsRequest) *ListProductsInput {
 	var pV1ListProductsInput *ListProductsInput
 	if source != nil {
 		var v1ListProductsInput ListProductsInput
-		v1ListProductsInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).PaginationRequest)
-		if (*source).OrderBy != nil {
-			xstring := *(*source).OrderBy
+		v1ListProductsInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
+		if (*source).Query.OrderBy != nil {
+			xstring := *(*source).Query.OrderBy
 			v1ListProductsInput.OrderBy = &xstring
 		}
-		if (*source).CategoryId != nil {
-			xstring2 := *(*source).CategoryId
+		if (*source).Query.CategoryId != nil {
+			xstring2 := *(*source).Query.CategoryId
 			v1ListProductsInput.CategoryId = &xstring2
 		}
-		if (*source).CategorySlug != nil {
-			xstring3 := *(*source).CategorySlug
+		if (*source).Query.CategorySlug != nil {
+			xstring3 := *(*source).Query.CategorySlug
 			v1ListProductsInput.CategorySlug = &xstring3
 		}
 		pV1ListProductsInput = &v1ListProductsInput
@@ -558,47 +558,47 @@ func (c *HandlerMapperImpl) ToListProductsResponse(source *ListProductsResult) *
 	}
 	return pV1ListProductsResponse
 }
-func (c *HandlerMapperImpl) ToUpdateProductInput(source *UpdateProductMapperRequest) *UpdateProductInput {
+func (c *HandlerMapperImpl) ToUpdateProductInput(source *UpdateProductRequest) *UpdateProductInput {
 	var pV1UpdateProductInput *UpdateProductInput
 	if source != nil {
 		var v1UpdateProductInput UpdateProductInput
-		v1UpdateProductInput.ProductId = (*source).ProductId
-		if (*source).Request.Name != nil {
-			xstring := *(*source).Request.Name
+		v1UpdateProductInput.ProductId = (*source).Uri.ProductId
+		if (*source).Body.Name != nil {
+			xstring := *(*source).Body.Name
 			v1UpdateProductInput.Name = &xstring
 		}
-		if (*source).Request.Description != nil {
-			xstring2 := *(*source).Request.Description
+		if (*source).Body.Description != nil {
+			xstring2 := *(*source).Body.Description
 			v1UpdateProductInput.Description = &xstring2
 		}
-		if (*source).Request.BasePrice != nil {
-			xint64 := *(*source).Request.BasePrice
+		if (*source).Body.BasePrice != nil {
+			xint64 := *(*source).Body.BasePrice
 			v1UpdateProductInput.BasePrice = &xint64
 		}
-		if (*source).Request.Attributes != nil {
-			v1UpdateProductInput.Attributes = make(map[string]string, len((*source).Request.Attributes))
-			for key, value := range (*source).Request.Attributes {
+		if (*source).Body.Attributes != nil {
+			v1UpdateProductInput.Attributes = make(map[string]string, len((*source).Body.Attributes))
+			for key, value := range (*source).Body.Attributes {
 				v1UpdateProductInput.Attributes[key] = value
 			}
 		}
-		if (*source).Request.CategoryId != nil {
-			xstring3 := *(*source).Request.CategoryId
+		if (*source).Body.CategoryId != nil {
+			xstring3 := *(*source).Body.CategoryId
 			v1UpdateProductInput.CategoryId = &xstring3
 		}
-		if (*source).Request.IsActive != nil {
-			xbool := *(*source).Request.IsActive
+		if (*source).Body.IsActive != nil {
+			xbool := *(*source).Body.IsActive
 			v1UpdateProductInput.IsActive = &xbool
 		}
-		if (*source).Request.Variants != nil {
-			v1UpdateProductInput.Variants = make([]*ProductVariantInput, len((*source).Request.Variants))
-			for i := 0; i < len((*source).Request.Variants); i++ {
-				v1UpdateProductInput.Variants[i] = c.productVariantRequestToInput((*source).Request.Variants[i])
+		if (*source).Body.Variants != nil {
+			v1UpdateProductInput.Variants = make([]*ProductVariantInput, len((*source).Body.Variants))
+			for i := 0; i < len((*source).Body.Variants); i++ {
+				v1UpdateProductInput.Variants[i] = c.productVariantBodyToInput((*source).Body.Variants[i])
 			}
 		}
-		if (*source).Request.Images != nil {
-			v1UpdateProductInput.Images = make([]string, len((*source).Request.Images))
-			for j := 0; j < len((*source).Request.Images); j++ {
-				v1UpdateProductInput.Images[j] = (*source).Request.Images[j]
+		if (*source).Body.Images != nil {
+			v1UpdateProductInput.Images = make([]string, len((*source).Body.Images))
+			for j := 0; j < len((*source).Body.Images); j++ {
+				v1UpdateProductInput.Images[j] = (*source).Body.Images[j]
 			}
 		}
 		pV1UpdateProductInput = &v1UpdateProductInput
@@ -735,7 +735,7 @@ func (c *HandlerMapperImpl) productToResponse(source *Product) *ProductResponse 
 	}
 	return pV1ProductResponse
 }
-func (c *HandlerMapperImpl) productVariantRequestToInput(source *ProductVariantRequest) *ProductVariantInput {
+func (c *HandlerMapperImpl) productVariantBodyToInput(source *ProductVariantBody) *ProductVariantInput {
 	var pV1ProductVariantInput *ProductVariantInput
 	if source != nil {
 		var v1ProductVariantInput ProductVariantInput

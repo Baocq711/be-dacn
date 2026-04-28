@@ -12,11 +12,11 @@ type GetWishlistInput struct {
 }
 
 type GetWishlistResult struct {
-	Items              []*WishlistItemResult
+	Items              []*WishlistItem
 	PaginationResponse *dto.PaginationResponse
 }
 
-type WishlistItemResult struct {
+type WishlistItem struct {
 	WishlistId string
 	ProductId  string
 	CreatedAt  *time.Time

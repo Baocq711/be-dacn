@@ -52,10 +52,14 @@ func (h *handler) UploadImages(c *gin.Context) {
 }
 
 func (h *handler) DeleteImages(c *gin.Context) {
-	req, err := validate.JSON[DeleteImagesRequest](c, h.validation)
+	body, err := validate.JSON[DeleteImagesBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &DeleteImagesRequest{
+		Body: *body,
 	}
 
 	err = h.service.DeleteImages(c.Request.Context(), h.mapper.ToDeleteImagesInput(req))
@@ -75,8 +79,10 @@ func (h *handler) parseUploadImagesRequest(c *gin.Context) (*UploadImagesRequest
 
 	files := form.File["files"]
 	req := &UploadImagesRequest{
-		Files:  make([]*ImageFile, 0, len(files)),
-		Folder: c.PostForm("folder"),
+		Form: UploadImagesForm{
+			Files:  make([]*ImageFile, 0, len(files)),
+			Folder: c.PostForm("folder"),
+		},
 	}
 
 	for _, fileHeader := range files {
@@ -96,7 +102,7 @@ func (h *handler) parseUploadImagesRequest(c *gin.Context) (*UploadImagesRequest
 			return nil, httpErr.New().BadRequestError("Không thể đóng file upload")
 		}
 
-		req.Files = append(req.Files, &ImageFile{
+		req.Form.Files = append(req.Form.Files, &ImageFile{
 			Data:        data,
 			FileName:    fileHeader.Filename,
 			ContentType: fileHeader.Header.Get("Content-Type"),
@@ -104,7 +110,7 @@ func (h *handler) parseUploadImagesRequest(c *gin.Context) (*UploadImagesRequest
 	}
 
 	if h.validation != nil {
-		if err := h.validation.Parse(c.Request.Context(), req); err != nil {
+		if err := h.validation.Parse(c.Request.Context(), &req.Form); err != nil {
 			return nil, httpErr.New().BadRequestError("Validation Error")
 		}
 	}

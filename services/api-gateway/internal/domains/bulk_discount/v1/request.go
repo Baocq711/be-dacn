@@ -6,13 +6,21 @@ type GetBulkDiscountTiersForProductUri struct {
 	ProductId string `uri:"productId" validate:"required,uuidv7"`
 }
 
+type GetBulkDiscountTiersForProductRequest struct {
+	Uri GetBulkDiscountTiersForProductUri
+}
+
 type ListBulkDiscountTiersQuery struct {
 	*dto.PaginationRequest
 	ProductId  *string `form:"productId" validate:"omitempty,uuidv7"`
 	CategoryId *string `form:"categoryId" validate:"omitempty,uuidv7"`
 }
 
-type CreateBulkDiscountTierRequest struct {
+type ListBulkDiscountTiersRequest struct {
+	Query ListBulkDiscountTiersQuery
+}
+
+type CreateBulkDiscountTierBody struct {
 	ProductId     *string `json:"productId,omitempty" validate:"omitempty,uuidv7"`
 	CategoryId    *string `json:"categoryId,omitempty" validate:"omitempty,uuidv7"`
 	MinQuantity   int64   `json:"minQuantity" validate:"required,min=1"`
@@ -20,25 +28,37 @@ type CreateBulkDiscountTierRequest struct {
 	DiscountValue int64   `json:"discountValue" validate:"required,min=1"`
 }
 
+type CreateBulkDiscountTierRequest struct {
+	Body CreateBulkDiscountTierBody
+}
+
 type GetBulkDiscountTierByIdUri struct {
 	BulkDiscountTierId string `uri:"bulkDiscountTierId" validate:"required,uuidv7"`
+}
+
+type GetBulkDiscountTierByIdRequest struct {
+	Uri GetBulkDiscountTierByIdUri
 }
 
 type UpdateBulkDiscountTierUri struct {
 	BulkDiscountTierId string `uri:"bulkDiscountTierId" validate:"required,uuidv7"`
 }
 
-type UpdateBulkDiscountTierRequest struct {
+type UpdateBulkDiscountTierBody struct {
 	MinQuantity   *int64 `json:"minQuantity,omitempty" validate:"omitempty,min=1"`
 	DiscountValue *int64 `json:"discountValue,omitempty" validate:"omitempty,min=1"`
 	IsActive      *bool  `json:"isActive,omitempty" validate:"omitempty"`
 }
 
-type UpdateBulkDiscountTierMapperRequest struct {
-	BulkDiscountTierId string
-	Request            UpdateBulkDiscountTierRequest
+type UpdateBulkDiscountTierRequest struct {
+	Uri  UpdateBulkDiscountTierUri
+	Body UpdateBulkDiscountTierBody
 }
 
 type DeleteBulkDiscountTierUri struct {
 	BulkDiscountTierId string `uri:"bulkDiscountTierId" validate:"required,uuidv7"`
+}
+
+type DeleteBulkDiscountTierRequest struct {
+	Uri DeleteBulkDiscountTierUri
 }

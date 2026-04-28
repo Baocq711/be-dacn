@@ -11,6 +11,8 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+const maxAvatarSize = 5 << 20 // 5MB
+
 type Handler interface {
 	GetMe(c *gin.Context)
 	UpdateMe(c *gin.Context)
@@ -48,13 +50,17 @@ func (h *handler) GetMe(c *gin.Context) {
 }
 
 func (h *handler) UpdateMe(c *gin.Context) {
-	req, err := validate.JSON[UpdateMeRequest](c, h.validation)
+	body, err := validate.JSON[UpdateMeBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	res, err := h.service.UpdateMe(c.Request.Context(), h.mapper.ToUpdateMe(req))
+	req := &UpdateMeRequest{
+		Body: *body,
+	}
+
+	res, err := h.service.UpdateMe(c.Request.Context(), h.mapper.ToUpdateMeInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -63,25 +69,38 @@ func (h *handler) UpdateMe(c *gin.Context) {
 	response.Ok(c, h.mapper.ToUpdateMeResponse(res))
 }
 
-const maxAvatarSize = 5 << 20 // 5MB
-
 func (h *handler) UploadAvatar(c *gin.Context) {
+	req, err := h.parseUploadAvatarRequest(c)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	res, err := h.service.UploadAvatar(c.Request.Context(), h.mapper.ToUploadAvatarInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Ok(c, h.mapper.ToUploadAvatarResponse(res))
+}
+
+func (h *handler) parseUploadAvatarRequest(c *gin.Context) (*UploadAvatarRequest, error) {
 	file, header, err := c.Request.FormFile("avatar")
 	if err != nil {
-		c.Error(httpErr.New().BadRequestError("File avatar không hợp lệ"))
-		return
+		return nil, httpErr.New().BadRequestError("File avatar không hợp lệ")
 	}
 	defer file.Close()
 
 	if header.Size > maxAvatarSize {
-		c.Error(httpErr.New().WithStatusCode(http.StatusRequestEntityTooLarge).WithMessage("File avatar không được vượt quá 5MB"))
-		return
+		return nil, httpErr.New().
+			WithStatusCode(http.StatusRequestEntityTooLarge).
+			WithMessage("File avatar không được vượt quá 5MB")
 	}
 
 	data, err := io.ReadAll(file)
 	if err != nil {
-		c.Error(httpErr.New().BadRequestError("Không thể đọc file avatar"))
-		return
+		return nil, httpErr.New().BadRequestError("Không thể đọc file avatar")
 	}
 
 	mimeType := http.DetectContentType(data)
@@ -92,19 +111,13 @@ func (h *handler) UploadAvatar(c *gin.Context) {
 		"image/webp": true,
 	}
 	if !allowedMimeTypes[mimeType] {
-		c.Error(httpErr.New().BadRequestError("Định dạng file không được hỗ trợ. Chỉ chấp nhận: JPEG, PNG, GIF, WebP"))
-		return
+		return nil, httpErr.New().BadRequestError("Định dạng file không được hỗ trợ. Chỉ chấp nhận: JPEG, PNG, GIF, WebP")
 	}
 
-	uploadAvatarInput := UploadAvatarInput{
-		Avatar:   data,
-		FileName: header.Filename,
-	}
-	res, err := h.service.UploadAvatar(c.Request.Context(), &uploadAvatarInput)
-	if err != nil {
-		c.Error(err)
-		return
-	}
-
-	response.Ok(c, h.mapper.ToUploadAvatarResponse(res))
+	return &UploadAvatarRequest{
+		Form: UploadAvatarForm{
+			Avatar:   data,
+			FileName: header.Filename,
+		},
+	}, nil
 }

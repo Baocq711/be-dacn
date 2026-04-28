@@ -13,17 +13,23 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTimePtr
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type HandlerMapper interface {
+	// goverter:autoMap Uri
 	// goverter:autoMap Query
-	ToListVariantsByProductIdInput(*ListVariantsByProductIdMapperRequest) *ListVariantsByProductIdInput
-	// goverter:autoMap Request
-	ToCreateVariantInput(*CreateVariantMapperRequest) *CreateVariantInput
-	// goverter:autoMap Request
-	ToCreateVariantFromBodyInput(*CreateVariantFromBodyMapperRequest) *CreateVariantInput
-	ToGetVariantByIdInput(*GetVariantByIdUri) *GetVariantByIdInput
-	ToGetVariantBySkuInput(*GetVariantBySkuUri) *GetVariantBySkuInput
-	// goverter:autoMap Request
-	ToUpdateVariantInput(*UpdateVariantMapperRequest) *UpdateVariantInput
-	ToDeleteVariantInput(*DeleteVariantUri) *DeleteVariantInput
+	ToListVariantsByProductIdInput(*ListVariantsByProductIdRequest) *ListVariantsByProductIdInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToCreateVariantByProductIdInput(*CreateVariantByProductIdRequest) *CreateVariantInput
+	// goverter:autoMap Body
+	ToCreateVariantInput(*CreateVariantRequest) *CreateVariantInput
+	// goverter:autoMap Uri
+	ToGetVariantByIdInput(*GetVariantByIdRequest) *GetVariantByIdInput
+	// goverter:autoMap Uri
+	ToGetVariantBySkuInput(*GetVariantBySkuRequest) *GetVariantBySkuInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToUpdateVariantInput(*UpdateVariantRequest) *UpdateVariantInput
+	// goverter:autoMap Uri
+	ToDeleteVariantInput(*DeleteVariantRequest) *DeleteVariantInput
 
 	ToListVariantsByProductIdResponse(*ListVariantsByProductIdResult) *ListVariantsByProductIdResponse
 	ToCreateVariantResponse(*CreateVariantResult) *CreateVariantResponse

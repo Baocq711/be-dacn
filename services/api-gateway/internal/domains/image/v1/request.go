@@ -6,11 +6,19 @@ type ImageFile struct {
 	ContentType string `validate:"omitempty"`
 }
 
-type UploadImagesRequest struct {
+type UploadImagesForm struct {
 	Files  []*ImageFile `validate:"required,min=1,max=10,dive"`
 	Folder string       `validate:"required,oneof=products variants"`
 }
 
-type DeleteImagesRequest struct {
+type UploadImagesRequest struct {
+	Form UploadImagesForm
+}
+
+type DeleteImagesBody struct {
 	ObjectKeys []string `json:"objectKeys" validate:"required,min=1,dive,required"`
+}
+
+type DeleteImagesRequest struct {
+	Body DeleteImagesBody
 }

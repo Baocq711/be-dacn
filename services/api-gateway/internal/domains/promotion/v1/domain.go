@@ -30,10 +30,9 @@ type ValidatePromotionItemInput struct {
 
 type ValidatePromotionResult struct {
 	Valid          bool
-	Promotion      *Promotion
+	PromotionId    string
 	DiscountAmount int64
-	FinalAmount    int64
-	Message        *string
+	Message        string
 }
 
 type ListPromotionsInput struct {
@@ -54,7 +53,7 @@ type CreatePromotionInput struct {
 	DiscountValue     int64
 	TargetType        string
 	CouponCode        *string
-	MinOrderAmount    *int64
+	MinOrderAmount    int64
 	MaxDiscountAmount *int64
 	UsageLimit        *int64
 	PerUserLimit      *int64
@@ -127,10 +126,10 @@ type Promotion struct {
 	DiscountValue     int64
 	TargetType        string
 	CouponCode        *string
-	MinOrderAmount    *int64
+	MinOrderAmount    int64
 	MaxDiscountAmount *int64
 	UsageLimit        *int64
-	UsedCount         int64
+	UsageCount        int64
 	PerUserLimit      *int64
 	StartDate         *time.Time
 	EndDate           *time.Time

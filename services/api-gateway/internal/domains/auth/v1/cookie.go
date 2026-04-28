@@ -25,7 +25,6 @@ func (h *handler) SetRefreshToken(c *gin.Context, token string, expiresAt time.T
 func (h *handler) ClearRefreshToken(c *gin.Context) {
 	c.SetSameSite(http.SameSiteLaxMode)
 	c.SetCookie(constants.RefreshTokenCookie, "", -1, constants.RefreshTokenPath, h.env.ServerHost, h.env.Secure, true)
-
 }
 
 func (h *handler) SetAccessToken(c *gin.Context, token string, expiresAt time.Time) {

@@ -13,13 +13,19 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTimePtr
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type HandlerMapper interface {
-	ToListCategoriesInput(*ListCategoriesQuery) *ListCategoriesInput
+	// goverter:autoMap Query
+	ToListCategoriesInput(*ListCategoriesRequest) *ListCategoriesInput
+	// goverter:autoMap Body
 	ToCreateCategoryInput(*CreateCategoryRequest) *CreateCategoryInput
-	ToGetCategoryByIdInput(*GetCategoryByIdUri) *GetCategoryByIdInput
-	ToGetCategoryBySlugInput(*GetCategoryBySlugUri) *GetCategoryBySlugInput
-	// goverter:autoMap Request
-	ToUpdateCategoryInput(*UpdateCategoryMapperRequest) *UpdateCategoryInput
-	ToDeleteCategoryInput(*DeleteCategoryUri) *DeleteCategoryInput
+	// goverter:autoMap Uri
+	ToGetCategoryByIdInput(*GetCategoryByIdRequest) *GetCategoryByIdInput
+	// goverter:autoMap Uri
+	ToGetCategoryBySlugInput(*GetCategoryBySlugRequest) *GetCategoryBySlugInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToUpdateCategoryInput(*UpdateCategoryRequest) *UpdateCategoryInput
+	// goverter:autoMap Uri
+	ToDeleteCategoryInput(*DeleteCategoryRequest) *DeleteCategoryInput
 
 	ToListCategoriesResponse(*ListCategoriesResult) *ListCategoriesResponse
 	ToCreateCategoryResponse(*CreateCategoryResult) *CreateCategoryResponse

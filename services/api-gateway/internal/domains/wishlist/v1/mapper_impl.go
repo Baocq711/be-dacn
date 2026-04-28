@@ -44,9 +44,9 @@ func (c *ClientMapperImpl) ToGetWishlistResult(source *v1.GetWishlistResponse) *
 	if source != nil {
 		var v1GetWishlistResult GetWishlistResult
 		if (*source).Items != nil {
-			v1GetWishlistResult.Items = make([]*WishlistItemResult, len((*source).Items))
+			v1GetWishlistResult.Items = make([]*WishlistItem, len((*source).Items))
 			for i := 0; i < len((*source).Items); i++ {
-				v1GetWishlistResult.Items[i] = c.pAuthv1WishlistItemToPV1WishlistItemResult((*source).Items[i])
+				v1GetWishlistResult.Items[i] = c.wishlistItemToResult((*source).Items[i])
 			}
 		}
 		v1GetWishlistResult.PaginationResponse = dto.ToPaginationResponse((*source).PaginationResponse)
@@ -68,16 +68,16 @@ func (c *ClientMapperImpl) ToRemoveFromWishlistRequest(source *RemoveFromWishlis
 	}
 	return pAuthv1RemoveFromWishlistRequest
 }
-func (c *ClientMapperImpl) pAuthv1WishlistItemToPV1WishlistItemResult(source *v1.WishlistItem) *WishlistItemResult {
-	var pV1WishlistItemResult *WishlistItemResult
+func (c *ClientMapperImpl) wishlistItemToResult(source *v1.WishlistItem) *WishlistItem {
+	var pV1WishlistItem *WishlistItem
 	if source != nil {
-		var v1WishlistItemResult WishlistItemResult
-		v1WishlistItemResult.WishlistId = (*source).WishlistId
-		v1WishlistItemResult.ProductId = (*source).ProductId
-		v1WishlistItemResult.CreatedAt = converter.TimestampToTimePtr((*source).CreatedAt)
-		pV1WishlistItemResult = &v1WishlistItemResult
+		var v1WishlistItem WishlistItem
+		v1WishlistItem.WishlistId = (*source).WishlistId
+		v1WishlistItem.ProductId = (*source).ProductId
+		v1WishlistItem.CreatedAt = converter.TimestampToTimePtr((*source).CreatedAt)
+		pV1WishlistItem = &v1WishlistItem
 	}
-	return pV1WishlistItemResult
+	return pV1WishlistItem
 }
 
 type HandlerMapperImpl struct{}
@@ -86,23 +86,23 @@ func (c *HandlerMapperImpl) ToAddToWishlistInput(source *AddToWishlistRequest) *
 	var pV1AddToWishlistInput *AddToWishlistInput
 	if source != nil {
 		var v1AddToWishlistInput AddToWishlistInput
-		if (*source).ProductIds != nil {
-			v1AddToWishlistInput.ProductIds = make([]string, len((*source).ProductIds))
-			for i := 0; i < len((*source).ProductIds); i++ {
-				v1AddToWishlistInput.ProductIds[i] = (*source).ProductIds[i]
+		if (*source).Body.ProductIds != nil {
+			v1AddToWishlistInput.ProductIds = make([]string, len((*source).Body.ProductIds))
+			for i := 0; i < len((*source).Body.ProductIds); i++ {
+				v1AddToWishlistInput.ProductIds[i] = (*source).Body.ProductIds[i]
 			}
 		}
 		pV1AddToWishlistInput = &v1AddToWishlistInput
 	}
 	return pV1AddToWishlistInput
 }
-func (c *HandlerMapperImpl) ToGetWishlistInput(source *GetWishlistQuery) *GetWishlistInput {
+func (c *HandlerMapperImpl) ToGetWishlistInput(source *GetWishlistRequest) *GetWishlistInput {
 	var pV1GetWishlistInput *GetWishlistInput
 	if source != nil {
 		var v1GetWishlistInput GetWishlistInput
-		v1GetWishlistInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).PaginationRequest)
-		if (*source).OrderBy != nil {
-			xstring := *(*source).OrderBy
+		v1GetWishlistInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
+		if (*source).Query.OrderBy != nil {
+			xstring := *(*source).Query.OrderBy
 			v1GetWishlistInput.OrderBy = &xstring
 		}
 		pV1GetWishlistInput = &v1GetWishlistInput
@@ -116,7 +116,7 @@ func (c *HandlerMapperImpl) ToGetWishlistResponse(source *GetWishlistResult) *Ge
 		if (*source).Items != nil {
 			v1GetWishlistResponse.Items = make([]*WishlistItemResponse, len((*source).Items))
 			for i := 0; i < len((*source).Items); i++ {
-				v1GetWishlistResponse.Items[i] = c.pV1WishlistItemResultToPV1WishlistItemResponse((*source).Items[i])
+				v1GetWishlistResponse.Items[i] = c.wishlistItemToResponse((*source).Items[i])
 			}
 		}
 		v1GetWishlistResponse.PaginationResponse = c.pDtoPaginationResponseToPDtoPaginationResponse((*source).PaginationResponse)
@@ -128,10 +128,10 @@ func (c *HandlerMapperImpl) ToRemoveFromWishlistInput(source *RemoveFromWishlist
 	var pV1RemoveFromWishlistInput *RemoveFromWishlistInput
 	if source != nil {
 		var v1RemoveFromWishlistInput RemoveFromWishlistInput
-		if (*source).ProductIds != nil {
-			v1RemoveFromWishlistInput.ProductIds = make([]string, len((*source).ProductIds))
-			for i := 0; i < len((*source).ProductIds); i++ {
-				v1RemoveFromWishlistInput.ProductIds[i] = (*source).ProductIds[i]
+		if (*source).Body.ProductIds != nil {
+			v1RemoveFromWishlistInput.ProductIds = make([]string, len((*source).Body.ProductIds))
+			for i := 0; i < len((*source).Body.ProductIds); i++ {
+				v1RemoveFromWishlistInput.ProductIds[i] = (*source).Body.ProductIds[i]
 			}
 		}
 		pV1RemoveFromWishlistInput = &v1RemoveFromWishlistInput
@@ -195,7 +195,7 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 	}
 	return pTimeTime
 }
-func (c *HandlerMapperImpl) pV1WishlistItemResultToPV1WishlistItemResponse(source *WishlistItemResult) *WishlistItemResponse {
+func (c *HandlerMapperImpl) wishlistItemToResponse(source *WishlistItem) *WishlistItemResponse {
 	var pV1WishlistItemResponse *WishlistItemResponse
 	if source != nil {
 		var v1WishlistItemResponse WishlistItemResponse

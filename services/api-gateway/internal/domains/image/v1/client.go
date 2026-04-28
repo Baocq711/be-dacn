@@ -54,7 +54,6 @@ func (c *client) UploadImages(ctx context.Context, input *UploadImagesInput) (*U
 		resp, err = c.image.UploadImages(grpcCtx, c.mapper.ToUploadImagesRequest(input))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}

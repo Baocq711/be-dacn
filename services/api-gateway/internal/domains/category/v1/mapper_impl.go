@@ -168,13 +168,13 @@ func (c *HandlerMapperImpl) ToCreateCategoryInput(source *CreateCategoryRequest)
 	var pV1CreateCategoryInput *CreateCategoryInput
 	if source != nil {
 		var v1CreateCategoryInput CreateCategoryInput
-		v1CreateCategoryInput.Name = (*source).Name
-		if (*source).Slug != nil {
-			xstring := *(*source).Slug
+		v1CreateCategoryInput.Name = (*source).Body.Name
+		if (*source).Body.Slug != nil {
+			xstring := *(*source).Body.Slug
 			v1CreateCategoryInput.Slug = &xstring
 		}
-		if (*source).ParentId != nil {
-			xstring2 := *(*source).ParentId
+		if (*source).Body.ParentId != nil {
+			xstring2 := *(*source).Body.ParentId
 			v1CreateCategoryInput.ParentId = &xstring2
 		}
 		pV1CreateCategoryInput = &v1CreateCategoryInput
@@ -190,20 +190,20 @@ func (c *HandlerMapperImpl) ToCreateCategoryResponse(source *CreateCategoryResul
 	}
 	return pV1CreateCategoryResponse
 }
-func (c *HandlerMapperImpl) ToDeleteCategoryInput(source *DeleteCategoryUri) *DeleteCategoryInput {
+func (c *HandlerMapperImpl) ToDeleteCategoryInput(source *DeleteCategoryRequest) *DeleteCategoryInput {
 	var pV1DeleteCategoryInput *DeleteCategoryInput
 	if source != nil {
 		var v1DeleteCategoryInput DeleteCategoryInput
-		v1DeleteCategoryInput.CategoryId = (*source).CategoryId
+		v1DeleteCategoryInput.CategoryId = (*source).Uri.CategoryId
 		pV1DeleteCategoryInput = &v1DeleteCategoryInput
 	}
 	return pV1DeleteCategoryInput
 }
-func (c *HandlerMapperImpl) ToGetCategoryByIdInput(source *GetCategoryByIdUri) *GetCategoryByIdInput {
+func (c *HandlerMapperImpl) ToGetCategoryByIdInput(source *GetCategoryByIdRequest) *GetCategoryByIdInput {
 	var pV1GetCategoryByIdInput *GetCategoryByIdInput
 	if source != nil {
 		var v1GetCategoryByIdInput GetCategoryByIdInput
-		v1GetCategoryByIdInput.CategoryId = (*source).CategoryId
+		v1GetCategoryByIdInput.CategoryId = (*source).Uri.CategoryId
 		pV1GetCategoryByIdInput = &v1GetCategoryByIdInput
 	}
 	return pV1GetCategoryByIdInput
@@ -217,11 +217,11 @@ func (c *HandlerMapperImpl) ToGetCategoryByIdResponse(source *GetCategoryByIdRes
 	}
 	return pV1GetCategoryByIdResponse
 }
-func (c *HandlerMapperImpl) ToGetCategoryBySlugInput(source *GetCategoryBySlugUri) *GetCategoryBySlugInput {
+func (c *HandlerMapperImpl) ToGetCategoryBySlugInput(source *GetCategoryBySlugRequest) *GetCategoryBySlugInput {
 	var pV1GetCategoryBySlugInput *GetCategoryBySlugInput
 	if source != nil {
 		var v1GetCategoryBySlugInput GetCategoryBySlugInput
-		v1GetCategoryBySlugInput.Slug = (*source).Slug
+		v1GetCategoryBySlugInput.Slug = (*source).Uri.Slug
 		pV1GetCategoryBySlugInput = &v1GetCategoryBySlugInput
 	}
 	return pV1GetCategoryBySlugInput
@@ -235,13 +235,13 @@ func (c *HandlerMapperImpl) ToGetCategoryBySlugResponse(source *GetCategoryBySlu
 	}
 	return pV1GetCategoryBySlugResponse
 }
-func (c *HandlerMapperImpl) ToListCategoriesInput(source *ListCategoriesQuery) *ListCategoriesInput {
+func (c *HandlerMapperImpl) ToListCategoriesInput(source *ListCategoriesRequest) *ListCategoriesInput {
 	var pV1ListCategoriesInput *ListCategoriesInput
 	if source != nil {
 		var v1ListCategoriesInput ListCategoriesInput
-		v1ListCategoriesInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).PaginationRequest)
-		if (*source).OrderBy != nil {
-			xstring := *(*source).OrderBy
+		v1ListCategoriesInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
+		if (*source).Query.OrderBy != nil {
+			xstring := *(*source).Query.OrderBy
 			v1ListCategoriesInput.OrderBy = &xstring
 		}
 		pV1ListCategoriesInput = &v1ListCategoriesInput
@@ -263,25 +263,25 @@ func (c *HandlerMapperImpl) ToListCategoriesResponse(source *ListCategoriesResul
 	}
 	return pV1ListCategoriesResponse
 }
-func (c *HandlerMapperImpl) ToUpdateCategoryInput(source *UpdateCategoryMapperRequest) *UpdateCategoryInput {
+func (c *HandlerMapperImpl) ToUpdateCategoryInput(source *UpdateCategoryRequest) *UpdateCategoryInput {
 	var pV1UpdateCategoryInput *UpdateCategoryInput
 	if source != nil {
 		var v1UpdateCategoryInput UpdateCategoryInput
-		v1UpdateCategoryInput.CategoryId = (*source).CategoryId
-		if (*source).Request.Name != nil {
-			xstring := *(*source).Request.Name
+		v1UpdateCategoryInput.CategoryId = (*source).Uri.CategoryId
+		if (*source).Body.Name != nil {
+			xstring := *(*source).Body.Name
 			v1UpdateCategoryInput.Name = &xstring
 		}
-		if (*source).Request.Slug != nil {
-			xstring2 := *(*source).Request.Slug
+		if (*source).Body.Slug != nil {
+			xstring2 := *(*source).Body.Slug
 			v1UpdateCategoryInput.Slug = &xstring2
 		}
-		if (*source).Request.ParentId != nil {
-			xstring3 := *(*source).Request.ParentId
+		if (*source).Body.ParentId != nil {
+			xstring3 := *(*source).Body.ParentId
 			v1UpdateCategoryInput.ParentId = &xstring3
 		}
-		if (*source).Request.IsActive != nil {
-			xbool := *(*source).Request.IsActive
+		if (*source).Body.IsActive != nil {
+			xbool := *(*source).Body.IsActive
 			v1UpdateCategoryInput.IsActive = &xbool
 		}
 		pV1UpdateCategoryInput = &v1UpdateCategoryInput

@@ -225,12 +225,12 @@ func (c *ClientMapperImpl) tagResponseToResult(source *v1.Tag) *Tag {
 
 type HandlerMapperImpl struct{}
 
-func (c *HandlerMapperImpl) ToAddProductTagInput(source *AddProductTagUri) *ProductTagInput {
+func (c *HandlerMapperImpl) ToAddProductTagInput(source *AddProductTagRequest) *ProductTagInput {
 	var pV1ProductTagInput *ProductTagInput
 	if source != nil {
 		var v1ProductTagInput ProductTagInput
-		v1ProductTagInput.ProductId = (*source).ProductId
-		v1ProductTagInput.TagId = (*source).TagId
+		v1ProductTagInput.ProductId = (*source).Uri.ProductId
+		v1ProductTagInput.TagId = (*source).Uri.TagId
 		pV1ProductTagInput = &v1ProductTagInput
 	}
 	return pV1ProductTagInput
@@ -239,17 +239,17 @@ func (c *HandlerMapperImpl) ToCreateTagInput(source *CreateTagRequest) *CreateTa
 	var pV1CreateTagInput *CreateTagInput
 	if source != nil {
 		var v1CreateTagInput CreateTagInput
-		v1CreateTagInput.Name = (*source).Name
-		if (*source).Description != nil {
-			xstring := *(*source).Description
+		v1CreateTagInput.Name = (*source).Body.Name
+		if (*source).Body.Description != nil {
+			xstring := *(*source).Body.Description
 			v1CreateTagInput.Description = &xstring
 		}
-		if (*source).Icon != nil {
-			xstring2 := *(*source).Icon
+		if (*source).Body.Icon != nil {
+			xstring2 := *(*source).Body.Icon
 			v1CreateTagInput.Icon = &xstring2
 		}
-		if (*source).Color != nil {
-			xstring3 := *(*source).Color
+		if (*source).Body.Color != nil {
+			xstring3 := *(*source).Body.Color
 			v1CreateTagInput.Color = &xstring3
 		}
 		pV1CreateTagInput = &v1CreateTagInput
@@ -265,20 +265,20 @@ func (c *HandlerMapperImpl) ToCreateTagResponse(source *CreateTagResult) *Create
 	}
 	return pV1CreateTagResponse
 }
-func (c *HandlerMapperImpl) ToDeleteTagInput(source *DeleteTagUri) *DeleteTagInput {
+func (c *HandlerMapperImpl) ToDeleteTagInput(source *DeleteTagRequest) *DeleteTagInput {
 	var pV1DeleteTagInput *DeleteTagInput
 	if source != nil {
 		var v1DeleteTagInput DeleteTagInput
-		v1DeleteTagInput.TagId = (*source).TagId
+		v1DeleteTagInput.TagId = (*source).Uri.TagId
 		pV1DeleteTagInput = &v1DeleteTagInput
 	}
 	return pV1DeleteTagInput
 }
-func (c *HandlerMapperImpl) ToGetTagByIdInput(source *GetTagByIdUri) *GetTagByIdInput {
+func (c *HandlerMapperImpl) ToGetTagByIdInput(source *GetTagByIdRequest) *GetTagByIdInput {
 	var pV1GetTagByIdInput *GetTagByIdInput
 	if source != nil {
 		var v1GetTagByIdInput GetTagByIdInput
-		v1GetTagByIdInput.TagId = (*source).TagId
+		v1GetTagByIdInput.TagId = (*source).Uri.TagId
 		pV1GetTagByIdInput = &v1GetTagByIdInput
 	}
 	return pV1GetTagByIdInput
@@ -292,11 +292,11 @@ func (c *HandlerMapperImpl) ToGetTagByIdResponse(source *GetTagByIdResult) *GetT
 	}
 	return pV1GetTagByIdResponse
 }
-func (c *HandlerMapperImpl) ToGetTagBySlugInput(source *GetTagBySlugUri) *GetTagBySlugInput {
+func (c *HandlerMapperImpl) ToGetTagBySlugInput(source *GetTagBySlugRequest) *GetTagBySlugInput {
 	var pV1GetTagBySlugInput *GetTagBySlugInput
 	if source != nil {
 		var v1GetTagBySlugInput GetTagBySlugInput
-		v1GetTagBySlugInput.Slug = (*source).Slug
+		v1GetTagBySlugInput.Slug = (*source).Uri.Slug
 		pV1GetTagBySlugInput = &v1GetTagBySlugInput
 	}
 	return pV1GetTagBySlugInput
@@ -310,11 +310,11 @@ func (c *HandlerMapperImpl) ToGetTagBySlugResponse(source *GetTagBySlugResult) *
 	}
 	return pV1GetTagBySlugResponse
 }
-func (c *HandlerMapperImpl) ToListTagsByProductIdInput(source *ListTagsByProductIdUri) *ListTagsByProductIdInput {
+func (c *HandlerMapperImpl) ToListTagsByProductIdInput(source *ListTagsByProductIdRequest) *ListTagsByProductIdInput {
 	var pV1ListTagsByProductIdInput *ListTagsByProductIdInput
 	if source != nil {
 		var v1ListTagsByProductIdInput ListTagsByProductIdInput
-		v1ListTagsByProductIdInput.ProductId = (*source).ProductId
+		v1ListTagsByProductIdInput.ProductId = (*source).Uri.ProductId
 		pV1ListTagsByProductIdInput = &v1ListTagsByProductIdInput
 	}
 	return pV1ListTagsByProductIdInput
@@ -333,13 +333,13 @@ func (c *HandlerMapperImpl) ToListTagsByProductIdResponse(source *ListTagsByProd
 	}
 	return pV1ListTagsByProductIdResponse
 }
-func (c *HandlerMapperImpl) ToListTagsInput(source *ListTagsQuery) *ListTagsInput {
+func (c *HandlerMapperImpl) ToListTagsInput(source *ListTagsRequest) *ListTagsInput {
 	var pV1ListTagsInput *ListTagsInput
 	if source != nil {
 		var v1ListTagsInput ListTagsInput
-		v1ListTagsInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).PaginationRequest)
-		if (*source).OrderBy != nil {
-			xstring := *(*source).OrderBy
+		v1ListTagsInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
+		if (*source).Query.OrderBy != nil {
+			xstring := *(*source).Query.OrderBy
 			v1ListTagsInput.OrderBy = &xstring
 		}
 		pV1ListTagsInput = &v1ListTagsInput
@@ -361,39 +361,39 @@ func (c *HandlerMapperImpl) ToListTagsResponse(source *ListTagsResult) *ListTags
 	}
 	return pV1ListTagsResponse
 }
-func (c *HandlerMapperImpl) ToRemoveProductTagInput(source *RemoveProductTagUri) *ProductTagInput {
+func (c *HandlerMapperImpl) ToRemoveProductTagInput(source *RemoveProductTagRequest) *ProductTagInput {
 	var pV1ProductTagInput *ProductTagInput
 	if source != nil {
 		var v1ProductTagInput ProductTagInput
-		v1ProductTagInput.ProductId = (*source).ProductId
-		v1ProductTagInput.TagId = (*source).TagId
+		v1ProductTagInput.ProductId = (*source).Uri.ProductId
+		v1ProductTagInput.TagId = (*source).Uri.TagId
 		pV1ProductTagInput = &v1ProductTagInput
 	}
 	return pV1ProductTagInput
 }
-func (c *HandlerMapperImpl) ToUpdateTagInput(source *UpdateTagMapperRequest) *UpdateTagInput {
+func (c *HandlerMapperImpl) ToUpdateTagInput(source *UpdateTagRequest) *UpdateTagInput {
 	var pV1UpdateTagInput *UpdateTagInput
 	if source != nil {
 		var v1UpdateTagInput UpdateTagInput
-		v1UpdateTagInput.TagId = (*source).TagId
-		if (*source).Request.Name != nil {
-			xstring := *(*source).Request.Name
+		v1UpdateTagInput.TagId = (*source).Uri.TagId
+		if (*source).Body.Name != nil {
+			xstring := *(*source).Body.Name
 			v1UpdateTagInput.Name = &xstring
 		}
-		if (*source).Request.Description != nil {
-			xstring2 := *(*source).Request.Description
+		if (*source).Body.Description != nil {
+			xstring2 := *(*source).Body.Description
 			v1UpdateTagInput.Description = &xstring2
 		}
-		if (*source).Request.Icon != nil {
-			xstring3 := *(*source).Request.Icon
+		if (*source).Body.Icon != nil {
+			xstring3 := *(*source).Body.Icon
 			v1UpdateTagInput.Icon = &xstring3
 		}
-		if (*source).Request.Color != nil {
-			xstring4 := *(*source).Request.Color
+		if (*source).Body.Color != nil {
+			xstring4 := *(*source).Body.Color
 			v1UpdateTagInput.Color = &xstring4
 		}
-		if (*source).Request.IsActive != nil {
-			xbool := *(*source).Request.IsActive
+		if (*source).Body.IsActive != nil {
+			xbool := *(*source).Body.IsActive
 			v1UpdateTagInput.IsActive = &xbool
 		}
 		pV1UpdateTagInput = &v1UpdateTagInput

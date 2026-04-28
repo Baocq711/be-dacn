@@ -30,6 +30,12 @@ type CreateFlashSaleInput struct {
 	Items       []*CreateFlashSaleItemInput
 }
 
+type CreateFlashSaleItemInput struct {
+	VariantId  string
+	FlashPrice int64
+	StockLimit int64
+}
+
 type CreateFlashSaleResult struct {
 	FlashSale *FlashSale
 }
@@ -52,32 +58,19 @@ type UpdateFlashSaleInput struct {
 	Items       []*UpdateFlashSaleItemInput
 }
 
-type UpdateFlashSaleResult struct {
-	FlashSale *FlashSale
-}
-
-type UpdateFlashSaleResponse_FlashSaleItem struct {
-	FlashSaleItemId *string
-	VariantId       string
-	FlashPrice      int64
-	StockLimit      int64
-}
-
-type DeleteFlashSaleInput struct {
-	FlashSaleId string
-}
-
-type CreateFlashSaleItemInput struct {
-	VariantId  string
-	FlashPrice int64
-	StockLimit int64
-}
-
 type UpdateFlashSaleItemInput struct {
 	FlashSaleItemId *string
 	VariantId       string
 	FlashPrice      int64
 	StockLimit      int64
+}
+
+type UpdateFlashSaleResult struct {
+	FlashSale *FlashSale
+}
+
+type DeleteFlashSaleInput struct {
+	FlashSaleId string
 }
 
 type FlashSale struct {
@@ -97,7 +90,7 @@ type FlashSaleItem struct {
 	FlashSaleItemId string
 	VariantId       string
 	FlashPrice      int64
-	StockLimit      int64
 	OriginalPrice   int64
+	StockLimit      int64
 	SoldCount       int64
 }

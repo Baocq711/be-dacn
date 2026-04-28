@@ -230,13 +230,13 @@ func main() {
 	bulkDiscountHandler, closeBulkDiscountModule := modules.InitBulkDiscountModule(bulkDiscountModuleDeps)
 	defer closeBulkDiscountModule()
 
-	// loyaltyModuleDeps := modules.LoyaltyModuleDeps{
-	// 	Address:    env.AuthServiceAddr,
-	// 	Logger:     rootLog.WithComponent("LoyaltyModule"),
-	// 	Validation: validation,
-	// }
-	// loyaltyHandler, closeLoyaltyModule := modules.InitLoyaltyModule(loyaltyModuleDeps)
-	// defer closeLoyaltyModule()
+	loyaltyModuleDeps := modules.LoyaltyModuleDeps{
+		Address:    env.AuthServiceAddr,
+		Logger:     rootLog.WithComponent("LoyaltyModule"),
+		Validation: validation,
+	}
+	loyaltyHandler, closeLoyaltyModule := modules.InitLoyaltyModule(loyaltyModuleDeps)
+	defer closeLoyaltyModule()
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
@@ -272,7 +272,9 @@ func main() {
 		PromotionHandler:    promotionHandler,
 		FlashSaleHandler:    flashSaleHandler,
 		BulkDiscountHandler: bulkDiscountHandler,
-		// LoyaltyHandler:          loyaltyHandler,
+		LoyaltyHandler:      loyaltyHandler.Handler,
+
+		LoyaltyManagementHandler: loyaltyHandler.ManagementHandler,
 	}
 
 	routes.RegisterAllRoutes(registerAllRoutesDeps)

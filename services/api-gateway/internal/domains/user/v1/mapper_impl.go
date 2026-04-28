@@ -16,7 +16,7 @@ func (c *ClientMapperImpl) ToGetMeResult(source *v1.GetMeResponse) *GetMeResult 
 	var pV1GetMeResult *GetMeResult
 	if source != nil {
 		var v1GetMeResult GetMeResult
-		v1GetMeResult.User = c.userToUserResult((*source).User)
+		v1GetMeResult.User = c.userToResult((*source).User)
 		pV1GetMeResult = &v1GetMeResult
 	}
 	return pV1GetMeResult
@@ -46,7 +46,7 @@ func (c *ClientMapperImpl) ToUpdateMeResult(source *v1.UpdateMeResponse) *Update
 	var pV1UpdateMeResult *UpdateMeResult
 	if source != nil {
 		var v1UpdateMeResult UpdateMeResult
-		v1UpdateMeResult.User = c.userToUserResult((*source).User)
+		v1UpdateMeResult.User = c.userToResult((*source).User)
 		pV1UpdateMeResult = &v1UpdateMeResult
 	}
 	return pV1UpdateMeResult
@@ -83,7 +83,7 @@ func (c *ClientMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) *
 	}
 	return pTimestamppbTimestamp
 }
-func (c *ClientMapperImpl) userToUserResult(source *v1.User) *User {
+func (c *ClientMapperImpl) userToResult(source *v1.User) *User {
 	var pV1User *User
 	if source != nil {
 		var v1User User
@@ -121,29 +121,29 @@ func (c *HandlerMapperImpl) ToGetMeResponse(source *GetMeResult) *GetMeResponse 
 	var pV1GetMeResponse *GetMeResponse
 	if source != nil {
 		var v1GetMeResponse GetMeResponse
-		v1GetMeResponse.User = c.pV1UserToPV1UserResponse((*source).User)
+		v1GetMeResponse.User = c.userToResponse((*source).User)
 		pV1GetMeResponse = &v1GetMeResponse
 	}
 	return pV1GetMeResponse
 }
-func (c *HandlerMapperImpl) ToUpdateMe(source *UpdateMeRequest) *UpdateMeInput {
+func (c *HandlerMapperImpl) ToUpdateMeInput(source *UpdateMeRequest) *UpdateMeInput {
 	var pV1UpdateMeInput *UpdateMeInput
 	if source != nil {
 		var v1UpdateMeInput UpdateMeInput
-		if (*source).Name != nil {
-			xstring := *(*source).Name
+		if (*source).Body.Name != nil {
+			xstring := *(*source).Body.Name
 			v1UpdateMeInput.Name = &xstring
 		}
-		if (*source).Phone != nil {
-			xstring2 := *(*source).Phone
+		if (*source).Body.Phone != nil {
+			xstring2 := *(*source).Body.Phone
 			v1UpdateMeInput.Phone = &xstring2
 		}
-		if (*source).DateOfBirth != nil {
-			timeTime := converter.StringToTime(*(*source).DateOfBirth)
+		if (*source).Body.DateOfBirth != nil {
+			timeTime := converter.StringToTime(*(*source).Body.DateOfBirth)
 			v1UpdateMeInput.DateOfBirth = &timeTime
 		}
-		if (*source).Gender != nil {
-			xstring3 := *(*source).Gender
+		if (*source).Body.Gender != nil {
+			xstring3 := *(*source).Body.Gender
 			v1UpdateMeInput.Gender = &xstring3
 		}
 		pV1UpdateMeInput = &v1UpdateMeInput
@@ -154,22 +154,22 @@ func (c *HandlerMapperImpl) ToUpdateMeResponse(source *UpdateMeResult) *UpdateMe
 	var pV1UpdateMeResponse *UpdateMeResponse
 	if source != nil {
 		var v1UpdateMeResponse UpdateMeResponse
-		v1UpdateMeResponse.User = c.pV1UserToPV1UserResponse((*source).User)
+		v1UpdateMeResponse.User = c.userToResponse((*source).User)
 		pV1UpdateMeResponse = &v1UpdateMeResponse
 	}
 	return pV1UpdateMeResponse
 }
-func (c *HandlerMapperImpl) ToUploadAvatar(source *UploadAvatarRequest) *UploadAvatarInput {
+func (c *HandlerMapperImpl) ToUploadAvatarInput(source *UploadAvatarRequest) *UploadAvatarInput {
 	var pV1UploadAvatarInput *UploadAvatarInput
 	if source != nil {
 		var v1UploadAvatarInput UploadAvatarInput
-		if (*source).Avatar != nil {
-			v1UploadAvatarInput.Avatar = make([]uint8, len((*source).Avatar))
-			for i := 0; i < len((*source).Avatar); i++ {
-				v1UploadAvatarInput.Avatar[i] = (*source).Avatar[i]
+		if (*source).Form.Avatar != nil {
+			v1UploadAvatarInput.Avatar = make([]uint8, len((*source).Form.Avatar))
+			for i := 0; i < len((*source).Form.Avatar); i++ {
+				v1UploadAvatarInput.Avatar[i] = (*source).Form.Avatar[i]
 			}
 		}
-		v1UploadAvatarInput.FileName = (*source).FileName
+		v1UploadAvatarInput.FileName = (*source).Form.FileName
 		pV1UploadAvatarInput = &v1UploadAvatarInput
 	}
 	return pV1UploadAvatarInput
@@ -191,7 +191,7 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 	}
 	return pTimeTime
 }
-func (c *HandlerMapperImpl) pV1UserToPV1UserResponse(source *User) *UserResponse {
+func (c *HandlerMapperImpl) userToResponse(source *User) *UserResponse {
 	var pV1UserResponse *UserResponse
 	if source != nil {
 		var v1UserResponse UserResponse

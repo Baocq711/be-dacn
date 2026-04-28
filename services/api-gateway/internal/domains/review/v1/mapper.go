@@ -13,21 +13,25 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTimePtr
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type HandlerMapper interface {
-	// goverter:autoMap Request
-	ToCreateReviewInput(*CreateReviewMapperRequest) *CreateReviewInput
-
-	ToGetReviewByIdInput(*GetReviewByIdUri) *GetReviewByIdInput
-
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToCreateReviewInput(*CreateReviewRequest) *CreateReviewInput
+	// goverter:autoMap Uri
+	ToGetReviewByIdInput(*GetReviewByIdRequest) *GetReviewByIdInput
+	// goverter:autoMap Uri
 	// goverter:autoMap Query
-	ToListReviewsByProductIdInput(*ListReviewsByProductIdMapperRequest) *ListReviewsByProductIdInput
-
-	ToGetProductRatingStatsInput(*GetProductRatingStatsUri) *GetProductRatingStatsInput
-	ToDeleteMyReviewInput(*DeleteMyReviewUri) *DeleteReviewInput
-	ToDeleteReviewInput(*DeleteReviewUri) *DeleteReviewInput
-	ToListReviewsInput(*ListReviewsQuery) *ListReviewsInput
-
-	// goverter:autoMap Request
-	ToModerateReviewInput(*ModerateReviewMapperRequest) *ModerateReviewInput
+	ToListReviewsByProductIdInput(*ListReviewsByProductIdRequest) *ListReviewsByProductIdInput
+	// goverter:autoMap Uri
+	ToGetProductRatingStatsInput(*GetProductRatingStatsRequest) *GetProductRatingStatsInput
+	// goverter:autoMap Uri
+	ToDeleteMyReviewInput(*DeleteMyReviewRequest) *DeleteReviewInput
+	// goverter:autoMap Query
+	ToListReviewsInput(*ListReviewsRequest) *ListReviewsInput
+	// goverter:autoMap Uri
+	// goverter:autoMap Body
+	ToModerateReviewInput(*ModerateReviewRequest) *ModerateReviewInput
+	// goverter:autoMap Uri
+	ToDeleteReviewInput(*DeleteReviewRequest) *DeleteReviewInput
 
 	ToCreateReviewResponse(*CreateReviewResult) *CreateReviewResponse
 	ToGetReviewByIdResponse(*GetReviewByIdResult) *GetReviewByIdResponse

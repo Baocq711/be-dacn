@@ -1,18 +1,28 @@
 package v1
 
-import (
-	"github.com/Baocq711/be-dacn/shared/pkg/http/dto"
-)
+import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 
 type GetWishlistQuery struct {
 	*dto.PaginationRequest
 	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=created_at"`
 }
 
+type GetWishlistRequest struct {
+	Query GetWishlistQuery
+}
+
+type AddToWishlistBody struct {
+	ProductIds []string `json:"productIds" validate:"required,min=1,dive,uuidv7"`
+}
+
 type AddToWishlistRequest struct {
-	ProductIds []string `json:"productIds" validate:"required,dive,uuidv7"`
+	Body AddToWishlistBody
+}
+
+type RemoveFromWishlistBody struct {
+	ProductIds []string `json:"productIds" validate:"required,min=1,dive,uuidv7"`
 }
 
 type RemoveFromWishlistRequest struct {
-	ProductIds []string `json:"productIds" validate:"required,dive,uuidv7"`
+	Body RemoveFromWishlistBody
 }

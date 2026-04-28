@@ -16,9 +16,9 @@ import (
 )
 
 type Client interface {
-	GetWishlist(ctx context.Context, input *GetWishlistInput) (*GetWishlistResult, error)
-	AddToWishlist(ctx context.Context, input *AddToWishlistInput) error
-	RemoveFromWishlist(ctx context.Context, input *RemoveFromWishlistInput) error
+	GetWishlist(context.Context, *GetWishlistInput) (*GetWishlistResult, error)
+	AddToWishlist(context.Context, *AddToWishlistInput) error
+	RemoveFromWishlist(context.Context, *RemoveFromWishlistInput) error
 }
 
 type ClientDeps struct {
@@ -49,43 +49,38 @@ func NewClient(deps ClientDeps) Client {
 
 func (c *client) GetWishlist(ctx context.Context, input *GetWishlistInput) (*GetWishlistResult, error) {
 	var resp *authv1.GetWishlistResponse
+
 	err := c.grpcCall(ctx, c.timeout.GetWishlist, c.timeWait.GetWishlist, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.client.GetWishlist(grpcCtx, c.mapper.ToGetWishlistRequest(input))
 		return err
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	if resp == nil {
-		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
 	}
 
 	return c.mapper.ToGetWishlistResult(resp), nil
 }
 
 func (c *client) AddToWishlist(ctx context.Context, input *AddToWishlistInput) error {
-	err := c.grpcCall(ctx, c.timeout.AddToWishlist, c.timeWait.AddToWishlist, func(grpcCtx context.Context) error {
+	return c.grpcCall(ctx, c.timeout.AddToWishlist, c.timeWait.AddToWishlist, func(grpcCtx context.Context) error {
 		_, err := c.client.AddToWishlist(grpcCtx, c.mapper.ToAddToWishlistRequest(input))
 		return err
 	})
-	if err != nil {
-		return err
-	}
-	return nil
 }
 
 func (c *client) RemoveFromWishlist(ctx context.Context, input *RemoveFromWishlistInput) error {
-	err := c.grpcCall(ctx, c.timeout.RemoveFromWishlist, c.timeWait.RemoveFromWishlist, func(grpcCtx context.Context) error {
+	return c.grpcCall(ctx, c.timeout.RemoveFromWishlist, c.timeWait.RemoveFromWishlist, func(grpcCtx context.Context) error {
 		_, err := c.client.RemoveFromWishlist(grpcCtx, c.mapper.ToRemoveFromWishlistRequest(input))
 		return err
 	})
-	if err != nil {
-		return err
-	}
-	return nil
 }
 
 func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, call func(context.Context) error) error {
@@ -94,6 +89,7 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 
 	maxRetries := 3
 	var err error
+
 	for i := range maxRetries {
 		err = call(grpcCtx)
 		if err == nil {
@@ -105,10 +101,22 @@ func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, 
 			break
 		}
 
-		c.logger.Info(strings.Join([]string{"Lần gọi thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
+		if c.logger != nil {
+			c.logger.Info(strings.Join([]string{"Lần gọi wishlist-service thứ ", strconv.Itoa(i + 1), " thất bại, đang thử lại..."}, ""))
+		}
+
 		time.Sleep(timeWait)
 	}
 
 	code, msg, errDetail := converter.GRPCErrorToHTTP(err)
-	return http.New().WithStatusCode(code).WithMessage(msg).WithErrorDetail(http.ErrorDetail{Field: errDetail})
+	httpErr := http.New().
+		WithStatusCode(code).
+		WithMessage(msg).
+		WithErrorDetail(http.ErrorDetail{Field: errDetail})
+
+	if code >= 500 {
+		httpErr = httpErr.AsError()
+	}
+
+	return httpErr
 }

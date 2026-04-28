@@ -43,7 +43,11 @@ func (h *handler) ListProducts(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.ListProducts(c.Request.Context(), h.mapper.ToListProductsInput(query))
+	req := &ListProductsRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.ListProducts(c.Request.Context(), h.mapper.ToListProductsInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -53,10 +57,14 @@ func (h *handler) ListProducts(c *gin.Context) {
 }
 
 func (h *handler) CreateProduct(c *gin.Context) {
-	req, err := validate.JSON[CreateProductRequest](c, h.validation)
+	body, err := validate.JSON[CreateProductBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
+	}
+
+	req := &CreateProductRequest{
+		Body: *body,
 	}
 
 	res, err := h.service.CreateProduct(c.Request.Context(), h.mapper.ToCreateProductInput(req))
@@ -75,7 +83,11 @@ func (h *handler) GetProductById(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetProductById(c.Request.Context(), h.mapper.ToGetProductByIdInput(uri))
+	req := &GetProductByIdRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetProductById(c.Request.Context(), h.mapper.ToGetProductByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -91,7 +103,11 @@ func (h *handler) GetProductBySlug(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.GetProductBySlug(c.Request.Context(), h.mapper.ToGetProductBySlugInput(uri))
+	req := &GetProductBySlugRequest{
+		Uri: *uri,
+	}
+
+	res, err := h.service.GetProductBySlug(c.Request.Context(), h.mapper.ToGetProductBySlugInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -107,18 +123,18 @@ func (h *handler) UpdateProduct(c *gin.Context) {
 		return
 	}
 
-	req, err := validate.JSON[UpdateProductRequest](c, h.validation)
+	body, err := validate.JSON[UpdateProductBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	mapperReq := &UpdateProductMapperRequest{
-		ProductId: uri.ProductId,
-		Request:   *req,
+	req := &UpdateProductRequest{
+		Uri:  *uri,
+		Body: *body,
 	}
 
-	res, err := h.service.UpdateProduct(c.Request.Context(), h.mapper.ToUpdateProductInput(mapperReq))
+	res, err := h.service.UpdateProduct(c.Request.Context(), h.mapper.ToUpdateProductInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -134,7 +150,11 @@ func (h *handler) DeleteProduct(c *gin.Context) {
 		return
 	}
 
-	err = h.service.DeleteProduct(c.Request.Context(), h.mapper.ToDeleteProductInput(uri))
+	req := &DeleteProductRequest{
+		Uri: *uri,
+	}
+
+	err = h.service.DeleteProduct(c.Request.Context(), h.mapper.ToDeleteProductInput(req))
 	if err != nil {
 		c.Error(err)
 		return

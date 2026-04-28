@@ -234,21 +234,21 @@ func (c *ClientMapperImpl) reviewResponseToResult(source *v1.Review) *Review {
 
 type HandlerMapperImpl struct{}
 
-func (c *HandlerMapperImpl) ToCreateReviewInput(source *CreateReviewMapperRequest) *CreateReviewInput {
+func (c *HandlerMapperImpl) ToCreateReviewInput(source *CreateReviewRequest) *CreateReviewInput {
 	var pV1CreateReviewInput *CreateReviewInput
 	if source != nil {
 		var v1CreateReviewInput CreateReviewInput
-		v1CreateReviewInput.ProductId = (*source).ProductId
-		v1CreateReviewInput.OrderId = (*source).Request.OrderId
-		v1CreateReviewInput.Rating = (*source).Request.Rating
-		if (*source).Request.Comment != nil {
-			xstring := *(*source).Request.Comment
+		v1CreateReviewInput.ProductId = (*source).Uri.ProductId
+		v1CreateReviewInput.OrderId = (*source).Body.OrderId
+		v1CreateReviewInput.Rating = (*source).Body.Rating
+		if (*source).Body.Comment != nil {
+			xstring := *(*source).Body.Comment
 			v1CreateReviewInput.Comment = &xstring
 		}
-		if (*source).Request.Images != nil {
-			v1CreateReviewInput.Images = make([]string, len((*source).Request.Images))
-			for i := 0; i < len((*source).Request.Images); i++ {
-				v1CreateReviewInput.Images[i] = (*source).Request.Images[i]
+		if (*source).Body.Images != nil {
+			v1CreateReviewInput.Images = make([]string, len((*source).Body.Images))
+			for i := 0; i < len((*source).Body.Images); i++ {
+				v1CreateReviewInput.Images[i] = (*source).Body.Images[i]
 			}
 		}
 		pV1CreateReviewInput = &v1CreateReviewInput
@@ -264,29 +264,29 @@ func (c *HandlerMapperImpl) ToCreateReviewResponse(source *CreateReviewResult) *
 	}
 	return pV1CreateReviewResponse
 }
-func (c *HandlerMapperImpl) ToDeleteMyReviewInput(source *DeleteMyReviewUri) *DeleteReviewInput {
+func (c *HandlerMapperImpl) ToDeleteMyReviewInput(source *DeleteMyReviewRequest) *DeleteReviewInput {
 	var pV1DeleteReviewInput *DeleteReviewInput
 	if source != nil {
 		var v1DeleteReviewInput DeleteReviewInput
-		v1DeleteReviewInput.ReviewId = (*source).ReviewId
+		v1DeleteReviewInput.ReviewId = (*source).Uri.ReviewId
 		pV1DeleteReviewInput = &v1DeleteReviewInput
 	}
 	return pV1DeleteReviewInput
 }
-func (c *HandlerMapperImpl) ToDeleteReviewInput(source *DeleteReviewUri) *DeleteReviewInput {
+func (c *HandlerMapperImpl) ToDeleteReviewInput(source *DeleteReviewRequest) *DeleteReviewInput {
 	var pV1DeleteReviewInput *DeleteReviewInput
 	if source != nil {
 		var v1DeleteReviewInput DeleteReviewInput
-		v1DeleteReviewInput.ReviewId = (*source).ReviewId
+		v1DeleteReviewInput.ReviewId = (*source).Uri.ReviewId
 		pV1DeleteReviewInput = &v1DeleteReviewInput
 	}
 	return pV1DeleteReviewInput
 }
-func (c *HandlerMapperImpl) ToGetProductRatingStatsInput(source *GetProductRatingStatsUri) *GetProductRatingStatsInput {
+func (c *HandlerMapperImpl) ToGetProductRatingStatsInput(source *GetProductRatingStatsRequest) *GetProductRatingStatsInput {
 	var pV1GetProductRatingStatsInput *GetProductRatingStatsInput
 	if source != nil {
 		var v1GetProductRatingStatsInput GetProductRatingStatsInput
-		v1GetProductRatingStatsInput.ProductId = (*source).ProductId
+		v1GetProductRatingStatsInput.ProductId = (*source).Uri.ProductId
 		pV1GetProductRatingStatsInput = &v1GetProductRatingStatsInput
 	}
 	return pV1GetProductRatingStatsInput
@@ -301,11 +301,11 @@ func (c *HandlerMapperImpl) ToGetProductRatingStatsResponse(source *GetProductRa
 	}
 	return pV1GetProductRatingStatsResponse
 }
-func (c *HandlerMapperImpl) ToGetReviewByIdInput(source *GetReviewByIdUri) *GetReviewByIdInput {
+func (c *HandlerMapperImpl) ToGetReviewByIdInput(source *GetReviewByIdRequest) *GetReviewByIdInput {
 	var pV1GetReviewByIdInput *GetReviewByIdInput
 	if source != nil {
 		var v1GetReviewByIdInput GetReviewByIdInput
-		v1GetReviewByIdInput.ReviewId = (*source).ReviewId
+		v1GetReviewByIdInput.ReviewId = (*source).Uri.ReviewId
 		pV1GetReviewByIdInput = &v1GetReviewByIdInput
 	}
 	return pV1GetReviewByIdInput
@@ -319,11 +319,11 @@ func (c *HandlerMapperImpl) ToGetReviewByIdResponse(source *GetReviewByIdResult)
 	}
 	return pV1GetReviewByIdResponse
 }
-func (c *HandlerMapperImpl) ToListReviewsByProductIdInput(source *ListReviewsByProductIdMapperRequest) *ListReviewsByProductIdInput {
+func (c *HandlerMapperImpl) ToListReviewsByProductIdInput(source *ListReviewsByProductIdRequest) *ListReviewsByProductIdInput {
 	var pV1ListReviewsByProductIdInput *ListReviewsByProductIdInput
 	if source != nil {
 		var v1ListReviewsByProductIdInput ListReviewsByProductIdInput
-		v1ListReviewsByProductIdInput.ProductId = (*source).ProductId
+		v1ListReviewsByProductIdInput.ProductId = (*source).Uri.ProductId
 		v1ListReviewsByProductIdInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
 		if (*source).Query.OrderBy != nil {
 			xstring := *(*source).Query.OrderBy
@@ -348,29 +348,29 @@ func (c *HandlerMapperImpl) ToListReviewsByProductIdResponse(source *ListReviews
 	}
 	return pV1ListReviewsByProductIdResponse
 }
-func (c *HandlerMapperImpl) ToListReviewsInput(source *ListReviewsQuery) *ListReviewsInput {
+func (c *HandlerMapperImpl) ToListReviewsInput(source *ListReviewsRequest) *ListReviewsInput {
 	var pV1ListReviewsInput *ListReviewsInput
 	if source != nil {
 		var v1ListReviewsInput ListReviewsInput
-		v1ListReviewsInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).PaginationRequest)
-		if (*source).ProductId != nil {
-			xstring := *(*source).ProductId
+		v1ListReviewsInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
+		if (*source).Query.ProductId != nil {
+			xstring := *(*source).Query.ProductId
 			v1ListReviewsInput.ProductId = &xstring
 		}
-		if (*source).UserId != nil {
-			xstring2 := *(*source).UserId
+		if (*source).Query.UserId != nil {
+			xstring2 := *(*source).Query.UserId
 			v1ListReviewsInput.UserId = &xstring2
 		}
-		if (*source).IsApproved != nil {
-			xbool := *(*source).IsApproved
+		if (*source).Query.IsApproved != nil {
+			xbool := *(*source).Query.IsApproved
 			v1ListReviewsInput.IsApproved = &xbool
 		}
-		if (*source).Rating != nil {
-			xint64 := *(*source).Rating
+		if (*source).Query.Rating != nil {
+			xint64 := *(*source).Query.Rating
 			v1ListReviewsInput.Rating = &xint64
 		}
-		if (*source).OrderBy != nil {
-			xstring3 := *(*source).OrderBy
+		if (*source).Query.OrderBy != nil {
+			xstring3 := *(*source).Query.OrderBy
 			v1ListReviewsInput.OrderBy = &xstring3
 		}
 		pV1ListReviewsInput = &v1ListReviewsInput
@@ -392,14 +392,14 @@ func (c *HandlerMapperImpl) ToListReviewsResponse(source *ListReviewsResult) *Li
 	}
 	return pV1ListReviewsResponse
 }
-func (c *HandlerMapperImpl) ToModerateReviewInput(source *ModerateReviewMapperRequest) *ModerateReviewInput {
+func (c *HandlerMapperImpl) ToModerateReviewInput(source *ModerateReviewRequest) *ModerateReviewInput {
 	var pV1ModerateReviewInput *ModerateReviewInput
 	if source != nil {
 		var v1ModerateReviewInput ModerateReviewInput
-		v1ModerateReviewInput.ReviewId = (*source).ReviewId
-		v1ModerateReviewInput.Approved = (*source).Request.Approved
-		if (*source).Request.Reason != nil {
-			xstring := *(*source).Request.Reason
+		v1ModerateReviewInput.ReviewId = (*source).Uri.ReviewId
+		v1ModerateReviewInput.Approved = (*source).Body.Approved
+		if (*source).Body.Reason != nil {
+			xstring := *(*source).Body.Reason
 			v1ModerateReviewInput.Reason = &xstring
 		}
 		pV1ModerateReviewInput = &v1ModerateReviewInput

@@ -8,7 +8,7 @@ import (
 	flashSaleV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/flash_sale/v1"
 	imageV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/image/v1"
 
-	// inventoryV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/inventory/v1"
+	inventoryV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/inventory/v1"
 	productV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/product/v1"
 	promotionV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1"
 	reviewV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/review/v1"
@@ -31,7 +31,7 @@ type TagModuleDeps = ProductModuleDeps
 type ReviewModuleDeps = ProductModuleDeps
 type ImageModuleDeps = ProductModuleDeps
 
-// type InventoryModuleDeps = ProductModuleDeps
+type InventoryModuleDeps = ProductModuleDeps
 type PromotionModuleDeps = ProductModuleDeps
 type FlashSaleModuleDeps = ProductModuleDeps
 type BulkDiscountModuleDeps = ProductModuleDeps
@@ -246,6 +246,38 @@ func bulkDiscountTimeWaitConfig() bulkDiscountV1.ClientTimeWaitConfig {
 	}
 }
 
+func inventoryTimeoutConfig() inventoryV1.ClientTimeoutConfig {
+	return inventoryV1.ClientTimeoutConfig{
+		CheckStock:           defaultClientTimeout,
+		GetStockInfo:         defaultClientTimeout,
+		UpdateStock:          defaultClientTimeout,
+		SetLowStockThreshold: defaultClientTimeout,
+		SetAllowPreOrder:     defaultClientTimeout,
+		ListLowStockVariants: defaultClientTimeout,
+		GetStockMovements:    defaultClientTimeout,
+		ReserveStock:         defaultClientTimeout,
+		ReleaseStock:         defaultClientTimeout,
+		DeductStock:          defaultClientTimeout,
+		ReturnStock:          defaultClientTimeout,
+	}
+}
+
+func inventoryTimeWaitConfig() inventoryV1.ClientTimeWaitConfig {
+	return inventoryV1.ClientTimeWaitConfig{
+		CheckStock:           defaultClientTimeWait,
+		GetStockInfo:         defaultClientTimeWait,
+		UpdateStock:          defaultClientTimeWait,
+		SetLowStockThreshold: defaultClientTimeWait,
+		SetAllowPreOrder:     defaultClientTimeWait,
+		ListLowStockVariants: defaultClientTimeWait,
+		GetStockMovements:    defaultClientTimeWait,
+		ReserveStock:         defaultClientTimeWait,
+		ReleaseStock:         defaultClientTimeWait,
+		DeductStock:          defaultClientTimeWait,
+		ReturnStock:          defaultClientTimeWait,
+	}
+}
+
 func createProductConnection(address string, l *logger.Logger) (*grpc.ClientConn, func()) {
 	grpcConn, err := createConnection(address)
 	if err != nil {
@@ -370,23 +402,37 @@ func InitImageModule(deps ImageModuleDeps) (imageV1.Handler, func()) {
 	return handler, closeFunc
 }
 
-// func InitInventoryModule(deps InventoryModuleDeps) (inventoryV1.Handler, func()) {
-// 	grpcConn, closeFunc := createProductConnection(deps.Address, deps.Logger)
-// 	client := inventoryV1.NewClient(inventoryV1.ClientDeps{
-// 		Cc:       grpcConn,
-// 		Mapper:   &inventoryV1.ClientMapperImpl{},
-// 		Timeout:  productTimeoutConfig(),
-// 		TimeWait: productTimeWaitConfig(),
-// 		Logger:   deps.Logger,
-// 	})
-// 	service := inventoryV1.NewService(inventoryV1.ServiceDeps{Client: client})
-// 	handler := inventoryV1.NewHandler(inventoryV1.HandlerDeps{
-// 		Service:    service,
-// 		Mapper:     &inventoryV1.HandlerMapperImpl{},
-// 		Validation: deps.Validation,
-// 	})
-// 	return handler, closeFunc
-// }
+type InventoryModule struct {
+	Handler           inventoryV1.Handler
+	ManagementHandler inventoryV1.ManagementHandler
+}
+
+func InitInventoryModule(deps InventoryModuleDeps) (InventoryModule, func()) {
+	grpcConn, closeFunc := createProductConnection(deps.Address, deps.Logger)
+
+	client := inventoryV1.NewClient(inventoryV1.ClientDeps{
+		Cc:       grpcConn,
+		Mapper:   &inventoryV1.ClientMapperImpl{},
+		Timeout:  inventoryTimeoutConfig(),
+		TimeWait: inventoryTimeWaitConfig(),
+		Logger:   deps.Logger,
+	})
+
+	service := inventoryV1.NewService(inventoryV1.ServiceDeps{
+		Client: client,
+	})
+
+	handlerDeps := inventoryV1.HandlerDeps{
+		Service:    service,
+		Mapper:     &inventoryV1.HandlerMapperImpl{},
+		Validation: deps.Validation,
+	}
+
+	return InventoryModule{
+		Handler:           inventoryV1.NewHandler(handlerDeps),
+		ManagementHandler: inventoryV1.NewManagementHandler(handlerDeps),
+	}, closeFunc
+}
 
 func InitPromotionModule(deps PromotionModuleDeps) (promotionV1.Handler, func()) {
 	grpcConn, closeFunc := createProductConnection(deps.Address, deps.Logger)

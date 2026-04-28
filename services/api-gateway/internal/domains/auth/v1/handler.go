@@ -51,15 +51,17 @@ func NewHandler(deps HandlerDeps) Handler {
 }
 
 func (h *handler) SignIn(c *gin.Context) {
-	req, err := validate.JSON[SignInRequest](c, h.validation)
+	body, err := validate.JSON[SignInBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	input := h.mapper.ToSignInInput(req)
+	req := &SignInRequest{
+		Body: *body,
+	}
 
-	res, err := h.service.SignIn(c.Request.Context(), input)
+	res, err := h.service.SignIn(c.Request.Context(), h.mapper.ToSignInInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -72,15 +74,17 @@ func (h *handler) SignIn(c *gin.Context) {
 }
 
 func (h *handler) SignUp(c *gin.Context) {
-	req, err := validate.JSON[SignUpRequest](c, h.validation)
+	body, err := validate.JSON[SignUpBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	input := h.mapper.ToSignUpInput(req)
+	req := &SignUpRequest{
+		Body: *body,
+	}
 
-	if err := h.service.SignUp(c.Request.Context(), input); err != nil {
+	if err := h.service.SignUp(c.Request.Context(), h.mapper.ToSignUpInput(req)); err != nil {
 		c.Error(err)
 		return
 	}
@@ -89,33 +93,38 @@ func (h *handler) SignUp(c *gin.Context) {
 }
 
 func (h *handler) SendSignUpOtp(c *gin.Context) {
-	req, err := validate.JSON[SendSignUpOtpRequest](c, h.validation)
+	body, err := validate.JSON[SendSignUpOtpBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	input := h.mapper.ToSendSignUpOtpInput(req)
+	req := &SendSignUpOtpRequest{
+		Body: *body,
+	}
 
-	if err := h.service.SendSignUpOtp(c.Request.Context(), input); err != nil {
+	if err := h.service.SendSignUpOtp(c.Request.Context(), h.mapper.ToSendSignUpOtpInput(req)); err != nil {
 		c.Error(err)
 		return
 	}
 
-	response.Ok(c, nil, "Gửi Otp thành công")
+	response.NoContent(c)
 }
 
 func (h *handler) SignOut(c *gin.Context) {
-	refreshToken, err := c.Cookie(constants.RefreshTokenCookie)
-	if err != nil || refreshToken == "" {
-		c.Error(httperrors.New().BadRequestError("Refresh token không tồn tại trong cookie").AsWarn())
+	req, err := h.refreshTokenCookieRequest(c)
+	if err != nil {
+		c.Error(err)
 		return
 	}
 
-	input := &SignOutInput{
-		RefreshTokenId: refreshToken,
+	signOutReq := &SignOutRequest{
+		Cookie: SignOutCookie{
+			RefreshTokenId: req.Cookie.RefreshTokenId,
+		},
 	}
-	if err := h.service.SignOut(c.Request.Context(), input); err != nil {
+
+	if err := h.service.SignOut(c.Request.Context(), h.mapper.ToSignOutInput(signOutReq)); err != nil {
 		c.Error(err)
 		return
 	}
@@ -127,14 +136,16 @@ func (h *handler) SignOut(c *gin.Context) {
 }
 
 func (h *handler) RefreshToken(c *gin.Context) {
-	refreshToken, err := c.Cookie(constants.RefreshTokenCookie)
-	if err != nil || refreshToken == "" {
-		c.Error(httperrors.New().BadRequestError("Refresh token không tồn tại trong cookie").AsWarn())
+	req, err := h.refreshTokenCookieRequest(c)
+	if err != nil {
+		c.Error(err)
 		return
 	}
 
-	res, err := h.service.RefreshToken(c.Request.Context(), &RefreshTokenInput{RefreshTokenId: refreshToken})
+	res, err := h.service.RefreshToken(c.Request.Context(), h.mapper.ToRefreshTokenInput(req))
 	if err != nil {
+		h.ClearAccessToken(c)
+		h.ClearRefreshToken(c)
 		c.Error(err)
 		return
 	}
@@ -146,15 +157,17 @@ func (h *handler) RefreshToken(c *gin.Context) {
 }
 
 func (h *handler) ChangePassword(c *gin.Context) {
-	req, err := validate.JSON[ChangePasswordRequest](c, h.validation)
+	body, err := validate.JSON[ChangePasswordBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	input := h.mapper.ToChangePasswordInput(req)
+	req := &ChangePasswordRequest{
+		Body: *body,
+	}
 
-	if err := h.service.ChangePassword(c.Request.Context(), input); err != nil {
+	if err := h.service.ChangePassword(c.Request.Context(), h.mapper.ToChangePasswordInput(req)); err != nil {
 		c.Error(err)
 		return
 	}
@@ -163,15 +176,21 @@ func (h *handler) ChangePassword(c *gin.Context) {
 }
 
 func (h *handler) StartGoogleLogin(c *gin.Context) {
-	req, err := validate.Query[GetGoogleAuthUrlRequest](c, h.validation)
+	query, err := validate.Query[GetGoogleAuthUrlQuery](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	input := h.mapper.ToGetGoogleAuthUrlInput(req)
+	if query.RedirectUri == "" {
+		query.RedirectUri = h.env.FrontendURL
+	}
 
-	res, err := h.service.GetGoogleAuthUrl(c.Request.Context(), input)
+	req := &GetGoogleAuthUrlRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.GetGoogleAuthUrl(c.Request.Context(), h.mapper.ToGetGoogleAuthUrlInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -181,35 +200,63 @@ func (h *handler) StartGoogleLogin(c *gin.Context) {
 }
 
 func (h *handler) GoogleCallback(c *gin.Context) {
-	req, err := validate.Query[GoogleCallbackRequest](c, h.validation)
+	query, err := validate.Query[GoogleCallbackQuery](c, h.validation)
 	if err != nil {
-		h.redirectWithError(c, h.env.FrontendURL, "invalid_request")
+		h.redirectWithError(c, h.env.FrontendURL, "invalid_callback")
 		return
 	}
 
-	if req.Error != "" {
-		h.redirectWithError(c, h.env.FrontendURL, req.Error)
+	if query.Error != "" {
+		h.redirectWithError(c, h.env.FrontendURL, query.Error)
 		return
 	}
-	if req.Code == "" || req.State == "" {
-		h.redirectWithError(c, h.env.FrontendURL, "invalid_request")
+
+	if query.Code == "" || query.State == "" {
+		h.redirectWithError(c, h.env.FrontendURL, "missing_code_or_state")
 		return
+	}
+
+	req := &GoogleCallbackRequest{
+		Query: *query,
 	}
 
 	res, err := h.service.GoogleCallback(c.Request.Context(), h.mapper.ToGoogleCallbackInput(req))
 	if err != nil {
-		h.redirectWithError(c, h.env.FrontendURL, "google_auth_failed")
+		h.redirectWithError(c, h.env.FrontendURL, "google_callback_failed")
 		return
 	}
 
 	h.SetAccessToken(c, res.AccessToken, res.AccessTokenExpiresAt)
 	h.SetRefreshToken(c, res.RefreshToken, res.RefreshTokenExpiresAt)
 
-	redirectURL := res.RedirectUri
-	if redirectURL == "" {
-		redirectURL = h.env.FrontendURL
+	redirectUri := res.RedirectUri
+	if redirectUri == "" {
+		redirectUri = h.env.FrontendURL
 	}
-	c.Redirect(http.StatusFound, redirectURL)
+
+	c.Redirect(http.StatusFound, redirectUri)
+}
+
+func (h *handler) refreshTokenCookieRequest(c *gin.Context) (*RefreshTokenRequest, error) {
+	refreshTokenId, err := h.readRefreshTokenIdFromCookie(c)
+	if err != nil {
+		return nil, err
+	}
+
+	return &RefreshTokenRequest{
+		Cookie: RefreshTokenCookie{
+			RefreshTokenId: refreshTokenId,
+		},
+	}, nil
+}
+
+func (h *handler) readRefreshTokenIdFromCookie(c *gin.Context) (string, error) {
+	refreshTokenId, err := c.Cookie(constants.RefreshTokenCookie)
+	if err != nil || refreshTokenId == "" {
+		return "", httperrors.New().UnauthorizedError("Refresh token không hợp lệ")
+	}
+
+	return refreshTokenId, nil
 }
 
 func (h *handler) redirectWithError(c *gin.Context, base, code string) {
@@ -218,8 +265,10 @@ func (h *handler) redirectWithError(c *gin.Context, base, code string) {
 		c.Redirect(http.StatusFound, base)
 		return
 	}
+
 	q := u.Query()
 	q.Set("error", code)
 	u.RawQuery = q.Encode()
+
 	c.Redirect(http.StatusFound, u.String())
 }

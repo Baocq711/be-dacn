@@ -143,9 +143,9 @@ func (c *HandlerMapperImpl) ToChangePasswordInput(source *ChangePasswordRequest)
 	var pV1ChangePasswordInput *ChangePasswordInput
 	if source != nil {
 		var v1ChangePasswordInput ChangePasswordInput
-		v1ChangePasswordInput.CurrentPassword = (*source).CurrentPassword
-		v1ChangePasswordInput.ConfirmPassword = (*source).ConfirmPassword
-		v1ChangePasswordInput.NewPassword = (*source).NewPassword
+		v1ChangePasswordInput.CurrentPassword = (*source).Body.CurrentPassword
+		v1ChangePasswordInput.ConfirmPassword = (*source).Body.ConfirmPassword
+		v1ChangePasswordInput.NewPassword = (*source).Body.NewPassword
 		pV1ChangePasswordInput = &v1ChangePasswordInput
 	}
 	return pV1ChangePasswordInput
@@ -154,7 +154,7 @@ func (c *HandlerMapperImpl) ToGetGoogleAuthUrlInput(source *GetGoogleAuthUrlRequ
 	var pV1GetGoogleAuthUrlInput *GetGoogleAuthUrlInput
 	if source != nil {
 		var v1GetGoogleAuthUrlInput GetGoogleAuthUrlInput
-		v1GetGoogleAuthUrlInput.RedirectUri = (*source).RedirectUri
+		v1GetGoogleAuthUrlInput.RedirectUri = (*source).Query.RedirectUri
 		pV1GetGoogleAuthUrlInput = &v1GetGoogleAuthUrlInput
 	}
 	return pV1GetGoogleAuthUrlInput
@@ -163,8 +163,8 @@ func (c *HandlerMapperImpl) ToGoogleCallbackInput(source *GoogleCallbackRequest)
 	var pV1GoogleCallbackInput *GoogleCallbackInput
 	if source != nil {
 		var v1GoogleCallbackInput GoogleCallbackInput
-		v1GoogleCallbackInput.Code = (*source).Code
-		v1GoogleCallbackInput.State = (*source).State
+		v1GoogleCallbackInput.Code = (*source).Query.Code
+		v1GoogleCallbackInput.State = (*source).Query.State
 		pV1GoogleCallbackInput = &v1GoogleCallbackInput
 	}
 	return pV1GoogleCallbackInput
@@ -173,7 +173,7 @@ func (c *HandlerMapperImpl) ToRefreshTokenInput(source *RefreshTokenRequest) *Re
 	var pV1RefreshTokenInput *RefreshTokenInput
 	if source != nil {
 		var v1RefreshTokenInput RefreshTokenInput
-		v1RefreshTokenInput.RefreshTokenId = (*source).RefreshTokenId
+		v1RefreshTokenInput.RefreshTokenId = (*source).Cookie.RefreshTokenId
 		pV1RefreshTokenInput = &v1RefreshTokenInput
 	}
 	return pV1RefreshTokenInput
@@ -192,7 +192,7 @@ func (c *HandlerMapperImpl) ToSendSignUpOtpInput(source *SendSignUpOtpRequest) *
 	var pV1SendSignUpOtpInput *SendSignUpOtpInput
 	if source != nil {
 		var v1SendSignUpOtpInput SendSignUpOtpInput
-		v1SendSignUpOtpInput.Email = (*source).Email
+		v1SendSignUpOtpInput.Email = (*source).Body.Email
 		pV1SendSignUpOtpInput = &v1SendSignUpOtpInput
 	}
 	return pV1SendSignUpOtpInput
@@ -201,8 +201,8 @@ func (c *HandlerMapperImpl) ToSignInInput(source *SignInRequest) *SignInInput {
 	var pV1SignInInput *SignInInput
 	if source != nil {
 		var v1SignInInput SignInInput
-		v1SignInInput.Email = (*source).Email
-		v1SignInInput.Password = (*source).Password
+		v1SignInInput.Email = (*source).Body.Email
+		v1SignInInput.Password = (*source).Body.Password
 		pV1SignInInput = &v1SignInInput
 	}
 	return pV1SignInInput
@@ -221,7 +221,7 @@ func (c *HandlerMapperImpl) ToSignOutInput(source *SignOutRequest) *SignOutInput
 	var pV1SignOutInput *SignOutInput
 	if source != nil {
 		var v1SignOutInput SignOutInput
-		v1SignOutInput.RefreshTokenId = (*source).RefreshTokenId
+		v1SignOutInput.RefreshTokenId = (*source).Cookie.RefreshTokenId
 		pV1SignOutInput = &v1SignOutInput
 	}
 	return pV1SignOutInput
@@ -230,10 +230,10 @@ func (c *HandlerMapperImpl) ToSignUpInput(source *SignUpRequest) *SignUpInput {
 	var pV1SignUpInput *SignUpInput
 	if source != nil {
 		var v1SignUpInput SignUpInput
-		v1SignUpInput.Email = (*source).Email
-		v1SignUpInput.Password = (*source).Password
-		v1SignUpInput.Name = (*source).Name
-		v1SignUpInput.Otp = (*source).Otp
+		v1SignUpInput.Email = (*source).Body.Email
+		v1SignUpInput.Password = (*source).Body.Password
+		v1SignUpInput.Name = (*source).Body.Name
+		v1SignUpInput.Otp = (*source).Body.Otp
 		pV1SignUpInput = &v1SignUpInput
 	}
 	return pV1SignUpInput
