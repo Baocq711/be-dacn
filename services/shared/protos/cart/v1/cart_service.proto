@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package cart.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/cart/v1;cartv1";
+
+import "cart/v1/cart_message.proto";
+import "google/protobuf/empty.proto";
+
+service CartService {
+  rpc AddToCart(AddToCartRequest) returns (AddToCartResponse);
+  rpc GetCart(GetCartRequest) returns (GetCartResponse);
+  rpc GetAllCarts(GetAllCartsRequest) returns (GetAllCartsResponse);
+  rpc UpdateCartItem(UpdateCartItemRequest) returns (UpdateCartItemResponse);
+  rpc RemoveFromCart(RemoveFromCartRequest) returns (google.protobuf.Empty);
+  rpc ClearCart(ClearCartRequest) returns (google.protobuf.Empty);
+}

@@ -1,0 +1,72 @@
+syntax = "proto3";
+package cart.v1;
+option go_package = "github.com/Baocq711/shared/pb/cart/v1;cartv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/pagination.proto";
+
+message Cart {
+  string                    cart_id    = 1;
+  string                    user_id    = 2;
+  string                    name       = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message CartItem {
+  string                    cart_item_id = 1;
+  string                    cart_id      = 2;
+  string                    variant_id   = 3;
+  int64                     quantity     = 4;
+  google.protobuf.Timestamp created_at   = 5;
+  google.protobuf.Timestamp updated_at   = 6;
+}
+
+message CartDetail {
+  Cart              cart       = 1;
+  repeated CartItem cart_items = 2;
+}
+
+message GetAllCartsRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+}
+
+message GetAllCartsResponse {
+  repeated CartDetail carts = 1;
+}
+
+message GetCartRequest {
+  string cart_id = 1;
+}
+
+message GetCartResponse {
+  CartDetail cart_detail = 1;
+}
+
+message AddToCartRequest {
+  optional string cart_id    = 1;
+  string          variant_id = 2;
+  int64           quantity   = 3;
+}
+
+message AddToCartResponse {
+  CartItem cart_item = 1;
+}
+
+message UpdateCartItemRequest {
+  string cart_item_id = 1;
+  int64  quantity     = 2;
+}
+
+message UpdateCartItemResponse {
+  CartItem cart_item = 1;
+}
+
+message RemoveFromCartRequest {
+  string cart_item_id = 1;
+}
+
+message ClearCartRequest {
+  string cart_id = 1;
+}

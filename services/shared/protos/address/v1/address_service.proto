@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package address.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/address/v1;addressv1";
+
+import "address/v1/address_message.proto";
+import "google/protobuf/empty.proto";
+
+service AddressService {
+  rpc GetAllProvinces(google.protobuf.Empty) returns (GetAllProvincesResponse);
+  rpc GetDistrictsByProvinceCode(GetDistrictsByProvinceCodeRequest) returns (GetDistrictsByProvinceCodeResponse);
+  rpc GetWardsByDistrictCode(GetWardsByDistrictCodeRequest) returns (GetWardsByDistrictCodeResponse);
+  rpc GetProviderLocationCode(GetProviderLocationCodeRequest) returns (GetProviderLocationCodeResponse);
+
+  rpc CreateAddress(CreateAddressRequest) returns (CreateAddressResponse);
+  rpc GetAddresses(google.protobuf.Empty) returns (GetAddressesResponse);
+  rpc GetAddressById(GetAddressByIdRequest) returns (GetAddressByIdResponse);
+  rpc UpdateAddress(UpdateAddressRequest) returns (UpdateAddressResponse);
+  rpc DeleteAddress(DeleteAddressRequest) returns (google.protobuf.Empty);
+}

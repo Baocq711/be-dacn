@@ -42,3 +42,12 @@ services:
       - ./services/shared:/app/shared
     env_file:
       - ./services/product-service/.env
+  address_service:
+    build:
+      context: ./services
+      dockerfile: address-service/Dockerfile.dev
+    volumes:
+      - ./services/address-service:/app/address-service
+      - ./services/shared:/app/shared
+    env_file:
+      - ./services/address-service/.env

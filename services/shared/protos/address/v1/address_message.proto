@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package address.v1;
+
+option go_package = "github.com/Baocq711/shared/pb/address/v1;addressv1";
+
+import "google/protobuf/timestamp.proto";
+
+message Province {
+  string code      = 1;
+  string name      = 2;
+  string name_en   = 3;
+  string full_name = 4;
+  string code_name = 5;
+}
+
+message District {
+  string code          = 1;
+  string province_code = 2;
+  string name          = 3;
+  string name_en       = 4;
+  string full_name     = 5;
+  string code_name     = 6;
+}
+
+message Ward {
+  string code          = 1;
+  string district_code = 2;
+  string name          = 3;
+  string name_en       = 4;
+  string full_name     = 5;
+  string code_name     = 6;
+}
+
+message ShippingProvider {
+  string shipping_provider_id = 1;
+  string code                 = 2;
+  string name                 = 3;
+  bool   is_active            = 4;
+}
+
+message GetAllProvincesResponse {
+  repeated Province provinces = 1;
+}
+
+message GetDistrictsByProvinceCodeRequest {
+  string province_code = 1;
+}
+
+message GetDistrictsByProvinceCodeResponse {
+  repeated District districts = 1;
+}
+
+message GetWardsByDistrictCodeRequest {
+  string district_code = 1;
+}
+
+message GetWardsByDistrictCodeResponse {
+  repeated Ward wards = 1;
+}
+
+message GetProviderLocationCodeRequest {
+  string shipping_provider_code = 1;
+  string level                  = 2;
+  string internal_code          = 3;
+}
+
+message GetProviderLocationCodeResponse {
+  string provider_location_code = 1;
+}
+
+message Address {
+  string                    address_id          = 1;
+  string                    user_id             = 2;
+  optional string           label               = 3;
+  string                    name                = 4;
+  string                    phone               = 5;
+  string                    province_code       = 6;
+  string                    district_code       = 7;
+  string                    ward_code           = 8;
+  string                    detail              = 9;
+  bool                      is_default_shipping = 10;
+  bool                      is_default_billing  = 11;
+  google.protobuf.Timestamp created_at          = 12;
+  google.protobuf.Timestamp updated_at          = 13;
+}
+
+message GetAddressesResponse {
+  repeated Address addresses = 1;
+}
+
+message GetAddressByIdRequest {
+  string address_id = 1;
+}
+
+message GetAddressByIdResponse {
+  Address address = 1;
+}
+
+message CreateAddressRequest {
+  optional string label               = 1;
+  string          name                = 2;
+  string          phone               = 3;
+  string          province_code       = 4;
+  string          district_code       = 5;
+  string          ward_code           = 6;
+  string          detail              = 7;
+  bool            is_default_shipping = 8;
+  bool            is_default_billing  = 9;
+}
+
+message CreateAddressResponse {
+  Address address = 1;
+}
+
+message UpdateAddressRequest {
+  string          address_id          = 1;
+  optional string label               = 2;
+  optional string name                = 3;
+  optional string phone               = 4;
+  optional string province_code       = 5;
+  optional string district_code       = 6;
+  optional string ward_code           = 7;
+  optional string detail              = 8;
+  optional bool   is_default_shipping = 9;
+  optional bool   is_default_billing  = 10;
+}
+
+message UpdateAddressResponse {
+  Address address = 1;
+}
+
+message DeleteAddressRequest {
+  string address_id = 1;
+}
