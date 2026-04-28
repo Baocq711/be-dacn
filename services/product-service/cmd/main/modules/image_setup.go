@@ -22,9 +22,9 @@ func InitImageModule(deps ImageModuleDeps) productv1.ImageServiceServer {
 	})
 
 	handler := imageV1.NewHandler(imageV1.HandlerDeps{
-		ImageService: service,
-		Validation:   deps.Validation,
-		Mapper:       &imageDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &imageDto.HandlerMapperImpl{},
 	})
 
 	return handler

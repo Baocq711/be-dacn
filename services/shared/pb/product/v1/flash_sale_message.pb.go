@@ -490,14 +490,8 @@ func (x *UpdateFlashSaleRequest) GetItems() []*UpdateFlashSaleRequest_FlashSaleI
 }
 
 type UpdateFlashSaleResponse struct {
-	state         protoimpl.MessageState                   `protogen:"open.v1"`
-	FlashSaleId   string                                   `protobuf:"bytes,1,opt,name=flash_sale_id,json=flashSaleId,proto3" json:"flash_sale_id,omitempty"`
-	Name          *string                                  `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
-	Description   *string                                  `protobuf:"bytes,3,opt,name=description,proto3,oneof" json:"description,omitempty"`
-	StartTime     *timestamppb.Timestamp                   `protobuf:"bytes,4,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
-	EndTime       *timestamppb.Timestamp                   `protobuf:"bytes,5,opt,name=end_time,json=endTime,proto3,oneof" json:"end_time,omitempty"`
-	IsActive      *bool                                    `protobuf:"varint,6,opt,name=is_active,json=isActive,proto3,oneof" json:"is_active,omitempty"`
-	Items         []*UpdateFlashSaleResponse_FlashSaleItem `protobuf:"bytes,7,rep,name=items,proto3" json:"items,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FlashSale     *FlashSale             `protobuf:"bytes,1,opt,name=flash_sale,json=flashSale,proto3" json:"flash_sale,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -532,51 +526,9 @@ func (*UpdateFlashSaleResponse) Descriptor() ([]byte, []int) {
 	return file_product_v1_flash_sale_message_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *UpdateFlashSaleResponse) GetFlashSaleId() string {
+func (x *UpdateFlashSaleResponse) GetFlashSale() *FlashSale {
 	if x != nil {
-		return x.FlashSaleId
-	}
-	return ""
-}
-
-func (x *UpdateFlashSaleResponse) GetName() string {
-	if x != nil && x.Name != nil {
-		return *x.Name
-	}
-	return ""
-}
-
-func (x *UpdateFlashSaleResponse) GetDescription() string {
-	if x != nil && x.Description != nil {
-		return *x.Description
-	}
-	return ""
-}
-
-func (x *UpdateFlashSaleResponse) GetStartTime() *timestamppb.Timestamp {
-	if x != nil {
-		return x.StartTime
-	}
-	return nil
-}
-
-func (x *UpdateFlashSaleResponse) GetEndTime() *timestamppb.Timestamp {
-	if x != nil {
-		return x.EndTime
-	}
-	return nil
-}
-
-func (x *UpdateFlashSaleResponse) GetIsActive() bool {
-	if x != nil && x.IsActive != nil {
-		return *x.IsActive
-	}
-	return false
-}
-
-func (x *UpdateFlashSaleResponse) GetItems() []*UpdateFlashSaleResponse_FlashSaleItem {
-	if x != nil {
-		return x.Items
+		return x.FlashSale
 	}
 	return nil
 }
@@ -1218,74 +1170,6 @@ func (x *UpdateFlashSaleRequest_FlashSaleItem) GetStockLimit() int64 {
 	return 0
 }
 
-type UpdateFlashSaleResponse_FlashSaleItem struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	FlashSaleItemId *string                `protobuf:"bytes,1,opt,name=flash_sale_item_id,json=flashSaleItemId,proto3,oneof" json:"flash_sale_item_id,omitempty"`
-	VariantId       string                 `protobuf:"bytes,2,opt,name=variant_id,json=variantId,proto3" json:"variant_id,omitempty"`
-	FlashPrice      int64                  `protobuf:"varint,3,opt,name=flash_price,json=flashPrice,proto3" json:"flash_price,omitempty"`
-	StockLimit      int64                  `protobuf:"varint,4,opt,name=stock_limit,json=stockLimit,proto3" json:"stock_limit,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *UpdateFlashSaleResponse_FlashSaleItem) Reset() {
-	*x = UpdateFlashSaleResponse_FlashSaleItem{}
-	mi := &file_product_v1_flash_sale_message_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateFlashSaleResponse_FlashSaleItem) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateFlashSaleResponse_FlashSaleItem) ProtoMessage() {}
-
-func (x *UpdateFlashSaleResponse_FlashSaleItem) ProtoReflect() protoreflect.Message {
-	mi := &file_product_v1_flash_sale_message_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateFlashSaleResponse_FlashSaleItem.ProtoReflect.Descriptor instead.
-func (*UpdateFlashSaleResponse_FlashSaleItem) Descriptor() ([]byte, []int) {
-	return file_product_v1_flash_sale_message_proto_rawDescGZIP(), []int{5, 0}
-}
-
-func (x *UpdateFlashSaleResponse_FlashSaleItem) GetFlashSaleItemId() string {
-	if x != nil && x.FlashSaleItemId != nil {
-		return *x.FlashSaleItemId
-	}
-	return ""
-}
-
-func (x *UpdateFlashSaleResponse_FlashSaleItem) GetVariantId() string {
-	if x != nil {
-		return x.VariantId
-	}
-	return ""
-}
-
-func (x *UpdateFlashSaleResponse_FlashSaleItem) GetFlashPrice() int64 {
-	if x != nil {
-		return x.FlashPrice
-	}
-	return 0
-}
-
-func (x *UpdateFlashSaleResponse_FlashSaleItem) GetStockLimit() int64 {
-	if x != nil {
-		return x.StockLimit
-	}
-	return 0
-}
-
 var File_product_v1_flash_sale_message_proto protoreflect.FileDescriptor
 
 const file_product_v1_flash_sale_message_proto_rawDesc = "" +
@@ -1360,31 +1244,10 @@ const file_product_v1_flash_sale_message_proto_rawDesc = "" +
 	"\v_start_timeB\v\n" +
 	"\t_end_timeB\f\n" +
 	"\n" +
-	"_is_active\"\xe3\x04\n" +
-	"\x17UpdateFlashSaleResponse\x12\"\n" +
-	"\rflash_sale_id\x18\x01 \x01(\tR\vflashSaleId\x12\x17\n" +
-	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tH\x01R\vdescription\x88\x01\x01\x12>\n" +
+	"_is_active\"O\n" +
+	"\x17UpdateFlashSaleResponse\x124\n" +
 	"\n" +
-	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\tstartTime\x88\x01\x01\x12:\n" +
-	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampH\x03R\aendTime\x88\x01\x01\x12 \n" +
-	"\tis_active\x18\x06 \x01(\bH\x04R\bisActive\x88\x01\x01\x12G\n" +
-	"\x05items\x18\a \x03(\v21.product.v1.UpdateFlashSaleResponse.FlashSaleItemR\x05items\x1a\xb9\x01\n" +
-	"\rFlashSaleItem\x120\n" +
-	"\x12flash_sale_item_id\x18\x01 \x01(\tH\x00R\x0fflashSaleItemId\x88\x01\x01\x12\x1d\n" +
-	"\n" +
-	"variant_id\x18\x02 \x01(\tR\tvariantId\x12\x1f\n" +
-	"\vflash_price\x18\x03 \x01(\x03R\n" +
-	"flashPrice\x12\x1f\n" +
-	"\vstock_limit\x18\x04 \x01(\x03R\n" +
-	"stockLimitB\x15\n" +
-	"\x13_flash_sale_item_idB\a\n" +
-	"\x05_nameB\x0e\n" +
-	"\f_descriptionB\r\n" +
-	"\v_start_timeB\v\n" +
-	"\t_end_timeB\f\n" +
-	"\n" +
-	"_is_active\"=\n" +
+	"flash_sale\x18\x01 \x01(\v2\x15.product.v1.FlashSaleR\tflashSale\"=\n" +
 	"\x17GetFlashSaleByIdRequest\x12\"\n" +
 	"\rflash_sale_id\x18\x01 \x01(\tR\vflashSaleId\"P\n" +
 	"\x18GetFlashSaleByIdResponse\x124\n" +
@@ -1440,7 +1303,7 @@ func file_product_v1_flash_sale_message_proto_rawDescGZIP() []byte {
 }
 
 var file_product_v1_flash_sale_message_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_product_v1_flash_sale_message_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_product_v1_flash_sale_message_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_product_v1_flash_sale_message_proto_goTypes = []any{
 	(FlashSaleStatus)(0),                           // 0: product.v1.FlashSaleStatus
 	(*FlashSaleItem)(nil),                          // 1: product.v1.FlashSaleItem
@@ -1461,38 +1324,35 @@ var file_product_v1_flash_sale_message_proto_goTypes = []any{
 	(*IncrementFlashSaleItemSoldCountRequest)(nil), // 16: product.v1.IncrementFlashSaleItemSoldCountRequest
 	(*CreateFlashSaleRequest_FlashSaleItem)(nil),   // 17: product.v1.CreateFlashSaleRequest.FlashSaleItem
 	(*UpdateFlashSaleRequest_FlashSaleItem)(nil),   // 18: product.v1.UpdateFlashSaleRequest.FlashSaleItem
-	(*UpdateFlashSaleResponse_FlashSaleItem)(nil),  // 19: product.v1.UpdateFlashSaleResponse.FlashSaleItem
-	(*timestamppb.Timestamp)(nil),                  // 20: google.protobuf.Timestamp
-	(*v1.PaginationRequest)(nil),                   // 21: common.v1.PaginationRequest
-	(*v1.PaginationResponse)(nil),                  // 22: common.v1.PaginationResponse
+	(*timestamppb.Timestamp)(nil),                  // 19: google.protobuf.Timestamp
+	(*v1.PaginationRequest)(nil),                   // 20: common.v1.PaginationRequest
+	(*v1.PaginationResponse)(nil),                  // 21: common.v1.PaginationResponse
 }
 var file_product_v1_flash_sale_message_proto_depIdxs = []int32{
-	20, // 0: product.v1.FlashSale.start_time:type_name -> google.protobuf.Timestamp
-	20, // 1: product.v1.FlashSale.end_time:type_name -> google.protobuf.Timestamp
+	19, // 0: product.v1.FlashSale.start_time:type_name -> google.protobuf.Timestamp
+	19, // 1: product.v1.FlashSale.end_time:type_name -> google.protobuf.Timestamp
 	0,  // 2: product.v1.FlashSale.status:type_name -> product.v1.FlashSaleStatus
-	20, // 3: product.v1.FlashSale.created_at:type_name -> google.protobuf.Timestamp
-	20, // 4: product.v1.FlashSale.updated_at:type_name -> google.protobuf.Timestamp
+	19, // 3: product.v1.FlashSale.created_at:type_name -> google.protobuf.Timestamp
+	19, // 4: product.v1.FlashSale.updated_at:type_name -> google.protobuf.Timestamp
 	1,  // 5: product.v1.FlashSale.items:type_name -> product.v1.FlashSaleItem
-	20, // 6: product.v1.CreateFlashSaleRequest.start_time:type_name -> google.protobuf.Timestamp
-	20, // 7: product.v1.CreateFlashSaleRequest.end_time:type_name -> google.protobuf.Timestamp
+	19, // 6: product.v1.CreateFlashSaleRequest.start_time:type_name -> google.protobuf.Timestamp
+	19, // 7: product.v1.CreateFlashSaleRequest.end_time:type_name -> google.protobuf.Timestamp
 	17, // 8: product.v1.CreateFlashSaleRequest.items:type_name -> product.v1.CreateFlashSaleRequest.FlashSaleItem
 	2,  // 9: product.v1.CreateFlashSaleResponse.flash_sale:type_name -> product.v1.FlashSale
 	18, // 10: product.v1.UpdateFlashSaleRequest.items:type_name -> product.v1.UpdateFlashSaleRequest.FlashSaleItem
-	20, // 11: product.v1.UpdateFlashSaleResponse.start_time:type_name -> google.protobuf.Timestamp
-	20, // 12: product.v1.UpdateFlashSaleResponse.end_time:type_name -> google.protobuf.Timestamp
-	19, // 13: product.v1.UpdateFlashSaleResponse.items:type_name -> product.v1.UpdateFlashSaleResponse.FlashSaleItem
-	2,  // 14: product.v1.GetFlashSaleByIdResponse.flash_sale:type_name -> product.v1.FlashSale
-	21, // 15: product.v1.ListFlashSalesRequest.pagination_request:type_name -> common.v1.PaginationRequest
-	0,  // 16: product.v1.ListFlashSalesRequest.status:type_name -> product.v1.FlashSaleStatus
-	2,  // 17: product.v1.ListFlashSalesResponse.flash_sales:type_name -> product.v1.FlashSale
-	22, // 18: product.v1.ListFlashSalesResponse.pagination_response:type_name -> common.v1.PaginationResponse
-	2,  // 19: product.v1.GetActiveFlashSalesResponse.flash_sales:type_name -> product.v1.FlashSale
-	13, // 20: product.v1.GetFlashSalePricesResponse.prices:type_name -> product.v1.FlashSalePriceItem
-	21, // [21:21] is the sub-list for method output_type
-	21, // [21:21] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	2,  // 11: product.v1.UpdateFlashSaleResponse.flash_sale:type_name -> product.v1.FlashSale
+	2,  // 12: product.v1.GetFlashSaleByIdResponse.flash_sale:type_name -> product.v1.FlashSale
+	20, // 13: product.v1.ListFlashSalesRequest.pagination_request:type_name -> common.v1.PaginationRequest
+	0,  // 14: product.v1.ListFlashSalesRequest.status:type_name -> product.v1.FlashSaleStatus
+	2,  // 15: product.v1.ListFlashSalesResponse.flash_sales:type_name -> product.v1.FlashSale
+	21, // 16: product.v1.ListFlashSalesResponse.pagination_response:type_name -> common.v1.PaginationResponse
+	2,  // 17: product.v1.GetActiveFlashSalesResponse.flash_sales:type_name -> product.v1.FlashSale
+	13, // 18: product.v1.GetFlashSalePricesResponse.prices:type_name -> product.v1.FlashSalePriceItem
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_product_v1_flash_sale_message_proto_init() }
@@ -1503,17 +1363,15 @@ func file_product_v1_flash_sale_message_proto_init() {
 	file_product_v1_flash_sale_message_proto_msgTypes[1].OneofWrappers = []any{}
 	file_product_v1_flash_sale_message_proto_msgTypes[2].OneofWrappers = []any{}
 	file_product_v1_flash_sale_message_proto_msgTypes[4].OneofWrappers = []any{}
-	file_product_v1_flash_sale_message_proto_msgTypes[5].OneofWrappers = []any{}
 	file_product_v1_flash_sale_message_proto_msgTypes[8].OneofWrappers = []any{}
 	file_product_v1_flash_sale_message_proto_msgTypes[17].OneofWrappers = []any{}
-	file_product_v1_flash_sale_message_proto_msgTypes[18].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_v1_flash_sale_message_proto_rawDesc), len(file_product_v1_flash_sale_message_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   19,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

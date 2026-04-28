@@ -26,11 +26,11 @@ var File_product_v1_variant_service_proto protoreflect.FileDescriptor
 const file_product_v1_variant_service_proto_rawDesc = "" +
 	"\n" +
 	" product/v1/variant_service.proto\x12\n" +
-	"product.v1\x1a product/v1/variant_message.proto\x1a\x1bgoogle/protobuf/empty.proto2\xae\x02\n" +
+	"product.v1\x1a product/v1/variant_message.proto\x1a\x1bgoogle/protobuf/empty.proto2\xb9\x02\n" +
 	"\x0eVariantService\x12W\n" +
 	"\x0eGetVariantById\x12!.product.v1.GetVariantByIdRequest\x1a\".product.v1.GetVariantByIdResponse\x12Z\n" +
-	"\x0fGetVariantBySku\x12\".product.v1.GetVariantBySkuRequest\x1a#.product.v1.GetVariantBySkuResponse\x12g\n" +
-	"\x17ListVariantsByProductId\x12*.product.v1.ListVariantsByProductIdRequest\x1a .product.v1.ListVariantsResponse2\x91\x02\n" +
+	"\x0fGetVariantBySku\x12\".product.v1.GetVariantBySkuRequest\x1a#.product.v1.GetVariantBySkuResponse\x12r\n" +
+	"\x17ListVariantsByProductId\x12*.product.v1.ListVariantsByProductIdRequest\x1a+.product.v1.ListVariantsByProductIdResponse2\x91\x02\n" +
 	"\x18VariantManagementService\x12T\n" +
 	"\rCreateVariant\x12 .product.v1.CreateVariantRequest\x1a!.product.v1.CreateVariantResponse\x12T\n" +
 	"\rUpdateVariant\x12 .product.v1.UpdateVariantRequest\x1a!.product.v1.UpdateVariantResponse\x12I\n" +
@@ -39,20 +39,20 @@ const file_product_v1_variant_service_proto_rawDesc = "" +
 	"\x10GetVariantsByIds\x12#.product.v1.GetVariantsByIdsRequest\x1a$.product.v1.GetVariantsByIdsResponseB4Z2github.com/Baocq711/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_variant_service_proto_goTypes = []any{
-	(*GetVariantByIdRequest)(nil),          // 0: product.v1.GetVariantByIdRequest
-	(*GetVariantBySkuRequest)(nil),         // 1: product.v1.GetVariantBySkuRequest
-	(*ListVariantsByProductIdRequest)(nil), // 2: product.v1.ListVariantsByProductIdRequest
-	(*CreateVariantRequest)(nil),           // 3: product.v1.CreateVariantRequest
-	(*UpdateVariantRequest)(nil),           // 4: product.v1.UpdateVariantRequest
-	(*DeleteVariantRequest)(nil),           // 5: product.v1.DeleteVariantRequest
-	(*GetVariantsByIdsRequest)(nil),        // 6: product.v1.GetVariantsByIdsRequest
-	(*GetVariantByIdResponse)(nil),         // 7: product.v1.GetVariantByIdResponse
-	(*GetVariantBySkuResponse)(nil),        // 8: product.v1.GetVariantBySkuResponse
-	(*ListVariantsResponse)(nil),           // 9: product.v1.ListVariantsResponse
-	(*CreateVariantResponse)(nil),          // 10: product.v1.CreateVariantResponse
-	(*UpdateVariantResponse)(nil),          // 11: product.v1.UpdateVariantResponse
-	(*emptypb.Empty)(nil),                  // 12: google.protobuf.Empty
-	(*GetVariantsByIdsResponse)(nil),       // 13: product.v1.GetVariantsByIdsResponse
+	(*GetVariantByIdRequest)(nil),           // 0: product.v1.GetVariantByIdRequest
+	(*GetVariantBySkuRequest)(nil),          // 1: product.v1.GetVariantBySkuRequest
+	(*ListVariantsByProductIdRequest)(nil),  // 2: product.v1.ListVariantsByProductIdRequest
+	(*CreateVariantRequest)(nil),            // 3: product.v1.CreateVariantRequest
+	(*UpdateVariantRequest)(nil),            // 4: product.v1.UpdateVariantRequest
+	(*DeleteVariantRequest)(nil),            // 5: product.v1.DeleteVariantRequest
+	(*GetVariantsByIdsRequest)(nil),         // 6: product.v1.GetVariantsByIdsRequest
+	(*GetVariantByIdResponse)(nil),          // 7: product.v1.GetVariantByIdResponse
+	(*GetVariantBySkuResponse)(nil),         // 8: product.v1.GetVariantBySkuResponse
+	(*ListVariantsByProductIdResponse)(nil), // 9: product.v1.ListVariantsByProductIdResponse
+	(*CreateVariantResponse)(nil),           // 10: product.v1.CreateVariantResponse
+	(*UpdateVariantResponse)(nil),           // 11: product.v1.UpdateVariantResponse
+	(*emptypb.Empty)(nil),                   // 12: google.protobuf.Empty
+	(*GetVariantsByIdsResponse)(nil),        // 13: product.v1.GetVariantsByIdsResponse
 }
 var file_product_v1_variant_service_proto_depIdxs = []int32{
 	0,  // 0: product.v1.VariantService.GetVariantById:input_type -> product.v1.GetVariantByIdRequest
@@ -64,7 +64,7 @@ var file_product_v1_variant_service_proto_depIdxs = []int32{
 	6,  // 6: product.v1.VariantInternalService.GetVariantsByIds:input_type -> product.v1.GetVariantsByIdsRequest
 	7,  // 7: product.v1.VariantService.GetVariantById:output_type -> product.v1.GetVariantByIdResponse
 	8,  // 8: product.v1.VariantService.GetVariantBySku:output_type -> product.v1.GetVariantBySkuResponse
-	9,  // 9: product.v1.VariantService.ListVariantsByProductId:output_type -> product.v1.ListVariantsResponse
+	9,  // 9: product.v1.VariantService.ListVariantsByProductId:output_type -> product.v1.ListVariantsByProductIdResponse
 	10, // 10: product.v1.VariantManagementService.CreateVariant:output_type -> product.v1.CreateVariantResponse
 	11, // 11: product.v1.VariantManagementService.UpdateVariant:output_type -> product.v1.UpdateVariantResponse
 	12, // 12: product.v1.VariantManagementService.DeleteVariant:output_type -> google.protobuf.Empty

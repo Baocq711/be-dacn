@@ -3,9 +3,30 @@ package dto
 import (
 	"time"
 
-	dto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
+
+type CreateVariantResponse struct {
+	Variant *Variant
+}
+
+type GetVariantResponse struct {
+	Variant *Variant
+}
+
+type ListVariantsResponse struct {
+	Variants           []*Variant
+	PaginationResponse *grpcDto.PaginationResponse
+}
+
+type UpdateVariantResponse struct {
+	Variant *Variant
+}
+
+type GetVariantsByIdsResponse struct {
+	Variants []*Variant
+}
 
 type Variant struct {
 	VariantId         uuid.UUID
@@ -21,26 +42,4 @@ type Variant struct {
 	ReservedStock     int64
 	LowStockThreshold int64
 	AllowPreOrder     bool
-	IsLowStock        bool
-}
-
-type CreateVariantResponse struct {
-	Variant *Variant
-}
-
-type GetVariantResponse struct {
-	Variant *Variant
-}
-
-type ListVariantsResponse struct {
-	Variants []*Variant
-	*dto.PaginationResponse
-}
-
-type UpdateVariantResponse struct {
-	Variant *Variant
-}
-
-type GetVariantsByIdsResponse struct {
-	Variants []*Variant
 }

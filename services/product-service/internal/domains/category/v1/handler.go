@@ -11,7 +11,7 @@ import (
 )
 
 type HandlerDeps struct {
-	CategoryService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
@@ -20,7 +20,7 @@ type HandlerDeps struct {
 type handler struct {
 	productv1.UnimplementedCategoryServiceServer
 
-	categoryService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -28,17 +28,50 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) productv1.CategoryServiceServer {
 	return &handler{
-		categoryService: deps.CategoryService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
 	}
 }
 
+func (h *handler) GetCategoryById(ctx context.Context, msg *productv1.CategoryServiceGetCategoryByIdRequest) (*productv1.CategoryServiceGetCategoryByIdResponse, error) {
+	req := h.mapper.ToGetCategoryByIdRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+
+	res, err := h.service.GetCategoryById(ctx, h.mapper.ToGetCategoryByIdInput(req))
+	return h.mapper.ToCategoryServiceGetCategoryByIdResponse(res), err
+}
+
+func (h *handler) GetCategoryBySlug(ctx context.Context, msg *productv1.CategoryServiceGetCategoryBySlugRequest) (*productv1.CategoryServiceGetCategoryBySlugResponse, error) {
+	req := h.mapper.ToGetCategoryBySlugRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+
+	res, err := h.service.GetCategoryBySlug(ctx, h.mapper.ToGetCategoryBySlugInput(req))
+	return h.mapper.ToCategoryServiceGetCategoryBySlugResponse(res), err
+}
+
+func (h *handler) ListCategories(ctx context.Context, msg *productv1.CategoryServiceListCategoriesRequest) (*productv1.CategoryServiceListCategoriesResponse, error) {
+	req := h.mapper.ToListCategoriesRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+
+	res, err := h.service.ListCategories(ctx, h.mapper.ToListCategoriesInput(req))
+	return h.mapper.ToCategoryServiceListCategoriesResponse(res), err
+}
+
 type managementHandler struct {
 	productv1.UnimplementedCategoryManagementServiceServer
 
-	categoryService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -46,7 +79,7 @@ type managementHandler struct {
 
 func NewManagementHandler(deps HandlerDeps) productv1.CategoryManagementServiceServer {
 	return &managementHandler{
-		categoryService: deps.CategoryService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -59,7 +92,8 @@ func (h *managementHandler) CreateCategory(ctx context.Context, msg *productv1.C
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.categoryService.CreateCategory(ctx, h.mapper.ToCreateCategoryInput(req))
+
+	res, err := h.service.CreateCategory(ctx, h.mapper.ToCreateCategoryInput(req))
 	return h.mapper.ToCreateCategoryResponse(res), err
 }
 
@@ -69,7 +103,8 @@ func (h *managementHandler) GetCategoryById(ctx context.Context, msg *productv1.
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.categoryService.GetCategoryById(ctx, h.mapper.ToGetCategoryByIdInput(req))
+
+	res, err := h.service.GetCategoryById(ctx, h.mapper.ToGetCategoryByIdInput(req))
 	return h.mapper.ToCategoryManagementServiceGetCategoryByIdResponse(res), err
 }
 
@@ -79,7 +114,8 @@ func (h *managementHandler) GetCategoryBySlug(ctx context.Context, msg *productv
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.categoryService.GetCategoryBySlug(ctx, h.mapper.ToGetCategoryBySlugInput(req))
+
+	res, err := h.service.GetCategoryBySlug(ctx, h.mapper.ToGetCategoryBySlugInput(req))
 	return h.mapper.ToCategoryManagementServiceGetCategoryBySlugResponse(res), err
 }
 
@@ -89,38 +125,9 @@ func (h *managementHandler) ListCategories(ctx context.Context, msg *productv1.C
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.categoryService.ListCategories(ctx, h.mapper.ToListCategoriesInput(req))
+
+	res, err := h.service.ListCategories(ctx, h.mapper.ToListCategoriesInput(req))
 	return h.mapper.ToCategoryManagementServiceListCategoriesResponse(res), err
-}
-
-func (h *handler) GetCategoryById(ctx context.Context, msg *productv1.CategoryServiceGetCategoryByIdRequest) (*productv1.CategoryServiceGetCategoryByIdResponse, error) {
-	req := h.mapper.ToGetCategoryByIdRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
-		return nil, grpc.HandleValidateErrors(ctx, err)
-	}
-	res, err := h.categoryService.GetCategoryById(ctx, h.mapper.ToGetCategoryByIdInput(req))
-	return h.mapper.ToCategoryServiceGetCategoryByIdResponse(res), err
-}
-
-func (h *handler) GetCategoryBySlug(ctx context.Context, msg *productv1.CategoryServiceGetCategoryBySlugRequest) (*productv1.CategoryServiceGetCategoryBySlugResponse, error) {
-	req := h.mapper.ToGetCategoryBySlugRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
-		return nil, grpc.HandleValidateErrors(ctx, err)
-	}
-	res, err := h.categoryService.GetCategoryBySlug(ctx, h.mapper.ToGetCategoryBySlugInput(req))
-	return h.mapper.ToCategoryServiceGetCategoryBySlugResponse(res), err
-}
-
-func (h *handler) ListCategories(ctx context.Context, msg *productv1.CategoryServiceListCategoriesRequest) (*productv1.CategoryServiceListCategoriesResponse, error) {
-	req := h.mapper.ToListCategoriesRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
-		return nil, grpc.HandleValidateErrors(ctx, err)
-	}
-	res, err := h.categoryService.ListCategories(ctx, h.mapper.ToListCategoriesInput(req))
-	return h.mapper.ToCategoryServiceListCategoriesResponse(res), err
 }
 
 func (h *managementHandler) UpdateCategory(ctx context.Context, msg *productv1.UpdateCategoryRequest) (*productv1.UpdateCategoryResponse, error) {
@@ -129,7 +136,8 @@ func (h *managementHandler) UpdateCategory(ctx context.Context, msg *productv1.U
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.categoryService.UpdateCategory(ctx, h.mapper.ToUpdateCategoryInput(req))
+
+	res, err := h.service.UpdateCategory(ctx, h.mapper.ToUpdateCategoryInput(req))
 	return h.mapper.ToUpdateCategoryResponse(res), err
 }
 
@@ -139,6 +147,11 @@ func (h *managementHandler) DeleteCategory(ctx context.Context, msg *productv1.D
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	err = h.categoryService.DeleteCategory(ctx, h.mapper.ToDeleteCategoryInput(req))
-	return &emptypb.Empty{}, err
+
+	err = h.service.DeleteCategory(ctx, h.mapper.ToDeleteCategoryInput(req))
+	if err != nil {
+		return nil, err
+	}
+
+	return &emptypb.Empty{}, nil
 }

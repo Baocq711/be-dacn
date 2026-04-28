@@ -11,7 +11,7 @@ import (
 )
 
 type HandlerDeps struct {
-	ImageService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
@@ -20,7 +20,7 @@ type HandlerDeps struct {
 type handler struct {
 	productv1.UnimplementedImageServiceServer
 
-	imageService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -28,7 +28,7 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) productv1.ImageServiceServer {
 	return &handler{
-		imageService: deps.ImageService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -41,7 +41,8 @@ func (h *handler) UploadImages(ctx context.Context, msg *productv1.UploadImagesR
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.imageService.UploadImages(ctx, h.mapper.ToUploadImagesInput(req))
+
+	res, err := h.service.UploadImages(ctx, h.mapper.ToUploadImagesInput(req))
 	return h.mapper.ToUploadImagesResponse(res), err
 }
 
@@ -51,6 +52,11 @@ func (h *handler) DeleteImages(ctx context.Context, msg *productv1.DeleteImagesR
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	err = h.imageService.DeleteImages(ctx, h.mapper.ToDeleteImagesInput(req))
-	return &emptypb.Empty{}, err
+
+	err = h.service.DeleteImages(ctx, h.mapper.ToDeleteImagesInput(req))
+	if err != nil {
+		return nil, err
+	}
+
+	return &emptypb.Empty{}, nil
 }

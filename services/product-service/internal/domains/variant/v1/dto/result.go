@@ -70,7 +70,7 @@ type GetVariantBySkuResult struct {
 	AllowPreOrder     bool
 }
 
-type GetVariantsByIdsResult struct {
+type ListVariantsByProductIdResult struct {
 	VariantId         uuid.UUID
 	ProductId         uuid.UUID
 	Sku               string
@@ -86,7 +86,23 @@ type GetVariantsByIdsResult struct {
 	AllowPreOrder     bool
 }
 
-type ListVariantsByProductIdResult struct {
+type ListVariantsByProductIdsResult struct {
+	VariantId         uuid.UUID
+	ProductId         uuid.UUID
+	Sku               string
+	Name              string
+	Price             int64
+	Images            []string
+	Attributes        map[string]string
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+	Stock             int64
+	ReservedStock     int64
+	LowStockThreshold int64
+	AllowPreOrder     bool
+}
+
+type GetVariantsByIdsResult struct {
 	VariantId         uuid.UUID
 	ProductId         uuid.UUID
 	Sku               string
@@ -119,22 +135,6 @@ type UpdateVariantResult struct {
 }
 
 type UpsertVariantsByProductIdBatchOneResult struct {
-	VariantId         uuid.UUID
-	ProductId         uuid.UUID
-	Sku               string
-	Name              string
-	Price             int64
-	Images            []string
-	Attributes        map[string]string
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
-	Stock             int64
-	ReservedStock     int64
-	LowStockThreshold int64
-	AllowPreOrder     bool
-}
-
-type ListVariantsByProductIdsResult struct {
 	VariantId         uuid.UUID
 	ProductId         uuid.UUID
 	Sku               string

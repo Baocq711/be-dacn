@@ -1,26 +1,26 @@
 package dto
 
 import (
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
 type CreateReviewInput struct {
 	ProductId uuid.UUID
-	UserId    uuid.UUID
 	OrderId   uuid.UUID
 	Rating    int64
 	Comment   *string
 	Images    []string
 }
+
 type GetReviewByIdInput struct {
 	ReviewId uuid.UUID
 }
 
 type ListReviewsByProductIdInput struct {
-	*dto.PaginationRequest
-	OrderBy   *string
+	*grpcDto.PaginationRequest
 	ProductId uuid.UUID
+	OrderBy   *string
 }
 
 type GetProductRatingStatsInput struct {
@@ -42,7 +42,7 @@ type DeleteReviewInput struct {
 }
 
 type ListReviewsInput struct {
-	*dto.PaginationRequest
+	*grpcDto.PaginationRequest
 	ProductId  *uuid.UUID
 	UserId     *uuid.UUID
 	IsApproved *bool

@@ -38,7 +38,6 @@ type Variant struct {
 	ReservedStock     int64                  `protobuf:"varint,11,opt,name=reserved_stock,json=reservedStock,proto3" json:"reserved_stock,omitempty"`
 	LowStockThreshold int64                  `protobuf:"varint,12,opt,name=low_stock_threshold,json=lowStockThreshold,proto3" json:"low_stock_threshold,omitempty"`
 	AllowPreOrder     bool                   `protobuf:"varint,13,opt,name=allow_pre_order,json=allowPreOrder,proto3" json:"allow_pre_order,omitempty"`
-	IsLowStock        bool                   `protobuf:"varint,14,opt,name=is_low_stock,json=isLowStock,proto3" json:"is_low_stock,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -160,13 +159,6 @@ func (x *Variant) GetLowStockThreshold() int64 {
 func (x *Variant) GetAllowPreOrder() bool {
 	if x != nil {
 		return x.AllowPreOrder
-	}
-	return false
-}
-
-func (x *Variant) GetIsLowStock() bool {
-	if x != nil {
-		return x.IsLowStock
 	}
 	return false
 }
@@ -559,7 +551,7 @@ func (x *ListVariantsByProductIdRequest) GetOrderBy() string {
 	return ""
 }
 
-type ListVariantsResponse struct {
+type ListVariantsByProductIdResponse struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	Variants           []*Variant             `protobuf:"bytes,1,rep,name=variants,proto3" json:"variants,omitempty"`
 	PaginationResponse *v1.PaginationResponse `protobuf:"bytes,2,opt,name=pagination_response,json=paginationResponse,proto3" json:"pagination_response,omitempty"`
@@ -567,20 +559,20 @@ type ListVariantsResponse struct {
 	sizeCache          protoimpl.SizeCache
 }
 
-func (x *ListVariantsResponse) Reset() {
-	*x = ListVariantsResponse{}
+func (x *ListVariantsByProductIdResponse) Reset() {
+	*x = ListVariantsByProductIdResponse{}
 	mi := &file_product_v1_variant_message_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListVariantsResponse) String() string {
+func (x *ListVariantsByProductIdResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListVariantsResponse) ProtoMessage() {}
+func (*ListVariantsByProductIdResponse) ProtoMessage() {}
 
-func (x *ListVariantsResponse) ProtoReflect() protoreflect.Message {
+func (x *ListVariantsByProductIdResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_product_v1_variant_message_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -592,19 +584,19 @@ func (x *ListVariantsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListVariantsResponse.ProtoReflect.Descriptor instead.
-func (*ListVariantsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListVariantsByProductIdResponse.ProtoReflect.Descriptor instead.
+func (*ListVariantsByProductIdResponse) Descriptor() ([]byte, []int) {
 	return file_product_v1_variant_message_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *ListVariantsResponse) GetVariants() []*Variant {
+func (x *ListVariantsByProductIdResponse) GetVariants() []*Variant {
 	if x != nil {
 		return x.Variants
 	}
 	return nil
 }
 
-func (x *ListVariantsResponse) GetPaginationResponse() *v1.PaginationResponse {
+func (x *ListVariantsByProductIdResponse) GetPaginationResponse() *v1.PaginationResponse {
 	if x != nil {
 		return x.PaginationResponse
 	}
@@ -892,7 +884,7 @@ var File_product_v1_variant_message_proto protoreflect.FileDescriptor
 const file_product_v1_variant_message_proto_rawDesc = "" +
 	"\n" +
 	" product/v1/variant_message.proto\x12\n" +
-	"product.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1acommon/v1/pagination.proto\"\xcc\x04\n" +
+	"product.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1acommon/v1/pagination.proto\"\xaa\x04\n" +
 	"\aVariant\x12\x1d\n" +
 	"\n" +
 	"variant_id\x18\x01 \x01(\tR\tvariantId\x12\x1d\n" +
@@ -913,9 +905,7 @@ const file_product_v1_variant_message_proto_rawDesc = "" +
 	" \x01(\x03R\x05stock\x12%\n" +
 	"\x0ereserved_stock\x18\v \x01(\x03R\rreservedStock\x12.\n" +
 	"\x13low_stock_threshold\x18\f \x01(\x03R\x11lowStockThreshold\x12&\n" +
-	"\x0fallow_pre_order\x18\r \x01(\bR\rallowPreOrder\x12 \n" +
-	"\fis_low_stock\x18\x0e \x01(\bR\n" +
-	"isLowStock\x1a=\n" +
+	"\x0fallow_pre_order\x18\r \x01(\bR\rallowPreOrder\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x88\x03\n" +
@@ -951,8 +941,8 @@ const file_product_v1_variant_message_proto_rawDesc = "" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12K\n" +
 	"\x12pagination_request\x18\x02 \x01(\v2\x1c.common.v1.PaginationRequestR\x11paginationRequest\x12\x1e\n" +
 	"\border_by\x18\x03 \x01(\tH\x00R\aorderBy\x88\x01\x01B\v\n" +
-	"\t_order_by\"\x97\x01\n" +
-	"\x14ListVariantsResponse\x12/\n" +
+	"\t_order_by\"\xa2\x01\n" +
+	"\x1fListVariantsByProductIdResponse\x12/\n" +
 	"\bvariants\x18\x01 \x03(\v2\x13.product.v1.VariantR\bvariants\x12N\n" +
 	"\x13pagination_response\x18\x02 \x01(\v2\x1d.common.v1.PaginationResponseR\x12paginationResponse\"\xd2\x03\n" +
 	"\x14UpdateVariantRequest\x12\x1d\n" +
@@ -1000,26 +990,26 @@ func file_product_v1_variant_message_proto_rawDescGZIP() []byte {
 
 var file_product_v1_variant_message_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_product_v1_variant_message_proto_goTypes = []any{
-	(*Variant)(nil),                        // 0: product.v1.Variant
-	(*CreateVariantRequest)(nil),           // 1: product.v1.CreateVariantRequest
-	(*CreateVariantResponse)(nil),          // 2: product.v1.CreateVariantResponse
-	(*GetVariantByIdRequest)(nil),          // 3: product.v1.GetVariantByIdRequest
-	(*GetVariantBySkuRequest)(nil),         // 4: product.v1.GetVariantBySkuRequest
-	(*GetVariantByIdResponse)(nil),         // 5: product.v1.GetVariantByIdResponse
-	(*GetVariantBySkuResponse)(nil),        // 6: product.v1.GetVariantBySkuResponse
-	(*ListVariantsByProductIdRequest)(nil), // 7: product.v1.ListVariantsByProductIdRequest
-	(*ListVariantsResponse)(nil),           // 8: product.v1.ListVariantsResponse
-	(*UpdateVariantRequest)(nil),           // 9: product.v1.UpdateVariantRequest
-	(*UpdateVariantResponse)(nil),          // 10: product.v1.UpdateVariantResponse
-	(*DeleteVariantRequest)(nil),           // 11: product.v1.DeleteVariantRequest
-	(*GetVariantsByIdsRequest)(nil),        // 12: product.v1.GetVariantsByIdsRequest
-	(*GetVariantsByIdsResponse)(nil),       // 13: product.v1.GetVariantsByIdsResponse
-	nil,                                    // 14: product.v1.Variant.AttributesEntry
-	nil,                                    // 15: product.v1.CreateVariantRequest.AttributesEntry
-	nil,                                    // 16: product.v1.UpdateVariantRequest.AttributesEntry
-	(*timestamppb.Timestamp)(nil),          // 17: google.protobuf.Timestamp
-	(*v1.PaginationRequest)(nil),           // 18: common.v1.PaginationRequest
-	(*v1.PaginationResponse)(nil),          // 19: common.v1.PaginationResponse
+	(*Variant)(nil),                         // 0: product.v1.Variant
+	(*CreateVariantRequest)(nil),            // 1: product.v1.CreateVariantRequest
+	(*CreateVariantResponse)(nil),           // 2: product.v1.CreateVariantResponse
+	(*GetVariantByIdRequest)(nil),           // 3: product.v1.GetVariantByIdRequest
+	(*GetVariantBySkuRequest)(nil),          // 4: product.v1.GetVariantBySkuRequest
+	(*GetVariantByIdResponse)(nil),          // 5: product.v1.GetVariantByIdResponse
+	(*GetVariantBySkuResponse)(nil),         // 6: product.v1.GetVariantBySkuResponse
+	(*ListVariantsByProductIdRequest)(nil),  // 7: product.v1.ListVariantsByProductIdRequest
+	(*ListVariantsByProductIdResponse)(nil), // 8: product.v1.ListVariantsByProductIdResponse
+	(*UpdateVariantRequest)(nil),            // 9: product.v1.UpdateVariantRequest
+	(*UpdateVariantResponse)(nil),           // 10: product.v1.UpdateVariantResponse
+	(*DeleteVariantRequest)(nil),            // 11: product.v1.DeleteVariantRequest
+	(*GetVariantsByIdsRequest)(nil),         // 12: product.v1.GetVariantsByIdsRequest
+	(*GetVariantsByIdsResponse)(nil),        // 13: product.v1.GetVariantsByIdsResponse
+	nil,                                     // 14: product.v1.Variant.AttributesEntry
+	nil,                                     // 15: product.v1.CreateVariantRequest.AttributesEntry
+	nil,                                     // 16: product.v1.UpdateVariantRequest.AttributesEntry
+	(*timestamppb.Timestamp)(nil),           // 17: google.protobuf.Timestamp
+	(*v1.PaginationRequest)(nil),            // 18: common.v1.PaginationRequest
+	(*v1.PaginationResponse)(nil),           // 19: common.v1.PaginationResponse
 }
 var file_product_v1_variant_message_proto_depIdxs = []int32{
 	14, // 0: product.v1.Variant.attributes:type_name -> product.v1.Variant.AttributesEntry
@@ -1030,8 +1020,8 @@ var file_product_v1_variant_message_proto_depIdxs = []int32{
 	0,  // 5: product.v1.GetVariantByIdResponse.variant:type_name -> product.v1.Variant
 	0,  // 6: product.v1.GetVariantBySkuResponse.variant:type_name -> product.v1.Variant
 	18, // 7: product.v1.ListVariantsByProductIdRequest.pagination_request:type_name -> common.v1.PaginationRequest
-	0,  // 8: product.v1.ListVariantsResponse.variants:type_name -> product.v1.Variant
-	19, // 9: product.v1.ListVariantsResponse.pagination_response:type_name -> common.v1.PaginationResponse
+	0,  // 8: product.v1.ListVariantsByProductIdResponse.variants:type_name -> product.v1.Variant
+	19, // 9: product.v1.ListVariantsByProductIdResponse.pagination_response:type_name -> common.v1.PaginationResponse
 	16, // 10: product.v1.UpdateVariantRequest.attributes:type_name -> product.v1.UpdateVariantRequest.AttributesEntry
 	0,  // 11: product.v1.UpdateVariantResponse.variant:type_name -> product.v1.Variant
 	0,  // 12: product.v1.GetVariantsByIdsResponse.variants:type_name -> product.v1.Variant

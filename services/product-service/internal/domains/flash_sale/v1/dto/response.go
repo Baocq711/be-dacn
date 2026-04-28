@@ -3,8 +3,8 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	flashSaleEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/enum"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -23,7 +23,7 @@ type FlashSale struct {
 	Description *string
 	StartTime   time.Time
 	EndTime     time.Time
-	Status      enum.FlashSaleStatus
+	Status      flashSaleEnumV1.FlashSaleStatus
 	IsActive    bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -35,20 +35,7 @@ type CreateFlashSaleResponse struct {
 }
 
 type UpdateFlashSaleResponse struct {
-	FlashSaleId uuid.UUID
-	Name        *string
-	Description *string
-	StartTime   *time.Time
-	EndTime     *time.Time
-	IsActive    *bool
-	Items       []*UpdateFlashSaleItem
-}
-
-type UpdateFlashSaleItem struct {
-	FlashSaleItemId *string
-	VariantId       uuid.UUID
-	FlashPrice      int64
-	StockLimit      int64
+	FlashSale *FlashSale
 }
 
 type GetFlashSaleByIdResponse struct {
@@ -57,7 +44,7 @@ type GetFlashSaleByIdResponse struct {
 
 type ListFlashSalesResponse struct {
 	FlashSales         []*FlashSale
-	PaginationResponse *dto.PaginationResponse
+	PaginationResponse *grpcDto.PaginationResponse
 }
 
 type GetActiveFlashSalesResponse struct {

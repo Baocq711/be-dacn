@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
+	promotionEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
 	"github.com/google/uuid"
 )
 
@@ -12,7 +12,7 @@ type CreateBulkDiscountTierResult struct {
 	ProductId          *uuid.UUID
 	CategoryId         *uuid.UUID
 	MinQuantity        int64
-	DiscountType       enum.DiscountType
+	DiscountType       promotionEnumV1.DiscountType
 	DiscountValue      int64
 	IsActive           bool
 	CreatedAt          time.Time
@@ -24,7 +24,7 @@ type GetBulkDiscountTierByIdResult struct {
 	ProductId          *uuid.UUID
 	CategoryId         *uuid.UUID
 	MinQuantity        int64
-	DiscountType       enum.DiscountType
+	DiscountType       promotionEnumV1.DiscountType
 	DiscountValue      int64
 	IsActive           bool
 	CreatedAt          time.Time
@@ -36,7 +36,7 @@ type ListBulkDiscountTiersResult struct {
 	ProductId          *uuid.UUID
 	CategoryId         *uuid.UUID
 	MinQuantity        int64
-	DiscountType       enum.DiscountType
+	DiscountType       promotionEnumV1.DiscountType
 	DiscountValue      int64
 	IsActive           bool
 	CreatedAt          time.Time
@@ -48,7 +48,7 @@ type UpdateBulkDiscountTierResult struct {
 	ProductId          *uuid.UUID
 	CategoryId         *uuid.UUID
 	MinQuantity        int64
-	DiscountType       enum.DiscountType
+	DiscountType       promotionEnumV1.DiscountType
 	DiscountValue      int64
 	IsActive           bool
 	CreatedAt          time.Time
@@ -60,7 +60,7 @@ type GetBulkDiscountTiersForProductResult struct {
 	ProductId          *uuid.UUID
 	CategoryId         *uuid.UUID
 	MinQuantity        int64
-	DiscountType       enum.DiscountType
+	DiscountType       promotionEnumV1.DiscountType
 	DiscountValue      int64
 	IsActive           bool
 	CreatedAt          time.Time
@@ -72,7 +72,7 @@ type GetBestBulkDiscountForProductResult struct {
 	ProductId          *uuid.UUID
 	CategoryId         *uuid.UUID
 	MinQuantity        int64
-	DiscountType       enum.DiscountType
+	DiscountType       promotionEnumV1.DiscountType
 	DiscountValue      int64
 	IsActive           bool
 	CreatedAt          time.Time

@@ -28,26 +28,38 @@ type repository struct {
 	mapper dto.RepositoryMapper
 }
 
-func NewRepository(q sqlc.Querier) Repository {
+func NewRepository(q sqlc.Querier, mapper dto.RepositoryMapper) Repository {
 	return &repository{
 		q:      q,
-		mapper: &dto.RepositoryMapperImpl{},
+		mapper: mapper,
 	}
 }
 
 func (r *repository) CheckProductExists(ctx context.Context, params *dto.CheckProductExistsParams) (bool, error) {
 	res, err := r.q.CheckProductExists(ctx, r.mapper.ToCheckProductExistsParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CheckProductSlugExists(ctx context.Context, params *dto.CheckProductSlugExistsParams) (bool, error) {
 	res, err := r.q.CheckProductSlugExists(ctx, r.mapper.ToCheckProductSlugExistsParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CountProducts(ctx context.Context, params *dto.CountProductsParams) (int64, error) {
 	res, err := r.q.CountProducts(ctx, r.mapper.ToCountProductsParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CreateProduct(ctx context.Context, params *dto.CreateProductParams) (*dto.CreateProductResult, error) {
@@ -55,6 +67,7 @@ func (r *repository) CreateProduct(ctx context.Context, params *dto.CreateProduc
 		newProductId, _ := uuid.NewV7()
 		params.ProductId = &newProductId
 	}
+
 	res, err := r.q.CreateProduct(ctx, r.mapper.ToCreateProductParams(params))
 	if dbError := db.HandleDBError(err); dbError != nil {
 		if errors.Is(dbError, db.ErrUniqueViolation) {
@@ -62,17 +75,36 @@ func (r *repository) CreateProduct(ctx context.Context, params *dto.CreateProduc
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToCreateProductResult(res), nil
 }
 
 func (r *repository) DeleteProduct(ctx context.Context, params *dto.DeleteProductParams) error {
-	err := r.q.DeleteProduct(ctx, r.mapper.ToDeleteProductParams(params))
-	return db.HandleDBError(err)
+	_, err := r.q.GetProductById(ctx, r.mapper.ToGetProductByIdParams(&dto.GetProductByIdParams{
+		ProductId: params.ProductId,
+	}))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return ErrProductNotFound
+		}
+		return dbError
+	}
+
+	return db.HandleDBError(r.q.DeleteProduct(ctx, r.mapper.ToDeleteProductParams(params)))
 }
 
 func (r *repository) GetAllProducts(ctx context.Context, params *dto.GetAllProductsParams) ([]*dto.GetAllProductsResult, error) {
 	res, err := r.q.GetAllProducts(ctx, r.mapper.ToGetAllProductsParams(params))
-	return r.mapper.ToGetAllProductsResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToGetAllProductsResult(res)
+	if results == nil {
+		return []*dto.GetAllProductsResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) GetProductById(ctx context.Context, params *dto.GetProductByIdParams) (*dto.GetProductByIdResult, error) {
@@ -83,6 +115,7 @@ func (r *repository) GetProductById(ctx context.Context, params *dto.GetProductB
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetProductByIdResult(res), nil
 }
 
@@ -94,15 +127,35 @@ func (r *repository) GetProductBySlug(ctx context.Context, params *dto.GetProduc
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetProductBySlugResult(res), nil
 }
 
 func (r *repository) GetProductsByIds(ctx context.Context, params *dto.GetProductsByIdsParams) ([]*dto.GetProductsByIdsResult, error) {
 	res, err := r.q.GetProductsByIds(ctx, r.mapper.ToGetProductsByIdsParams(params))
-	return r.mapper.ToGetProductsByIdsResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToGetProductsByIdsResult(res)
+	if results == nil {
+		return []*dto.GetProductsByIdsResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) UpdateProduct(ctx context.Context, params *dto.UpdateProductParams) (*dto.UpdateProductResult, error) {
 	res, err := r.q.UpdateProduct(ctx, r.mapper.ToUpdateProductParams(params))
-	return r.mapper.ToUpdateProductResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return nil, ErrProductNotFound
+		}
+		if errors.Is(dbError, db.ErrUniqueViolation) {
+			return nil, ErrProductSlugAlreadyExists
+		}
+		return nil, dbError
+	}
+
+	return r.mapper.ToUpdateProductResult(res), nil
 }

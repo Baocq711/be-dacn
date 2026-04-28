@@ -25,10 +25,10 @@ type repository struct {
 	mapper dto.RepositoryMapper
 }
 
-func NewRepository(q sqlc.Querier) Repository {
+func NewRepository(q sqlc.Querier, mapper dto.RepositoryMapper) Repository {
 	return &repository{
 		q:      q,
-		mapper: &dto.RepositoryMapperImpl{},
+		mapper: mapper,
 	}
 }
 
@@ -37,6 +37,7 @@ func (r *repository) CreateBulkDiscountTier(ctx context.Context, params *dto.Cre
 	if dbError := db.HandleDBError(err); dbError != nil {
 		return nil, dbError
 	}
+
 	return r.mapper.ToCreateBulkDiscountTierResult(res), nil
 }
 
@@ -48,17 +49,31 @@ func (r *repository) GetBulkDiscountTierById(ctx context.Context, params *dto.Ge
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetBulkDiscountTierByIdResult(res), nil
 }
 
 func (r *repository) ListBulkDiscountTiers(ctx context.Context, params *dto.ListBulkDiscountTiersParams) ([]*dto.ListBulkDiscountTiersResult, error) {
 	res, err := r.q.ListBulkDiscountTiers(ctx, r.mapper.ToListBulkDiscountTiersParams(params))
-	return r.mapper.ToListBulkDiscountTiersResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToListBulkDiscountTiersResult(res)
+	if results == nil {
+		return []*dto.ListBulkDiscountTiersResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) CountBulkDiscountTiers(ctx context.Context, params *dto.CountBulkDiscountTiersParams) (int64, error) {
 	res, err := r.q.CountBulkDiscountTiers(ctx, r.mapper.ToCountBulkDiscountTiersParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) UpdateBulkDiscountTier(ctx context.Context, params *dto.UpdateBulkDiscountTierParams) (*dto.UpdateBulkDiscountTierResult, error) {
@@ -69,25 +84,46 @@ func (r *repository) UpdateBulkDiscountTier(ctx context.Context, params *dto.Upd
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToUpdateBulkDiscountTierResult(res), nil
 }
 
 func (r *repository) DeleteBulkDiscountTier(ctx context.Context, params *dto.DeleteBulkDiscountTierParams) error {
+	_, err := r.q.GetBulkDiscountTierById(ctx, r.mapper.ToGetBulkDiscountTierByIdParams(&dto.GetBulkDiscountTierByIdParams{
+		BulkDiscountTierId: params.BulkDiscountTierId,
+	}))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return ErrBulkDiscountTierNotFound
+		}
+		return dbError
+	}
+
 	return db.HandleDBError(r.q.DeleteBulkDiscountTier(ctx, r.mapper.ToDeleteBulkDiscountTierParams(params)))
 }
 
 func (r *repository) GetBulkDiscountTiersForProduct(ctx context.Context, params *dto.GetBulkDiscountTiersForProductParams) ([]*dto.GetBulkDiscountTiersForProductResult, error) {
 	res, err := r.q.GetBulkDiscountTiersForProduct(ctx, r.mapper.ToGetBulkDiscountTiersForProductParams(params))
-	return r.mapper.ToGetBulkDiscountTiersForProductResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToGetBulkDiscountTiersForProductResult(res)
+	if results == nil {
+		return []*dto.GetBulkDiscountTiersForProductResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) GetBestBulkDiscountForProduct(ctx context.Context, params *dto.GetBestBulkDiscountForProductParams) (*dto.GetBestBulkDiscountForProductResult, error) {
 	res, err := r.q.GetBestBulkDiscountForProduct(ctx, r.mapper.ToGetBestBulkDiscountForProductParams(params))
 	if dbError := db.HandleDBError(err); dbError != nil {
 		if errors.Is(dbError, db.ErrNotFound) {
-			return nil, nil // No matching tier is not an error
+			return nil, nil
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetBestBulkDiscountForProductResult(res), nil
 }

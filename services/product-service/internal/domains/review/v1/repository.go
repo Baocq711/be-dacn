@@ -28,16 +28,20 @@ type repository struct {
 	mapper dto.RepositoryMapper
 }
 
-func NewRepository(q sqlc.Querier) Repository {
+func NewRepository(q sqlc.Querier, mapper dto.RepositoryMapper) Repository {
 	return &repository{
 		q:      q,
-		mapper: &dto.RepositoryMapperImpl{},
+		mapper: mapper,
 	}
 }
 
 func (r *repository) CreateReview(ctx context.Context, params *dto.CreateReviewParams) (*dto.CreateReviewResult, error) {
 	res, err := r.q.CreateReview(ctx, r.mapper.ToCreateReviewParams(params))
-	return r.mapper.ToCreateReviewResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	return r.mapper.ToCreateReviewResult(res), nil
 }
 
 func (r *repository) GetReviewById(ctx context.Context, params *dto.GetReviewByIdParams) (*dto.GetReviewByIdResult, error) {
@@ -48,22 +52,40 @@ func (r *repository) GetReviewById(ctx context.Context, params *dto.GetReviewByI
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetReviewByIdResult(res), nil
 }
 
 func (r *repository) ListApprovedReviewsByProductId(ctx context.Context, params *dto.ListApprovedReviewsByProductIdParams) ([]*dto.ListApprovedReviewsByProductIdResult, error) {
 	rows, err := r.q.ListApprovedReviewsByProductId(ctx, r.mapper.ToListApprovedReviewsByProductIdParams(params))
-	return r.mapper.ToListApprovedReviewsByProductIdResult(rows), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToListApprovedReviewsByProductIdResult(rows)
+	if results == nil {
+		return []*dto.ListApprovedReviewsByProductIdResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) CountApprovedReviewsByProductId(ctx context.Context, params *dto.CountApprovedReviewsByProductIdParams) (int64, error) {
 	res, err := r.q.CountApprovedReviewsByProductId(ctx, r.mapper.ToCountApprovedReviewsByProductIdParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) GetProductRatingStats(ctx context.Context, params *dto.GetProductRatingStatsParams) (*dto.GetProductRatingStatsResult, error) {
 	res, err := r.q.GetProductRatingStats(ctx, r.mapper.ToGetProductRatingStatsParams(params))
-	return r.mapper.ToGetProductRatingStatsResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	return r.mapper.ToGetProductRatingStatsResult(res), nil
 }
 
 func (r *repository) ApproveReview(ctx context.Context, params *dto.ApproveReviewParams) (*dto.ApproveReviewResult, error) {
@@ -74,6 +96,7 @@ func (r *repository) ApproveReview(ctx context.Context, params *dto.ApproveRevie
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToApproveReviewResult(res), nil
 }
 
@@ -85,24 +108,52 @@ func (r *repository) ModerateReview(ctx context.Context, params *dto.ModerateRev
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToModerateReviewResult(res), nil
 }
 
 func (r *repository) ListReviews(ctx context.Context, params *dto.ListReviewsParams) ([]*dto.ListReviewsResult, error) {
 	rows, err := r.q.ListReviews(ctx, r.mapper.ToListReviewsParams(params))
-	return r.mapper.ToListReviewsResult(rows), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToListReviewsResult(rows)
+	if results == nil {
+		return []*dto.ListReviewsResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) CountReviews(ctx context.Context, params *dto.CountReviewsParams) (int64, error) {
 	res, err := r.q.CountReviews(ctx, r.mapper.ToCountReviewsParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) DeleteReview(ctx context.Context, params *dto.DeleteReviewParams) error {
+	_, err := r.q.GetReviewById(ctx, r.mapper.ToGetReviewByIdParams(&dto.GetReviewByIdParams{
+		ReviewId: params.ReviewId,
+	}))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return ErrReviewNotFound
+		}
+		return dbError
+	}
+
 	return db.HandleDBError(r.q.DeleteReview(ctx, r.mapper.ToDeleteReviewParams(params)))
 }
 
 func (r *repository) CheckUserReviewedOrder(ctx context.Context, params *dto.CheckUserReviewedOrderParams) (bool, error) {
 	res, err := r.q.CheckUserReviewedOrder(ctx, r.mapper.ToCheckUserReviewedOrderParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }

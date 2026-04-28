@@ -3,9 +3,9 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/bulk_discount/v1/enum"
+	bulkDiscountEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/bulk_discount/v1/enum"
 	promotionEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 )
 
 type CreateBulkDiscountTierResponse struct {
@@ -22,7 +22,7 @@ type GetBulkDiscountTierByIdResponse struct {
 
 type ListBulkDiscountTiersResponse struct {
 	BulkDiscountTiers  []*BulkDiscountTier
-	PaginationResponse *dto.PaginationResponse
+	PaginationResponse *grpcDto.PaginationResponse
 }
 
 type GetBulkDiscountTiersForProductResponse struct {
@@ -35,7 +35,7 @@ type CalculateBulkDiscountResponse struct {
 
 type BulkDiscountTier struct {
 	BulkDiscountTierId string
-	TargetType         enum.BulkDiscountTargetType
+	TargetType         bulkDiscountEnumV1.BulkDiscountTargetType
 	ProductId          *string
 	CategoryId         *string
 	MinQuantity        int64

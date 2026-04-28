@@ -16,8 +16,8 @@ func NewTryOnAdapter(client *tryon.Client) TryOnClient {
 
 func (a *tryOnAdapter) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, error) {
 	tryonReq := &tryon.TryOnRequest{
-		PersonImageURL:    req.PersonImageURL,
-		ClothImageURL:     req.ClothImageURL,
+		PersonImageURL:    req.PersonImageUrl,
+		ClothImageURL:     req.ClothImageUrl,
 		ClothType:         req.ClothType,
 		NumInferenceSteps: req.NumInferenceSteps,
 	}

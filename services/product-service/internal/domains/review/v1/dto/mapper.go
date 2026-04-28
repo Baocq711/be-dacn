@@ -25,18 +25,17 @@ import (
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringSliceToBytes
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
-// goverter:extend BoolToBoolPtr
+
 type HandlerMapper interface {
 	ToCreateReviewRequest(*productv1.CreateReviewRequest) *CreateReviewRequest
 	ToGetReviewByIdRequest(*productv1.ReviewServiceGetReviewByIdRequest) *GetReviewByIdRequest
+	ToReviewManagementServiceGetReviewByIdRequest(*productv1.ReviewManagementServiceGetReviewByIdRequest) *GetReviewByIdRequest
 	ToListReviewsByProductIdRequest(*productv1.ListReviewsByProductIdRequest) *ListReviewsByProductIdRequest
 	ToGetProductRatingStatsRequest(*productv1.GetProductRatingStatsRequest) *GetProductRatingStatsRequest
 	ToDeleteReviewRequest(*productv1.DeleteReviewRequest) *DeleteReviewRequest
-	ToReviewManagementServiceGetReviewByIdRequest(*productv1.ReviewManagementServiceGetReviewByIdRequest) *GetReviewByIdRequest
 	ToListReviewsRequest(*productv1.ListReviewsRequest) *ListReviewsRequest
 	ToModerateReviewRequest(*productv1.ModerateReviewRequest) *ModerateReviewRequest
 
-	// goverter:ignore UserId
 	ToCreateReviewInput(*CreateReviewRequest) *CreateReviewInput
 	ToGetReviewByIdInput(*GetReviewByIdRequest) *GetReviewByIdInput
 	ToListReviewsByProductIdInput(*ListReviewsByProductIdRequest) *ListReviewsByProductIdInput

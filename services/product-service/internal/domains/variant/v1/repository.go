@@ -33,10 +33,10 @@ type repository struct {
 	mapper dto.RepositoryMapper
 }
 
-func NewRepository(q sqlc.Querier) Repository {
+func NewRepository(q sqlc.Querier, mapper dto.RepositoryMapper) Repository {
 	return &repository{
 		q:      q,
-		mapper: &dto.RepositoryMapperImpl{},
+		mapper: mapper,
 	}
 }
 
@@ -48,6 +48,7 @@ func (r *repository) CreateVariant(ctx context.Context, params *dto.CreateVarian
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToCreateVariantResult(res), nil
 }
 
@@ -59,6 +60,7 @@ func (r *repository) GetVariantById(ctx context.Context, params *dto.GetVariantB
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetVariantByIdResult(res), nil
 }
 
@@ -70,27 +72,63 @@ func (r *repository) GetVariantBySku(ctx context.Context, params *dto.GetVariant
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetVariantBySkuResult(res), nil
 }
 
 func (r *repository) ListVariantsByProductId(ctx context.Context, params *dto.ListVariantsByProductIdParams) ([]*dto.ListVariantsByProductIdResult, error) {
 	rows, err := r.q.ListVariantsByProductId(ctx, r.mapper.ToListVariantsByProductIdParams(params))
-	return r.mapper.ToListVariantsByProductIdResult(rows), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToListVariantsByProductIdResult(rows)
+	if results == nil {
+		return []*dto.ListVariantsByProductIdResult{}, nil
+	}
+
+	return results, nil
+}
+
+func (r *repository) ListVariantsByProductIds(ctx context.Context, params *dto.ListVariantsByProductIdsParams) ([]*dto.ListVariantsByProductIdsResult, error) {
+	rows, err := r.q.ListVariantsByProductIds(ctx, r.mapper.ToListVariantsByProductIdsParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToListVariantsByProductIdsResult(rows)
+	if results == nil {
+		return []*dto.ListVariantsByProductIdsResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) CountVariantsByProductId(ctx context.Context, params *dto.CountVariantsByProductIdParams) (int64, error) {
 	res, err := r.q.CountVariantsByProductId(ctx, r.mapper.ToCountVariantsByProductIdParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CheckSkuExists(ctx context.Context, params *dto.CheckSkuExistsParams) (bool, error) {
 	res, err := r.q.CheckSkuExists(ctx, r.mapper.ToCheckSkuExistsParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CheckSkuExistsExcludeId(ctx context.Context, params *dto.CheckSkuExistsExcludeIdParams) (bool, error) {
 	res, err := r.q.CheckSkuExistsExcludeId(ctx, r.mapper.ToCheckSkuExistsExcludeIdParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) UpdateVariant(ctx context.Context, params *dto.UpdateVariantParams) (*dto.UpdateVariantResult, error) {
@@ -104,10 +142,21 @@ func (r *repository) UpdateVariant(ctx context.Context, params *dto.UpdateVarian
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToUpdateVariantResult(res), nil
 }
 
 func (r *repository) DeleteVariant(ctx context.Context, params *dto.DeleteVariantParams) error {
+	_, err := r.q.GetVariantById(ctx, r.mapper.ToGetVariantByIdParams(&dto.GetVariantByIdParams{
+		VariantId: params.VariantId,
+	}))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return ErrVariantNotFound
+		}
+		return dbError
+	}
+
 	return db.HandleDBError(r.q.DeleteVariant(ctx, r.mapper.ToDeleteVariantParams(params)))
 }
 
@@ -117,11 +166,20 @@ func (r *repository) DeleteVariantsByProductId(ctx context.Context, params *dto.
 
 func (r *repository) GetVariantsByIds(ctx context.Context, params *dto.GetVariantsByIdsParams) ([]*dto.GetVariantsByIdsResult, error) {
 	rows, err := r.q.GetVariantsByIds(ctx, r.mapper.ToGetVariantsByIdsParams(params))
-	return r.mapper.ToGetVariantsByIdsResult(rows), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToGetVariantsByIdsResult(rows)
+	if results == nil {
+		return []*dto.GetVariantsByIdsResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) CreateVariantsWithBatchOne(ctx context.Context, params []*dto.CreateVariantsWithBatchOneParams) ([]*dto.CreateVariantsWithBatchOneResult, error) {
-	batch := r.q.CreateVariantsWithBatchOne(ctx, r.mapper.ToCreateVariantsParams(params))
+	batch := r.q.CreateVariantsWithBatchOne(ctx, r.mapper.ToCreateVariantsWithBatchOneParams(params))
 	var err error
 	defer func(cause error) {
 		if cause != nil {
@@ -139,7 +197,7 @@ func (r *repository) CreateVariantsWithBatchOne(ctx context.Context, params []*d
 		rows = append(rows, cvwbor)
 	})
 
-	return r.mapper.ToCreateVariantsResult(rows), db.HandleDBError(err)
+	return r.mapper.ToCreateVariantsWithBatchOneResult(rows), db.HandleDBError(err)
 }
 
 func (r *repository) UpsertVariantsByProductIdBatchOne(ctx context.Context, params []*dto.UpsertVariantsByProductIdBatchOneParams) ([]*dto.UpsertVariantsByProductIdBatchOneResult, error) {
@@ -166,15 +224,18 @@ func (r *repository) UpsertVariantsByProductIdBatchOne(ctx context.Context, para
 
 func (r *repository) SoftDeleteMissingVariants(ctx context.Context, params *dto.SoftDeleteMissingVariantsParams) (int64, error) {
 	res, err := r.q.SoftDeleteMissingVariants(ctx, r.mapper.ToSoftDeleteMissingVariantsParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) SoftDeleteMissingVariantsByIds(ctx context.Context, params *dto.SoftDeleteMissingVariantsByIdsParams) (int64, error) {
 	res, err := r.q.SoftDeleteMissingVariantsByIds(ctx, r.mapper.ToSoftDeleteMissingVariantsByIdsParams(params))
-	return res, db.HandleDBError(err)
-}
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
 
-func (r *repository) ListVariantsByProductIds(ctx context.Context, params *dto.ListVariantsByProductIdsParams) ([]*dto.ListVariantsByProductIdsResult, error) {
-	rows, err := r.q.ListVariantsByProductIds(ctx, r.mapper.ToListVariantsByProductIdsParams(params))
-	return r.mapper.ToListVariantsByProductIdsResult(rows), db.HandleDBError(err)
+	return res, nil
 }

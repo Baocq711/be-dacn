@@ -333,7 +333,7 @@ func (c *HandlerMapperImpl) pDtoBulkDiscountTierToPProductv1BulkDiscountTier(sou
 	if source != nil {
 		var productv1BulkDiscountTier v1.BulkDiscountTier
 		productv1BulkDiscountTier.BulkDiscountTierId = (*source).BulkDiscountTierId
-		productv1BulkDiscountTier.TargetType = ProtoToEnumBulkDiscountType((*source).TargetType)
+		productv1BulkDiscountTier.TargetType = EnumToProtoBulkDiscountTargetType((*source).TargetType)
 		if (*source).ProductId != nil {
 			xstring := *(*source).ProductId
 			productv1BulkDiscountTier.ProductId = &xstring

@@ -64,6 +64,7 @@ type UpdateCategoryResult struct {
 type GetCategoryPathByIdResult struct {
 	Path string
 }
+
 type GetCategoryPathBySlugResult struct {
 	Path string
 }

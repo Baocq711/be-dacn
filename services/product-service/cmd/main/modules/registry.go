@@ -4,9 +4,12 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/product-service/internal/clients/tryon"
 	bulkDiscountV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/bulk_discount/v1"
+	bulkDiscountDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/bulk_discount/v1/dto"
 	categoryV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/category/v1"
+	categoryDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/category/v1/dto"
 	flashSaleV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1"
 	inventoryV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1"
+	inventoryDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1/dto"
 	productV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/product/v1"
 	promotionV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1"
 	reviewV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/review/v1"
@@ -40,14 +43,14 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 
 	// Phase 1: Create all repositories
 	productRepo := productV1.NewRepository(querier)
-	categoryRepo := categoryV1.NewRepository(querier)
+	categoryRepo := categoryV1.NewRepository(querier, &categoryDtoV1.RepositoryMapperImpl{})
 	variantRepo := variantV1.NewRepository(querier)
 	tagRepo := tagV1.NewRepository(querier)
 	reviewRepo := reviewV1.NewRepository(querier)
 	promotionRepo := promotionV1.NewRepository(querier)
-	inventoryRepo := inventoryV1.NewRepository(querier)
+	inventoryRepo := inventoryV1.NewRepository(querier, &inventoryDtoV1.RepositoryMapperImpl{})
 	flashSaleRepo := flashSaleV1.NewRepository(querier)
-	bulkDiscountRepo := bulkDiscountV1.NewRepository(querier)
+	bulkDiscountRepo := bulkDiscountV1.NewRepository(querier, &bulkDiscountDtoV1.RepositoryMapperImpl{})
 
 	// Create cache layers
 	var productCache *cache.ProductCache
@@ -127,9 +130,9 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	})
 
 	bulkDiscountModule := InitBulkDiscountModule(BulkDiscountModuleDeps{
-		BulkDiscountRepository: bulkDiscountRepo,
-		Grpc:                   grpc,
-		Validation:             deps.Validation,
+		Repository: bulkDiscountRepo,
+		Grpc:       grpc,
+		Validation: deps.Validation,
 	})
 
 	imageHandler := InitImageModule(ImageModuleDeps{

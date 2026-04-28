@@ -18,7 +18,6 @@ type Repository interface {
 	CountPromotions(context.Context, *dto.CountPromotionsParams) (int64, error)
 	UpdatePromotion(context.Context, *dto.UpdatePromotionParams) (*dto.UpdatePromotionResult, error)
 	DeletePromotion(context.Context, *dto.DeletePromotionParams) error
-	CheckPromotionExists(context.Context, *dto.CheckPromotionExistsParams) (bool, error)
 	GetActivePromotions(context.Context) ([]*dto.GetActivePromotionsResult, error)
 	GetActivePromotionsByProductId(context.Context, *dto.GetActivePromotionsByProductIdParams) ([]*dto.GetActivePromotionsByProductIdResult, error)
 	IncrementPromotionUsageCount(context.Context, *dto.IncrementPromotionUsageCountParams) error
@@ -41,10 +40,10 @@ type repository struct {
 	mapper dto.RepositoryMapper
 }
 
-func NewRepository(q sqlc.Querier) Repository {
+func NewRepository(q sqlc.Querier, mapper dto.RepositoryMapper) Repository {
 	return &repository{
-		q: q,
-		// mapper: &dto.RepositoryMapperImpl{},
+		q:      q,
+		mapper: mapper,
 	}
 }
 
@@ -56,6 +55,7 @@ func (r *repository) CreatePromotion(ctx context.Context, params *dto.CreateProm
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToCreatePromotionResult(res), nil
 }
 
@@ -67,6 +67,7 @@ func (r *repository) GetPromotionById(ctx context.Context, params *dto.GetPromot
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetPromotionByIdResult(res), nil
 }
 
@@ -78,17 +79,31 @@ func (r *repository) GetPromotionByCouponCode(ctx context.Context, params *dto.G
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetPromotionByCouponCodeResult(res), nil
 }
 
 func (r *repository) ListPromotions(ctx context.Context, params *dto.ListPromotionsParams) ([]*dto.ListPromotionsResult, error) {
 	res, err := r.q.ListPromotions(ctx, r.mapper.ToListPromotionsParams(params))
-	return r.mapper.ToListPromotionsResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToListPromotionsResult(res)
+	if results == nil {
+		return []*dto.ListPromotionsResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) CountPromotions(ctx context.Context, params *dto.CountPromotionsParams) (int64, error) {
 	res, err := r.q.CountPromotions(ctx, r.mapper.ToCountPromotionsParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) UpdatePromotion(ctx context.Context, params *dto.UpdatePromotionParams) (*dto.UpdatePromotionResult, error) {
@@ -97,28 +112,55 @@ func (r *repository) UpdatePromotion(ctx context.Context, params *dto.UpdateProm
 		if errors.Is(dbError, db.ErrNotFound) {
 			return nil, ErrPromotionNotFound
 		}
+		if errors.Is(dbError, db.ErrUniqueViolation) {
+			return nil, ErrCouponCodeAlreadyExists
+		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToUpdatePromotionResult(res), nil
 }
 
 func (r *repository) DeletePromotion(ctx context.Context, params *dto.DeletePromotionParams) error {
-	return db.HandleDBError(r.q.DeletePromotion(ctx, r.mapper.ToDeletePromotionParams(params)))
-}
+	_, err := r.q.GetPromotionById(ctx, r.mapper.ToGetPromotionByIdParams(&dto.GetPromotionByIdParams{
+		PromotionId: params.PromotionId,
+	}))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return ErrPromotionNotFound
+		}
+		return dbError
+	}
 
-func (r *repository) CheckPromotionExists(ctx context.Context, params *dto.CheckPromotionExistsParams) (bool, error) {
-	res, err := r.q.CheckPromotionExists(ctx, r.mapper.ToCheckPromotionExistsParams(params))
-	return res, db.HandleDBError(err)
+	return db.HandleDBError(r.q.DeletePromotion(ctx, r.mapper.ToDeletePromotionParams(params)))
 }
 
 func (r *repository) GetActivePromotions(ctx context.Context) ([]*dto.GetActivePromotionsResult, error) {
 	res, err := r.q.GetActivePromotions(ctx)
-	return r.mapper.ToGetActivePromotionsResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToGetActivePromotionsResult(res)
+	if results == nil {
+		return []*dto.GetActivePromotionsResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) GetActivePromotionsByProductId(ctx context.Context, params *dto.GetActivePromotionsByProductIdParams) ([]*dto.GetActivePromotionsByProductIdResult, error) {
 	res, err := r.q.GetActivePromotionsByProductId(ctx, r.mapper.ToGetActivePromotionsByProductIdParams(params))
-	return r.mapper.ToGetActivePromotionsByProductIdResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToGetActivePromotionsByProductIdResult(res)
+	if results == nil {
+		return []*dto.GetActivePromotionsByProductIdResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) IncrementPromotionUsageCount(ctx context.Context, params *dto.IncrementPromotionUsageCountParams) error {
@@ -145,17 +187,34 @@ func (r *repository) CheckPromotionAppliesToProduct(ctx context.Context, params 
 
 func (r *repository) CreatePromotionUsage(ctx context.Context, params *dto.CreatePromotionUsageParams) (*dto.CreatePromotionUsageResult, error) {
 	res, err := r.q.CreatePromotionUsage(ctx, r.mapper.ToCreatePromotionUsageParams(params))
-	return r.mapper.ToCreatePromotionUsageResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	return r.mapper.ToCreatePromotionUsageResult(res), nil
 }
 
 func (r *repository) GetPromotionUsageStats(ctx context.Context, params *dto.GetPromotionUsageStatsParams) (*dto.GetPromotionUsageStatsResult, error) {
 	res, err := r.q.GetPromotionUsageStats(ctx, r.mapper.ToGetPromotionUsageStatsParams(params))
-	return r.mapper.ToGetPromotionUsageStatsResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	return r.mapper.ToGetPromotionUsageStatsResult(res), nil
 }
 
 func (r *repository) ListRecentPromotionUsages(ctx context.Context, params *dto.ListRecentPromotionUsagesParams) ([]*dto.ListRecentPromotionUsagesResult, error) {
 	res, err := r.q.ListRecentPromotionUsages(ctx, r.mapper.ToListRecentPromotionUsagesParams(params))
-	return r.mapper.ToListRecentPromotionUsagesResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToListRecentPromotionUsagesResult(res)
+	if results == nil {
+		return []*dto.ListRecentPromotionUsagesResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) CountUserPromotionUsages(ctx context.Context, params *dto.CountUserPromotionUsagesParams) (int64, error) {

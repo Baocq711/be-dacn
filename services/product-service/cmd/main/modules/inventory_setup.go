@@ -22,14 +22,14 @@ type InventoryModuleResult struct {
 
 func InitInventoryModule(deps InventoryModuleDeps) InventoryModuleResult {
 	service := inventoryV1.NewService(inventoryV1.ServiceDeps{
-		InventoryRepository: deps.InventoryRepository,
-		Grpc:                deps.Grpc,
+		Repository: deps.InventoryRepository,
+		Grpc:       deps.Grpc,
 	})
 
 	handlerDeps := inventoryV1.HandlerDeps{
-		InventoryService: service,
-		Validation:       deps.Validation,
-		Mapper:           &inventoryDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &inventoryDto.HandlerMapperImpl{},
 	}
 
 	return InventoryModuleResult{

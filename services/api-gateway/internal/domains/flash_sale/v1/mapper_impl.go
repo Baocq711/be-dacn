@@ -148,27 +148,7 @@ func (c *ClientMapperImpl) ToUpdateFlashSaleResult(source *v1.UpdateFlashSaleRes
 	var pV1UpdateFlashSaleResult *UpdateFlashSaleResult
 	if source != nil {
 		var v1UpdateFlashSaleResult UpdateFlashSaleResult
-		v1UpdateFlashSaleResult.FlashSaleId = (*source).FlashSaleId
-		if (*source).Name != nil {
-			xstring := *(*source).Name
-			v1UpdateFlashSaleResult.Name = &xstring
-		}
-		if (*source).Description != nil {
-			xstring2 := *(*source).Description
-			v1UpdateFlashSaleResult.Description = &xstring2
-		}
-		v1UpdateFlashSaleResult.StartTime = converter.TimestampToTimePtr((*source).StartTime)
-		v1UpdateFlashSaleResult.EndTime = converter.TimestampToTimePtr((*source).EndTime)
-		if (*source).IsActive != nil {
-			xbool := *(*source).IsActive
-			v1UpdateFlashSaleResult.IsActive = &xbool
-		}
-		if (*source).Items != nil {
-			v1UpdateFlashSaleResult.Items = make([]*UpdateFlashSaleResponse_FlashSaleItem, len((*source).Items))
-			for i := 0; i < len((*source).Items); i++ {
-				v1UpdateFlashSaleResult.Items[i] = c.pProductv1UpdateFlashSaleResponse_FlashSaleItemToPV1UpdateFlashSaleResponse_FlashSaleItem((*source).Items[i])
-			}
-		}
+		v1UpdateFlashSaleResult.FlashSale = c.flashSaleResponseToResult((*source).FlashSale)
 		pV1UpdateFlashSaleResult = &v1UpdateFlashSaleResult
 	}
 	return pV1UpdateFlashSaleResult
@@ -223,21 +203,6 @@ func (c *ClientMapperImpl) flashSaleResponseToResult(source *v1.FlashSale) *Flas
 		pV1FlashSale = &v1FlashSale
 	}
 	return pV1FlashSale
-}
-func (c *ClientMapperImpl) pProductv1UpdateFlashSaleResponse_FlashSaleItemToPV1UpdateFlashSaleResponse_FlashSaleItem(source *v1.UpdateFlashSaleResponse_FlashSaleItem) *UpdateFlashSaleResponse_FlashSaleItem {
-	var pV1UpdateFlashSaleResponse_FlashSaleItem *UpdateFlashSaleResponse_FlashSaleItem
-	if source != nil {
-		var v1UpdateFlashSaleResponse_FlashSaleItem UpdateFlashSaleResponse_FlashSaleItem
-		if (*source).FlashSaleItemId != nil {
-			xstring := *(*source).FlashSaleItemId
-			v1UpdateFlashSaleResponse_FlashSaleItem.FlashSaleItemId = &xstring
-		}
-		v1UpdateFlashSaleResponse_FlashSaleItem.VariantId = (*source).VariantId
-		v1UpdateFlashSaleResponse_FlashSaleItem.FlashPrice = (*source).FlashPrice
-		v1UpdateFlashSaleResponse_FlashSaleItem.StockLimit = (*source).StockLimit
-		pV1UpdateFlashSaleResponse_FlashSaleItem = &v1UpdateFlashSaleResponse_FlashSaleItem
-	}
-	return pV1UpdateFlashSaleResponse_FlashSaleItem
 }
 func (c *ClientMapperImpl) timeTimeToPTimestamppbTimestamp(source time.Time) *timestamppb.Timestamp {
 	timestamppbTimestamp := converter.TimeToTimestamp(source)
@@ -399,27 +364,7 @@ func (c *HandlerMapperImpl) ToUpdateFlashSaleResponse(source *UpdateFlashSaleRes
 	var pV1UpdateFlashSaleResponse *UpdateFlashSaleResponse
 	if source != nil {
 		var v1UpdateFlashSaleResponse UpdateFlashSaleResponse
-		v1UpdateFlashSaleResponse.FlashSaleId = (*source).FlashSaleId
-		if (*source).Name != nil {
-			xstring := *(*source).Name
-			v1UpdateFlashSaleResponse.Name = &xstring
-		}
-		if (*source).Description != nil {
-			xstring2 := *(*source).Description
-			v1UpdateFlashSaleResponse.Description = &xstring2
-		}
-		v1UpdateFlashSaleResponse.StartTime = c.pTimeTimeToPTimeTime((*source).StartTime)
-		v1UpdateFlashSaleResponse.EndTime = c.pTimeTimeToPTimeTime((*source).EndTime)
-		if (*source).IsActive != nil {
-			xbool := *(*source).IsActive
-			v1UpdateFlashSaleResponse.IsActive = &xbool
-		}
-		if (*source).Items != nil {
-			v1UpdateFlashSaleResponse.Items = make([]*UpdateFlashSaleResponse_FlashSaleItem, len((*source).Items))
-			for i := 0; i < len((*source).Items); i++ {
-				v1UpdateFlashSaleResponse.Items[i] = c.pV1UpdateFlashSaleResponse_FlashSaleItemToPV1UpdateFlashSaleResponse_FlashSaleItem((*source).Items[i])
-			}
-		}
+		v1UpdateFlashSaleResponse.FlashSale = c.flashSaleToResponse((*source).FlashSale)
 		pV1UpdateFlashSaleResponse = &v1UpdateFlashSaleResponse
 	}
 	return pV1UpdateFlashSaleResponse
@@ -531,21 +476,6 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 		pTimeTime = &timeTime
 	}
 	return pTimeTime
-}
-func (c *HandlerMapperImpl) pV1UpdateFlashSaleResponse_FlashSaleItemToPV1UpdateFlashSaleResponse_FlashSaleItem(source *UpdateFlashSaleResponse_FlashSaleItem) *UpdateFlashSaleResponse_FlashSaleItem {
-	var pV1UpdateFlashSaleResponse_FlashSaleItem *UpdateFlashSaleResponse_FlashSaleItem
-	if source != nil {
-		var v1UpdateFlashSaleResponse_FlashSaleItem UpdateFlashSaleResponse_FlashSaleItem
-		if (*source).FlashSaleItemId != nil {
-			xstring := *(*source).FlashSaleItemId
-			v1UpdateFlashSaleResponse_FlashSaleItem.FlashSaleItemId = &xstring
-		}
-		v1UpdateFlashSaleResponse_FlashSaleItem.VariantId = (*source).VariantId
-		v1UpdateFlashSaleResponse_FlashSaleItem.FlashPrice = (*source).FlashPrice
-		v1UpdateFlashSaleResponse_FlashSaleItem.StockLimit = (*source).StockLimit
-		pV1UpdateFlashSaleResponse_FlashSaleItem = &v1UpdateFlashSaleResponse_FlashSaleItem
-	}
-	return pV1UpdateFlashSaleResponse_FlashSaleItem
 }
 func (c *HandlerMapperImpl) updateFlashSaleItemRequestToInput(source *UpdateFlashSaleItemRequest) *UpdateFlashSaleItemInput {
 	var pV1UpdateFlashSaleItemInput *UpdateFlashSaleItemInput

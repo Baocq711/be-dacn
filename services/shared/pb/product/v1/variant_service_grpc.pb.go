@@ -31,7 +31,7 @@ const (
 type VariantServiceClient interface {
 	GetVariantById(ctx context.Context, in *GetVariantByIdRequest, opts ...grpc.CallOption) (*GetVariantByIdResponse, error)
 	GetVariantBySku(ctx context.Context, in *GetVariantBySkuRequest, opts ...grpc.CallOption) (*GetVariantBySkuResponse, error)
-	ListVariantsByProductId(ctx context.Context, in *ListVariantsByProductIdRequest, opts ...grpc.CallOption) (*ListVariantsResponse, error)
+	ListVariantsByProductId(ctx context.Context, in *ListVariantsByProductIdRequest, opts ...grpc.CallOption) (*ListVariantsByProductIdResponse, error)
 }
 
 type variantServiceClient struct {
@@ -62,9 +62,9 @@ func (c *variantServiceClient) GetVariantBySku(ctx context.Context, in *GetVaria
 	return out, nil
 }
 
-func (c *variantServiceClient) ListVariantsByProductId(ctx context.Context, in *ListVariantsByProductIdRequest, opts ...grpc.CallOption) (*ListVariantsResponse, error) {
+func (c *variantServiceClient) ListVariantsByProductId(ctx context.Context, in *ListVariantsByProductIdRequest, opts ...grpc.CallOption) (*ListVariantsByProductIdResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListVariantsResponse)
+	out := new(ListVariantsByProductIdResponse)
 	err := c.cc.Invoke(ctx, VariantService_ListVariantsByProductId_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -78,7 +78,7 @@ func (c *variantServiceClient) ListVariantsByProductId(ctx context.Context, in *
 type VariantServiceServer interface {
 	GetVariantById(context.Context, *GetVariantByIdRequest) (*GetVariantByIdResponse, error)
 	GetVariantBySku(context.Context, *GetVariantBySkuRequest) (*GetVariantBySkuResponse, error)
-	ListVariantsByProductId(context.Context, *ListVariantsByProductIdRequest) (*ListVariantsResponse, error)
+	ListVariantsByProductId(context.Context, *ListVariantsByProductIdRequest) (*ListVariantsByProductIdResponse, error)
 	mustEmbedUnimplementedVariantServiceServer()
 }
 
@@ -95,7 +95,7 @@ func (UnimplementedVariantServiceServer) GetVariantById(context.Context, *GetVar
 func (UnimplementedVariantServiceServer) GetVariantBySku(context.Context, *GetVariantBySkuRequest) (*GetVariantBySkuResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetVariantBySku not implemented")
 }
-func (UnimplementedVariantServiceServer) ListVariantsByProductId(context.Context, *ListVariantsByProductIdRequest) (*ListVariantsResponse, error) {
+func (UnimplementedVariantServiceServer) ListVariantsByProductId(context.Context, *ListVariantsByProductIdRequest) (*ListVariantsByProductIdResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListVariantsByProductId not implemented")
 }
 func (UnimplementedVariantServiceServer) mustEmbedUnimplementedVariantServiceServer() {}

@@ -1,12 +1,12 @@
 package dto
 
-import dto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type CreateTagRequest struct {
-	Name        string  `validate:"required,min=1,max=255"`
-	Description *string `validate:"omitempty,max=1000"`
-	Icon        *string `validate:"omitempty,max=255"`
-	Color       *string `validate:"omitempty,max=50"`
+	Name        string  `validate:"required,min=1,max=255" mod:"trim"`
+	Description *string `validate:"omitempty,max=1000" mod:"trim"`
+	Icon        *string `validate:"omitempty,max=255" mod:"trim"`
+	Color       *string `validate:"omitempty,max=50" mod:"trim"`
 }
 
 type GetTagByIdRequest struct {
@@ -14,21 +14,21 @@ type GetTagByIdRequest struct {
 }
 
 type GetTagBySlugRequest struct {
-	Slug string `validate:"required,min=1" mod:"trim"`
+	Slug string `validate:"required,min=1" mod:"trim,slug"`
 }
 
 type ListTagsRequest struct {
-	*dto.PaginationRequest
+	*grpcDto.PaginationRequest
 	OrderBy *string `validate:"omitempty,oneof=created_at updated_at name" mod:"trim"`
 }
 
 type UpdateTagRequest struct {
 	TagId       string  `validate:"required,uuidv7" mod:"trim"`
-	Name        *string `validate:"omitempty,min=1,max=255"`
-	Description *string `validate:"omitempty,max=1000"`
-	Icon        *string `validate:"omitempty,max=255"`
-	Color       *string `validate:"omitempty,max=50"`
-	IsActive    *bool
+	Name        *string `validate:"omitempty,min=1,max=255" mod:"trim"`
+	Description *string `validate:"omitempty,max=1000" mod:"trim"`
+	Icon        *string `validate:"omitempty,max=255" mod:"trim"`
+	Color       *string `validate:"omitempty,max=50" mod:"trim"`
+	IsActive    *bool   `validate:"omitempty"`
 }
 
 type DeleteTagRequest struct {

@@ -14,17 +14,12 @@ import (
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/grpc/dto:ToPaginationRequest
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/grpc/dto:ToPaginationResponse
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTimestamp
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimePtrToTimestampPtr
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTime
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTimePtr
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToString
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToTime
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToUUID
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:UUIDToString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:MapStringStringToBytes
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToMapStringString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringSliceToBytes
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 // goverter:extend ProtoToEnumFlashSaleStatus
 // goverter:extend EnumToProtoFlashSaleStatus
@@ -60,18 +55,15 @@ type HandlerMapper interface {
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/grpc/dto:ToPaginationRequest
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/grpc/dto:ToPaginationResponse
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTimestamp
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimePtrToTimestampPtr
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTime
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimestampToTimePtr
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToString
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToTime
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToUUID
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:UUIDToString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:MapStringStringToBytes
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToMapStringString
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringSliceToBytes
-// goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
+// goverter:extend FlashSaleStatusToDB
+// goverter:extend FlashSaleStatusFromDB
 type RepositoryMapper interface {
 	ToCreateFlashSaleParams(*CreateFlashSaleParams) *sqlc.CreateFlashSaleParams
 	ToGetFlashSaleByIdParams(*GetFlashSaleByIdParams) *sqlc.GetFlashSaleByIdParams
@@ -82,6 +74,7 @@ type RepositoryMapper interface {
 	ToAddFlashSaleItemParams(*AddFlashSaleItemParams) *sqlc.AddFlashSaleItemParams
 	ToRemoveFlashSaleItemsParams(*RemoveFlashSaleItemsParams) *sqlc.RemoveFlashSaleItemsParams
 	ToListFlashSaleItemsByFlashSaleIdParams(*ListFlashSaleItemsByFlashSaleIdParams) *sqlc.ListFlashSaleItemsByFlashSaleIdParams
+	ToGetFlashSalePricesByVariantIdsParams(*GetFlashSalePricesByVariantIdsParams) *sqlc.GetFlashSalePricesByVariantIdsParams
 	ToIncrementFlashSaleItemSoldCountParams(*IncrementFlashSaleItemSoldCountParams) *sqlc.IncrementFlashSaleItemSoldCountParams
 
 	ToCreateFlashSaleResult(*sqlc.CreateFlashSaleRow) *CreateFlashSaleResult

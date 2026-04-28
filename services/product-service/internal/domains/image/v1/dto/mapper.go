@@ -1,8 +1,6 @@
 package dto
 
-import (
-	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
-)
+import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 
 //go:generate go run github.com/jmattheis/goverter/cmd/goverter gen ./
 

@@ -5,32 +5,8 @@ import (
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 )
 
-// ---- Proto ↔ String (for HandlerMapper) ----
-
-func ProtoToEnumDiscountType(dt productv1.DiscountType) enum.DiscountType {
-	switch dt {
-	case productv1.DiscountType_DISCOUNT_TYPE_PERCENTAGE:
-		return enum.DiscountType_PERCENTAGE
-	case productv1.DiscountType_DISCOUNT_TYPE_FIXED_AMOUNT:
-		return enum.DiscountType_FIXED_AMOUNT
-	default:
-		return enum.DiscountType_UNSPECIFIED
-	}
-}
-
-func EnumToProtoDiscountType(s enum.DiscountType) productv1.DiscountType {
-	switch s {
-	case enum.DiscountType_PERCENTAGE:
-		return productv1.DiscountType_DISCOUNT_TYPE_PERCENTAGE
-	case enum.DiscountType_FIXED_AMOUNT:
-		return productv1.DiscountType_DISCOUNT_TYPE_FIXED_AMOUNT
-	default:
-		return productv1.DiscountType_DISCOUNT_TYPE_UNSPECIFIED
-	}
-}
-
-func ProtoToEnumPromotionTargetType(tt productv1.PromotionTargetType) enum.PromotionTargetType {
-	switch tt {
+func ProtoToEnumPromotionTargetType(t productv1.PromotionTargetType) enum.PromotionTargetType {
+	switch t {
 	case productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_PRODUCT:
 		return enum.PromotionTargetType_PRODUCT
 	case productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_ORDER:
@@ -42,8 +18,8 @@ func ProtoToEnumPromotionTargetType(tt productv1.PromotionTargetType) enum.Promo
 	}
 }
 
-func EnumToProtoPromotionTargetType(s enum.PromotionTargetType) productv1.PromotionTargetType {
-	switch s {
+func EnumToProtoPromotionTargetType(t enum.PromotionTargetType) productv1.PromotionTargetType {
+	switch t {
 	case enum.PromotionTargetType_PRODUCT:
 		return productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_PRODUCT
 	case enum.PromotionTargetType_ORDER:
@@ -53,4 +29,42 @@ func EnumToProtoPromotionTargetType(s enum.PromotionTargetType) productv1.Promot
 	default:
 		return productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_UNSPECIFIED
 	}
+}
+
+func ProtoToEnumDiscountType(t productv1.DiscountType) enum.DiscountType {
+	switch t {
+	case productv1.DiscountType_DISCOUNT_TYPE_PERCENTAGE:
+		return enum.DiscountType_PERCENTAGE
+	case productv1.DiscountType_DISCOUNT_TYPE_FIXED_AMOUNT:
+		return enum.DiscountType_FIXED_AMOUNT
+	default:
+		return enum.DiscountType_UNSPECIFIED
+	}
+}
+
+func EnumToProtoDiscountType(t enum.DiscountType) productv1.DiscountType {
+	switch t {
+	case enum.DiscountType_PERCENTAGE:
+		return productv1.DiscountType_DISCOUNT_TYPE_PERCENTAGE
+	case enum.DiscountType_FIXED_AMOUNT:
+		return productv1.DiscountType_DISCOUNT_TYPE_FIXED_AMOUNT
+	default:
+		return productv1.DiscountType_DISCOUNT_TYPE_UNSPECIFIED
+	}
+}
+
+func PromotionTargetTypeToDB(t enum.PromotionTargetType) enum.PromotionTargetType {
+	return t
+}
+
+func PromotionTargetTypeFromDB(t enum.PromotionTargetType) enum.PromotionTargetType {
+	return t
+}
+
+func DiscountTypeToDB(t enum.DiscountType) enum.DiscountType {
+	return t
+}
+
+func DiscountTypeFromDB(t enum.DiscountType) enum.DiscountType {
+	return t
 }

@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -21,7 +21,7 @@ type GetTagBySlugInput struct {
 }
 
 type ListTagsInput struct {
-	*dto.PaginationRequest
+	*grpcDto.PaginationRequest
 	OrderBy *string
 }
 

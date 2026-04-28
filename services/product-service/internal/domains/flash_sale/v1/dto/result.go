@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/enum"
+	flashSaleEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/enum"
 	"github.com/google/uuid"
 )
 
@@ -13,7 +13,7 @@ type CreateFlashSaleResult struct {
 	Description *string
 	StartTime   time.Time
 	EndTime     time.Time
-	Status      enum.FlashSaleStatus
+	Status      flashSaleEnumV1.FlashSaleStatus
 	IsActive    bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -25,7 +25,7 @@ type GetFlashSaleByIdResult struct {
 	Description *string
 	StartTime   time.Time
 	EndTime     time.Time
-	Status      enum.FlashSaleStatus
+	Status      flashSaleEnumV1.FlashSaleStatus
 	IsActive    bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -37,7 +37,7 @@ type ListFlashSalesResult struct {
 	Description *string
 	StartTime   time.Time
 	EndTime     time.Time
-	Status      enum.FlashSaleStatus
+	Status      flashSaleEnumV1.FlashSaleStatus
 	IsActive    bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -49,7 +49,7 @@ type UpdateFlashSaleResult struct {
 	Description *string
 	StartTime   time.Time
 	EndTime     time.Time
-	Status      enum.FlashSaleStatus
+	Status      flashSaleEnumV1.FlashSaleStatus
 	IsActive    bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -61,7 +61,7 @@ type GetActiveFlashSalesResult struct {
 	Description *string
 	StartTime   time.Time
 	EndTime     time.Time
-	Status      enum.FlashSaleStatus
+	Status      flashSaleEnumV1.FlashSaleStatus
 	IsActive    bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time

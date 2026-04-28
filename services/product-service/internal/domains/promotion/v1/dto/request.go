@@ -4,40 +4,40 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 )
 
 type CreatePromotionRequest struct {
 	Name              string                   `validate:"required,min=1,max=255" mod:"trim"`
 	Description       *string                  `validate:"omitempty,max=1000" mod:"trim"`
-	DiscountType      enum.DiscountType        `validate:"required,oneof=percentage fixed_amount"`
-	DiscountValue     int64                    `validate:"required,min=1"`
-	TargetType        enum.PromotionTargetType `validate:"required,oneof=product order category"`
+	DiscountType      enum.DiscountType        `validate:"required,oneof=1 2"`
+	DiscountValue     int64                    `validate:"gt=0"`
+	TargetType        enum.PromotionTargetType `validate:"required,oneof=1 2 3"`
 	CouponCode        *string                  `validate:"omitempty,min=1,max=50" mod:"trim"`
-	MinOrderAmount    int64                    `validate:"min=0"`
-	MaxDiscountAmount *int64                   `validate:"omitempty,min=1"`
-	UsageLimit        *int64                   `validate:"omitempty,min=1"`
-	PerUserLimit      *int64                   `validate:"omitempty,min=1"`
+	MinOrderAmount    int64                    `validate:"gte=0"`
+	MaxDiscountAmount *int64                   `validate:"omitempty,gt=0"`
+	UsageLimit        *int64                   `validate:"omitempty,gt=0"`
+	PerUserLimit      *int64                   `validate:"omitempty,gt=0"`
 	StartDate         time.Time                `validate:"required"`
 	EndDate           time.Time                `validate:"required"`
-	ProductIds        []string                 `validate:"omitempty,dive,uuidv7"`
-	CategoryIds       []string                 `validate:"omitempty,dive,uuidv7"`
+	ProductIds        []string                 `validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
+	CategoryIds       []string                 `validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
 }
 
 type UpdatePromotionRequest struct {
 	PromotionId       string     `validate:"required,uuidv7" mod:"trim"`
 	Name              *string    `validate:"omitempty,min=1,max=255" mod:"trim"`
 	Description       *string    `validate:"omitempty,max=1000" mod:"trim"`
-	DiscountValue     *int64     `validate:"omitempty,min=1"`
-	MinOrderAmount    *int64     `validate:"omitempty,min=0"`
-	MaxDiscountAmount *int64     `validate:"omitempty,min=1"`
-	UsageLimit        *int64     `validate:"omitempty,min=1"`
-	PerUserLimit      *int64     `validate:"omitempty,min=1"`
+	DiscountValue     *int64     `validate:"omitempty,gt=0"`
+	MinOrderAmount    *int64     `validate:"omitempty,gte=0"`
+	MaxDiscountAmount *int64     `validate:"omitempty,gt=0"`
+	UsageLimit        *int64     `validate:"omitempty,gt=0"`
+	PerUserLimit      *int64     `validate:"omitempty,gt=0"`
 	StartDate         *time.Time `validate:"omitempty"`
 	EndDate           *time.Time `validate:"omitempty"`
 	IsActive          *bool      `validate:"omitempty"`
-	ProductIds        []string   `validate:"omitempty,dive,uuidv7"`
-	CategoryIds       []string   `validate:"omitempty,dive,uuidv7"`
+	ProductIds        []string   `validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
+	CategoryIds       []string   `validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
 }
 
 type GetPromotionByIdRequest struct {
@@ -45,9 +45,9 @@ type GetPromotionByIdRequest struct {
 }
 
 type ListPromotionsRequest struct {
-	*dto.PaginationRequest
-	IsActive   *bool                     `validate:"omitempty"`
-	TargetType *enum.PromotionTargetType `validate:"omitempty,oneof=product order category"`
+	PaginationRequest *grpcDto.PaginationRequest
+	IsActive          *bool                     `validate:"omitempty"`
+	TargetType        *enum.PromotionTargetType `validate:"omitempty,oneof=1 2 3"`
 }
 
 type DeletePromotionRequest struct {
@@ -72,13 +72,13 @@ type ValidatePromotionRequest struct {
 type ValidatePromotionItemRequest struct {
 	ProductId string `validate:"required,uuidv7" mod:"trim"`
 	VariantId string `validate:"required,uuidv7" mod:"trim"`
-	Quantity  int64  `validate:"required,min=1"`
-	UnitPrice int64  `validate:"required,min=0"`
+	Quantity  int64  `validate:"gt=0"`
+	UnitPrice int64  `validate:"gte=0"`
 }
 
 type RecordPromotionUsageRequest struct {
 	PromotionId    string `validate:"required,uuidv7" mod:"trim"`
 	UserId         string `validate:"required,uuidv7" mod:"trim"`
 	OrderId        string `validate:"required,uuidv7" mod:"trim"`
-	DiscountAmount int64  `validate:"required,min=1"`
+	DiscountAmount int64  `validate:"gt=0"`
 }

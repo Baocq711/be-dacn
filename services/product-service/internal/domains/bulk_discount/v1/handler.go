@@ -11,17 +11,16 @@ import (
 )
 
 type HandlerDeps struct {
-	BulkDiscountService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
 }
 
-// Public handler - BulkDiscountServiceServer
 type handler struct {
 	productv1.UnimplementedBulkDiscountServiceServer
 
-	bulkDiscountService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -29,7 +28,7 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) productv1.BulkDiscountServiceServer {
 	return &handler{
-		bulkDiscountService: deps.BulkDiscountService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -42,15 +41,15 @@ func (h *handler) GetBulkDiscountTiersForProduct(ctx context.Context, msg *produ
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.bulkDiscountService.GetBulkDiscountTiersForProduct(ctx, h.mapper.ToGetBulkDiscountTiersForProductInput(req))
+
+	res, err := h.service.GetBulkDiscountTiersForProduct(ctx, h.mapper.ToGetBulkDiscountTiersForProductInput(req))
 	return h.mapper.ToGetBulkDiscountTiersForProductResponse(res), err
 }
 
-// Internal handler - BulkDiscountInternalServiceServer
 type internalHandler struct {
 	productv1.UnimplementedBulkDiscountInternalServiceServer
 
-	bulkDiscountService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -58,7 +57,7 @@ type internalHandler struct {
 
 func NewInternalHandler(deps HandlerDeps) productv1.BulkDiscountInternalServiceServer {
 	return &internalHandler{
-		bulkDiscountService: deps.BulkDiscountService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -71,15 +70,15 @@ func (h *internalHandler) CalculateBulkDiscount(ctx context.Context, msg *produc
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.bulkDiscountService.CalculateBulkDiscount(ctx, h.mapper.ToCalculateBulkDiscountInput(req))
+
+	res, err := h.service.CalculateBulkDiscount(ctx, h.mapper.ToCalculateBulkDiscountInput(req))
 	return h.mapper.ToCalculateBulkDiscountResponse(res), err
 }
 
-// Admin handler - BulkDiscountManagementServiceServer
 type managementHandler struct {
 	productv1.UnimplementedBulkDiscountManagementServiceServer
 
-	bulkDiscountService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -87,7 +86,7 @@ type managementHandler struct {
 
 func NewManagementHandler(deps HandlerDeps) productv1.BulkDiscountManagementServiceServer {
 	return &managementHandler{
-		bulkDiscountService: deps.BulkDiscountService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -100,7 +99,8 @@ func (h *managementHandler) CreateBulkDiscountTier(ctx context.Context, msg *pro
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.bulkDiscountService.CreateBulkDiscountTier(ctx, h.mapper.ToCreateBulkDiscountTierInput(req))
+
+	res, err := h.service.CreateBulkDiscountTier(ctx, h.mapper.ToCreateBulkDiscountTierInput(req))
 	return h.mapper.ToCreateBulkDiscountTierResponse(res), err
 }
 
@@ -110,7 +110,8 @@ func (h *managementHandler) UpdateBulkDiscountTier(ctx context.Context, msg *pro
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.bulkDiscountService.UpdateBulkDiscountTier(ctx, h.mapper.ToUpdateBulkDiscountTierInput(req))
+
+	res, err := h.service.UpdateBulkDiscountTier(ctx, h.mapper.ToUpdateBulkDiscountTierInput(req))
 	return h.mapper.ToUpdateBulkDiscountTierResponse(res), err
 }
 
@@ -120,7 +121,8 @@ func (h *managementHandler) GetBulkDiscountTierById(ctx context.Context, msg *pr
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.bulkDiscountService.GetBulkDiscountTierById(ctx, h.mapper.ToGetBulkDiscountTierByIdInput(req))
+
+	res, err := h.service.GetBulkDiscountTierById(ctx, h.mapper.ToGetBulkDiscountTierByIdInput(req))
 	return h.mapper.ToGetBulkDiscountTierByIdResponse(res), err
 }
 
@@ -130,7 +132,8 @@ func (h *managementHandler) ListBulkDiscountTiers(ctx context.Context, msg *prod
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.bulkDiscountService.ListBulkDiscountTiers(ctx, h.mapper.ToListBulkDiscountTiersInput(req))
+
+	res, err := h.service.ListBulkDiscountTiers(ctx, h.mapper.ToListBulkDiscountTiersInput(req))
 	return h.mapper.ToListBulkDiscountTiersResponse(res), err
 }
 
@@ -140,6 +143,11 @@ func (h *managementHandler) DeleteBulkDiscountTier(ctx context.Context, msg *pro
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	err = h.bulkDiscountService.DeleteBulkDiscountTier(ctx, h.mapper.ToDeleteBulkDiscountTierInput(req))
-	return &emptypb.Empty{}, err
+
+	err = h.service.DeleteBulkDiscountTier(ctx, h.mapper.ToDeleteBulkDiscountTierInput(req))
+	if err != nil {
+		return nil, err
+	}
+
+	return &emptypb.Empty{}, nil
 }

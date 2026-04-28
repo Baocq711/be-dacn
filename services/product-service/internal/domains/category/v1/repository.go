@@ -31,36 +31,56 @@ type repository struct {
 	mapper dto.RepositoryMapper
 }
 
-func NewRepository(q sqlc.Querier) Repository {
+func NewRepository(q sqlc.Querier, mapper dto.RepositoryMapper) Repository {
 	return &repository{
 		q:      q,
-		mapper: &dto.RepositoryMapperImpl{},
+		mapper: mapper,
 	}
 }
 
 func (r *repository) CheckCategoryHasChildren(ctx context.Context, params *dto.CheckCategoryHasChildrenParams) (bool, error) {
 	res, err := r.q.CheckCategoryHasChildren(ctx, r.mapper.ToCheckCategoryHasChildrenParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CheckCategoryHasProducts(ctx context.Context, params *dto.CheckCategoryHasProductsParams) (bool, error) {
 	res, err := r.q.CheckCategoryHasProducts(ctx, r.mapper.ToCheckCategoryHasProductsParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CheckCategoryExistsById(ctx context.Context, params *dto.CheckCategoryExistsByIdParams) (bool, error) {
 	res, err := r.q.CheckCategoryExistsById(ctx, r.mapper.ToCheckCategoryExistsByIdParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CheckCategoryExistsBySlug(ctx context.Context, params *dto.CheckCategoryExistsBySlugParams) (bool, error) {
 	res, err := r.q.CheckCategoryExistsBySlug(ctx, r.mapper.ToCheckCategoryExistsBySlugParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return false, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CountCategories(ctx context.Context, params *dto.CountCategoriesParams) (int64, error) {
 	res, err := r.q.CountCategories(ctx, r.mapper.ToCountCategoriesParams(params))
-	return res, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
 }
 
 func (r *repository) CreateCategory(ctx context.Context, params *dto.CreateCategoryParams) (*dto.CreateCategoryResult, error) {
@@ -71,10 +91,21 @@ func (r *repository) CreateCategory(ctx context.Context, params *dto.CreateCateg
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToCreateCategoryResult(res), nil
 }
 
 func (r *repository) DeleteCategory(ctx context.Context, params *dto.DeleteCategoryParams) error {
+	_, err := r.q.GetCategoryById(ctx, r.mapper.ToGetCategoryByIdParams(&dto.GetCategoryByIdParams{
+		CategoryId: params.CategoryId,
+	}))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return ErrCategoryNotFound
+		}
+		return dbError
+	}
+
 	return db.HandleDBError(r.q.DeleteCategory(ctx, r.mapper.ToDeleteCategoryParams(params)))
 }
 
@@ -86,6 +117,7 @@ func (r *repository) GetCategoryById(ctx context.Context, params *dto.GetCategor
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetCategoryByIdResult(res), nil
 }
 
@@ -97,17 +129,37 @@ func (r *repository) GetCategoryBySlug(ctx context.Context, params *dto.GetCateg
 		}
 		return nil, dbError
 	}
+
 	return r.mapper.ToGetCategoryBySlugResult(res), nil
 }
 
 func (r *repository) ListCategories(ctx context.Context, params *dto.ListCategoriesParams) ([]*dto.ListCategoriesResult, error) {
 	res, err := r.q.ListCategories(ctx, r.mapper.ToListCategoriesParams(params))
-	return r.mapper.ToListCategoriesResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToListCategoriesResult(res)
+	if results == nil {
+		return []*dto.ListCategoriesResult{}, nil
+	}
+
+	return results, nil
 }
 
 func (r *repository) UpdateCategory(ctx context.Context, params *dto.UpdateCategoryParams) (*dto.UpdateCategoryResult, error) {
 	res, err := r.q.UpdateCategory(ctx, r.mapper.ToUpdateCategoryParams(params))
-	return r.mapper.ToUpdateCategoryResult(res), db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return nil, ErrCategoryNotFound
+		}
+		if errors.Is(dbError, db.ErrUniqueViolation) {
+			return nil, ErrCategorySlugAlreadyExists
+		}
+		return nil, dbError
+	}
+
+	return r.mapper.ToUpdateCategoryResult(res), nil
 }
 
 func (r *repository) UpdateDescendantPaths(ctx context.Context, params *dto.UpdateDescendantPathsParams) error {
@@ -116,7 +168,14 @@ func (r *repository) UpdateDescendantPaths(ctx context.Context, params *dto.Upda
 
 func (r *repository) GetCategoryPathById(ctx context.Context, params *dto.GetCategoryPathByIdParams) (*dto.GetCategoryPathByIdResult, error) {
 	path, err := r.q.GetCategoryPathById(ctx, r.mapper.ToGetCategoryPathByIdParams(params))
-	return &dto.GetCategoryPathByIdResult{Path: path}, db.HandleDBError(err)
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return nil, ErrCategoryNotFound
+		}
+		return nil, dbError
+	}
+
+	return &dto.GetCategoryPathByIdResult{Path: path}, nil
 }
 
 func (r *repository) GetCategoryPathBySlug(ctx context.Context, params *dto.GetCategoryPathBySlugParams) (*dto.GetCategoryPathBySlugResult, error) {
@@ -127,5 +186,6 @@ func (r *repository) GetCategoryPathBySlug(ctx context.Context, params *dto.GetC
 		}
 		return nil, dbError
 	}
+
 	return &dto.GetCategoryPathBySlugResult{Path: path}, nil
 }

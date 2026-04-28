@@ -3,20 +3,21 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
 type CreateCategoryResponse struct {
 	Category *Category
 }
+
 type GetCategoryResponse struct {
 	Category *Category
 }
 
 type ListCategoriesResponse struct {
 	Categories         []*Category
-	PaginationResponse *dto.PaginationResponse
+	PaginationResponse *grpcDto.PaginationResponse
 }
 
 type UpdateCategoryResponse struct {
@@ -30,6 +31,6 @@ type Category struct {
 	Path       string
 	Level      int64
 	IsActive   bool
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	CreatedAt  *time.Time
+	UpdatedAt  *time.Time
 }

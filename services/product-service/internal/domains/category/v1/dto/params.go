@@ -1,8 +1,6 @@
 package dto
 
-import (
-	"github.com/google/uuid"
-)
+import "github.com/google/uuid"
 
 type CheckCategoryHasChildrenParams struct {
 	CategoryId uuid.UUID

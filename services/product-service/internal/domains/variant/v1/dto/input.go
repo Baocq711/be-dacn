@@ -1,8 +1,8 @@
 package dto
 
 import (
-	dto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
-	uuid "github.com/google/uuid"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	"github.com/google/uuid"
 )
 
 type CreateVariantInput struct {
@@ -27,7 +27,7 @@ type GetVariantBySkuInput struct {
 
 type ListVariantsByProductIdInput struct {
 	ProductId uuid.UUID
-	*dto.PaginationRequest
+	*grpcDto.PaginationRequest
 	OrderBy *string
 }
 

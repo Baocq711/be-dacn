@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -16,8 +16,8 @@ type GetReviewResponse struct {
 }
 
 type ListReviewsResponse struct {
-	Reviews []*Review
-	*dto.PaginationResponse
+	Reviews            []*Review
+	PaginationResponse *grpcDto.PaginationResponse
 }
 
 type GetProductRatingStatsResponse struct {

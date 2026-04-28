@@ -33,6 +33,7 @@ type HandlerMapper interface {
 	ToUpdateProductRequest(*productv1.UpdateProductRequest) *UpdateProductRequest
 	ToDeleteProductRequest(*productv1.DeleteProductRequest) *DeleteProductRequest
 	ToGetProductsByIdsRequest(*productv1.GetProductsByIdsRequest) *GetProductsByIdsRequest
+	ToVirtualTryOnRequest(*productv1.VirtualTryOnRequest) *VirtualTryOnRequest
 
 	ToGetAllProductInput(*GetAllProductRequest) *GetAllProductInput
 	ToCreateProductInput(*CreateProductRequest) *CreateProductInput
@@ -41,6 +42,7 @@ type HandlerMapper interface {
 	ToUpdateProductInput(*UpdateProductRequest) *UpdateProductInput
 	ToDeleteProductInput(*DeleteProductRequest) *DeleteProductInput
 	ToGetProductsByIdsInput(*GetProductsByIdsRequest) *GetProductsByIdsInput
+	ToVirtualTryOnInput(*VirtualTryOnRequest) *VirtualTryOnInput
 
 	ToGetAllProductResponse(*GetAllProductResponse) *productv1.GetAllProductResponse
 	ToCreateProductResponse(*CreateProductResponse) *productv1.CreateProductResponse
@@ -48,6 +50,7 @@ type HandlerMapper interface {
 	ToGetProductBySlugResponse(*GetProductBySlugResponse) *productv1.GetProductBySlugResponse
 	ToUpdateProductResponse(*UpdateProductResponse) *productv1.UpdateProductResponse
 	ToGetProductsByIdsResponse(*GetProductsByIdsResponse) *productv1.GetProductsByIdsResponse
+	ToVirtualTryOnResponse(*VirtualTryOnResponse) *productv1.VirtualTryOnResponse
 }
 
 // goverter:converter

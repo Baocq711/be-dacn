@@ -1,9 +1,8 @@
 package dto
 
 import (
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
-
-	dto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 )
 
 type CheckStockItemInput struct {
@@ -62,10 +61,10 @@ type SetAllowPreOrderInput struct {
 }
 
 type ListLowStockVariantsInput struct {
-	*dto.PaginationRequest
+	PaginationRequest *grpcDto.PaginationRequest
 }
 
 type GetStockMovementsInput struct {
-	VariantId uuid.UUID
-	*dto.PaginationRequest
+	VariantId         uuid.UUID
+	PaginationRequest *grpcDto.PaginationRequest
 }

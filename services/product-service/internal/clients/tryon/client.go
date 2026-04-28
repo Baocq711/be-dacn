@@ -19,10 +19,10 @@ func NewClient(baseURL string) *Client {
 }
 
 type TryOnRequest struct {
-	PersonImageURL     string
-	ClothImageURL      string
-	ClothType          string
-	NumInferenceSteps  int
+	PersonImageURL    string
+	ClothImageURL     string
+	ClothType         string
+	NumInferenceSteps int64
 }
 
 type TryOnResponse struct {

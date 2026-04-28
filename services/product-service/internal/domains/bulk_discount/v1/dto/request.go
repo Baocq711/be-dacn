@@ -1,49 +1,49 @@
 package dto
 
 import (
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	promotionEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 )
 
 type CreateBulkDiscountTierRequest struct {
-	ProductId     *string
-	CategoryId    *string
-	MinQuantity   int64
-	DiscountType  enum.DiscountType
-	DiscountValue int64
+	ProductId     *string                      `validate:"omitempty,uuidv7" mod:"trim"`
+	CategoryId    *string                      `validate:"omitempty,uuidv7" mod:"trim"`
+	MinQuantity   int64                        `validate:"gt=0"`
+	DiscountType  promotionEnumV1.DiscountType `validate:"required,oneof=1 2"`
+	DiscountValue int64                        `validate:"gt=0"`
 }
 
 type UpdateBulkDiscountTierRequest struct {
-	BulkDiscountTierId string
-	MinQuantity        *int64
-	DiscountValue      *int64
-	IsActive           *bool
+	BulkDiscountTierId string `validate:"required,uuidv7" mod:"trim"`
+	MinQuantity        *int64 `validate:"omitempty,gt=0"`
+	DiscountValue      *int64 `validate:"omitempty,gt=0"`
+	IsActive           *bool  `validate:"omitempty"`
 }
 
 type GetBulkDiscountTierByIdRequest struct {
-	BulkDiscountTierId string
+	BulkDiscountTierId string `validate:"required,uuidv7" mod:"trim"`
 }
 
 type ListBulkDiscountTiersRequest struct {
-	PaginationRequest *dto.PaginationRequest
-	ProductId         *string
-	CategoryId        *string
+	PaginationRequest *grpcDto.PaginationRequest
+	ProductId         *string `validate:"omitempty,uuidv7" mod:"trim"`
+	CategoryId        *string `validate:"omitempty,uuidv7" mod:"trim"`
 }
 
 type DeleteBulkDiscountTierRequest struct {
-	BulkDiscountTierId string
+	BulkDiscountTierId string `validate:"required,uuidv7" mod:"trim"`
 }
 
 type GetBulkDiscountTiersForProductRequest struct {
-	ProductId string
+	ProductId string `validate:"required,uuidv7" mod:"trim"`
 }
 
 type CalculateBulkDiscountRequest struct {
-	Items []*BulkDiscountItem
+	Items []*BulkDiscountItem `validate:"required,min=1,dive"`
 }
 
 type BulkDiscountItem struct {
-	ProductId string
-	Quantity  int64
-	UnitPrice int64
+	ProductId string `validate:"required,uuidv7" mod:"trim"`
+	Quantity  int64  `validate:"gt=0"`
+	UnitPrice int64  `validate:"gte=0"`
 }

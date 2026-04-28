@@ -175,7 +175,10 @@ func (c *HandlerMapperImpl) ToIncrementFlashSaleItemSoldCountInput(source *Incre
 		dtoIncrementFlashSaleItemSoldCountInput.FlashSaleId = converter.StringToUUID((*source).FlashSaleId)
 		dtoIncrementFlashSaleItemSoldCountInput.VariantId = converter.StringToUUID((*source).VariantId)
 		dtoIncrementFlashSaleItemSoldCountInput.Quantity = (*source).Quantity
-		dtoIncrementFlashSaleItemSoldCountInput.OrderId = converter.StringToUUID((*source).OrderId)
+		if (*source).OrderId != nil {
+			uuidUUID := converter.StringToUUID(*(*source).OrderId)
+			dtoIncrementFlashSaleItemSoldCountInput.OrderId = &uuidUUID
+		}
 		pDtoIncrementFlashSaleItemSoldCountInput = &dtoIncrementFlashSaleItemSoldCountInput
 	}
 	return pDtoIncrementFlashSaleItemSoldCountInput
@@ -187,7 +190,8 @@ func (c *HandlerMapperImpl) ToIncrementFlashSaleItemSoldCountRequest(source *v1.
 		dtoIncrementFlashSaleItemSoldCountRequest.FlashSaleId = (*source).FlashSaleId
 		dtoIncrementFlashSaleItemSoldCountRequest.VariantId = (*source).VariantId
 		dtoIncrementFlashSaleItemSoldCountRequest.Quantity = (*source).Quantity
-		dtoIncrementFlashSaleItemSoldCountRequest.OrderId = (*source).OrderId
+		pString := (*source).OrderId
+		dtoIncrementFlashSaleItemSoldCountRequest.OrderId = &pString
 		pDtoIncrementFlashSaleItemSoldCountRequest = &dtoIncrementFlashSaleItemSoldCountRequest
 	}
 	return pDtoIncrementFlashSaleItemSoldCountRequest
@@ -307,27 +311,7 @@ func (c *HandlerMapperImpl) ToUpdateFlashSaleResponse(source *UpdateFlashSaleRes
 	var pProductv1UpdateFlashSaleResponse *v1.UpdateFlashSaleResponse
 	if source != nil {
 		var productv1UpdateFlashSaleResponse v1.UpdateFlashSaleResponse
-		productv1UpdateFlashSaleResponse.FlashSaleId = converter.UUIDToString((*source).FlashSaleId)
-		if (*source).Name != nil {
-			xstring := *(*source).Name
-			productv1UpdateFlashSaleResponse.Name = &xstring
-		}
-		if (*source).Description != nil {
-			xstring2 := *(*source).Description
-			productv1UpdateFlashSaleResponse.Description = &xstring2
-		}
-		productv1UpdateFlashSaleResponse.StartTime = converter.TimePtrToTimestampPtr((*source).StartTime)
-		productv1UpdateFlashSaleResponse.EndTime = converter.TimePtrToTimestampPtr((*source).EndTime)
-		if (*source).IsActive != nil {
-			xbool := *(*source).IsActive
-			productv1UpdateFlashSaleResponse.IsActive = &xbool
-		}
-		if (*source).Items != nil {
-			productv1UpdateFlashSaleResponse.Items = make([]*v1.UpdateFlashSaleResponse_FlashSaleItem, len((*source).Items))
-			for i := 0; i < len((*source).Items); i++ {
-				productv1UpdateFlashSaleResponse.Items[i] = c.pDtoUpdateFlashSaleItemToPProductv1UpdateFlashSaleResponse_FlashSaleItem((*source).Items[i])
-			}
-		}
+		productv1UpdateFlashSaleResponse.FlashSale = c.pDtoFlashSaleToPProductv1FlashSale((*source).FlashSale)
 		pProductv1UpdateFlashSaleResponse = &productv1UpdateFlashSaleResponse
 	}
 	return pProductv1UpdateFlashSaleResponse
@@ -447,21 +431,6 @@ func (c *HandlerMapperImpl) pDtoPaginationRequestToPDtoPaginationRequest(source 
 	}
 	return pDtoPaginationRequest
 }
-func (c *HandlerMapperImpl) pDtoUpdateFlashSaleItemToPProductv1UpdateFlashSaleResponse_FlashSaleItem(source *UpdateFlashSaleItem) *v1.UpdateFlashSaleResponse_FlashSaleItem {
-	var pProductv1UpdateFlashSaleResponse_FlashSaleItem *v1.UpdateFlashSaleResponse_FlashSaleItem
-	if source != nil {
-		var productv1UpdateFlashSaleResponse_FlashSaleItem v1.UpdateFlashSaleResponse_FlashSaleItem
-		if (*source).FlashSaleItemId != nil {
-			xstring := *(*source).FlashSaleItemId
-			productv1UpdateFlashSaleResponse_FlashSaleItem.FlashSaleItemId = &xstring
-		}
-		productv1UpdateFlashSaleResponse_FlashSaleItem.VariantId = converter.UUIDToString((*source).VariantId)
-		productv1UpdateFlashSaleResponse_FlashSaleItem.FlashPrice = (*source).FlashPrice
-		productv1UpdateFlashSaleResponse_FlashSaleItem.StockLimit = (*source).StockLimit
-		pProductv1UpdateFlashSaleResponse_FlashSaleItem = &productv1UpdateFlashSaleResponse_FlashSaleItem
-	}
-	return pProductv1UpdateFlashSaleResponse_FlashSaleItem
-}
 func (c *HandlerMapperImpl) pProductv1CreateFlashSaleRequest_FlashSaleItemToPDtoFlashSaleItemRequest(source *v1.CreateFlashSaleRequest_FlashSaleItem) *FlashSaleItemRequest {
 	var pDtoFlashSaleItemRequest *FlashSaleItemRequest
 	if source != nil {
@@ -531,7 +500,7 @@ func (c *RepositoryMapperImpl) ToCountFlashSalesParams(source *CountFlashSalesPa
 	if source != nil {
 		var sqlcCountFlashSalesParams sqlc.CountFlashSalesParams
 		if (*source).Status != nil {
-			enumFlashSaleStatus := c.enumFlashSaleStatusToEnumFlashSaleStatus2(*(*source).Status)
+			enumFlashSaleStatus := FlashSaleStatusFromDB(*(*source).Status)
 			sqlcCountFlashSalesParams.Status = &enumFlashSaleStatus
 		}
 		pSqlcCountFlashSalesParams = &sqlcCountFlashSalesParams
@@ -549,7 +518,7 @@ func (c *RepositoryMapperImpl) ToCreateFlashSaleParams(source *CreateFlashSalePa
 		}
 		sqlcCreateFlashSaleParams.StartTime = converter.TimeToTime((*source).StartTime)
 		sqlcCreateFlashSaleParams.EndTime = converter.TimeToTime((*source).EndTime)
-		sqlcCreateFlashSaleParams.Status = c.enumFlashSaleStatusToEnumFlashSaleStatus2((*source).Status)
+		sqlcCreateFlashSaleParams.Status = FlashSaleStatusFromDB((*source).Status)
 		pSqlcCreateFlashSaleParams = &sqlcCreateFlashSaleParams
 	}
 	return pSqlcCreateFlashSaleParams
@@ -566,7 +535,7 @@ func (c *RepositoryMapperImpl) ToCreateFlashSaleResult(source *sqlc.CreateFlashS
 		}
 		dtoCreateFlashSaleResult.StartTime = converter.TimeToTime((*source).StartTime)
 		dtoCreateFlashSaleResult.EndTime = converter.TimeToTime((*source).EndTime)
-		dtoCreateFlashSaleResult.Status = c.enumFlashSaleStatusToEnumFlashSaleStatus2((*source).Status)
+		dtoCreateFlashSaleResult.Status = FlashSaleStatusFromDB((*source).Status)
 		dtoCreateFlashSaleResult.IsActive = (*source).IsActive
 		dtoCreateFlashSaleResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoCreateFlashSaleResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -614,13 +583,27 @@ func (c *RepositoryMapperImpl) ToGetFlashSaleByIdResult(source *sqlc.GetFlashSal
 		}
 		dtoGetFlashSaleByIdResult.StartTime = converter.TimeToTime((*source).StartTime)
 		dtoGetFlashSaleByIdResult.EndTime = converter.TimeToTime((*source).EndTime)
-		dtoGetFlashSaleByIdResult.Status = c.enumFlashSaleStatusToEnumFlashSaleStatus2((*source).Status)
+		dtoGetFlashSaleByIdResult.Status = FlashSaleStatusFromDB((*source).Status)
 		dtoGetFlashSaleByIdResult.IsActive = (*source).IsActive
 		dtoGetFlashSaleByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoGetFlashSaleByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		pDtoGetFlashSaleByIdResult = &dtoGetFlashSaleByIdResult
 	}
 	return pDtoGetFlashSaleByIdResult
+}
+func (c *RepositoryMapperImpl) ToGetFlashSalePricesByVariantIdsParams(source *GetFlashSalePricesByVariantIdsParams) *sqlc.GetFlashSalePricesByVariantIdsParams {
+	var pSqlcGetFlashSalePricesByVariantIdsParams *sqlc.GetFlashSalePricesByVariantIdsParams
+	if source != nil {
+		var sqlcGetFlashSalePricesByVariantIdsParams sqlc.GetFlashSalePricesByVariantIdsParams
+		if (*source).VariantIds != nil {
+			sqlcGetFlashSalePricesByVariantIdsParams.VariantIds = make([]uuid.UUID, len((*source).VariantIds))
+			for i := 0; i < len((*source).VariantIds); i++ {
+				sqlcGetFlashSalePricesByVariantIdsParams.VariantIds[i] = c.uuidUUIDToUuidUUID((*source).VariantIds[i])
+			}
+		}
+		pSqlcGetFlashSalePricesByVariantIdsParams = &sqlcGetFlashSalePricesByVariantIdsParams
+	}
+	return pSqlcGetFlashSalePricesByVariantIdsParams
 }
 func (c *RepositoryMapperImpl) ToGetFlashSalePricesByVariantIdsResult(source []*sqlc.GetFlashSalePricesByVariantIdsRow) []*GetFlashSalePricesByVariantIdsResult {
 	var pDtoGetFlashSalePricesByVariantIdsResultList []*GetFlashSalePricesByVariantIdsResult
@@ -667,7 +650,7 @@ func (c *RepositoryMapperImpl) ToListFlashSalesParams(source *ListFlashSalesPara
 	if source != nil {
 		var sqlcListFlashSalesParams sqlc.ListFlashSalesParams
 		if (*source).Status != nil {
-			enumFlashSaleStatus := c.enumFlashSaleStatusToEnumFlashSaleStatus2(*(*source).Status)
+			enumFlashSaleStatus := FlashSaleStatusFromDB(*(*source).Status)
 			sqlcListFlashSalesParams.Status = &enumFlashSaleStatus
 		}
 		sqlcListFlashSalesParams.Offset = (*source).Offset
@@ -730,28 +713,13 @@ func (c *RepositoryMapperImpl) ToUpdateFlashSaleResult(source *sqlc.UpdateFlashS
 		}
 		dtoUpdateFlashSaleResult.StartTime = converter.TimeToTime((*source).StartTime)
 		dtoUpdateFlashSaleResult.EndTime = converter.TimeToTime((*source).EndTime)
-		dtoUpdateFlashSaleResult.Status = c.enumFlashSaleStatusToEnumFlashSaleStatus2((*source).Status)
+		dtoUpdateFlashSaleResult.Status = FlashSaleStatusFromDB((*source).Status)
 		dtoUpdateFlashSaleResult.IsActive = (*source).IsActive
 		dtoUpdateFlashSaleResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoUpdateFlashSaleResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		pDtoUpdateFlashSaleResult = &dtoUpdateFlashSaleResult
 	}
 	return pDtoUpdateFlashSaleResult
-}
-func (c *RepositoryMapperImpl) enumFlashSaleStatusToEnumFlashSaleStatus2(source enum.FlashSaleStatus) enum.FlashSaleStatus {
-	var enumFlashSaleStatus enum.FlashSaleStatus
-	switch source {
-	case enum.FlashSaleStatus_ACTIVE:
-		enumFlashSaleStatus = enum.FlashSaleStatus_ACTIVE
-	case enum.FlashSaleStatus_ENDED:
-		enumFlashSaleStatus = enum.FlashSaleStatus_ENDED
-	case enum.FlashSaleStatus_SCHEDULED:
-		enumFlashSaleStatus = enum.FlashSaleStatus_SCHEDULED
-	case enum.FlashSaleStatus_UNSPECIFIED:
-		enumFlashSaleStatus = enum.FlashSaleStatus_UNSPECIFIED
-	default: // ignored
-	}
-	return enumFlashSaleStatus
 }
 func (c *RepositoryMapperImpl) pSqlcGetActiveFlashSalesRowToPDtoGetActiveFlashSalesResult(source *sqlc.GetActiveFlashSalesRow) *GetActiveFlashSalesResult {
 	var pDtoGetActiveFlashSalesResult *GetActiveFlashSalesResult
@@ -765,7 +733,7 @@ func (c *RepositoryMapperImpl) pSqlcGetActiveFlashSalesRowToPDtoGetActiveFlashSa
 		}
 		dtoGetActiveFlashSalesResult.StartTime = converter.TimeToTime((*source).StartTime)
 		dtoGetActiveFlashSalesResult.EndTime = converter.TimeToTime((*source).EndTime)
-		dtoGetActiveFlashSalesResult.Status = c.enumFlashSaleStatusToEnumFlashSaleStatus2((*source).Status)
+		dtoGetActiveFlashSalesResult.Status = FlashSaleStatusFromDB((*source).Status)
 		dtoGetActiveFlashSalesResult.IsActive = (*source).IsActive
 		dtoGetActiveFlashSalesResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoGetActiveFlashSalesResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -812,7 +780,7 @@ func (c *RepositoryMapperImpl) pSqlcListFlashSalesRowToPDtoListFlashSalesResult(
 		}
 		dtoListFlashSalesResult.StartTime = converter.TimeToTime((*source).StartTime)
 		dtoListFlashSalesResult.EndTime = converter.TimeToTime((*source).EndTime)
-		dtoListFlashSalesResult.Status = c.enumFlashSaleStatusToEnumFlashSaleStatus2((*source).Status)
+		dtoListFlashSalesResult.Status = FlashSaleStatusFromDB((*source).Status)
 		dtoListFlashSalesResult.IsActive = (*source).IsActive
 		dtoListFlashSalesResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoListFlashSalesResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)

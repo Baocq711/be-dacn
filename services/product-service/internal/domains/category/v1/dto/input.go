@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -20,8 +20,8 @@ type GetCategoryBySlugInput struct {
 }
 
 type ListCategoriesInput struct {
-	*dto.PaginationRequest
-	OrderBy *string
+	PaginationRequest *grpcDto.PaginationRequest
+	OrderBy           *string
 }
 
 type UpdateCategoryInput struct {

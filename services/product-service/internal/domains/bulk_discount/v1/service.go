@@ -3,19 +3,24 @@ package v1
 import (
 	"context"
 	"errors"
-	"time"
 
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/bulk_discount/v1/dto"
-	bulkDiscountEnum "github.com/Baocq711/be-dacn/product-service/internal/domains/bulk_discount/v1/enum"
-	promotionEnum "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
+	bulkDiscountEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/bulk_discount/v1/enum"
+	promotionEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
-	"github.com/google/uuid"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+const (
+	defaultPage  int64 = 1
+	defaultLimit int64 = 10
 )
 
 type ServiceDeps struct {
-	BulkDiscountRepository Repository
-	Grpc                   *grpc.Error
+	Repository Repository
+	Grpc       *grpc.Error
 }
 
 type Service interface {
@@ -29,19 +34,26 @@ type Service interface {
 }
 
 type service struct {
-	repo Repository
-	grpc *grpc.Error
+	repository Repository
+	grpc       *grpc.Error
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		repo: deps.BulkDiscountRepository,
-		grpc: deps.Grpc,
+		repository: deps.Repository,
+		grpc:       deps.Grpc,
 	}
 }
 
 func (s *service) CreateBulkDiscountTier(ctx context.Context, input *dto.CreateBulkDiscountTierInput) (*dto.CreateBulkDiscountTierResponse, error) {
-	result, err := s.repo.CreateBulkDiscountTier(ctx, &dto.CreateBulkDiscountTierParams{
+	if input.ProductId == nil && input.CategoryId == nil {
+		return nil, status.Error(codes.InvalidArgument, "Phải chọn sản phẩm hoặc danh mục để tạo bulk discount tier")
+	}
+	if input.ProductId != nil && input.CategoryId != nil {
+		return nil, status.Error(codes.InvalidArgument, "Chỉ được chọn một trong hai: sản phẩm hoặc danh mục")
+	}
+
+	result, err := s.repository.CreateBulkDiscountTier(ctx, &dto.CreateBulkDiscountTierParams{
 		ProductId:     input.ProductId,
 		CategoryId:    input.CategoryId,
 		MinQuantity:   input.MinQuantity,
@@ -49,145 +61,281 @@ func (s *service) CreateBulkDiscountTier(ctx context.Context, input *dto.CreateB
 		DiscountValue: input.DiscountValue,
 	})
 	if err != nil {
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo bulk discount tier")
+		return nil, s.mapError(err, "Lỗi khi tạo bulk discount tier")
+	}
+
+	targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+	if result.ProductId != nil {
+		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
+	}
+	if result.CategoryId != nil {
+		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypeCATEGORY
+	}
+
+	var productId *string
+	if result.ProductId != nil {
+		value := result.ProductId.String()
+		productId = &value
+	}
+
+	var categoryId *string
+	if result.CategoryId != nil {
+		value := result.CategoryId.String()
+		categoryId = &value
 	}
 
 	return &dto.CreateBulkDiscountTierResponse{
-		BulkDiscountTier: resultToTier(result.BulkDiscountTierId, result.ProductId, result.CategoryId, result.MinQuantity, result.DiscountType, result.DiscountValue, result.IsActive, result.CreatedAt, result.UpdatedAt),
+		BulkDiscountTier: &dto.BulkDiscountTier{
+			BulkDiscountTierId: result.BulkDiscountTierId.String(),
+			TargetType:         targetType,
+			ProductId:          productId,
+			CategoryId:         categoryId,
+			MinQuantity:        result.MinQuantity,
+			DiscountType:       result.DiscountType,
+			DiscountValue:      result.DiscountValue,
+			IsActive:           result.IsActive,
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
+		},
 	}, nil
 }
 
 func (s *service) UpdateBulkDiscountTier(ctx context.Context, input *dto.UpdateBulkDiscountTierInput) (*dto.UpdateBulkDiscountTierResponse, error) {
-	result, err := s.repo.UpdateBulkDiscountTier(ctx, &dto.UpdateBulkDiscountTierParams{
+	if input.MinQuantity == nil && input.DiscountValue == nil && input.IsActive == nil {
+		return nil, status.Error(codes.InvalidArgument, "Cần cung cấp ít nhất một trường để cập nhật bulk discount tier")
+	}
+
+	result, err := s.repository.UpdateBulkDiscountTier(ctx, &dto.UpdateBulkDiscountTierParams{
 		BulkDiscountTierId: input.BulkDiscountTierId,
 		MinQuantity:        input.MinQuantity,
 		DiscountValue:      input.DiscountValue,
 		IsActive:           input.IsActive,
 	})
 	if err != nil {
-		if errors.Is(err, ErrBulkDiscountTierNotFound) {
-			return nil, s.grpc.NotFound("Không tìm thấy bulk discount tier")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi cập nhật bulk discount tier")
+		return nil, s.mapError(err, "Lỗi khi cập nhật bulk discount tier")
+	}
+
+	targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+	if result.ProductId != nil {
+		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
+	}
+	if result.CategoryId != nil {
+		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypeCATEGORY
+	}
+
+	var productId *string
+	if result.ProductId != nil {
+		value := result.ProductId.String()
+		productId = &value
+	}
+
+	var categoryId *string
+	if result.CategoryId != nil {
+		value := result.CategoryId.String()
+		categoryId = &value
 	}
 
 	return &dto.UpdateBulkDiscountTierResponse{
-		BulkDiscountTier: resultToTier(result.BulkDiscountTierId, result.ProductId, result.CategoryId, result.MinQuantity, result.DiscountType, result.DiscountValue, result.IsActive, result.CreatedAt, result.UpdatedAt),
+		BulkDiscountTier: &dto.BulkDiscountTier{
+			BulkDiscountTierId: result.BulkDiscountTierId.String(),
+			TargetType:         targetType,
+			ProductId:          productId,
+			CategoryId:         categoryId,
+			MinQuantity:        result.MinQuantity,
+			DiscountType:       result.DiscountType,
+			DiscountValue:      result.DiscountValue,
+			IsActive:           result.IsActive,
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
+		},
 	}, nil
 }
 
 func (s *service) GetBulkDiscountTierById(ctx context.Context, input *dto.GetBulkDiscountTierByIdInput) (*dto.GetBulkDiscountTierByIdResponse, error) {
-	result, err := s.repo.GetBulkDiscountTierById(ctx, &dto.GetBulkDiscountTierByIdParams{
+	result, err := s.repository.GetBulkDiscountTierById(ctx, &dto.GetBulkDiscountTierByIdParams{
 		BulkDiscountTierId: input.BulkDiscountTierId,
 	})
 	if err != nil {
-		if errors.Is(err, ErrBulkDiscountTierNotFound) {
-			return nil, s.grpc.NotFound("Không tìm thấy bulk discount tier")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy bulk discount tier")
+		return nil, s.mapError(err, "Lỗi khi lấy bulk discount tier")
+	}
+
+	targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+	if result.ProductId != nil {
+		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
+	}
+	if result.CategoryId != nil {
+		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypeCATEGORY
+	}
+
+	var productId *string
+	if result.ProductId != nil {
+		value := result.ProductId.String()
+		productId = &value
+	}
+
+	var categoryId *string
+	if result.CategoryId != nil {
+		value := result.CategoryId.String()
+		categoryId = &value
 	}
 
 	return &dto.GetBulkDiscountTierByIdResponse{
-		BulkDiscountTier: resultToTier(result.BulkDiscountTierId, result.ProductId, result.CategoryId, result.MinQuantity, result.DiscountType, result.DiscountValue, result.IsActive, result.CreatedAt, result.UpdatedAt),
+		BulkDiscountTier: &dto.BulkDiscountTier{
+			BulkDiscountTierId: result.BulkDiscountTierId.String(),
+			TargetType:         targetType,
+			ProductId:          productId,
+			CategoryId:         categoryId,
+			MinQuantity:        result.MinQuantity,
+			DiscountType:       result.DiscountType,
+			DiscountValue:      result.DiscountValue,
+			IsActive:           result.IsActive,
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
+		},
 	}, nil
 }
 
 func (s *service) ListBulkDiscountTiers(ctx context.Context, input *dto.ListBulkDiscountTiersInput) (*dto.ListBulkDiscountTiersResponse, error) {
-	if input.PaginationRequest == nil {
-		input.PaginationRequest = &grpcDto.PaginationRequest{}
+	page := defaultPage
+	limit := defaultLimit
+
+	if input.PaginationRequest != nil {
+		if input.PaginationRequest.Page != nil && *input.PaginationRequest.Page > 0 {
+			page = *input.PaginationRequest.Page
+		}
+		if input.PaginationRequest.Limit != nil && *input.PaginationRequest.Limit > 0 {
+			limit = *input.PaginationRequest.Limit
+		}
 	}
-	if input.PaginationRequest.Page == nil {
-		input.PaginationRequest.Page = new(int64)
-		*input.PaginationRequest.Page = 1
+
+	if limit == 0 {
+		limit = defaultLimit
 	}
-	if input.PaginationRequest.Limit == nil {
-		input.PaginationRequest.Limit = new(int64)
-		*input.PaginationRequest.Limit = 10
-	}
-	page := max(1, *input.PaginationRequest.Page)
-	limit := max(1, *input.PaginationRequest.Limit)
+
 	offset := (page - 1) * limit
 
-	type tiersResult struct {
-		tiers []*dto.ListBulkDiscountTiersResult
-		err   error
-	}
-	type countResult struct {
-		count int64
-		err   error
-	}
-	tiersChan := make(chan tiersResult, 1)
-	countChan := make(chan countResult, 1)
-
-	go func() {
-		res, err := s.repo.ListBulkDiscountTiers(ctx, &dto.ListBulkDiscountTiersParams{
-			ProductId:  input.ProductId,
-			CategoryId: input.CategoryId,
-			Offset:     offset,
-			Limit:      limit,
-		})
-		tiersChan <- tiersResult{tiers: res, err: err}
-	}()
-
-	go func() {
-		res, err := s.repo.CountBulkDiscountTiers(ctx, &dto.CountBulkDiscountTiersParams{
-			ProductId:  input.ProductId,
-			CategoryId: input.CategoryId,
-		})
-		countChan <- countResult{count: res, err: err}
-	}()
-
-	tResult := <-tiersChan
-	cResult := <-countChan
-
-	if tResult.err != nil {
-		return nil, s.grpc.MapDBToGRPC(tResult.err, "Lỗi khi lấy danh sách bulk discount tiers")
-	}
-	if cResult.err != nil {
-		return nil, s.grpc.MapDBToGRPC(cResult.err, "Lỗi khi đếm bulk discount tiers")
+	results, err := s.repository.ListBulkDiscountTiers(ctx, &dto.ListBulkDiscountTiersParams{
+		ProductId:  input.ProductId,
+		CategoryId: input.CategoryId,
+		Offset:     offset,
+		Limit:      limit,
+	})
+	if err != nil {
+		return nil, s.mapError(err, "Lỗi khi lấy danh sách bulk discount tiers")
 	}
 
-	tierResponses := make([]*dto.BulkDiscountTier, len(tResult.tiers))
-	for i, t := range tResult.tiers {
-		tierResponses[i] = resultToTier(t.BulkDiscountTierId, t.ProductId, t.CategoryId, t.MinQuantity, t.DiscountType, t.DiscountValue, t.IsActive, t.CreatedAt, t.UpdatedAt)
+	totalItems, err := s.repository.CountBulkDiscountTiers(ctx, &dto.CountBulkDiscountTiersParams{
+		ProductId:  input.ProductId,
+		CategoryId: input.CategoryId,
+	})
+	if err != nil {
+		return nil, s.mapError(err, "Lỗi khi đếm bulk discount tiers")
+	}
+
+	bulkDiscountTiers := make([]*dto.BulkDiscountTier, len(results))
+	for i, result := range results {
+		targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+		if result.ProductId != nil {
+			targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
+		}
+		if result.CategoryId != nil {
+			targetType = bulkDiscountEnumV1.BulkDiscountTargetTypeCATEGORY
+		}
+
+		var productId *string
+		if result.ProductId != nil {
+			value := result.ProductId.String()
+			productId = &value
+		}
+
+		var categoryId *string
+		if result.CategoryId != nil {
+			value := result.CategoryId.String()
+			categoryId = &value
+		}
+
+		bulkDiscountTiers[i] = &dto.BulkDiscountTier{
+			BulkDiscountTierId: result.BulkDiscountTierId.String(),
+			TargetType:         targetType,
+			ProductId:          productId,
+			CategoryId:         categoryId,
+			MinQuantity:        result.MinQuantity,
+			DiscountType:       result.DiscountType,
+			DiscountValue:      result.DiscountValue,
+			IsActive:           result.IsActive,
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
+		}
 	}
 
 	return &dto.ListBulkDiscountTiersResponse{
-		BulkDiscountTiers: tierResponses,
+		BulkDiscountTiers: bulkDiscountTiers,
 		PaginationResponse: &grpcDto.PaginationResponse{
-			TotalItems:  cResult.count,
+			TotalItems:  totalItems,
 			CurrentPage: page,
 			PageSize:    limit,
-			TotalPages:  (cResult.count + limit - 1) / limit,
+			TotalPages:  (totalItems + limit - 1) / limit,
 		},
 	}, nil
 }
 
 func (s *service) DeleteBulkDiscountTier(ctx context.Context, input *dto.DeleteBulkDiscountTierInput) error {
-	err := s.repo.DeleteBulkDiscountTier(ctx, &dto.DeleteBulkDiscountTierParams{
+	err := s.repository.DeleteBulkDiscountTier(ctx, &dto.DeleteBulkDiscountTierParams{
 		BulkDiscountTierId: input.BulkDiscountTierId,
 	})
 	if err != nil {
-		return s.grpc.MapDBToGRPC(err, "Lỗi khi xoá bulk discount tier")
+		return s.mapError(err, "Lỗi khi xoá bulk discount tier")
 	}
+
 	return nil
 }
 
 func (s *service) GetBulkDiscountTiersForProduct(ctx context.Context, input *dto.GetBulkDiscountTiersForProductInput) (*dto.GetBulkDiscountTiersForProductResponse, error) {
-	results, err := s.repo.GetBulkDiscountTiersForProduct(ctx, &dto.GetBulkDiscountTiersForProductParams{
+	results, err := s.repository.GetBulkDiscountTiersForProduct(ctx, &dto.GetBulkDiscountTiersForProductParams{
 		ProductId: input.ProductId,
 	})
 	if err != nil {
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy bulk discount tiers cho sản phẩm")
+		return nil, s.mapError(err, "Lỗi khi lấy bulk discount tiers cho sản phẩm")
 	}
 
-	tierResponses := make([]*dto.BulkDiscountTier, len(results))
-	for i, r := range results {
-		tierResponses[i] = resultToTier(r.BulkDiscountTierId, r.ProductId, r.CategoryId, r.MinQuantity, r.DiscountType, r.DiscountValue, r.IsActive, r.CreatedAt, r.UpdatedAt)
+	bulkDiscountTiers := make([]*dto.BulkDiscountTier, len(results))
+	for i, result := range results {
+		targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+		if result.ProductId != nil {
+			targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
+		}
+		if result.CategoryId != nil {
+			targetType = bulkDiscountEnumV1.BulkDiscountTargetTypeCATEGORY
+		}
+
+		var productId *string
+		if result.ProductId != nil {
+			value := result.ProductId.String()
+			productId = &value
+		}
+
+		var categoryId *string
+		if result.CategoryId != nil {
+			value := result.CategoryId.String()
+			categoryId = &value
+		}
+
+		bulkDiscountTiers[i] = &dto.BulkDiscountTier{
+			BulkDiscountTierId: result.BulkDiscountTierId.String(),
+			TargetType:         targetType,
+			ProductId:          productId,
+			CategoryId:         categoryId,
+			MinQuantity:        result.MinQuantity,
+			DiscountType:       result.DiscountType,
+			DiscountValue:      result.DiscountValue,
+			IsActive:           result.IsActive,
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
+		}
 	}
 
 	return &dto.GetBulkDiscountTiersForProductResponse{
-		BulkDiscountTiers: tierResponses,
+		BulkDiscountTiers: bulkDiscountTiers,
 	}, nil
 }
 
@@ -195,17 +343,26 @@ func (s *service) CalculateBulkDiscount(ctx context.Context, input *dto.Calculat
 	results := make([]*dto.BulkDiscountResult, len(input.Items))
 
 	for i, item := range input.Items {
-		tier, err := s.repo.GetBestBulkDiscountForProduct(ctx, &dto.GetBestBulkDiscountForProductParams{
+		tier, err := s.repository.GetBestBulkDiscountForProduct(ctx, &dto.GetBestBulkDiscountForProductParams{
 			ProductId: item.ProductId,
 			Quantity:  item.Quantity,
 		})
 		if err != nil {
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tính bulk discount")
+			return nil, s.mapError(err, "Lỗi khi tính bulk discount")
 		}
 
 		var discountAmount int64
 		if tier != nil {
-			discountAmount = calculateDiscount(tier.DiscountType, tier.DiscountValue, item.UnitPrice, item.Quantity)
+			totalPrice := item.UnitPrice * item.Quantity
+
+			switch tier.DiscountType {
+			case promotionEnumV1.DiscountType_PERCENTAGE:
+				discountAmount = totalPrice * tier.DiscountValue / 100
+			case promotionEnumV1.DiscountType_FIXED_AMOUNT:
+				discountAmount = min(tier.DiscountValue*item.Quantity, totalPrice)
+			default:
+				discountAmount = 0
+			}
 		}
 
 		results[i] = &dto.BulkDiscountResult{
@@ -219,61 +376,10 @@ func (s *service) CalculateBulkDiscount(ctx context.Context, input *dto.Calculat
 	}, nil
 }
 
-func resultToTier(
-	tierId uuid.UUID,
-	productId *uuid.UUID,
-	categoryId *uuid.UUID,
-	minQuantity int64,
-	discountType promotionEnum.DiscountType,
-	discountValue int64,
-	isActive bool,
-	createdAt time.Time,
-	updatedAt time.Time,
-) *dto.BulkDiscountTier {
-	return &dto.BulkDiscountTier{
-		BulkDiscountTierId: tierId.String(),
-		TargetType:         bulkDiscountTargetType(productId, categoryId),
-		ProductId:          uuidPtrToStringPtr(productId),
-		CategoryId:         uuidPtrToStringPtr(categoryId),
-		MinQuantity:        minQuantity,
-		DiscountType:       discountType,
-		DiscountValue:      discountValue,
-		IsActive:           isActive,
-		CreatedAt:          &createdAt,
-		UpdatedAt:          &updatedAt,
+func (s *service) mapError(err error, loggerMessage string) error {
+	if errors.Is(err, ErrBulkDiscountTierNotFound) {
+		return s.grpc.NotFound("Không tìm thấy bulk discount tier")
 	}
-}
 
-func bulkDiscountTargetType(productId *uuid.UUID, categoryId *uuid.UUID) bulkDiscountEnum.BulkDiscountTargetType {
-	if productId != nil {
-		return bulkDiscountEnum.BulkDiscountTargetTypePRODUCT
-	}
-	if categoryId != nil {
-		return bulkDiscountEnum.BulkDiscountTargetTypeCATEGORY
-	}
-	return bulkDiscountEnum.BulkDiscountTargetTypeUNSPECIFIED
-}
-
-func uuidPtrToStringPtr(id *uuid.UUID) *string {
-	if id == nil {
-		return nil
-	}
-	value := id.String()
-	return &value
-}
-
-func calculateDiscount(discountType promotionEnum.DiscountType, discountValue int64, unitPrice int64, quantity int64) int64 {
-	totalPrice := unitPrice * quantity
-	switch discountType {
-	case promotionEnum.DiscountType_PERCENTAGE:
-		return totalPrice * discountValue / 100
-	case promotionEnum.DiscountType_FIXED_AMOUNT:
-		discount := discountValue * quantity
-		if discount > totalPrice {
-			return totalPrice
-		}
-		return discount
-	default:
-		return 0
-	}
+	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }

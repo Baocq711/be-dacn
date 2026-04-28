@@ -418,6 +418,40 @@ func (c *HandlerMapperImpl) ToUpdateProductResponse(source *UpdateProductRespons
 	}
 	return pProductv1UpdateProductResponse
 }
+func (c *HandlerMapperImpl) ToVirtualTryOnInput(source *VirtualTryOnRequest) *VirtualTryOnInput {
+	var pDtoVirtualTryOnInput *VirtualTryOnInput
+	if source != nil {
+		var dtoVirtualTryOnInput VirtualTryOnInput
+		dtoVirtualTryOnInput.PersonImageUrl = (*source).PersonImageUrl
+		dtoVirtualTryOnInput.ClothImageUrl = (*source).ClothImageUrl
+		dtoVirtualTryOnInput.ClothType = (*source).ClothType
+		dtoVirtualTryOnInput.NumInferenceSteps = (*source).NumInferenceSteps
+		pDtoVirtualTryOnInput = &dtoVirtualTryOnInput
+	}
+	return pDtoVirtualTryOnInput
+}
+func (c *HandlerMapperImpl) ToVirtualTryOnRequest(source *v1.VirtualTryOnRequest) *VirtualTryOnRequest {
+	var pDtoVirtualTryOnRequest *VirtualTryOnRequest
+	if source != nil {
+		var dtoVirtualTryOnRequest VirtualTryOnRequest
+		dtoVirtualTryOnRequest.PersonImageUrl = (*source).PersonImageUrl
+		dtoVirtualTryOnRequest.ClothImageUrl = (*source).ClothImageUrl
+		dtoVirtualTryOnRequest.ClothType = (*source).ClothType
+		dtoVirtualTryOnRequest.NumInferenceSteps = (*source).NumInferenceSteps
+		pDtoVirtualTryOnRequest = &dtoVirtualTryOnRequest
+	}
+	return pDtoVirtualTryOnRequest
+}
+func (c *HandlerMapperImpl) ToVirtualTryOnResponse(source *VirtualTryOnResponse) *v1.VirtualTryOnResponse {
+	var pProductv1VirtualTryOnResponse *v1.VirtualTryOnResponse
+	if source != nil {
+		var productv1VirtualTryOnResponse v1.VirtualTryOnResponse
+		productv1VirtualTryOnResponse.ResultImageUrl = (*source).ResultImageUrl
+		productv1VirtualTryOnResponse.ProcessingTime = (*source).ProcessingTime
+		pProductv1VirtualTryOnResponse = &productv1VirtualTryOnResponse
+	}
+	return pProductv1VirtualTryOnResponse
+}
 func (c *HandlerMapperImpl) dtoOrderToDtoOrder(source dto.Order) dto.Order {
 	var dtoOrder dto.Order
 	switch source {
@@ -439,8 +473,8 @@ func (c *HandlerMapperImpl) pDtoCategoryToPProductv1Category(source *dto1.Catego
 		productv1Category.Path = (*source).Path
 		productv1Category.Level = (*source).Level
 		productv1Category.IsActive = (*source).IsActive
-		productv1Category.CreatedAt = c.timeTimeToPTimestamppbTimestamp((*source).CreatedAt)
-		productv1Category.UpdatedAt = c.timeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
+		productv1Category.CreatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).CreatedAt)
+		productv1Category.UpdatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
 		pProductv1Category = &productv1Category
 	}
 	return pProductv1Category
@@ -621,7 +655,6 @@ func (c *HandlerMapperImpl) pDtoVariantToPProductv1Variant(source *dto3.Variant)
 		productv1Variant.ReservedStock = (*source).ReservedStock
 		productv1Variant.LowStockThreshold = (*source).LowStockThreshold
 		productv1Variant.AllowPreOrder = (*source).AllowPreOrder
-		productv1Variant.IsLowStock = (*source).IsLowStock
 		pProductv1Variant = &productv1Variant
 	}
 	return pProductv1Variant
@@ -683,6 +716,14 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 		pTimeTime = &timeTime
 	}
 	return pTimeTime
+}
+func (c *HandlerMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) *timestamppb.Timestamp {
+	var pTimestamppbTimestamp *timestamppb.Timestamp
+	if source != nil {
+		timestamppbTimestamp := converter.TimeToTimestamp((*source))
+		pTimestamppbTimestamp = &timestamppbTimestamp
+	}
+	return pTimestamppbTimestamp
 }
 func (c *HandlerMapperImpl) pUuidUUIDToPString(source *uuid.UUID) *string {
 	var pString *string

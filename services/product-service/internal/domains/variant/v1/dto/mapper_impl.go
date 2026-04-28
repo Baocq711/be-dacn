@@ -220,20 +220,20 @@ func (c *HandlerMapperImpl) ToListVariantsByProductIdRequest(source *v1.ListVari
 	}
 	return pDtoListVariantsByProductIdRequest
 }
-func (c *HandlerMapperImpl) ToListVariantsResponse(source *ListVariantsResponse) *v1.ListVariantsResponse {
-	var pProductv1ListVariantsResponse *v1.ListVariantsResponse
+func (c *HandlerMapperImpl) ToListVariantsByProductIdResponse(source *ListVariantsResponse) *v1.ListVariantsByProductIdResponse {
+	var pProductv1ListVariantsByProductIdResponse *v1.ListVariantsByProductIdResponse
 	if source != nil {
-		var productv1ListVariantsResponse v1.ListVariantsResponse
+		var productv1ListVariantsByProductIdResponse v1.ListVariantsByProductIdResponse
 		if (*source).Variants != nil {
-			productv1ListVariantsResponse.Variants = make([]*v1.Variant, len((*source).Variants))
+			productv1ListVariantsByProductIdResponse.Variants = make([]*v1.Variant, len((*source).Variants))
 			for i := 0; i < len((*source).Variants); i++ {
-				productv1ListVariantsResponse.Variants[i] = c.pDtoVariantToPProductv1Variant((*source).Variants[i])
+				productv1ListVariantsByProductIdResponse.Variants[i] = c.pDtoVariantToPProductv1Variant((*source).Variants[i])
 			}
 		}
-		productv1ListVariantsResponse.PaginationResponse = dto.ToPaginationResponse((*source).PaginationResponse)
-		pProductv1ListVariantsResponse = &productv1ListVariantsResponse
+		productv1ListVariantsByProductIdResponse.PaginationResponse = dto.ToPaginationResponse((*source).PaginationResponse)
+		pProductv1ListVariantsByProductIdResponse = &productv1ListVariantsByProductIdResponse
 	}
-	return pProductv1ListVariantsResponse
+	return pProductv1ListVariantsByProductIdResponse
 }
 func (c *HandlerMapperImpl) ToUpdateVariantInput(source *UpdateVariantRequest) *UpdateVariantInput {
 	var pDtoUpdateVariantInput *UpdateVariantInput
@@ -390,7 +390,6 @@ func (c *HandlerMapperImpl) pDtoVariantToPProductv1Variant(source *Variant) *v1.
 		productv1Variant.ReservedStock = (*source).ReservedStock
 		productv1Variant.LowStockThreshold = (*source).LowStockThreshold
 		productv1Variant.AllowPreOrder = (*source).AllowPreOrder
-		productv1Variant.IsLowStock = (*source).IsLowStock
 		pProductv1Variant = &productv1Variant
 	}
 	return pProductv1Variant
@@ -486,7 +485,7 @@ func (c *RepositoryMapperImpl) ToCreateVariantResult(source *sqlc.CreateVariantR
 	}
 	return pDtoCreateVariantResult
 }
-func (c *RepositoryMapperImpl) ToCreateVariantsParams(source []*CreateVariantsWithBatchOneParams) []*sqlc.CreateVariantsWithBatchOneParams {
+func (c *RepositoryMapperImpl) ToCreateVariantsWithBatchOneParams(source []*CreateVariantsWithBatchOneParams) []*sqlc.CreateVariantsWithBatchOneParams {
 	var pSqlcCreateVariantsWithBatchOneParamsList []*sqlc.CreateVariantsWithBatchOneParams
 	if source != nil {
 		pSqlcCreateVariantsWithBatchOneParamsList = make([]*sqlc.CreateVariantsWithBatchOneParams, len(source))
@@ -496,7 +495,7 @@ func (c *RepositoryMapperImpl) ToCreateVariantsParams(source []*CreateVariantsWi
 	}
 	return pSqlcCreateVariantsWithBatchOneParamsList
 }
-func (c *RepositoryMapperImpl) ToCreateVariantsResult(source []*sqlc.CreateVariantsWithBatchOneRow) []*CreateVariantsWithBatchOneResult {
+func (c *RepositoryMapperImpl) ToCreateVariantsWithBatchOneResult(source []*sqlc.CreateVariantsWithBatchOneRow) []*CreateVariantsWithBatchOneResult {
 	var pDtoCreateVariantsWithBatchOneResultList []*CreateVariantsWithBatchOneResult
 	if source != nil {
 		pDtoCreateVariantsWithBatchOneResultList = make([]*CreateVariantsWithBatchOneResult, len(source))

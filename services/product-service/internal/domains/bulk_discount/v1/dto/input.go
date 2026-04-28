@@ -1,8 +1,8 @@
 package dto
 
 import (
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	promotionEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -10,7 +10,7 @@ type CreateBulkDiscountTierInput struct {
 	ProductId     *uuid.UUID
 	CategoryId    *uuid.UUID
 	MinQuantity   int64
-	DiscountType  enum.DiscountType
+	DiscountType  promotionEnumV1.DiscountType
 	DiscountValue int64
 }
 
@@ -26,7 +26,7 @@ type GetBulkDiscountTierByIdInput struct {
 }
 
 type ListBulkDiscountTiersInput struct {
-	PaginationRequest *dto.PaginationRequest
+	PaginationRequest *grpcDto.PaginationRequest
 	ProductId         *uuid.UUID
 	CategoryId        *uuid.UUID
 }

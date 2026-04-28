@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -44,7 +44,7 @@ type GetPromotionByIdResponse struct {
 
 type ListPromotionsResponse struct {
 	Promotions         []*Promotion
-	PaginationResponse *dto.PaginationResponse
+	PaginationResponse *grpcDto.PaginationResponse
 }
 
 type GetActivePromotionsResponse struct {

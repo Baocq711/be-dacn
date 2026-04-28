@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
+	promotionEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
 	"github.com/google/uuid"
 )
 
@@ -9,7 +9,7 @@ type CreateBulkDiscountTierParams struct {
 	ProductId     *uuid.UUID
 	CategoryId    *uuid.UUID
 	MinQuantity   int64
-	DiscountType  enum.DiscountType
+	DiscountType  promotionEnumV1.DiscountType
 	DiscountValue int64
 }
 

@@ -1,11 +1,9 @@
 package dto
 
-import (
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
-)
+import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type GetAllProductRequest struct {
-	*dto.PaginationRequest
+	*grpcDto.PaginationRequest
 	OrderBy      *string `validate:"omitempty,oneof=slug base_price created_at" mod:"trim"`
 	CategoryId   *string `validate:"omitempty,uuidv7" mod:"trim"`
 	CategorySlug *string `validate:"omitempty,slug" mod:"trim,slug"`
@@ -50,10 +48,10 @@ type GetProductsByIdsRequest struct {
 }
 
 type VirtualTryOnRequest struct {
-	PersonImageURL    string `validate:"required,url" mod:"trim"`
-	ClothImageURL     string `validate:"required,url" mod:"trim"`
+	PersonImageUrl    string `validate:"required,url" mod:"trim"`
+	ClothImageUrl     string `validate:"required,url" mod:"trim"`
 	ClothType         string `validate:"omitempty,oneof=upper lower overall" mod:"trim"`
-	NumInferenceSteps int32  `validate:"omitempty,gte=1,lte=100"`
+	NumInferenceSteps int64  `validate:"omitempty,gte=1,lte=100"`
 }
 
 type CreateProductRequest_Variant struct {

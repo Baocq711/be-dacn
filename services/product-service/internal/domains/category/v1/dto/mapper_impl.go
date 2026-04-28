@@ -315,8 +315,8 @@ func (c *HandlerMapperImpl) pDtoCategoryToPProductv1Category(source *Category) *
 		productv1Category.Path = (*source).Path
 		productv1Category.Level = (*source).Level
 		productv1Category.IsActive = (*source).IsActive
-		productv1Category.CreatedAt = c.timeTimeToPTimestamppbTimestamp((*source).CreatedAt)
-		productv1Category.UpdatedAt = c.timeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
+		productv1Category.CreatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).CreatedAt)
+		productv1Category.UpdatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
 		pProductv1Category = &productv1Category
 	}
 	return pProductv1Category
@@ -355,9 +355,13 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 	}
 	return pTimeTime
 }
-func (c *HandlerMapperImpl) timeTimeToPTimestamppbTimestamp(source time.Time) *timestamppb.Timestamp {
-	timestamppbTimestamp := converter.TimeToTimestamp(source)
-	return &timestamppbTimestamp
+func (c *HandlerMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) *timestamppb.Timestamp {
+	var pTimestamppbTimestamp *timestamppb.Timestamp
+	if source != nil {
+		timestamppbTimestamp := converter.TimeToTimestamp((*source))
+		pTimestamppbTimestamp = &timestamppbTimestamp
+	}
+	return pTimestamppbTimestamp
 }
 
 type RepositoryMapperImpl struct{}

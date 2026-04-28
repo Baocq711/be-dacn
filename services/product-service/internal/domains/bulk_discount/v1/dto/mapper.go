@@ -23,8 +23,8 @@ import (
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 // goverter:extend github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/dto:ProtoToEnumDiscountType
 // goverter:extend github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/dto:EnumToProtoDiscountType
-// goverter:extend ProtoToEnumBulkDiscountType
-// goverter:extend EnumToProtoBulkDiscountType
+// goverter:extend ProtoToEnumBulkDiscountTargetType
+// goverter:extend EnumToProtoBulkDiscountTargetType
 type HandlerMapper interface {
 	ToCreateBulkDiscountTierRequest(*productv1.CreateBulkDiscountTierRequest) *CreateBulkDiscountTierRequest
 	ToUpdateBulkDiscountTierRequest(*productv1.UpdateBulkDiscountTierRequest) *UpdateBulkDiscountTierRequest

@@ -10,7 +10,7 @@ import "google/protobuf/empty.proto";
 service VariantService {
   rpc GetVariantById(GetVariantByIdRequest) returns (GetVariantByIdResponse);
   rpc GetVariantBySku(GetVariantBySkuRequest) returns (GetVariantBySkuResponse);
-  rpc ListVariantsByProductId(ListVariantsByProductIdRequest) returns (ListVariantsResponse);
+  rpc ListVariantsByProductId(ListVariantsByProductIdRequest) returns (ListVariantsByProductIdResponse);
 }
 
 service VariantManagementService {

@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -46,9 +46,9 @@ type GetPromotionByIdInput struct {
 }
 
 type ListPromotionsInput struct {
-	*dto.PaginationRequest
-	IsActive   *bool
-	TargetType *enum.PromotionTargetType
+	PaginationRequest *grpcDto.PaginationRequest
+	IsActive          *bool
+	TargetType        *enum.PromotionTargetType
 }
 
 type DeletePromotionInput struct {

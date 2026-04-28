@@ -1,8 +1,6 @@
 package dto
 
-import (
-	dto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
-)
+import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type CheckStockItemRequest struct {
 	VariantId string `validate:"required,uuidv7" mod:"trim"`
@@ -60,10 +58,10 @@ type SetAllowPreOrderRequest struct {
 }
 
 type ListLowStockVariantsRequest struct {
-	*dto.PaginationRequest `validate:"required" mod:"embed"`
+	PaginationRequest *grpcDto.PaginationRequest
 }
 
 type GetStockMovementsRequest struct {
-	VariantId              string `validate:"required,uuidv7" mod:"trim"`
-	*dto.PaginationRequest `validate:"required" mod:"embed"`
+	VariantId         string `validate:"required,uuidv7" mod:"trim"`
+	PaginationRequest *grpcDto.PaginationRequest
 }

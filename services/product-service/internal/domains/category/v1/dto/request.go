@@ -1,10 +1,10 @@
 package dto
 
-import "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type CreateCategoryRequest struct {
 	Name     string  `validate:"required,min=1,max=255" mod:"trim"`
-	Slug     *string `validate:"required,slug,min=1,max=255" mod:"trim,slug"`
+	Slug     *string `validate:"omitempty,slug,min=1,max=255" mod:"trim,slug"`
 	ParentId *string `validate:"omitempty,uuidv7" mod:"trim"`
 }
 
@@ -17,8 +17,8 @@ type GetCategoryBySlugRequest struct {
 }
 
 type ListCategoriesRequest struct {
-	*dto.PaginationRequest
-	OrderBy *string `validate:"omitempty,oneof=created_at" mod:"trim"`
+	PaginationRequest *grpcDto.PaginationRequest
+	OrderBy           *string `validate:"omitempty,oneof=created_at" mod:"trim"`
 }
 
 type UpdateCategoryRequest struct {
@@ -26,7 +26,7 @@ type UpdateCategoryRequest struct {
 	Name       *string `validate:"omitempty,min=1,max=255" mod:"trim"`
 	Slug       *string `validate:"omitempty,slug,min=1,max=255" mod:"trim,slug"`
 	ParentId   *string `validate:"omitempty,uuidv7" mod:"trim"`
-	IsActive   *bool   `validate:"omitempty,boolean" mod:"trim"`
+	IsActive   *bool   `validate:"omitempty"`
 }
 
 type DeleteCategoryRequest struct {

@@ -9,9 +9,9 @@ import (
 )
 
 type BulkDiscountModuleDeps struct {
-	BulkDiscountRepository bulkDiscountV1.Repository
-	Grpc                   *grpc.Error
-	Validation             *validation.Validation
+	Repository bulkDiscountV1.Repository
+	Grpc       *grpc.Error
+	Validation *validation.Validation
 }
 
 type BulkDiscountModuleResult struct {
@@ -22,14 +22,14 @@ type BulkDiscountModuleResult struct {
 
 func InitBulkDiscountModule(deps BulkDiscountModuleDeps) BulkDiscountModuleResult {
 	service := bulkDiscountV1.NewService(bulkDiscountV1.ServiceDeps{
-		BulkDiscountRepository: deps.BulkDiscountRepository,
-		Grpc:                   deps.Grpc,
+		Repository: deps.Repository,
+		Grpc:       deps.Grpc,
 	})
 
 	handlerDeps := bulkDiscountV1.HandlerDeps{
-		BulkDiscountService: service,
-		Validation:          deps.Validation,
-		Mapper:              &bulkDiscountDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &bulkDiscountDto.HandlerMapperImpl{},
 	}
 
 	return BulkDiscountModuleResult{

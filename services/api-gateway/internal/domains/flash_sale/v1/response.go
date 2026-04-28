@@ -24,13 +24,7 @@ type GetFlashSaleByIdResponse struct {
 }
 
 type UpdateFlashSaleResponse struct {
-	FlashSaleId string
-	Name        *string
-	Description *string
-	StartTime   *time.Time
-	EndTime     *time.Time
-	IsActive    *bool
-	Items       []*UpdateFlashSaleResponse_FlashSaleItem
+	FlashSale *FlashSaleResponse `json:"flashSale"`
 }
 
 type FlashSaleResponse struct {

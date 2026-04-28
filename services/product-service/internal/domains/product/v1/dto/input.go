@@ -1,12 +1,12 @@
 package dto
 
 import (
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
 type GetAllProductInput struct {
-	*dto.PaginationRequest
+	*grpcDto.PaginationRequest
 	OrderBy      *string
 	CategoryId   *uuid.UUID
 	CategorySlug *string
@@ -51,10 +51,10 @@ type GetProductsByIdsInput struct {
 }
 
 type VirtualTryOnInput struct {
-	PersonImageURL    string
-	ClothImageURL     string
+	PersonImageUrl    string
+	ClothImageUrl     string
 	ClothType         string
-	NumInferenceSteps int
+	NumInferenceSteps int64
 }
 
 type CreateProductInput_Variant struct {

@@ -460,6 +460,8 @@ func (c *HandlerMapperImpl) pDtoStockMovementToPProductv1StockMovement(source *S
 		productv1StockMovement.Delta = (*source).Delta
 		productv1StockMovement.StockBefore = (*source).StockBefore
 		productv1StockMovement.StockAfter = (*source).StockAfter
+		productv1StockMovement.ReservedStockBefore = (*source).ReservedStockBefore
+		productv1StockMovement.ReservedStockAfter = (*source).ReservedStockAfter
 		productv1StockMovement.OrderId = c.pUuidUUIDToPString((*source).OrderId)
 		if (*source).Note != nil {
 			xstring := *(*source).Note

@@ -21,7 +21,6 @@ message Variant {
   int64                     reserved_stock      = 11;
   int64                     low_stock_threshold = 12;
   bool                      allow_pre_order     = 13;
-  bool                      is_low_stock        = 14;
 }
 
 message CreateVariantRequest {
@@ -62,7 +61,7 @@ message ListVariantsByProductIdRequest {
   optional string             order_by           = 3;
 }
 
-message ListVariantsResponse {
+message ListVariantsByProductIdResponse {
   repeated Variant             variants            = 1;
   common.v1.PaginationResponse pagination_response = 2;
 }

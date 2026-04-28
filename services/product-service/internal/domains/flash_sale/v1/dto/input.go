@@ -3,8 +3,8 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	flashSaleEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/enum"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -37,8 +37,8 @@ type GetFlashSaleByIdInput struct {
 }
 
 type ListFlashSalesInput struct {
-	*dto.PaginationRequest
-	Status *enum.FlashSaleStatus
+	PaginationRequest *grpcDto.PaginationRequest
+	Status            *flashSaleEnumV1.FlashSaleStatus
 }
 
 type DeleteFlashSaleInput struct {
@@ -53,5 +53,5 @@ type IncrementFlashSaleItemSoldCountInput struct {
 	FlashSaleId uuid.UUID
 	VariantId   uuid.UUID
 	Quantity    int64
-	OrderId     uuid.UUID
+	OrderId     *uuid.UUID
 }

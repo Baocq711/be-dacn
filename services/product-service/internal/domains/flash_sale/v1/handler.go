@@ -11,17 +11,16 @@ import (
 )
 
 type HandlerDeps struct {
-	FlashSaleService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
 }
 
-// Public handler - FlashSaleServiceServer
 type handler struct {
 	productv1.UnimplementedFlashSaleServiceServer
 
-	flashSaleService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -29,7 +28,7 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) productv1.FlashSaleServiceServer {
 	return &handler{
-		flashSaleService: deps.FlashSaleService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -37,16 +36,14 @@ func NewHandler(deps HandlerDeps) productv1.FlashSaleServiceServer {
 }
 
 func (h *handler) GetActiveFlashSales(ctx context.Context, _ *emptypb.Empty) (*productv1.GetActiveFlashSalesResponse, error) {
-
-	res, err := h.flashSaleService.GetActiveFlashSales(ctx)
+	res, err := h.service.GetActiveFlashSales(ctx)
 	return h.mapper.ToGetActiveFlashSalesResponse(res), err
 }
 
-// Internal handler - FlashSaleInternalServiceServer
 type internalHandler struct {
 	productv1.UnimplementedFlashSaleInternalServiceServer
 
-	flashSaleService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -54,7 +51,7 @@ type internalHandler struct {
 
 func NewInternalHandler(deps HandlerDeps) productv1.FlashSaleInternalServiceServer {
 	return &internalHandler{
-		flashSaleService: deps.FlashSaleService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -67,7 +64,8 @@ func (h *internalHandler) GetFlashSalePrices(ctx context.Context, msg *productv1
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.flashSaleService.GetFlashSalePrices(ctx, h.mapper.ToGetFlashSalePricesInput(req))
+
+	res, err := h.service.GetFlashSalePrices(ctx, h.mapper.ToGetFlashSalePricesInput(req))
 	return h.mapper.ToGetFlashSalePricesResponse(res), err
 }
 
@@ -77,15 +75,19 @@ func (h *internalHandler) IncrementFlashSaleItemSoldCount(ctx context.Context, m
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	err = h.flashSaleService.IncrementFlashSaleItemSoldCount(ctx, h.mapper.ToIncrementFlashSaleItemSoldCountInput(req))
-	return &emptypb.Empty{}, err
+
+	err = h.service.IncrementFlashSaleItemSoldCount(ctx, h.mapper.ToIncrementFlashSaleItemSoldCountInput(req))
+	if err != nil {
+		return nil, err
+	}
+
+	return &emptypb.Empty{}, nil
 }
 
-// Admin handler - FlashSaleManagementServiceServer
 type managementHandler struct {
 	productv1.UnimplementedFlashSaleManagementServiceServer
 
-	flashSaleService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -93,7 +95,7 @@ type managementHandler struct {
 
 func NewManagementHandler(deps HandlerDeps) productv1.FlashSaleManagementServiceServer {
 	return &managementHandler{
-		flashSaleService: deps.FlashSaleService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -106,7 +108,8 @@ func (h *managementHandler) CreateFlashSale(ctx context.Context, msg *productv1.
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.flashSaleService.CreateFlashSale(ctx, h.mapper.ToCreateFlashSaleInput(req))
+
+	res, err := h.service.CreateFlashSale(ctx, h.mapper.ToCreateFlashSaleInput(req))
 	return h.mapper.ToCreateFlashSaleResponse(res), err
 }
 
@@ -116,7 +119,8 @@ func (h *managementHandler) UpdateFlashSale(ctx context.Context, msg *productv1.
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.flashSaleService.UpdateFlashSale(ctx, h.mapper.ToUpdateFlashSaleInput(req))
+
+	res, err := h.service.UpdateFlashSale(ctx, h.mapper.ToUpdateFlashSaleInput(req))
 	return h.mapper.ToUpdateFlashSaleResponse(res), err
 }
 
@@ -126,7 +130,8 @@ func (h *managementHandler) GetFlashSaleById(ctx context.Context, msg *productv1
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.flashSaleService.GetFlashSaleById(ctx, h.mapper.ToGetFlashSaleByIdInput(req))
+
+	res, err := h.service.GetFlashSaleById(ctx, h.mapper.ToGetFlashSaleByIdInput(req))
 	return h.mapper.ToGetFlashSaleByIdResponse(res), err
 }
 
@@ -136,7 +141,8 @@ func (h *managementHandler) ListFlashSales(ctx context.Context, msg *productv1.L
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.flashSaleService.ListFlashSales(ctx, h.mapper.ToListFlashSalesInput(req))
+
+	res, err := h.service.ListFlashSales(ctx, h.mapper.ToListFlashSalesInput(req))
 	return h.mapper.ToListFlashSalesResponse(res), err
 }
 
@@ -146,6 +152,11 @@ func (h *managementHandler) DeleteFlashSale(ctx context.Context, msg *productv1.
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	err = h.flashSaleService.DeleteFlashSale(ctx, h.mapper.ToDeleteFlashSaleInput(req))
-	return &emptypb.Empty{}, err
+
+	err = h.service.DeleteFlashSale(ctx, h.mapper.ToDeleteFlashSaleInput(req))
+	if err != nil {
+		return nil, err
+	}
+
+	return &emptypb.Empty{}, nil
 }

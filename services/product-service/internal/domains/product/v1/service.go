@@ -26,6 +26,11 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
+const (
+	defaultPage  int64 = 1
+	defaultLimit int64 = 10
+)
+
 type Service interface {
 	CreateProduct(context.Context, *dto.CreateProductInput, metadata.RequestMetadata) (*dto.CreateProductResponse, error)
 	GetAllProducts(context.Context, *dto.GetAllProductInput, metadata.RequestMetadata) (*dto.GetAllProductResponse, error)
@@ -46,6 +51,8 @@ type VariantRepository interface {
 	ListVariantsByProductIds(context.Context, *variantDtoV1.ListVariantsByProductIdsParams) ([]*variantDtoV1.ListVariantsByProductIdsResult, error)
 	UpdateVariant(context.Context, *variantDtoV1.UpdateVariantParams) (*variantDtoV1.UpdateVariantResult, error)
 	SoftDeleteMissingVariantsByIds(context.Context, *variantDtoV1.SoftDeleteMissingVariantsByIdsParams) (int64, error)
+	DeleteVariantsByProductId(context.Context, *variantDtoV1.DeleteVariantsByProductIdParams) error
+	CreateVariantsWithBatchOne(context.Context, []*variantDtoV1.CreateVariantsWithBatchOneParams) ([]*variantDtoV1.CreateVariantsWithBatchOneResult, error)
 }
 
 type TagRepository interface {
@@ -63,10 +70,10 @@ type TryOnClient interface {
 }
 
 type TryOnRequest struct {
-	PersonImageURL    string
-	ClothImageURL     string
+	PersonImageUrl    string
+	ClothImageUrl     string
 	ClothType         string
-	NumInferenceSteps int
+	NumInferenceSteps int64
 }
 
 type TryOnResponse struct {
@@ -75,24 +82,28 @@ type TryOnResponse struct {
 }
 
 type ServiceDeps struct {
-	ProductRepository  Repository
-	CategoryRepository CategoryRepository
-	VariantRepository  VariantRepository
-	TagRepository      TagRepository
-	Cache              *cache.ProductCache
-	TryOnClient        TryOnClient
+	Repository              Repository
+	RepositoryMapper        dto.RepositoryMapper
+	CategoryRepository      CategoryRepository
+	VariantRepository       VariantRepository
+	VariantRepositoryMapper variantDtoV1.RepositoryMapper
+	TagRepository           TagRepository
+	Cache                   *cache.ProductCache
+	TryOnClient             TryOnClient
 
 	Tx   db.TxManager
 	Grpc *grpc.Error
 }
 
 type service struct {
-	productRepository  Repository
-	categoryRepository CategoryRepository
-	variantRepository  VariantRepository
-	tagRepository      TagRepository
-	cache              *cache.ProductCache
-	tryOnClient        TryOnClient
+	repository              Repository
+	repositoryMapper        dto.RepositoryMapper
+	categoryRepository      CategoryRepository
+	variantRepository       VariantRepository
+	variantRepositoryMapper variantDtoV1.RepositoryMapper
+	tagRepository           TagRepository
+	cache                   *cache.ProductCache
+	tryOnClient             TryOnClient
 
 	tx   db.TxManager
 	grpc *grpc.Error
@@ -100,12 +111,14 @@ type service struct {
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		productRepository:  deps.ProductRepository,
+		repository:         deps.Repository,
+		repositoryMapper:   deps.RepositoryMapper,
 		categoryRepository: deps.CategoryRepository,
 		variantRepository:  deps.VariantRepository,
-		tagRepository:      deps.TagRepository,
-		cache:              deps.Cache,
-		tryOnClient:        deps.TryOnClient,
+		// variantRepositoryMapper: dep, s.VariantRepositoryMapper,
+		tagRepository: deps.TagRepository,
+		cache:         deps.Cache,
+		tryOnClient:   deps.TryOnClient,
 
 		tx:   deps.Tx,
 		grpc: deps.Grpc,
@@ -114,76 +127,82 @@ func NewService(deps ServiceDeps) Service {
 
 func (s *service) CreateProduct(ctx context.Context, input *dto.CreateProductInput, md metadata.RequestMetadata) (*dto.CreateProductResponse, error) {
 	if input.CategoryId != nil {
-		exists, err := s.categoryRepository.CheckCategoryExistsById(ctx, &categoryDtoV1.CheckCategoryExistsByIdParams{CategoryId: *input.CategoryId})
+		exists, err := s.categoryRepository.CheckCategoryExistsById(ctx, &categoryDtoV1.CheckCategoryExistsByIdParams{
+			CategoryId: *input.CategoryId,
+		})
 		if err != nil {
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra danh mục tồn tại")
+			return nil, s.mapError(err, "Lỗi khi kiểm tra danh mục tồn tại")
 		}
 		if !exists {
 			return nil, s.grpc.NotFound("Danh mục không tồn tại")
 		}
 	}
-	slug := slug.Make(input.Name)
+
+	productSlug := slug.Make(input.Name)
 
 	var productResult *dto.CreateProductResult
 	var variantsResult []*variantDtoV1.CreateVariantsWithBatchOneResult
 
 	err := s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
-		productRepository := NewRepository(q)
-		variantRepository := variantV1.NewRepository(q)
+		productRepository := NewRepository(q, s.repositoryMapper)
+		variantRepository := variantV1.NewRepository(q, s.variantRepositoryMapper)
 
 		createProductParams := &dto.CreateProductParams{
 			CategoryId:  input.CategoryId,
 			Name:        input.Name,
-			Slug:        slug,
+			Slug:        productSlug,
 			Description: input.Description,
 			BasePrice:   input.BasePrice,
 			Attributes:  input.Attributes,
 			Images:      input.Images,
 		}
+
 		createProductResult, err := productRepository.CreateProduct(ctx, createProductParams)
 		if err != nil {
 			if !errors.Is(err, ErrProductSlugAlreadyExists) {
-				return s.grpc.MapDBToGRPC(err, "Lỗi khi tạo sản phẩm")
+				return s.mapError(err, "Lỗi khi tạo sản phẩm")
 			}
+
 			uuidV7, _ := uuid.NewV7()
-			createProductParams.Slug = strings.Join([]string{slug, uuidV7.String()[24:]}, "-i.")
+			createProductParams.Slug = strings.Join([]string{productSlug, uuidV7.String()[24:]}, "-i.")
 			createProductResult, err = productRepository.CreateProduct(ctx, createProductParams)
 			if err != nil {
-				return s.grpc.MapDBToGRPC(err, "Lỗi khi tạo sản phẩm sau khi đổi slug")
+				return s.mapError(err, "Lỗi khi tạo sản phẩm sau khi đổi slug")
 			}
 		}
+
 		productResult = createProductResult
 
-		var createVariantsWithBatchOneParams []*variantDtoV1.CreateVariantsWithBatchOneParams = make([]*variantDtoV1.CreateVariantsWithBatchOneParams, 0, len(input.Variants))
+		createVariantsWithBatchOneParams := make([]*variantDtoV1.CreateVariantsWithBatchOneParams, 0, len(input.Variants))
 		for _, v := range input.Variants {
-			sku := utils.NormalizeSku(v.Sku)
 			createVariantsWithBatchOneParams = append(createVariantsWithBatchOneParams, &variantDtoV1.CreateVariantsWithBatchOneParams{
 				ProductId:  createProductResult.ProductId,
-				Sku:        sku,
+				Sku:        utils.NormalizeSku(v.Sku),
 				Name:       v.Name,
 				Price:      v.Price,
 				Images:     v.Images,
 				Attributes: v.Attributes,
 			})
 		}
+
 		if len(createVariantsWithBatchOneParams) > 0 {
 			createVariantsWithBatchResult, err := variantRepository.CreateVariantsWithBatchOne(ctx, createVariantsWithBatchOneParams)
 			if err != nil {
 				if errors.Is(err, variantV1.ErrVariantSkuAlreadyExists) {
 					return s.grpc.AlreadyExists("Sku biến thể bị trùng")
 				}
-				return s.grpc.MapDBToGRPC(err, "Lỗi khi tạo biến thể hàng loạt")
+				return s.mapError(err, "Lỗi khi tạo biến thể hàng loạt")
 			}
 
 			variantsResult = createVariantsWithBatchResult
 		}
+
 		return nil
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	// Invalidate product list caches
 	if s.cache != nil {
 		_ = s.cache.InvalidateAllLists(ctx)
 	}
@@ -288,7 +307,7 @@ func (s *service) GetAllProducts(ctx context.Context, input *dto.GetAllProductIn
 	countChan := make(chan countResult, 1)
 
 	go func() {
-		products, err := s.productRepository.GetAllProducts(ctx, &dto.GetAllProductsParams{
+		products, err := s.repository.GetAllProducts(ctx, &dto.GetAllProductsParams{
 			Search:       input.Search,
 			CategoryId:   categoryId,
 			CategoryPath: categoryPath,
@@ -301,7 +320,7 @@ func (s *service) GetAllProducts(ctx context.Context, input *dto.GetAllProductIn
 	}()
 
 	go func() {
-		count, err := s.productRepository.CountProducts(ctx, &dto.CountProductsParams{
+		count, err := s.repository.CountProducts(ctx, &dto.CountProductsParams{
 			Search:       input.Search,
 			CategoryId:   categoryId,
 			CategoryPath: categoryPath,
@@ -368,7 +387,7 @@ func (s *service) GetProductById(ctx context.Context, input *dto.GetProductByIdI
 
 	slog.Info("GetProductById", "input", input)
 
-	result, err := s.productRepository.GetProductById(ctx, &dto.GetProductByIdParams{ProductId: input.ProductId})
+	result, err := s.repository.GetProductById(ctx, &dto.GetProductByIdParams{ProductId: input.ProductId})
 	if err != nil {
 		if errors.Is(err, ErrProductNotFound) {
 			return nil, s.grpc.NotFound("Sản phẩm không tồn tại")
@@ -458,8 +477,8 @@ func (s *service) GetProductById(ctx context.Context, input *dto.GetProductByIdI
 			Slug:       categoryResult.Slug,
 			Path:       categoryResult.Path,
 			Level:      categoryResult.Level,
-			CreatedAt:  categoryResult.CreatedAt,
-			UpdatedAt:  categoryResult.UpdatedAt,
+			CreatedAt:  &categoryResult.CreatedAt,
+			UpdatedAt:  &categoryResult.UpdatedAt,
 		}
 	}
 	tags := make([]*tagDtoV1.Tag, len(tagsResult))
@@ -505,7 +524,7 @@ func (s *service) GetProductBySlug(ctx context.Context, input *dto.GetProductByS
 		}
 	}
 
-	result, err := s.productRepository.GetProductBySlug(ctx, &dto.GetProductBySlugParams{Slug: input.Slug})
+	result, err := s.repository.GetProductBySlug(ctx, &dto.GetProductBySlugParams{Slug: input.Slug})
 	if err != nil {
 		if errors.Is(err, ErrProductNotFound) {
 			return nil, s.grpc.NotFound("Sản phẩm không tồn tại")
@@ -595,8 +614,8 @@ func (s *service) GetProductBySlug(ctx context.Context, input *dto.GetProductByS
 			Slug:       categoryResult.Slug,
 			Path:       categoryResult.Path,
 			Level:      categoryResult.Level,
-			CreatedAt:  categoryResult.CreatedAt,
-			UpdatedAt:  categoryResult.UpdatedAt,
+			CreatedAt:  &categoryResult.CreatedAt,
+			UpdatedAt:  &categoryResult.UpdatedAt,
 		}
 	}
 	tags := make([]*tagDtoV1.Tag, len(tagsResult))
@@ -632,7 +651,7 @@ func (s *service) GetProductBySlug(ctx context.Context, input *dto.GetProductByS
 }
 
 func (s *service) UpdateProduct(ctx context.Context, input *dto.UpdateProductInput, md metadata.RequestMetadata) (*dto.UpdateProductResponse, error) {
-	existing, err := s.productRepository.GetProductById(ctx, &dto.GetProductByIdParams{ProductId: input.ProductId})
+	existing, err := s.repository.GetProductById(ctx, &dto.GetProductByIdParams{ProductId: input.ProductId})
 	if err != nil {
 		if errors.Is(err, ErrProductNotFound) {
 			return nil, s.grpc.NotFound("Sản phẩm không tồn tại")
@@ -654,8 +673,8 @@ func (s *service) UpdateProduct(ctx context.Context, input *dto.UpdateProductInp
 
 	var updateProductResult *dto.UpdateProductResult
 	err = s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
-		productRepository := NewRepository(q)
-		variantRepository := variantV1.NewRepository(q)
+		productRepository := NewRepository(q, s.repositoryMapper)
+		variantRepository := variantV1.NewRepository(q, s.variantRepositoryMapper)
 
 		var err error
 		updateProductResult, err = productRepository.UpdateProduct(ctx, &dto.UpdateProductParams{
@@ -848,8 +867,8 @@ func (s *service) UpdateProduct(ctx context.Context, input *dto.UpdateProductInp
 			Slug:       categoryResult.Slug,
 			Path:       categoryResult.Path,
 			Level:      categoryResult.Level,
-			CreatedAt:  categoryResult.CreatedAt,
-			UpdatedAt:  categoryResult.UpdatedAt,
+			CreatedAt:  &categoryResult.CreatedAt,
+			UpdatedAt:  &categoryResult.UpdatedAt,
 		}
 	}
 	tags := make([]*tagDtoV1.Tag, len(tagsResult))
@@ -875,7 +894,7 @@ func (s *service) UpdateProduct(ctx context.Context, input *dto.UpdateProductInp
 }
 
 func (s *service) DeleteProduct(ctx context.Context, input *dto.DeleteProductInput, md metadata.RequestMetadata) error {
-	exists, err := s.productRepository.CheckProductExists(ctx, &dto.CheckProductExistsParams{ProductId: input.ProductId})
+	exists, err := s.repository.CheckProductExists(ctx, &dto.CheckProductExistsParams{ProductId: input.ProductId})
 	if err != nil {
 		return s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra sản phẩm tồn tại")
 	}
@@ -884,8 +903,8 @@ func (s *service) DeleteProduct(ctx context.Context, input *dto.DeleteProductInp
 	}
 
 	err = s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
-		productRepository := NewRepository(q)
-		variantRepository := variantV1.NewRepository(q)
+		productRepository := NewRepository(q, s.repositoryMapper)
+		variantRepository := variantV1.NewRepository(q, s.variantRepositoryMapper)
 
 		if err := variantRepository.DeleteVariantsByProductId(ctx, &variantDtoV1.DeleteVariantsByProductIdParams{
 			ProductId: input.ProductId,
@@ -908,7 +927,7 @@ func (s *service) DeleteProduct(ctx context.Context, input *dto.DeleteProductInp
 }
 
 func (s *service) GetProductsByIds(ctx context.Context, input *dto.GetProductsByIdsInput, md metadata.RequestMetadata) (*dto.GetProductsByIdsResponse, error) {
-	productsResults, err := s.productRepository.GetProductsByIds(ctx, &dto.GetProductsByIdsParams{ProductIds: input.ProductIds})
+	productsResults, err := s.repository.GetProductsByIds(ctx, &dto.GetProductsByIdsParams{ProductIds: input.ProductIds})
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách sản phẩm")
 	}
@@ -966,8 +985,8 @@ func (s *service) VirtualTryOn(ctx context.Context, input *dto.VirtualTryOnInput
 	}
 
 	req := &TryOnRequest{
-		PersonImageURL:    input.PersonImageURL,
-		ClothImageURL:     input.ClothImageURL,
+		PersonImageUrl:    input.PersonImageUrl,
+		ClothImageUrl:     input.ClothImageUrl,
 		ClothType:         input.ClothType,
 		NumInferenceSteps: input.NumInferenceSteps,
 	}
@@ -978,7 +997,18 @@ func (s *service) VirtualTryOn(ctx context.Context, input *dto.VirtualTryOnInput
 	}
 
 	return &dto.VirtualTryOnResponse{
-		ResultImageURL: resp.ResultImagePath,
+		ResultImageUrl: resp.ResultImagePath,
 		ProcessingTime: resp.ProcessingTime,
 	}, nil
+}
+
+func (s *service) mapError(err error, loggerMessage string) error {
+	if errors.Is(err, ErrProductNotFound) {
+		return s.grpc.NotFound("Sản phẩm không tồn tại")
+	}
+	if errors.Is(err, ErrProductSlugAlreadyExists) {
+		return s.grpc.AlreadyExists("Slug sản phẩm đã tồn tại")
+	}
+
+	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }

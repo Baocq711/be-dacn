@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/enum"
+	flashSaleEnumV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/enum"
 	"github.com/google/uuid"
 )
 
@@ -12,7 +12,7 @@ type CreateFlashSaleParams struct {
 	Description *string
 	StartTime   time.Time
 	EndTime     time.Time
-	Status      enum.FlashSaleStatus
+	Status      flashSaleEnumV1.FlashSaleStatus
 }
 
 type GetFlashSaleByIdParams struct {
@@ -20,13 +20,13 @@ type GetFlashSaleByIdParams struct {
 }
 
 type ListFlashSalesParams struct {
-	Status *enum.FlashSaleStatus
+	Status *flashSaleEnumV1.FlashSaleStatus
 	Offset int64
 	Limit  int64
 }
 
 type CountFlashSalesParams struct {
-	Status *enum.FlashSaleStatus
+	Status *flashSaleEnumV1.FlashSaleStatus
 }
 
 type UpdateFlashSaleParams struct {
@@ -43,10 +43,10 @@ type DeleteFlashSaleParams struct {
 }
 
 type AddFlashSaleItemParams struct {
-	FlashSaleId   uuid.UUID
-	VariantId     uuid.UUID
-	FlashPrice    int64
-	StockLimit    int64
+	FlashSaleId uuid.UUID
+	VariantId   uuid.UUID
+	FlashPrice  int64
+	StockLimit  int64
 }
 
 type RemoveFlashSaleItemsParams struct {

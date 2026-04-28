@@ -1,8 +1,6 @@
 package dto
 
-import (
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
-)
+import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type CreateReviewRequest struct {
 	ProductId string   `validate:"required,uuidv7" mod:"trim"`
@@ -11,14 +9,15 @@ type CreateReviewRequest struct {
 	Comment   *string  `validate:"omitempty,max=5000" mod:"trim"`
 	Images    []string `validate:"omitempty,dive,url" mod:"dive,trim"`
 }
+
 type GetReviewByIdRequest struct {
 	ReviewId string `validate:"required,uuidv7" mod:"trim"`
 }
 
 type ListReviewsByProductIdRequest struct {
-	*dto.PaginationRequest
-	OrderBy   *string `validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
-	ProductId string  `validate:"required,uuidv7" mod:"trim"`
+	PaginationRequest *grpcDto.PaginationRequest
+	ProductId         string  `validate:"required,uuidv7" mod:"trim"`
+	OrderBy           *string `validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
 }
 
 type GetProductRatingStatsRequest struct {
@@ -40,10 +39,10 @@ type DeleteReviewRequest struct {
 }
 
 type ListReviewsRequest struct {
-	*dto.PaginationRequest
-	ProductId  *string `validate:"omitempty,uuidv7" mod:"trim"`
-	UserId     *string `validate:"omitempty,uuidv7" mod:"trim"`
-	IsApproved *bool
-	Rating     *int64  `validate:"omitempty,gte=1,lte=5"`
-	OrderBy    *string `validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	PaginationRequest *grpcDto.PaginationRequest
+	ProductId         *string `validate:"omitempty,uuidv7" mod:"trim"`
+	UserId            *string `validate:"omitempty,uuidv7" mod:"trim"`
+	IsApproved        *bool   `validate:"omitempty"`
+	Rating            *int64  `validate:"omitempty,gte=1,lte=5"`
+	OrderBy           *string `validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
 }

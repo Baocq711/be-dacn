@@ -11,14 +11,22 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/platform/cache"
 	"github.com/Baocq711/be-dacn/product-service/internal/platform/db"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
-	sharedDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/gosimple/slug"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+const (
+	defaultPage  int64 = 1
+	defaultLimit int64 = 10
 )
 
 type ServiceDeps struct {
-	CategoryRepository Repository
-	Cache              *cache.CategoryCache
-	Tx                 db.TxManager
+	Repository       Repository
+	RepositoryMapper dto.RepositoryMapper
+	Cache            *cache.CategoryCache
+	Tx               db.TxManager
 
 	Grpc *grpc.Error
 }
@@ -33,263 +41,280 @@ type Service interface {
 }
 
 type service struct {
-	categoryRepository Repository
-	cache              *cache.CategoryCache
-	tx                 db.TxManager
-	grpc               *grpc.Error
+	repository       Repository
+	repositoryMapper dto.RepositoryMapper
+	cache            *cache.CategoryCache
+	tx               db.TxManager
+	grpc             *grpc.Error
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		categoryRepository: deps.CategoryRepository,
-		cache:              deps.Cache,
-		tx:                 deps.Tx,
-		grpc:               deps.Grpc,
+		repository:       deps.Repository,
+		repositoryMapper: deps.RepositoryMapper,
+		cache:            deps.Cache,
+		tx:               deps.Tx,
+		grpc:             deps.Grpc,
 	}
 }
 
 func (s *service) CreateCategory(ctx context.Context, input *dto.CreateCategoryInput) (*dto.CreateCategoryResponse, error) {
-	if input.Slug == nil || *input.Slug == "" {
-		slug := slug.Make(input.Name)
-		input.Slug = &slug
+	categorySlug := slug.Make(input.Name)
+	if input.Slug != nil && *input.Slug != "" {
+		categorySlug = slug.Make(*input.Slug)
 	}
-	slugExists, err := s.categoryRepository.CheckCategoryExistsBySlug(ctx, &dto.CheckCategoryExistsBySlugParams{Slug: *input.Slug})
+
+	slugExists, err := s.repository.CheckCategoryExistsBySlug(ctx, &dto.CheckCategoryExistsBySlugParams{
+		Slug: categorySlug,
+	})
 	if err != nil {
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi kiểm tra slug danh mục")
+		return nil, s.mapError(err, "Lỗi kiểm tra slug danh mục")
 	}
 	if slugExists {
 		return nil, s.grpc.AlreadyExists("Slug của danh mục đã tồn tại")
 	}
 
-	var path string = *input.Slug
-	var level int64 = 0
+	path := categorySlug
+	level := int64(0)
 
 	if input.ParentId != nil {
-		parent, err := s.categoryRepository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{CategoryId: *input.ParentId})
+		parent, err := s.repository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{
+			CategoryId: *input.ParentId,
+		})
 		if err != nil {
-			return nil, s.grpc.NotFound("Danh mục cha không tồn tại")
+			if errors.Is(err, ErrCategoryNotFound) {
+				return nil, s.grpc.NotFound("Danh mục cha không tồn tại")
+			}
+			return nil, s.mapError(err, "Lỗi khi lấy danh mục cha")
 		}
-		path = strings.Join([]string{parent.Path, *input.Slug}, ".")
+
+		path = strings.Join([]string{parent.Path, categorySlug}, ".")
 		level = parent.Level + 1
 	}
 
-	createCategoryResult, err := s.categoryRepository.CreateCategory(ctx, &dto.CreateCategoryParams{
+	result, err := s.repository.CreateCategory(ctx, &dto.CreateCategoryParams{
 		Name:  input.Name,
-		Slug:  *input.Slug,
+		Slug:  categorySlug,
 		Path:  path,
 		Level: &level,
 	})
 	if err != nil {
-		if errors.Is(err, ErrCategorySlugAlreadyExists) {
-			return nil, s.grpc.AlreadyExists("Slug của danh mục đã tồn tại")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi tạo danh mục")
+		return nil, s.mapError(err, "Lỗi tạo danh mục")
 	}
 
 	if s.cache != nil {
 		_ = s.cache.InvalidateAllCaches(ctx)
 	}
 
-	return &dto.CreateCategoryResponse{Category: &dto.Category{
-		CategoryId: createCategoryResult.CategoryId,
-		Name:       createCategoryResult.Name,
-		Slug:       createCategoryResult.Slug,
-		Path:       createCategoryResult.Path,
-		Level:      createCategoryResult.Level,
-		IsActive:   createCategoryResult.IsActive,
-		CreatedAt:  createCategoryResult.CreatedAt,
-		UpdatedAt:  createCategoryResult.UpdatedAt,
-	}}, nil
+	createdAt := result.CreatedAt
+	updatedAt := result.UpdatedAt
+
+	return &dto.CreateCategoryResponse{
+		Category: &dto.Category{
+			CategoryId: result.CategoryId,
+			Name:       result.Name,
+			Slug:       result.Slug,
+			Path:       result.Path,
+			Level:      result.Level,
+			IsActive:   result.IsActive,
+			CreatedAt:  &createdAt,
+			UpdatedAt:  &updatedAt,
+		},
+	}, nil
 }
 
 func (s *service) GetCategoryById(ctx context.Context, input *dto.GetCategoryByIdInput) (*dto.GetCategoryResponse, error) {
 	if s.cache != nil {
 		if cached, err := s.cache.GetCategoryById(ctx, input.CategoryId.String()); err == nil {
-			var resp dto.GetCategoryResponse
-			if err := json.Unmarshal(cached, &resp); err == nil {
-				return &resp, nil
+			var response dto.GetCategoryResponse
+			if err := json.Unmarshal(cached, &response); err == nil {
+				return &response, nil
 			}
 		}
 	}
 
-	getCategoryByIdResult, err := s.categoryRepository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{CategoryId: input.CategoryId})
+	result, err := s.repository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{
+		CategoryId: input.CategoryId,
+	})
 	if err != nil {
-		if errors.Is(err, ErrCategoryNotFound) {
-			return nil, s.grpc.NotFound("Danh mục không tồn tại")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh mục theo Id")
+		return nil, s.mapError(err, "Lỗi khi lấy danh mục theo Id")
 	}
 
-	resp := &dto.GetCategoryResponse{Category: &dto.Category{
-		CategoryId: getCategoryByIdResult.CategoryId,
-		Name:       getCategoryByIdResult.Name,
-		Slug:       getCategoryByIdResult.Slug,
-		Path:       getCategoryByIdResult.Path,
-		Level:      getCategoryByIdResult.Level,
-		IsActive:   getCategoryByIdResult.IsActive,
-		CreatedAt:  getCategoryByIdResult.CreatedAt,
-		UpdatedAt:  getCategoryByIdResult.UpdatedAt,
-	}}
+	createdAt := result.CreatedAt
+	updatedAt := result.UpdatedAt
+
+	response := &dto.GetCategoryResponse{
+		Category: &dto.Category{
+			CategoryId: result.CategoryId,
+			Name:       result.Name,
+			Slug:       result.Slug,
+			Path:       result.Path,
+			Level:      result.Level,
+			IsActive:   result.IsActive,
+			CreatedAt:  &createdAt,
+			UpdatedAt:  &updatedAt,
+		},
+	}
 
 	if s.cache != nil {
-		if data, err := json.Marshal(resp); err == nil {
+		if data, err := json.Marshal(response); err == nil {
 			_ = s.cache.SetCategoryById(ctx, input.CategoryId.String(), data)
 		}
 	}
 
-	return resp, nil
+	return response, nil
 }
 
 func (s *service) GetCategoryBySlug(ctx context.Context, input *dto.GetCategoryBySlugInput) (*dto.GetCategoryResponse, error) {
 	if s.cache != nil {
 		if cached, err := s.cache.GetCategoryBySlug(ctx, input.Slug); err == nil {
-			var resp dto.GetCategoryResponse
-			if err := json.Unmarshal(cached, &resp); err == nil {
-				return &resp, nil
+			var response dto.GetCategoryResponse
+			if err := json.Unmarshal(cached, &response); err == nil {
+				return &response, nil
 			}
 		}
 	}
 
-	getCategoryBySlugResult, err := s.categoryRepository.GetCategoryBySlug(ctx, &dto.GetCategoryBySlugParams{Slug: input.Slug})
+	result, err := s.repository.GetCategoryBySlug(ctx, &dto.GetCategoryBySlugParams{
+		Slug: input.Slug,
+	})
 	if err != nil {
-		if errors.Is(err, ErrCategoryNotFound) {
-			return nil, s.grpc.NotFound("Danh mục không tồn tại")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh mục theo slug")
+		return nil, s.mapError(err, "Lỗi khi lấy danh mục theo slug")
 	}
 
-	resp := &dto.GetCategoryResponse{Category: &dto.Category{
-		CategoryId: getCategoryBySlugResult.CategoryId,
-		Name:       getCategoryBySlugResult.Name,
-		Slug:       getCategoryBySlugResult.Slug,
-		Path:       getCategoryBySlugResult.Path,
-		Level:      getCategoryBySlugResult.Level,
-		IsActive:   getCategoryBySlugResult.IsActive,
-		CreatedAt:  getCategoryBySlugResult.CreatedAt,
-		UpdatedAt:  getCategoryBySlugResult.UpdatedAt,
-	}}
+	createdAt := result.CreatedAt
+	updatedAt := result.UpdatedAt
+
+	response := &dto.GetCategoryResponse{
+		Category: &dto.Category{
+			CategoryId: result.CategoryId,
+			Name:       result.Name,
+			Slug:       result.Slug,
+			Path:       result.Path,
+			Level:      result.Level,
+			IsActive:   result.IsActive,
+			CreatedAt:  &createdAt,
+			UpdatedAt:  &updatedAt,
+		},
+	}
 
 	if s.cache != nil {
-		if data, err := json.Marshal(resp); err == nil {
+		if data, err := json.Marshal(response); err == nil {
 			_ = s.cache.SetCategoryBySlug(ctx, input.Slug, data)
 		}
 	}
 
-	return resp, nil
+	return response, nil
 }
 
 func (s *service) ListCategories(ctx context.Context, input *dto.ListCategoriesInput) (*dto.ListCategoriesResponse, error) {
-	if input.PaginationRequest == nil {
-		input.PaginationRequest = &sharedDto.PaginationRequest{}
+	page := defaultPage
+	limit := defaultLimit
+	var search *string
+
+	if input.PaginationRequest != nil {
+		if input.PaginationRequest.Page != nil && *input.PaginationRequest.Page > 0 {
+			page = *input.PaginationRequest.Page
+		}
+		if input.PaginationRequest.Limit != nil && *input.PaginationRequest.Limit > 0 {
+			limit = *input.PaginationRequest.Limit
+		}
+		search = input.PaginationRequest.Search
 	}
-	if input.Page == nil {
-		input.Page = new(int64)
-		*input.Page = 1
+
+	if limit == 0 {
+		limit = defaultLimit
 	}
-	if input.Limit == nil {
-		input.Limit = new(int64)
-		*input.Limit = 10
-	}
-	page := max(1, *input.Page)
-	limit := max(1, *input.Limit)
+
 	offset := (page - 1) * limit
 
-	var cacheKey string
+	cacheKey := ""
 	if s.cache != nil {
 		cacheKey = cache.BuildListCacheKey(map[string]any{
-			"search": input.Search,
+			"search": search,
 			"page":   page,
 			"limit":  limit,
 		})
+
 		if cached, err := s.cache.GetCategoryList(ctx, cacheKey); err == nil {
-			var resp dto.ListCategoriesResponse
-			if err := json.Unmarshal(cached, &resp); err == nil {
-				return &resp, nil
+			var response dto.ListCategoriesResponse
+			if err := json.Unmarshal(cached, &response); err == nil {
+				return &response, nil
 			}
 		}
 	}
 
-	type categoriesResult struct {
-		categories []*dto.ListCategoriesResult
-		err        error
-	}
-	type countResult struct {
-		count int64
-		err   error
-	}
-	categoriesChan := make(chan categoriesResult, 1)
-	countChan := make(chan countResult, 1)
-	go func() {
-		categories, err := s.categoryRepository.ListCategories(ctx, &dto.ListCategoriesParams{
-			Search: input.Search,
-			Offset: offset,
-			Limit:  limit,
-		})
-		categoriesChan <- categoriesResult{categories: categories, err: err}
-	}()
-	go func() {
-		count, err := s.categoryRepository.CountCategories(ctx, &dto.CountCategoriesParams{Search: input.Search})
-		countChan <- countResult{count: count, err: err}
-	}()
-	catResult := <-categoriesChan
-	cntResult := <-countChan
-	if catResult.err != nil {
-		return nil, s.grpc.MapDBToGRPC(catResult.err, "Lỗi khi lấy danh mục")
-	}
-	if cntResult.err != nil {
-		return nil, s.grpc.MapDBToGRPC(cntResult.err, "Lỗi khi đếm danh mục")
+	results, err := s.repository.ListCategories(ctx, &dto.ListCategoriesParams{
+		Search: search,
+		Offset: offset,
+		Limit:  limit,
+	})
+	if err != nil {
+		return nil, s.mapError(err, "Lỗi khi lấy danh mục")
 	}
 
-	categories := make([]*dto.Category, len(catResult.categories))
-	for i, c := range catResult.categories {
+	totalItems, err := s.repository.CountCategories(ctx, &dto.CountCategoriesParams{
+		Search: search,
+	})
+	if err != nil {
+		return nil, s.mapError(err, "Lỗi khi đếm danh mục")
+	}
+
+	categories := make([]*dto.Category, len(results))
+	for i, result := range results {
+		createdAt := result.CreatedAt
+		updatedAt := result.UpdatedAt
+
 		categories[i] = &dto.Category{
-			CategoryId: c.CategoryId,
-			Name:       c.Name,
-			Slug:       c.Slug,
-			Path:       c.Path,
-			Level:      c.Level,
-			IsActive:   c.IsActive,
-			CreatedAt:  c.CreatedAt,
-			UpdatedAt:  c.UpdatedAt,
+			CategoryId: result.CategoryId,
+			Name:       result.Name,
+			Slug:       result.Slug,
+			Path:       result.Path,
+			Level:      result.Level,
+			IsActive:   result.IsActive,
+			CreatedAt:  &createdAt,
+			UpdatedAt:  &updatedAt,
 		}
 	}
 
-	totalPages := (cntResult.count + limit - 1) / limit
-
-	resp := &dto.ListCategoriesResponse{
+	response := &dto.ListCategoriesResponse{
 		Categories: categories,
-		PaginationResponse: &sharedDto.PaginationResponse{
+		PaginationResponse: &grpcDto.PaginationResponse{
+			TotalItems:  totalItems,
 			CurrentPage: page,
 			PageSize:    limit,
-			TotalItems:  cntResult.count,
-			TotalPages:  totalPages,
+			TotalPages:  (totalItems + limit - 1) / limit,
 		},
 	}
 
 	if s.cache != nil && cacheKey != "" {
-		if data, err := json.Marshal(resp); err == nil {
+		if data, err := json.Marshal(response); err == nil {
 			_ = s.cache.SetCategoryList(ctx, cacheKey, data)
 		}
 	}
 
-	return resp, nil
+	return response, nil
 }
 
 func (s *service) UpdateCategory(ctx context.Context, input *dto.UpdateCategoryInput) (*dto.UpdateCategoryResponse, error) {
-	existing, err := s.categoryRepository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{CategoryId: input.CategoryId})
-	if err != nil {
-		if errors.Is(err, ErrCategoryNotFound) {
-			return nil, s.grpc.NotFound("Danh mục không tồn tại")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh mục để cập nhật")
+	if input.Name == nil && input.Slug == nil && input.ParentId == nil && input.IsActive == nil {
+		return nil, status.Error(codes.InvalidArgument, "Cần cung cấp ít nhất một trường để cập nhật danh mục")
 	}
 
-	updateCategoryParams := &dto.UpdateCategoryParams{
+	existing, err := s.repository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{
+		CategoryId: input.CategoryId,
+	})
+	if err != nil {
+		return nil, s.mapError(err, "Lỗi khi lấy danh mục để cập nhật")
+	}
+
+	params := &dto.UpdateCategoryParams{
 		CategoryId: input.CategoryId,
 		Name:       input.Name,
-		Slug:       &existing.Slug,
 		IsActive:   input.IsActive,
 	}
+
+	effectiveSlug := existing.Slug
 
 	if input.Slug != nil {
 		newSlug := *input.Slug
@@ -302,53 +327,67 @@ func (s *service) UpdateCategory(ctx context.Context, input *dto.UpdateCategoryI
 		} else {
 			newSlug = slug.Make(newSlug)
 		}
-		slugExists, err := s.categoryRepository.CheckCategoryExistsBySlug(ctx, &dto.CheckCategoryExistsBySlugParams{
+
+		slugExists, err := s.repository.CheckCategoryExistsBySlug(ctx, &dto.CheckCategoryExistsBySlugParams{
 			Slug:              newSlug,
 			ExcludeCategoryId: &input.CategoryId,
 		})
 		if err != nil {
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra slug danh mục tồn tại")
+			return nil, s.mapError(err, "Lỗi khi kiểm tra slug danh mục tồn tại")
 		}
 		if slugExists {
 			return nil, s.grpc.AlreadyExists("Slug của danh mục đã tồn tại")
 		}
-		updateCategoryParams.Slug = &newSlug
+
+		effectiveSlug = newSlug
+		params.Slug = &newSlug
 	}
 
 	if input.ParentId != nil {
-		parent, err := s.categoryRepository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{CategoryId: *input.ParentId})
+		if *input.ParentId == input.CategoryId {
+			return nil, status.Error(codes.InvalidArgument, "Danh mục cha không được trùng với danh mục hiện tại")
+		}
+
+		parent, err := s.repository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{
+			CategoryId: *input.ParentId,
+		})
 		if err != nil {
 			if errors.Is(err, ErrCategoryNotFound) {
 				return nil, s.grpc.NotFound("Danh mục cha không tồn tại")
 			}
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh mục cha")
+			return nil, s.mapError(err, "Lỗi khi lấy danh mục cha")
 		}
-		newPath := strings.Join([]string{parent.Path, *updateCategoryParams.Slug}, ".")
+
+		if strings.HasPrefix(parent.Path+".", existing.Path+".") {
+			return nil, status.Error(codes.InvalidArgument, "Không thể chuyển danh mục vào danh mục con của chính nó")
+		}
+
+		newPath := strings.Join([]string{parent.Path, effectiveSlug}, ".")
 		newLevel := parent.Level + 1
-		updateCategoryParams.Path = &newPath
-		updateCategoryParams.Level = &newLevel
-	} else if updateCategoryParams.Slug != nil {
+		params.Path = &newPath
+		params.Level = &newLevel
+	} else if params.Slug != nil {
 		parts := strings.Split(existing.Path, ".")
-		parts[len(parts)-1] = *updateCategoryParams.Slug
+		parts[len(parts)-1] = effectiveSlug
 		newPath := strings.Join(parts, ".")
-		updateCategoryParams.Path = &newPath
+		params.Path = &newPath
 	}
 
-	var updateCategoryResult *dto.UpdateCategoryResult
+	var result *dto.UpdateCategoryResult
 
 	err = s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
-		txRepo := NewRepository(q)
+		txRepository := NewRepository(q, s.repositoryMapper)
 
 		var txErr error
-		updateCategoryResult, txErr = txRepo.UpdateCategory(ctx, updateCategoryParams)
+		result, txErr = txRepository.UpdateCategory(ctx, params)
 		if txErr != nil {
 			return txErr
 		}
 
-		if updateCategoryParams.Path != nil && existing.Path != *updateCategoryParams.Path {
-			return txRepo.UpdateDescendantPaths(ctx, &dto.UpdateDescendantPathsParams{
+		if params.Path != nil && existing.Path != *params.Path {
+			return txRepository.UpdateDescendantPaths(ctx, &dto.UpdateDescendantPathsParams{
 				OldPath:    existing.Path,
-				NewPath:    *updateCategoryParams.Path,
+				NewPath:    *params.Path,
 				CategoryId: input.CategoryId,
 			})
 		}
@@ -356,51 +395,63 @@ func (s *service) UpdateCategory(ctx context.Context, input *dto.UpdateCategoryI
 		return nil
 	})
 	if err != nil {
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi cập nhật danh mục")
+		return nil, s.mapError(err, "Lỗi cập nhật danh mục")
 	}
 
 	if s.cache != nil {
 		_ = s.cache.InvalidateAllCaches(ctx)
 	}
 
-	return &dto.UpdateCategoryResponse{Category: &dto.Category{
-		CategoryId: updateCategoryResult.CategoryId,
-		Name:       updateCategoryResult.Name,
-		Slug:       updateCategoryResult.Slug,
-		Path:       updateCategoryResult.Path,
-		Level:      updateCategoryResult.Level,
-		IsActive:   updateCategoryResult.IsActive,
-		CreatedAt:  updateCategoryResult.CreatedAt,
-		UpdatedAt:  updateCategoryResult.UpdatedAt,
-	}}, nil
+	createdAt := result.CreatedAt
+	updatedAt := result.UpdatedAt
+
+	return &dto.UpdateCategoryResponse{
+		Category: &dto.Category{
+			CategoryId: result.CategoryId,
+			Name:       result.Name,
+			Slug:       result.Slug,
+			Path:       result.Path,
+			Level:      result.Level,
+			IsActive:   result.IsActive,
+			CreatedAt:  &createdAt,
+			UpdatedAt:  &updatedAt,
+		},
+	}, nil
 }
 
 func (s *service) DeleteCategory(ctx context.Context, input *dto.DeleteCategoryInput) error {
-	_, err := s.categoryRepository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{CategoryId: input.CategoryId})
+	_, err := s.repository.GetCategoryById(ctx, &dto.GetCategoryByIdParams{
+		CategoryId: input.CategoryId,
+	})
 	if err != nil {
-		if errors.Is(err, ErrCategoryNotFound) {
-			return s.grpc.NotFound("Danh mục không tồn tại")
-		}
-		return s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh mục để xóa")
+		return s.mapError(err, "Lỗi khi lấy danh mục để xoá")
 	}
-	hasProducts, err := s.categoryRepository.CheckCategoryHasProducts(ctx, &dto.CheckCategoryHasProductsParams{CategoryId: &input.CategoryId})
+
+	hasProducts, err := s.repository.CheckCategoryHasProducts(ctx, &dto.CheckCategoryHasProductsParams{
+		CategoryId: &input.CategoryId,
+	})
 	if err != nil {
-		return s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra sản phẩm trong danh mục")
+		return s.mapError(err, "Lỗi khi kiểm tra sản phẩm trong danh mục")
 	}
 	if hasProducts {
-		return s.grpc.FailedPrecondition("Không thể xóa danh mục đang có sản phẩm")
+		return s.grpc.FailedPrecondition("Không thể xoá danh mục đang có sản phẩm")
 	}
 
-	hasChildren, err := s.categoryRepository.CheckCategoryHasChildren(ctx, &dto.CheckCategoryHasChildrenParams{CategoryId: input.CategoryId})
+	hasChildren, err := s.repository.CheckCategoryHasChildren(ctx, &dto.CheckCategoryHasChildrenParams{
+		CategoryId: input.CategoryId,
+	})
 	if err != nil {
-		return s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra danh mục con")
+		return s.mapError(err, "Lỗi khi kiểm tra danh mục con")
 	}
 	if hasChildren {
-		return s.grpc.FailedPrecondition("Không thể xóa danh mục đang có danh mục con")
+		return s.grpc.FailedPrecondition("Không thể xoá danh mục đang có danh mục con")
 	}
 
-	if err := s.categoryRepository.DeleteCategory(ctx, &dto.DeleteCategoryParams{CategoryId: input.CategoryId}); err != nil {
-		return s.grpc.MapDBToGRPC(err, "Lỗi xóa danh mục")
+	err = s.repository.DeleteCategory(ctx, &dto.DeleteCategoryParams{
+		CategoryId: input.CategoryId,
+	})
+	if err != nil {
+		return s.mapError(err, "Lỗi xoá danh mục")
 	}
 
 	if s.cache != nil {
@@ -408,4 +459,15 @@ func (s *service) DeleteCategory(ctx context.Context, input *dto.DeleteCategoryI
 	}
 
 	return nil
+}
+
+func (s *service) mapError(err error, loggerMessage string) error {
+	if errors.Is(err, ErrCategoryNotFound) {
+		return s.grpc.NotFound("Danh mục không tồn tại")
+	}
+	if errors.Is(err, ErrCategorySlugAlreadyExists) {
+		return s.grpc.AlreadyExists("Slug của danh mục đã tồn tại")
+	}
+
+	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }

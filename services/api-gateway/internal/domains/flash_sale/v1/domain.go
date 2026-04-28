@@ -53,13 +53,7 @@ type UpdateFlashSaleInput struct {
 }
 
 type UpdateFlashSaleResult struct {
-	FlashSaleId string
-	Name        *string
-	Description *string
-	StartTime   *time.Time
-	EndTime     *time.Time
-	IsActive    *bool
-	Items       []*UpdateFlashSaleResponse_FlashSaleItem
+	FlashSale *FlashSale
 }
 
 type UpdateFlashSaleResponse_FlashSaleItem struct {

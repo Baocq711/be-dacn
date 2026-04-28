@@ -50,15 +50,15 @@ type ListLowStockVariantsParams struct {
 }
 
 type InsertStockMovementParams struct {
-	VariantId   uuid.UUID
-	Type        enum.StockMovementType
+	VariantId           uuid.UUID
+	Type                enum.StockMovementType
 	Delta               int64
 	StockBefore         int64
 	StockAfter          int64
 	ReservedStockBefore int64
 	ReservedStockAfter  int64
-	OrderId     *uuid.UUID
-	Note        *string
+	OrderId             *uuid.UUID
+	Note                *string
 }
 
 type ListStockMovementsByVariantIdParams struct {

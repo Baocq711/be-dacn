@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/google/uuid"
 )
 
@@ -16,8 +16,8 @@ type GetTagResponse struct {
 }
 
 type ListTagsResponse struct {
-	Tags []*Tag
-	*dto.PaginationResponse
+	Tags               []*Tag
+	PaginationResponse *grpcDto.PaginationResponse
 }
 
 type UpdateTagResponse struct {

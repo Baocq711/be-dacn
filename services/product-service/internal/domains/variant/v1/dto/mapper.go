@@ -45,7 +45,7 @@ type HandlerMapper interface {
 	ToCreateVariantResponse(*CreateVariantResponse) *productv1.CreateVariantResponse
 	ToGetVariantByIdResponse(*GetVariantResponse) *productv1.GetVariantByIdResponse
 	ToGetVariantBySkuResponse(*GetVariantResponse) *productv1.GetVariantBySkuResponse
-	ToListVariantsResponse(*ListVariantsResponse) *productv1.ListVariantsResponse
+	ToListVariantsByProductIdResponse(*ListVariantsResponse) *productv1.ListVariantsByProductIdResponse
 	ToUpdateVariantResponse(*UpdateVariantResponse) *productv1.UpdateVariantResponse
 	ToGetVariantsByIdsResponse(*GetVariantsByIdsResponse) *productv1.GetVariantsByIdsResponse
 }
@@ -73,6 +73,7 @@ type RepositoryMapper interface {
 	ToCheckSkuExistsExcludeIdParams(*CheckSkuExistsExcludeIdParams) *sqlc.CheckSkuExistsExcludeIdParams
 	ToCountVariantsByProductIdParams(*CountVariantsByProductIdParams) *sqlc.CountVariantsByProductIdParams
 	ToCreateVariantParams(*CreateVariantParams) *sqlc.CreateVariantParams
+	ToCreateVariantsWithBatchOneParams([]*CreateVariantsWithBatchOneParams) []*sqlc.CreateVariantsWithBatchOneParams
 	ToDeleteVariantParams(*DeleteVariantParams) *sqlc.DeleteVariantParams
 	ToDeleteVariantsByProductIdParams(*DeleteVariantsByProductIdParams) *sqlc.DeleteVariantsByProductIdParams
 	ToGetVariantByIdParams(*GetVariantByIdParams) *sqlc.GetVariantByIdParams
@@ -81,18 +82,17 @@ type RepositoryMapper interface {
 	ToListVariantsByProductIdParams(*ListVariantsByProductIdParams) *sqlc.ListVariantsByProductIdParams
 	ToListVariantsByProductIdsParams(*ListVariantsByProductIdsParams) *sqlc.ListVariantsByProductIdsParams
 	ToUpdateVariantParams(*UpdateVariantParams) *sqlc.UpdateVariantParams
-	ToCreateVariantsParams([]*CreateVariantsWithBatchOneParams) []*sqlc.CreateVariantsWithBatchOneParams
 	ToUpsertVariantsByProductIdBatchOneParams([]*UpsertVariantsByProductIdBatchOneParams) []*sqlc.UpsertVariantsByProductIdBatchOneParams
 	ToSoftDeleteMissingVariantsParams(*SoftDeleteMissingVariantsParams) *sqlc.SoftDeleteMissingVariantsParams
 	ToSoftDeleteMissingVariantsByIdsParams(*SoftDeleteMissingVariantsByIdsParams) *sqlc.SoftDeleteMissingVariantsByIdsParams
 
 	ToCreateVariantResult(*sqlc.CreateVariantRow) *CreateVariantResult
+	ToCreateVariantsWithBatchOneResult([]*sqlc.CreateVariantsWithBatchOneRow) []*CreateVariantsWithBatchOneResult
 	ToGetVariantByIdResult(*sqlc.GetVariantByIdRow) *GetVariantByIdResult
 	ToGetVariantBySkuResult(*sqlc.GetVariantBySkuRow) *GetVariantBySkuResult
 	ToGetVariantsByIdsResult([]*sqlc.GetVariantsByIdsRow) []*GetVariantsByIdsResult
 	ToListVariantsByProductIdResult([]*sqlc.ListVariantsByProductIdRow) []*ListVariantsByProductIdResult
 	ToListVariantsByProductIdsResult([]*sqlc.ListVariantsByProductIdsRow) []*ListVariantsByProductIdsResult
 	ToUpdateVariantResult(*sqlc.UpdateVariantRow) *UpdateVariantResult
-	ToCreateVariantsResult([]*sqlc.CreateVariantsWithBatchOneRow) []*CreateVariantsWithBatchOneResult
 	ToUpsertVariantsByProductIdBatchOneResult([]*sqlc.UpsertVariantsByProductIdBatchOneRow) []*UpsertVariantsByProductIdBatchOneResult
 }
