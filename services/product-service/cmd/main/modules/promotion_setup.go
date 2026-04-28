@@ -2,6 +2,7 @@ package modules
 
 import (
 	promotionV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1"
+	promotionDtoV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/dto"
 	"github.com/Baocq711/be-dacn/product-service/internal/platform/db"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
@@ -23,15 +24,15 @@ type PromotionModuleResult struct {
 
 func InitPromotionModule(deps PromotionModuleDeps) PromotionModuleResult {
 	service := promotionV1.NewService(promotionV1.ServiceDeps{
-		PromotionRepository: deps.PromotionRepository,
-		Tx:                  deps.Tx,
-		Grpc:                deps.Grpc,
+		Repository: deps.PromotionRepository,
+		Tx:         deps.Tx,
+		Grpc:       deps.Grpc,
 	})
 
 	handlerDeps := promotionV1.HandlerDeps{
-		PromotionService: service,
-		Validation:       deps.Validation,
-		// Mapper:           &promotionDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &promotionDtoV1.HandlerMapperImpl{},
 	}
 
 	return PromotionModuleResult{

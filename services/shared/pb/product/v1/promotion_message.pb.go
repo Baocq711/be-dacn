@@ -321,7 +321,7 @@ type CreatePromotionRequest struct {
 	DiscountValue     int64                  `protobuf:"varint,4,opt,name=discount_value,json=discountValue,proto3" json:"discount_value,omitempty"`
 	TargetType        PromotionTargetType    `protobuf:"varint,5,opt,name=target_type,json=targetType,proto3,enum=product.v1.PromotionTargetType" json:"target_type,omitempty"`
 	CouponCode        *string                `protobuf:"bytes,6,opt,name=coupon_code,json=couponCode,proto3,oneof" json:"coupon_code,omitempty"`
-	MinOrderAmount    *int64                 `protobuf:"varint,7,opt,name=min_order_amount,json=minOrderAmount,proto3,oneof" json:"min_order_amount,omitempty"`
+	MinOrderAmount    int64                  `protobuf:"varint,7,opt,name=min_order_amount,json=minOrderAmount,proto3" json:"min_order_amount,omitempty"`
 	MaxDiscountAmount *int64                 `protobuf:"varint,8,opt,name=max_discount_amount,json=maxDiscountAmount,proto3,oneof" json:"max_discount_amount,omitempty"`
 	UsageLimit        *int64                 `protobuf:"varint,9,opt,name=usage_limit,json=usageLimit,proto3,oneof" json:"usage_limit,omitempty"`
 	StartDate         *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=start_date,json=startDate,proto3" json:"start_date,omitempty"`
@@ -406,8 +406,8 @@ func (x *CreatePromotionRequest) GetCouponCode() string {
 }
 
 func (x *CreatePromotionRequest) GetMinOrderAmount() int64 {
-	if x != nil && x.MinOrderAmount != nil {
-		return *x.MinOrderAmount
+	if x != nil {
+		return x.MinOrderAmount
 	}
 	return 0
 }
@@ -1527,7 +1527,7 @@ const file_product_v1_promotion_message_proto_rawDesc = "" +
 	"\f_coupon_codeB\x16\n" +
 	"\x14_max_discount_amountB\x0e\n" +
 	"\f_usage_limitB\x11\n" +
-	"\x0f_per_user_limit\"\xfc\x05\n" +
+	"\x0f_per_user_limit\"\xe2\x05\n" +
 	"\x16CreatePromotionRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
 	"\vdescription\x18\x02 \x01(\tH\x00R\vdescription\x88\x01\x01\x12=\n" +
@@ -1536,10 +1536,10 @@ const file_product_v1_promotion_message_proto_rawDesc = "" +
 	"\vtarget_type\x18\x05 \x01(\x0e2\x1f.product.v1.PromotionTargetTypeR\n" +
 	"targetType\x12$\n" +
 	"\vcoupon_code\x18\x06 \x01(\tH\x01R\n" +
-	"couponCode\x88\x01\x01\x12-\n" +
-	"\x10min_order_amount\x18\a \x01(\x03H\x02R\x0eminOrderAmount\x88\x01\x01\x123\n" +
-	"\x13max_discount_amount\x18\b \x01(\x03H\x03R\x11maxDiscountAmount\x88\x01\x01\x12$\n" +
-	"\vusage_limit\x18\t \x01(\x03H\x04R\n" +
+	"couponCode\x88\x01\x01\x12(\n" +
+	"\x10min_order_amount\x18\a \x01(\x03R\x0eminOrderAmount\x123\n" +
+	"\x13max_discount_amount\x18\b \x01(\x03H\x02R\x11maxDiscountAmount\x88\x01\x01\x12$\n" +
+	"\vusage_limit\x18\t \x01(\x03H\x03R\n" +
 	"usageLimit\x88\x01\x01\x129\n" +
 	"\n" +
 	"start_date\x18\n" +
@@ -1547,11 +1547,10 @@ const file_product_v1_promotion_message_proto_rawDesc = "" +
 	"\bend_date\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\aendDate\x12\x1f\n" +
 	"\vproduct_ids\x18\f \x03(\tR\n" +
 	"productIds\x12)\n" +
-	"\x0eper_user_limit\x18\r \x01(\x03H\x05R\fperUserLimit\x88\x01\x01\x12!\n" +
+	"\x0eper_user_limit\x18\r \x01(\x03H\x04R\fperUserLimit\x88\x01\x01\x12!\n" +
 	"\fcategory_ids\x18\x0e \x03(\tR\vcategoryIdsB\x0e\n" +
 	"\f_descriptionB\x0e\n" +
-	"\f_coupon_codeB\x13\n" +
-	"\x11_min_order_amountB\x16\n" +
+	"\f_coupon_codeB\x16\n" +
 	"\x14_max_discount_amountB\x0e\n" +
 	"\f_usage_limitB\x11\n" +
 	"\x0f_per_user_limit\"N\n" +

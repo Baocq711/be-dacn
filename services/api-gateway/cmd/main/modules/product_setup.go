@@ -391,16 +391,16 @@ func InitImageModule(deps ImageModuleDeps) (imageV1.Handler, func()) {
 func InitPromotionModule(deps PromotionModuleDeps) (promotionV1.Handler, func()) {
 	grpcConn, closeFunc := createProductConnection(deps.Address, deps.Logger)
 	client := promotionV1.NewClient(promotionV1.ClientDeps{
-		Cc: grpcConn,
-		// Mapper:   &promotionV1.ClientMapperImpl{},
+		Cc:       grpcConn,
+		Mapper:   &promotionV1.ClientMapperImpl{},
 		Timeout:  promotionTimeoutConfig(),
 		TimeWait: promotionTimeWaitConfig(),
 		Logger:   deps.Logger,
 	})
 	service := promotionV1.NewService(promotionV1.ServiceDeps{Client: client})
 	handler := promotionV1.NewHandler(promotionV1.HandlerDeps{
-		Service: service,
-		// Mapper:     &promotionV1.HandlerMapperImpl{},
+		Service:    service,
+		Mapper:     &promotionV1.HandlerMapperImpl{},
 		Validation: deps.Validation,
 	})
 	return handler, closeFunc

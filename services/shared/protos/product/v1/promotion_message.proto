@@ -50,7 +50,7 @@ message CreatePromotionRequest {
   int64                     discount_value      = 4;
   PromotionTargetType       target_type         = 5;
   optional string           coupon_code         = 6;
-  optional int64                     min_order_amount    = 7;
+  int64                     min_order_amount    = 7;
   optional int64            max_discount_amount = 8;
   optional int64            usage_limit         = 9;
   google.protobuf.Timestamp start_date          = 10;
