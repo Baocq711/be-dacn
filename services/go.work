@@ -4,6 +4,7 @@ use (
 	./address-service
 	./api-gateway
 	./auth-service
+	./cart-service
 	./mail-service
 	./product-service
 	./shared

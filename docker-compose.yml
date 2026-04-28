@@ -13,7 +13,8 @@ services:
     depends_on:
       - auth_service
       - product_service
-
+      - cart_service
+      - address_service
   auth_service:
     build:
       context: ./services
@@ -51,3 +52,12 @@ services:
       - ./services/shared:/app/shared
     env_file:
       - ./services/address-service/.env
+  cart_service:
+    build:
+      context: ./services
+      dockerfile: cart-service/Dockerfile.dev
+    volumes:
+      - ./services/cart-service:/app/cart-service
+      - ./services/shared:/app/shared
+    env_file:
+      - ./services/cart-service/.env

@@ -1,0 +1,26 @@
+run: 
+	go run ./cmd/main/
+
+seed:
+	go run ./cmd/seed/
+
+sql: 
+	sqlc generate
+
+gen:
+	go generate ./...
+
+up:
+	migrate -path migrations -database "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable" up
+
+down:
+	migrate -path migrations -database "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable" down 1
+
+drop:
+	migrate -path migrations -database "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable" drop
+
+create:
+ifndef name
+	$(error "Please provide a name for the migration. Usage: make create name=<migration_name>")
+endif
+	migrate create -ext sql -dir migrations -seq $(name)

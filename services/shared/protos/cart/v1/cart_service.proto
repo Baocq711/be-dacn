@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package cart.v1;
 
-option go_package = "github.com/Baocq711/shared/pb/cart/v1;cartv1";
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/cart/v1;cartv1";
 
 import "cart/v1/cart_message.proto";
 import "google/protobuf/empty.proto";
@@ -14,4 +14,9 @@ service CartService {
   rpc UpdateCartItem(UpdateCartItemRequest) returns (UpdateCartItemResponse);
   rpc RemoveFromCart(RemoveFromCartRequest) returns (google.protobuf.Empty);
   rpc ClearCart(ClearCartRequest) returns (google.protobuf.Empty);
+}
+
+service CartInternalService {
+  rpc GetCartForCheckout(GetCartForCheckoutRequest) returns (GetCartForCheckoutResponse);
+  rpc ClearCartAfterCheckout(ClearCartAfterCheckoutRequest) returns (google.protobuf.Empty);
 }

@@ -1,16 +1,24 @@
 syntax = "proto3";
 package cart.v1;
-option go_package = "github.com/Baocq711/shared/pb/cart/v1;cartv1";
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/cart/v1;cartv1";
 
 import "google/protobuf/timestamp.proto";
 import "common/v1/pagination.proto";
+
+enum CartStatus {
+  CART_STATUS_UNSPECIFIED = 0;
+  CART_STATUS_ACTIVE      = 1;
+  CART_STATUS_CHECKED_OUT = 2;
+  CART_STATUS_ABANDONED   = 3;
+}
 
 message Cart {
   string                    cart_id    = 1;
   string                    user_id    = 2;
   string                    name       = 3;
-  google.protobuf.Timestamp created_at = 4;
-  google.protobuf.Timestamp updated_at = 5;
+  CartStatus                status     = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
 }
 
 message CartItem {
@@ -29,15 +37,16 @@ message CartDetail {
 
 message GetAllCartsRequest {
   common.v1.PaginationRequest pagination_request = 1;
-  optional string             order_by           = 2;
+  optional string              order_by           = 2;
 }
 
 message GetAllCartsResponse {
-  repeated CartDetail carts = 1;
+  repeated CartDetail          carts               = 1;
+  common.v1.PaginationResponse pagination_response = 2;
 }
 
 message GetCartRequest {
-  string cart_id = 1;
+  optional string cart_id = 1;
 }
 
 message GetCartResponse {
@@ -68,5 +77,19 @@ message RemoveFromCartRequest {
 }
 
 message ClearCartRequest {
+  optional string cart_id = 1;
+}
+
+message GetCartForCheckoutRequest {
   string cart_id = 1;
+  string user_id = 2;
+}
+
+message GetCartForCheckoutResponse {
+  CartDetail cart_detail = 1;
+}
+
+message ClearCartAfterCheckoutRequest {
+  string cart_id = 1;
+  string user_id = 2;
 }
