@@ -1,0 +1,158 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1";
+
+import "common/v1/pagination.proto";
+import "google/protobuf/timestamp.proto";
+
+enum PaymentMethod {
+  PAYMENT_METHOD_UNSPECIFIED   = 0;
+  PAYMENT_METHOD_COD           = 1;
+  PAYMENT_METHOD_BANK_TRANSFER = 2;
+  PAYMENT_METHOD_CREDIT_CARD   = 3;
+  PAYMENT_METHOD_E_WALLET      = 4;
+  PAYMENT_METHOD_VNPAY         = 5;
+}
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_PENDING     = 1;
+  PAYMENT_STATUS_PAID        = 2;
+  PAYMENT_STATUS_FAILED      = 3;
+  PAYMENT_STATUS_REFUNDED    = 4;
+}
+
+message Payment {
+  string                             payment_id          = 1;
+  string                             order_id            = 2;
+  PaymentMethod                      payment_method      = 3;
+  PaymentStatus                      status              = 4;
+  int64                              amount              = 5;
+  optional google.protobuf.Timestamp paid_at             = 6;
+  google.protobuf.Timestamp          created_at          = 7;
+  google.protobuf.Timestamp          updated_at          = 8;
+  optional string                    transaction_no      = 9;
+  optional string                    bank_code           = 10;
+  optional string                    card_type           = 11;
+  optional string                    txn_ref             = 12;
+  optional string                    vnpay_response_code = 13;
+  optional google.protobuf.Timestamp deleted_at          = 14;
+}
+
+message GetPaymentRequest {
+  string        payment_id      = 1;
+  optional bool include_deleted = 2;
+}
+
+message GetPaymentResponse {
+  Payment payment = 1;
+}
+
+message GetPaymentByOrderIdRequest {
+  string        order_id        = 1;
+  optional bool include_deleted = 2;
+}
+
+message GetPaymentByOrderIdResponse {
+  Payment payment = 1;
+}
+
+message ListPaymentsRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+  optional PaymentStatus      status             = 3;
+  optional PaymentMethod      payment_method     = 4;
+  optional string             order_id           = 5;
+  optional bool               include_deleted    = 6;
+}
+
+message ListPaymentsResponse {
+  common.v1.PaginationResponse pagination_response = 1;
+  repeated Payment             payments            = 2;
+}
+
+message UpdatePaymentMethodRequest {
+  string        order_id        = 1;
+  PaymentMethod payment_method  = 2;
+}
+
+message UpdatePaymentMethodResponse {
+  Payment payment = 1;
+}
+
+message UpdatePaymentStatusRequest {
+  string        payment_id = 1;
+  PaymentStatus status     = 2;
+}
+
+message UpdatePaymentStatusResponse {
+  Payment payment = 1;
+}
+
+message RetryPaymentRequest {
+  string                 order_id        = 1;
+  optional PaymentMethod payment_method  = 2;
+}
+
+message RetryPaymentResponse {
+  Payment payment = 1;
+}
+
+message SoftDeletePaymentRequest {
+  string payment_id = 1;
+}
+
+message SoftDeletePaymentResponse {
+  Payment payment = 1;
+}
+
+message RestorePaymentRequest {
+  string payment_id = 1;
+}
+
+message RestorePaymentResponse {
+  Payment payment = 1;
+}
+
+message CreatePaymentURLRequest {
+  string order_id   = 1;
+  string ip_address = 2;
+  string locale     = 3;
+}
+
+message CreatePaymentURLResponse {
+  string payment_url = 1;
+}
+
+message VNPayIPNRequest {
+  map<string, string> params = 1;
+}
+
+message VNPayIPNResponse {
+  string rsp_code = 1;
+  string message  = 2;
+}
+
+message VNPayReturnRequest {
+  map<string, string> params = 1;
+}
+
+message VNPayReturnResponse {
+  string status   = 1;
+  string order_id = 2;
+  int64  amount   = 3;
+  string message  = 4;
+}
+
+message RefundPaymentRequest {
+  string         order_id   = 1;
+  string         ip_address = 2;
+  string         reason     = 3;
+  optional int64 amount     = 4;
+}
+
+message RefundPaymentResponse {
+  Payment payment = 1;
+}

@@ -6,6 +6,7 @@ use (
 	./auth-service
 	./cart-service
 	./mail-service
+	./order-service
 	./product-service
 	./shared
 )

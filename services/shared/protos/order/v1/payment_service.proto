@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1";
+
+import "order/v1/payment_message.proto";
+
+service PaymentService {
+  rpc GetPaymentByOrderId(GetPaymentByOrderIdRequest) returns (GetPaymentByOrderIdResponse);
+  rpc RetryPayment(RetryPaymentRequest) returns (RetryPaymentResponse);
+  rpc CreatePaymentURL(CreatePaymentURLRequest) returns (CreatePaymentURLResponse);
+}
+
+service PaymentManagementService {
+  rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
+  rpc GetPaymentByOrderId(GetPaymentByOrderIdRequest) returns (GetPaymentByOrderIdResponse);
+  rpc ListPayments(ListPaymentsRequest) returns (ListPaymentsResponse);
+  rpc UpdatePaymentMethod(UpdatePaymentMethodRequest) returns (UpdatePaymentMethodResponse);
+  rpc UpdatePaymentStatus(UpdatePaymentStatusRequest) returns (UpdatePaymentStatusResponse);
+  rpc RetryPayment(RetryPaymentRequest) returns (RetryPaymentResponse);
+  rpc SoftDeletePayment(SoftDeletePaymentRequest) returns (SoftDeletePaymentResponse);
+  rpc RestorePayment(RestorePaymentRequest) returns (RestorePaymentResponse);
+  rpc RefundPayment(RefundPaymentRequest) returns (RefundPaymentResponse);
+}
+
+
+service PaymentInternalService {
+  rpc HandleVNPayIPN(VNPayIPNRequest) returns (VNPayIPNResponse);
+  rpc HandleVNPayReturn(VNPayReturnRequest) returns (VNPayReturnResponse);
+}

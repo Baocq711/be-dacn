@@ -1,0 +1,248 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1";
+
+import "common/v1/pagination.proto";
+import "google/protobuf/timestamp.proto";
+import "order/v1/payment_message.proto";
+import "order/v1/shipment_message.proto";
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED       = 0;
+  ORDER_STATUS_PENDING           = 1;
+  ORDER_STATUS_CONFIRMED         = 2;
+  ORDER_STATUS_PACKING           = 3;
+  ORDER_STATUS_HANDED_TO_CARRIER = 4;
+  ORDER_STATUS_DELIVERING        = 5;
+  ORDER_STATUS_COMPLETED         = 6;
+  ORDER_STATUS_CANCELLED         = 7;
+  ORDER_STATUS_RETURNED          = 8;
+  ORDER_STATUS_REFUNDED          = 9;
+}
+
+enum OrderType {
+  ORDER_TYPE_UNSPECIFIED = 0;
+  ORDER_TYPE_STANDARD    = 1;
+  ORDER_TYPE_EXCHANGE    = 2;
+  ORDER_TYPE_RETURN      = 3;
+}
+
+enum ItemType {
+  ITEM_TYPE_UNSPECIFIED = 0;
+  ITEM_TYPE_SALE        = 1;
+  ITEM_TYPE_RETURN      = 2;
+  ITEM_TYPE_EXCHANGE    = 3;
+}
+
+enum RelationType {
+  RELATION_TYPE_UNSPECIFIED = 0;
+  RELATION_TYPE_EXCHANGE    = 1;
+  RELATION_TYPE_RETURN      = 2;
+  RELATION_TYPE_SPLIT       = 3;
+  RELATION_TYPE_MERGE       = 4;
+}
+
+message ShipmentAddress {
+  string name          = 1;
+  string phone         = 2;
+  string province_code = 3;
+  string district_code = 4;
+  string ward_code     = 5;
+  string detail        = 6;
+}
+
+message Order {
+  string                             order_id             = 1;
+  string                             user_id              = 2;
+  OrderStatus                        status               = 3;
+  OrderType                          order_type           = 4;
+  int64                              total_products_price = 5;
+  int64                              shipment_fee         = 6;
+  int64                              voucher_discount     = 7;
+  int64                              point_discount       = 8;
+  int64                              final_amount         = 9;
+  ShipmentAddress                    shipment_address     = 10;
+  PaymentMethod                      payment_method       = 11;
+  optional string                    note                 = 12;
+  optional string                    reason               = 13;
+  google.protobuf.Timestamp          created_at           = 14;
+  google.protobuf.Timestamp          updated_at           = 15;
+  optional google.protobuf.Timestamp deleted_at           = 16;
+}
+
+message OrderItem {
+  string                    order_item_id    = 1;
+  string                    order_id         = 2;
+  string                    product_id       = 3;
+  string                    variant_id       = 4;
+  string                    product_name     = 5;
+  string                    sku              = 6;
+  repeated string           images           = 7;
+  int64                     original_price   = 8;
+  int64                     applied_discount = 9;
+  int64                     final_price      = 10;
+  int64                     quantity         = 11;
+  ItemType                  item_type        = 12;
+  optional string           linked_item_id   = 13;
+  google.protobuf.Timestamp created_at       = 14;
+}
+
+message OrderRelation {
+  string                    relation_id     = 1;
+  string                    source_order_id = 2;
+  string                    target_order_id = 3;
+  RelationType              type            = 4;
+  google.protobuf.Timestamp created_at      = 5;
+}
+
+message OrderDetail {
+  Order                  order       = 1;
+  repeated OrderItem     order_items = 2;
+  repeated OrderRelation relations   = 3;
+  Payment                payment     = 4;
+  Shipment               shipment    = 5;
+}
+
+message CreateOrderRequest {
+  message CreateOrderItem {
+    string product_id = 1;
+    string variant_id = 2;
+    int64  quantity   = 3;
+  }
+
+  repeated CreateOrderItem order_items      = 1;
+  ShipmentAddress          shipment_address = 2;
+  PaymentMethod            payment_method   = 3;
+  optional string          voucher_code     = 4;
+  optional int64           used_point       = 5;
+  optional string          note             = 6;
+  optional string          cart_id          = 7;
+}
+
+message CreateOrderResponse {
+  OrderDetail order_detail = 1;
+}
+
+message CreateExchangeOrderRequest {
+  message ExchangeOrderItem {
+    string source_order_item_id = 1;
+    string target_variant_id    = 2;
+    int64  quantity             = 3;
+  }
+
+  string                     parent_order_id      = 1;
+  string                     reason               = 2;
+  repeated ExchangeOrderItem exchange_order_items = 3;
+  ShipmentAddress            shipment_address     = 4;
+  optional string            note                 = 5;
+}
+
+message CreateExchangeOrderResponse {
+  OrderDetail order_detail = 1;
+}
+
+message CreateReturnOrderRequest {
+  message ReturnOrderItem {
+    string source_order_item_id = 1;
+    int64  quantity             = 2;
+  }
+
+  string                   parent_order_id    = 1;
+  string                   reason             = 2;
+  repeated ReturnOrderItem return_order_items = 3;
+  ShipmentAddress          shipment_address   = 4;
+  optional string          note               = 5;
+}
+
+message CreateReturnOrderResponse {
+  OrderDetail order_detail = 1;
+}
+
+message GetOrderRequest {
+  string        order_id        = 1;
+  optional bool include_deleted = 2;
+}
+
+message GetOrderResponse {
+  OrderDetail order_detail = 1;
+}
+
+message GetOrderRelationsByOrderIdRequest {
+  string                      order_id            = 1;
+  common.v1.PaginationRequest pagination_request = 2;
+  optional string             order_by           = 3;
+}
+
+message GetOrderRelationsByOrderIdResponse {
+  common.v1.PaginationResponse pagination_response = 1;
+  repeated OrderRelation       relations           = 2;
+}
+
+message ListMyOrdersRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+  optional OrderStatus        status             = 3;
+  optional OrderType          order_type         = 4;
+  optional PaymentMethod      payment_method     = 5;
+  optional PaymentStatus      payment_status     = 6;
+  optional ShipmentStatus     shipment_status    = 7;
+}
+
+message ListMyOrdersResponse {
+  common.v1.PaginationResponse pagination_response = 1;
+  repeated Order               orders              = 2;
+}
+
+message ListOrdersRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+  optional OrderStatus        status             = 3;
+  optional OrderType          order_type         = 4;
+  optional PaymentMethod      payment_method     = 5;
+  optional PaymentStatus      payment_status     = 6;
+  optional ShipmentStatus     shipment_status    = 7;
+  optional string             user_id            = 8;
+  optional bool               include_deleted    = 9;
+}
+
+message ListOrdersResponse {
+  common.v1.PaginationResponse pagination_response = 1;
+  repeated Order               orders              = 2;
+}
+
+message UpdateOrderStatusRequest {
+  string          order_id = 1;
+  OrderStatus     status   = 2;
+  optional string reason   = 3;
+}
+
+message UpdateOrderStatusResponse {
+  Order order = 1;
+}
+
+message CancelOrderRequest {
+  string          order_id = 1;
+  optional string reason   = 2;
+}
+
+message CancelOrderResponse {
+  Order order = 1;
+}
+
+message SoftDeleteOrderRequest {
+  string order_id = 1;
+}
+
+message SoftDeleteOrderResponse {
+  Order order = 1;
+}
+
+message RestoreOrderRequest {
+  string order_id = 1;
+}
+
+message RestoreOrderResponse {
+  Order order = 1;
+}

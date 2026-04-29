@@ -1,0 +1,74 @@
+package main
+
+import (
+	"context"
+	"log/slog"
+	"time"
+
+	"github.com/Baocq711/be-dacn/order-service/cmd/main/modules"
+	"github.com/Baocq711/be-dacn/order-service/config"
+	"github.com/Baocq711/be-dacn/order-service/internal/platform/db"
+	"github.com/Baocq711/be-dacn/shared/pkg/logger"
+	"github.com/Baocq711/be-dacn/shared/pkg/validation"
+)
+
+const (
+	serviceName = "OrderService"
+	levelLogger = "debug"
+)
+
+func main() {
+	rootLog, err := newLogger()
+	if err != nil {
+		slog.Error("Lỗi khi khởi tạo logger", slog.String("error", err.Error()))
+		return
+	}
+	defer rootLog.Close()
+
+	log := rootLog.WithComponent("Main")
+	log.Info("Starting Order Service...")
+
+	env, err := config.NewEnv()
+	if err != nil {
+		log.Error("Lỗi khi tải biến môi trường", logger.Attr("error", err))
+		return
+	}
+
+	lis, err := newListener(env)
+	if err != nil {
+		log.Error("Lỗi khi lắng nghe cổng", logger.Attr("port", env.ServerPort), logger.Attr("error", err))
+		return
+	}
+
+	v := validation.New()
+	s := newGRPCServer(rootLog, v)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	pool, err := newDBPool(ctx, rootLog, env)
+	if err != nil {
+		log.Error("Lỗi khi kết nối cơ sở dữ liệu", logger.Attr("error", err))
+		return
+	}
+	defer db.CloseDB(pool)
+
+	productConn, err := newGRPCClientConn(env.ProductServiceAddr)
+	if err != nil {
+		log.Error("Lỗi khi kết nối product-service", logger.Attr("error", err))
+		return
+	}
+	defer productConn.Close()
+
+	modules.RegisterAllServices(modules.RegisterAllServicesDeps{
+		Server:      s,
+		Pool:        pool,
+		ProductConn: productConn,
+		Validation:  v,
+	})
+
+	log.Info("gRPC server started on port " + env.ServerPort)
+	if err := s.Serve(lis); err != nil {
+		log.Error("Lỗi khi chạy server", logger.Attr("error", err))
+	}
+}

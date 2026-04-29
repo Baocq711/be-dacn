@@ -1,0 +1,290 @@
+-- name: CreatePayment :one
+INSERT INTO
+  payments (order_id, method, status, amount)
+VALUES
+  (
+    sqlc.arg ('order_id'),
+    sqlc.arg ('method'),
+    sqlc.arg ('status'),
+    sqlc.arg ('amount')
+  )
+RETURNING
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at;
+
+-- name: GetPaymentById :one
+SELECT
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at
+FROM
+  payments
+WHERE
+  id = sqlc.arg ('payment_id')
+  AND (
+    sqlc.arg ('include_deleted')::BOOLEAN
+    OR deleted_at IS NULL
+  );
+
+-- name: GetPaymentByOrderId :one
+SELECT
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at
+FROM
+  payments
+WHERE
+  order_id = sqlc.arg ('order_id')
+  AND (
+    sqlc.arg ('include_deleted')::BOOLEAN
+    OR deleted_at IS NULL
+  );
+
+-- name: ListPayments :many
+SELECT
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at
+FROM
+  payments
+WHERE
+  (
+    sqlc.arg ('include_deleted')::BOOLEAN
+    OR deleted_at IS NULL
+  )
+  AND (
+    sqlc.narg ('order_id')::UUID IS NULL
+    OR order_id = sqlc.narg ('order_id')
+  )
+  AND (
+    sqlc.narg ('status')::payment_status IS NULL
+    OR status = sqlc.narg ('status')
+  )
+  AND (
+    sqlc.narg ('payment_method')::payment_method IS NULL
+    OR method = sqlc.narg ('payment_method')
+  )
+ORDER BY
+  CASE
+    WHEN sqlc.arg ('order_by')::TEXT = 'created_at'
+    AND sqlc.arg ('order')::TEXT = 'ASC' THEN created_at
+  END ASC,
+  CASE
+    WHEN sqlc.arg ('order_by')::TEXT = 'created_at'
+    AND sqlc.arg ('order')::TEXT = 'DESC' THEN created_at
+  END DESC,
+  CASE
+    WHEN sqlc.arg ('order_by')::TEXT = 'updated_at'
+    AND sqlc.arg ('order')::TEXT = 'ASC' THEN updated_at
+  END ASC,
+  CASE
+    WHEN sqlc.arg ('order_by')::TEXT = 'updated_at'
+    AND sqlc.arg ('order')::TEXT = 'DESC' THEN updated_at
+  END DESC,
+  created_at DESC
+LIMIT
+  sqlc.arg ('limit')::BIGINT
+OFFSET
+  sqlc.arg ('offset')::BIGINT;
+
+-- name: CountPayments :one
+SELECT
+  COUNT(*)::BIGINT
+FROM
+  payments
+WHERE
+  (
+    sqlc.arg ('include_deleted')::BOOLEAN
+    OR deleted_at IS NULL
+  )
+  AND (
+    sqlc.narg ('order_id')::UUID IS NULL
+    OR order_id = sqlc.narg ('order_id')
+  )
+  AND (
+    sqlc.narg ('status')::payment_status IS NULL
+    OR status = sqlc.narg ('status')
+  )
+  AND (
+    sqlc.narg ('payment_method')::payment_method IS NULL
+    OR method = sqlc.narg ('payment_method')
+  );
+
+-- name: UpdatePaymentMethodByOrderId :one
+UPDATE payments
+SET
+  method = sqlc.arg ('payment_method'),
+  status = 'PENDING',
+  paid_at = NULL
+WHERE
+  order_id = sqlc.arg ('order_id')
+  AND deleted_at IS NULL
+RETURNING
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at;
+
+-- name: UpdatePaymentStatusById :one
+UPDATE payments
+SET
+  status = sqlc.arg ('status'),
+  paid_at = CASE
+    WHEN sqlc.arg ('status') = 'PAID' THEN COALESCE(paid_at, NOW())
+    ELSE paid_at
+  END
+WHERE
+  id = sqlc.arg ('payment_id')
+  AND deleted_at IS NULL
+RETURNING
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at;
+
+-- name: UpdatePaymentVNPayFieldsByOrderId :one
+UPDATE payments
+SET
+  transaction_no = COALESCE(
+    sqlc.narg ('transaction_no')::VARCHAR,
+    transaction_no
+  ),
+  bank_code = COALESCE(sqlc.narg ('bank_code')::VARCHAR, bank_code),
+  card_type = COALESCE(sqlc.narg ('card_type')::VARCHAR, card_type),
+  txn_ref = COALESCE(sqlc.narg ('txn_ref')::VARCHAR, txn_ref),
+  vnpay_response_code = COALESCE(
+    sqlc.narg ('vnpay_response_code')::VARCHAR,
+    vnpay_response_code
+  ),
+  status = COALESCE(sqlc.narg ('status')::payment_status, status),
+  paid_at = CASE
+    WHEN sqlc.narg ('status')::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
+    ELSE paid_at
+  END
+WHERE
+  order_id = sqlc.arg ('order_id')
+  AND deleted_at IS NULL
+RETURNING
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at;
+
+-- name: SoftDeletePaymentById :one
+UPDATE payments
+SET
+  deleted_at = COALESCE(deleted_at, NOW())
+WHERE
+  id = sqlc.arg ('payment_id')
+RETURNING
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at;
+
+-- name: RestorePaymentById :one
+UPDATE payments
+SET
+  deleted_at = NULL
+WHERE
+  id = sqlc.arg ('payment_id')
+RETURNING
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at;

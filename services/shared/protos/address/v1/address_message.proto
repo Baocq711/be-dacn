@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package address.v1;
 
-option go_package = "github.com/Baocq711/shared/pb/address/v1;addressv1";
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1";
 
 import "google/protobuf/timestamp.proto";
 

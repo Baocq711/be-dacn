@@ -4,5 +4,5 @@
 package tools
 
 import (
-	_ "github.com/jmattheis/goverter/cmd/goverter"
+	_ "github.com/jmattheis/goverter"
 )

@@ -1,0 +1,7 @@
+package v1
+
+import "errors"
+
+var (
+	ErrOrderNotFound = errors.New("order not found")
+)

@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1";
+
+import "order/v1/order_message.proto";
+
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+  rpc CreateExchangeOrder(CreateExchangeOrderRequest) returns (CreateExchangeOrderResponse);
+  rpc CreateReturnOrder(CreateReturnOrderRequest) returns (CreateReturnOrderResponse);
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+  rpc GetOrderRelationsByOrderId(GetOrderRelationsByOrderIdRequest) returns (GetOrderRelationsByOrderIdResponse);
+  rpc ListMyOrders(ListMyOrdersRequest) returns (ListMyOrdersResponse);
+  rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse);
+}
+
+service OrderManagementService {
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+  rpc GetOrderRelationsByOrderId(GetOrderRelationsByOrderIdRequest) returns (GetOrderRelationsByOrderIdResponse);
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+  rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (UpdateOrderStatusResponse);
+  rpc SoftDeleteOrder(SoftDeleteOrderRequest) returns (SoftDeleteOrderResponse);
+  rpc RestoreOrder(RestoreOrderRequest) returns (RestoreOrderResponse);
+}

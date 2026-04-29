@@ -1,0 +1,16 @@
+FROM golang:1.26.2-alpine
+
+RUN apk add --no-cache git
+RUN go install github.com/air-verse/air@latest
+
+WORKDIR /app
+
+COPY shared/go.mod shared/go.sum ./shared/
+COPY order-service/go.mod order-service/go.sum ./order-service/
+
+WORKDIR /app/order-service
+RUN go mod download
+
+EXPOSE 4005
+
+CMD ["air", "-c", ".air.toml"]

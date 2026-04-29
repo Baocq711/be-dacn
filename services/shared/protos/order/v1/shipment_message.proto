@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1";
+
+import "common/v1/pagination.proto";
+import "google/protobuf/timestamp.proto";
+
+enum ShipmentStatus {
+  SHIPMENT_STATUS_UNSPECIFIED = 0;
+  SHIPMENT_STATUS_PENDING     = 1;
+  SHIPMENT_STATUS_SHIPPED     = 2;
+  SHIPMENT_STATUS_IN_TRANSIT  = 3;
+  SHIPMENT_STATUS_DELIVERED   = 4;
+  SHIPMENT_STATUS_RETURNED    = 5;
+}
+
+message Shipment {
+  string                             shipment_id     = 1;
+  string                             order_id        = 2;
+  optional string                    carrier         = 3;
+  optional string                    tracking_number = 4;
+  ShipmentStatus                     status          = 5;
+  optional google.protobuf.Timestamp shipped_at      = 6;
+  optional google.protobuf.Timestamp delivered_at    = 7;
+  google.protobuf.Timestamp          created_at      = 8;
+  google.protobuf.Timestamp          updated_at      = 9;
+  optional google.protobuf.Timestamp deleted_at      = 10;
+}
+
+message GetShipmentRequest {
+  string        shipment_id     = 1;
+  optional bool include_deleted = 2;
+}
+
+message GetShipmentResponse {
+  Shipment shipment = 1;
+}
+
+message GetShipmentByOrderIdRequest {
+  string        order_id        = 1;
+  optional bool include_deleted = 2;
+}
+
+message GetShipmentByOrderIdResponse {
+  Shipment shipment = 1;
+}
+
+message GetShipmentByTrackingNumberRequest {
+  string        tracking_number = 1;
+  optional bool include_deleted = 2;
+}
+
+message GetShipmentByTrackingNumberResponse {
+  Shipment shipment = 1;
+}
+
+message UpdateShipmentStatusRequest {
+  string          shipment_id     = 1;
+  ShipmentStatus  status          = 2;
+  optional string carrier         = 3;
+  optional string tracking_number = 4;
+}
+
+message UpdateShipmentStatusResponse {
+  Shipment shipment = 1;
+}
+
+message UpdateTrackingInfoRequest {
+  string shipment_id     = 1;
+  string carrier         = 2;
+  string tracking_number = 3;
+}
+
+message UpdateTrackingInfoResponse {
+  Shipment shipment = 1;
+}
+
+message ListShipmentsRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+  optional ShipmentStatus     status             = 3;
+  optional string             order_id           = 4;
+  optional string             carrier            = 5;
+  optional bool               include_deleted    = 6;
+}
+
+message ListShipmentsResponse {
+  common.v1.PaginationResponse pagination_response = 1;
+  repeated Shipment            shipments           = 2;
+}
+
+message SoftDeleteShipmentRequest {
+  string shipment_id = 1;
+}
+
+message SoftDeleteShipmentResponse {
+  Shipment shipment = 1;
+}
+
+message RestoreShipmentRequest {
+  string shipment_id = 1;
+}
+
+message RestoreShipmentResponse {
+  Shipment shipment = 1;
+}
