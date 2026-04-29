@@ -8,105 +8,105 @@ import (
 )
 
 type CreateOrderRequest struct {
-	OrderItems      []*CreateOrderRequest_CreateOrderItem
-	ShipmentAddress *ShipmentAddressRequest
-	PaymentMethod   paymentEnumV1.PaymentMethod
-	VoucherCode     *string
-	UsedPoint       *int64
-	Note            *string
-	CartId          *string
+	OrderItems      []*CreateOrderRequest_CreateOrderItem `field:"orderItems"`
+	ShipmentAddress *ShipmentAddressRequest               `field:"shipmentAddress"`
+	PaymentMethod   paymentEnumV1.PaymentMethod           `field:"paymentMethod"`
+	VoucherCode     *string                               `field:"voucherCode"`
+	UsedPoint       *int64                                `field:"usedPoint"`
+	Note            *string                               `field:"note"`
+	CartId          *string                               `field:"cartId"`
 }
 
 type CreateOrderRequest_CreateOrderItem struct {
-	ProductId string
-	VariantId string
-	Quantity  int64
+	ProductId string `field:"productId"`
+	VariantId string `field:"variantId"`
+	Quantity  int64  `field:"quantity"`
 }
 
 type CreateExchangeOrderRequest struct {
-	ParentOrderId      string
-	Reason             string
-	ExchangeOrderItems []*CreateExchangeOrderRequest_ExchangeOrderItem
-	ShipmentAddress    *ShipmentAddressRequest
-	Note               *string
+	ParentOrderId      string                                          `field:"parentOrderId"`
+	Reason             string                                          `field:"reason"`
+	ExchangeOrderItems []*CreateExchangeOrderRequest_ExchangeOrderItem `field:"exchangeOrderItems"`
+	ShipmentAddress    *ShipmentAddressRequest                         `field:"shipmentAddress"`
+	Note               *string                                         `field:"note"`
 }
 
 type CreateExchangeOrderRequest_ExchangeOrderItem struct {
-	SourceOrderItemId string
-	TargetVariantId   string
-	Quantity          int64
+	SourceOrderItemId string `field:"sourceOrderItemId"`
+	TargetVariantId   string `field:"targetVariantId"`
+	Quantity          int64  `field:"quantity"`
 }
 
 type CreateReturnOrderRequest struct {
-	ParentOrderId    string
-	Reason           string
-	ReturnOrderItems []*CreateReturnOrderRequest_ReturnOrderItem
-	ShipmentAddress  *ShipmentAddressRequest
-	Note             *string
+	ParentOrderId    string                                      `field:"parentOrderId"`
+	Reason           string                                      `field:"reason"`
+	ReturnOrderItems []*CreateReturnOrderRequest_ReturnOrderItem `field:"returnOrderItems"`
+	ShipmentAddress  *ShipmentAddressRequest                     `field:"shipmentAddress"`
+	Note             *string                                     `field:"note"`
 }
 
 type CreateReturnOrderRequest_ReturnOrderItem struct {
-	SourceOrderItemId string
-	Quantity          int64
+	SourceOrderItemId string `field:"sourceOrderItemId"`
+	Quantity          int64  `field:"quantity"`
 }
 
 type GetOrderRequest struct {
-	OrderId        string
-	IncludeDeleted *bool
+	OrderId        string `field:"orderId"`
+	IncludeDeleted *bool  `field:"includeDeleted"`
 }
 
 type GetOrderRelationsByOrderIdRequest struct {
-	OrderId           string
-	PaginationRequest *dto.PaginationRequest
-	OrderBy           *string
+	OrderId           string                 `field:"orderId"`
+	PaginationRequest *dto.PaginationRequest `field:"paginationRequest"`
+	OrderBy           *string                `field:"orderBy"`
 }
 
 type ListMyOrdersRequest struct {
-	PaginationRequest *dto.PaginationRequest
-	OrderBy           *string
-	Status            *orderEnumV1.OrderStatus
-	OrderType         *orderEnumV1.OrderType
-	PaymentMethod     *paymentEnumV1.PaymentMethod
-	PaymentStatus     *paymentEnumV1.PaymentStatus
-	ShipmentStatus    *shipmentEnumV1.ShipmentStatus
+	PaginationRequest *dto.PaginationRequest         `field:"paginationRequest"`
+	OrderBy           *string                        `field:"orderBy"`
+	Status            *orderEnumV1.OrderStatus       `field:"status"`
+	OrderType         *orderEnumV1.OrderType         `field:"orderType"`
+	PaymentMethod     *paymentEnumV1.PaymentMethod   `field:"paymentMethod"`
+	PaymentStatus     *paymentEnumV1.PaymentStatus   `field:"paymentStatus"`
+	ShipmentStatus    *shipmentEnumV1.ShipmentStatus `field:"shipmentStatus"`
 }
 
 type ListOrdersRequest struct {
-	PaginationRequest *dto.PaginationRequest
-	OrderBy           *string
-	Status            *orderEnumV1.OrderStatus
-	OrderType         *orderEnumV1.OrderType
-	PaymentMethod     *paymentEnumV1.PaymentMethod
-	PaymentStatus     *paymentEnumV1.PaymentStatus
-	ShipmentStatus    *shipmentEnumV1.ShipmentStatus
-	UserId            *string
-	IncludeDeleted    *bool
+	PaginationRequest *dto.PaginationRequest         `field:"paginationRequest"`
+	OrderBy           *string                        `field:"orderBy"`
+	Status            *orderEnumV1.OrderStatus       `field:"status"`
+	OrderType         *orderEnumV1.OrderType         `field:"orderType"`
+	PaymentMethod     *paymentEnumV1.PaymentMethod   `field:"paymentMethod"`
+	PaymentStatus     *paymentEnumV1.PaymentStatus   `field:"paymentStatus"`
+	ShipmentStatus    *shipmentEnumV1.ShipmentStatus `field:"shipmentStatus"`
+	UserId            *string                        `field:"userId"`
+	IncludeDeleted    *bool                          `field:"includeDeleted"`
 }
 
 type UpdateOrderStatusRequest struct {
-	OrderId string
-	Status  orderEnumV1.OrderStatus
-	Reason  *string
+	OrderId string                  `field:"orderId"`
+	Status  orderEnumV1.OrderStatus `field:"status"`
+	Reason  *string                 `field:"reason"`
 }
 
 type CancelOrderRequest struct {
-	OrderId string
-	Reason  *string
+	OrderId string  `field:"orderId"`
+	Reason  *string `field:"reason"`
 }
 
 type SoftDeleteOrderRequest struct {
-	OrderId string
+	OrderId string `field:"orderId"`
 }
 
 type RestoreOrderRequest struct {
-	OrderId string
+	OrderId string `field:"orderId"`
 }
 
 type ShipmentAddressRequest struct {
-	Name         string
-	Phone        string
-	ProvinceCode string
-	DistrictCode string
-	WardCode     string
-	Detail       string
+	Name         string `field:"name"`
+	Phone        string `field:"phone"`
+	ProvinceCode string `field:"provinceCode"`
+	DistrictCode string `field:"districtCode"`
+	WardCode     string `field:"wardCode"`
+	Detail       string `field:"detail"`
 }

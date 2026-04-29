@@ -5,13 +5,13 @@ import (
 )
 
 type UpdateMeRequest struct {
-	Name        *string    `validate:"omitempty" mod:"trim"`
-	Phone       *string    `validate:"omitempty,e164" mod:"trim"`
-	DateOfBirth *time.Time `validate:"omitempty"`
-	Gender      *string    `validate:"omitempty,oneof=male female other" mod:"trim"`
+	Name        *string    `field:"name" validate:"omitempty" mod:"trim"`
+	Phone       *string    `field:"phone" validate:"omitempty,e164" mod:"trim"`
+	DateOfBirth *time.Time `field:"dateOfBirth" validate:"omitempty"`
+	Gender      *string    `field:"gender" validate:"omitempty,oneof=male female other" mod:"trim"`
 }
 
 type UploadAvatarRequest struct {
-	Avatar   []byte `validate:"required"`
-	FileName string `validate:"required" mod:"trim"`
+	Avatar   []byte `field:"avatar" validate:"required"`
+	FileName string `field:"fileName" validate:"required" mod:"trim"`
 }

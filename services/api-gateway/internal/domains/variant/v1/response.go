@@ -8,7 +8,7 @@ import (
 
 type ListVariantsByProductIdResponse struct {
 	Variants           []*VariantResponse      `json:"variants"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type CreateVariantResponse struct {

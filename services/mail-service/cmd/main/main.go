@@ -48,6 +48,7 @@ func main() {
 	defer natsClient.Close()
 
 	v := validation.New()
+	validation.RegisterFieldTagName(v.Validator)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

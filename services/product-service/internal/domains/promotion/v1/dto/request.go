@@ -8,77 +8,77 @@ import (
 )
 
 type CreatePromotionRequest struct {
-	Name              string                   `validate:"required,min=1,max=255" mod:"trim"`
-	Description       *string                  `validate:"omitempty,max=1000" mod:"trim"`
-	DiscountType      enum.DiscountType        `validate:"required,oneof=1 2"`
-	DiscountValue     int64                    `validate:"gt=0"`
-	TargetType        enum.PromotionTargetType `validate:"required,oneof=1 2 3"`
-	CouponCode        *string                  `validate:"omitempty,min=1,max=50" mod:"trim"`
-	MinOrderAmount    int64                    `validate:"gte=0"`
-	MaxDiscountAmount *int64                   `validate:"omitempty,gt=0"`
-	UsageLimit        *int64                   `validate:"omitempty,gt=0"`
-	PerUserLimit      *int64                   `validate:"omitempty,gt=0"`
-	StartDate         time.Time                `validate:"required"`
-	EndDate           time.Time                `validate:"required"`
-	ProductIds        []string                 `validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
-	CategoryIds       []string                 `validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
+	Name              string                   `field:"name" validate:"required,min=1,max=255" mod:"trim"`
+	Description       *string                  `field:"description" validate:"omitempty,max=1000" mod:"trim"`
+	DiscountType      enum.DiscountType        `field:"discountType" validate:"required,oneof=1 2"`
+	DiscountValue     int64                    `field:"discountValue" validate:"gt=0"`
+	TargetType        enum.PromotionTargetType `field:"targetType" validate:"required,oneof=1 2 3"`
+	CouponCode        *string                  `field:"couponCode" validate:"omitempty,min=1,max=50" mod:"trim"`
+	MinOrderAmount    int64                    `field:"minOrderAmount" validate:"gte=0"`
+	MaxDiscountAmount *int64                   `field:"maxDiscountAmount" validate:"omitempty,gt=0"`
+	UsageLimit        *int64                   `field:"usageLimit" validate:"omitempty,gt=0"`
+	PerUserLimit      *int64                   `field:"perUserLimit" validate:"omitempty,gt=0"`
+	StartDate         time.Time                `field:"startDate" validate:"required"`
+	EndDate           time.Time                `field:"endDate" validate:"required"`
+	ProductIds        []string                 `field:"productIds" validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
+	CategoryIds       []string                 `field:"categoryIds" validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
 }
 
 type UpdatePromotionRequest struct {
-	PromotionId       string     `validate:"required,uuidv7" mod:"trim"`
-	Name              *string    `validate:"omitempty,min=1,max=255" mod:"trim"`
-	Description       *string    `validate:"omitempty,max=1000" mod:"trim"`
-	DiscountValue     *int64     `validate:"omitempty,gt=0"`
-	MinOrderAmount    *int64     `validate:"omitempty,gte=0"`
-	MaxDiscountAmount *int64     `validate:"omitempty,gt=0"`
-	UsageLimit        *int64     `validate:"omitempty,gt=0"`
-	PerUserLimit      *int64     `validate:"omitempty,gt=0"`
-	StartDate         *time.Time `validate:"omitempty"`
-	EndDate           *time.Time `validate:"omitempty"`
-	IsActive          *bool      `validate:"omitempty"`
-	ProductIds        []string   `validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
-	CategoryIds       []string   `validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
+	PromotionId       string     `field:"promotionId" validate:"required,uuidv7" mod:"trim"`
+	Name              *string    `field:"name" validate:"omitempty,min=1,max=255" mod:"trim"`
+	Description       *string    `field:"description" validate:"omitempty,max=1000" mod:"trim"`
+	DiscountValue     *int64     `field:"discountValue" validate:"omitempty,gt=0"`
+	MinOrderAmount    *int64     `field:"minOrderAmount" validate:"omitempty,gte=0"`
+	MaxDiscountAmount *int64     `field:"maxDiscountAmount" validate:"omitempty,gt=0"`
+	UsageLimit        *int64     `field:"usageLimit" validate:"omitempty,gt=0"`
+	PerUserLimit      *int64     `field:"perUserLimit" validate:"omitempty,gt=0"`
+	StartDate         *time.Time `field:"startDate" validate:"omitempty"`
+	EndDate           *time.Time `field:"endDate" validate:"omitempty"`
+	IsActive          *bool      `field:"isActive" validate:"omitempty"`
+	ProductIds        []string   `field:"productIds" validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
+	CategoryIds       []string   `field:"categoryIds" validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
 }
 
 type GetPromotionByIdRequest struct {
-	PromotionId string `validate:"required,uuidv7" mod:"trim"`
+	PromotionId string `field:"promotionId" validate:"required,uuidv7" mod:"trim"`
 }
 
 type ListPromotionsRequest struct {
-	PaginationRequest *grpcDto.PaginationRequest
-	IsActive          *bool                     `validate:"omitempty"`
-	TargetType        *enum.PromotionTargetType `validate:"omitempty,oneof=1 2 3"`
+	PaginationRequest *grpcDto.PaginationRequest `field:"paginationRequest"`
+	IsActive          *bool                      `field:"isActive" validate:"omitempty"`
+	TargetType        *enum.PromotionTargetType  `field:"targetType" validate:"omitempty,oneof=1 2 3"`
 }
 
 type DeletePromotionRequest struct {
-	PromotionId string `validate:"required,uuidv7" mod:"trim"`
+	PromotionId string `field:"promotionId" validate:"required,uuidv7" mod:"trim"`
 }
 
 type GetPromotionUsageStatsRequest struct {
-	PromotionId string `validate:"required,uuidv7" mod:"trim"`
+	PromotionId string `field:"promotionId" validate:"required,uuidv7" mod:"trim"`
 }
 
 type GetActivePromotionsRequest struct {
-	ProductId *string `validate:"omitempty,uuidv7" mod:"trim"`
+	ProductId *string `field:"productId" validate:"omitempty,uuidv7" mod:"trim"`
 }
 
 type ValidatePromotionRequest struct {
-	CouponCode  *string                         `validate:"omitempty,min=1" mod:"trim"`
-	PromotionId *string                         `validate:"omitempty,uuidv7" mod:"trim"`
-	UserId      string                          `validate:"required,uuidv7" mod:"trim"`
-	Items       []*ValidatePromotionItemRequest `validate:"required,min=1,dive"`
+	CouponCode  *string                         `field:"couponCode" validate:"omitempty,min=1" mod:"trim"`
+	PromotionId *string                         `field:"promotionId" validate:"omitempty,uuidv7" mod:"trim"`
+	UserId      string                          `field:"userId" validate:"required,uuidv7" mod:"trim"`
+	Items       []*ValidatePromotionItemRequest `field:"items" validate:"required,min=1,dive"`
 }
 
 type ValidatePromotionItemRequest struct {
-	ProductId string `validate:"required,uuidv7" mod:"trim"`
-	VariantId string `validate:"required,uuidv7" mod:"trim"`
-	Quantity  int64  `validate:"gt=0"`
-	UnitPrice int64  `validate:"gte=0"`
+	ProductId string `field:"productId" validate:"required,uuidv7" mod:"trim"`
+	VariantId string `field:"variantId" validate:"required,uuidv7" mod:"trim"`
+	Quantity  int64  `field:"quantity" validate:"gt=0"`
+	UnitPrice int64  `field:"unitPrice" validate:"gte=0"`
 }
 
 type RecordPromotionUsageRequest struct {
-	PromotionId    string `validate:"required,uuidv7" mod:"trim"`
-	UserId         string `validate:"required,uuidv7" mod:"trim"`
-	OrderId        string `validate:"required,uuidv7" mod:"trim"`
-	DiscountAmount int64  `validate:"gt=0"`
+	PromotionId    string `field:"promotionId" validate:"required,uuidv7" mod:"trim"`
+	UserId         string `field:"userId" validate:"required,uuidv7" mod:"trim"`
+	OrderId        string `field:"orderId" validate:"required,uuidv7" mod:"trim"`
+	DiscountAmount int64  `field:"discountAmount" validate:"gt=0"`
 }

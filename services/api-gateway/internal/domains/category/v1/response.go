@@ -8,7 +8,7 @@ import (
 
 type ListCategoriesResponse struct {
 	Categories         []*CategoryResponse     `json:"categories"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type CreateCategoryResponse struct {

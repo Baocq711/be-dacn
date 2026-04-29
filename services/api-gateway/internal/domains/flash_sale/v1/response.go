@@ -12,7 +12,7 @@ type GetActiveFlashSalesResponse struct {
 
 type ListFlashSalesResponse struct {
 	FlashSales         []*FlashSaleResponse    `json:"flashSales"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type CreateFlashSaleResponse struct {

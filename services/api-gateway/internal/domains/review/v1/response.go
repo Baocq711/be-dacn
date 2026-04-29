@@ -16,7 +16,7 @@ type GetReviewByIdResponse struct {
 
 type ListReviewsByProductIdResponse struct {
 	Reviews            []*ReviewResponse       `json:"reviews"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type GetProductRatingStatsResponse struct {
@@ -26,7 +26,7 @@ type GetProductRatingStatsResponse struct {
 
 type ListReviewsResponse struct {
 	Reviews            []*ReviewResponse       `json:"reviews"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type ModerateReviewResponse struct {

@@ -8,7 +8,7 @@ import (
 
 type GetWishlistResponse struct {
 	Items              []*WishlistItemResponse `json:"items"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type WishlistItemResponse struct {

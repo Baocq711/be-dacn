@@ -19,7 +19,7 @@ type ValidatePromotionResponse struct {
 
 type ListPromotionsResponse struct {
 	Promotions         []*PromotionResponse    `json:"promotions"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type CreatePromotionResponse struct {

@@ -12,7 +12,7 @@ type GetBulkDiscountTiersForProductResponse struct {
 
 type ListBulkDiscountTiersResponse struct {
 	BulkDiscountTiers  []*BulkDiscountTierResponse `json:"bulkDiscountTiers"`
-	PaginationResponse *dto.PaginationResponse     `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse     `json:"pagination"`
 }
 
 type CreateBulkDiscountTierResponse struct {

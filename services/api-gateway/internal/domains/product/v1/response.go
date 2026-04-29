@@ -8,7 +8,7 @@ import (
 
 type ListProductsResponse struct {
 	Products           []*ProductResponse      `json:"products"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type CreateProductResponse struct {

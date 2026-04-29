@@ -8,7 +8,7 @@ import (
 
 type ListTagsResponse struct {
 	Tags               []*TagResponse          `json:"tags"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type CreateTagResponse struct {

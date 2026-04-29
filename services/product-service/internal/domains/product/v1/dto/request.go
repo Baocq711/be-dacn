@@ -3,70 +3,70 @@ package dto
 import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type GetAllProductRequest struct {
-	*grpcDto.PaginationRequest
-	OrderBy      *string `validate:"omitempty,oneof=slug base_price created_at" mod:"trim"`
-	CategoryId   *string `validate:"omitempty,uuidv7" mod:"trim"`
-	CategorySlug *string `validate:"omitempty,slug" mod:"trim,slug"`
+	*grpcDto.PaginationRequest `field:"paginationRequest"`
+	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=slug base_price created_at" mod:"trim"`
+	CategoryId                 *string `field:"categoryId" validate:"omitempty,uuidv7" mod:"trim"`
+	CategorySlug               *string `field:"categorySlug" validate:"omitempty,slug" mod:"trim,slug"`
 }
 
 type CreateProductRequest struct {
-	Name        string                          `validate:"required,min=1" mod:"trim"`
-	Description *string                         `validate:"omitempty,min=1" mod:"trim"`
-	BasePrice   int64                           `validate:"gte=0"`
-	Attributes  map[string]string               `validate:"omitempty" mod:"dive,keys,trim,endkeys,trim"`
-	CategoryId  *string                         `validate:"omitempty,uuidv7" mod:"trim"`
-	Variants    []*CreateProductRequest_Variant `validate:"omitempty,dive"`
-	Images      []string                        `validate:"omitempty,dive,url" mod:"dive,trim"`
+	Name        string                          `field:"name" validate:"required,min=1" mod:"trim"`
+	Description *string                         `field:"description" validate:"omitempty,min=1" mod:"trim"`
+	BasePrice   int64                           `field:"basePrice" validate:"gte=0"`
+	Attributes  map[string]string               `field:"attributes" validate:"omitempty" mod:"dive,keys,trim,endkeys,trim"`
+	CategoryId  *string                         `field:"categoryId" validate:"omitempty,uuidv7" mod:"trim"`
+	Variants    []*CreateProductRequest_Variant `field:"variants" validate:"omitempty,dive"`
+	Images      []string                        `field:"images" validate:"omitempty,dive,url" mod:"dive,trim"`
 }
 
 type GetProductByIdRequest struct {
-	ProductId string `validate:"required,uuidv7" mod:"trim"`
+	ProductId string `field:"productId" validate:"required,uuidv7" mod:"trim"`
 }
 
 type GetProductBySlugRequest struct {
-	Slug string `validate:"required,slug" mod:"trim,slug"`
+	Slug string `field:"slug" validate:"required,slug" mod:"trim,slug"`
 }
 
 type UpdateProductRequest struct {
-	ProductId   string                          `validate:"required,uuidv7" mod:"trim"`
-	Name        *string                         `validate:"omitempty,min=1" mod:"trim"`
-	Description *string                         `validate:"omitempty,min=1" mod:"trim"`
-	BasePrice   *int64                          `validate:"omitempty,gte=0"`
-	Attributes  map[string]string               `validate:"omitempty" mod:"dive,keys,trim,endkeys,trim"`
-	CategoryId  *string                         `validate:"omitempty,uuidv7" mod:"trim"`
-	IsActive    *bool                           `validate:"omitempty"`
-	Variants    []*UpdateProductRequest_Variant `validate:"omitempty,dive"`
-	Images      []string                        `validate:"omitempty,dive,url" mod:"dive,trim"`
+	ProductId   string                          `field:"productId" validate:"required,uuidv7" mod:"trim"`
+	Name        *string                         `field:"name" validate:"omitempty,min=1" mod:"trim"`
+	Description *string                         `field:"description" validate:"omitempty,min=1" mod:"trim"`
+	BasePrice   *int64                          `field:"basePrice" validate:"omitempty,gte=0"`
+	Attributes  map[string]string               `field:"attributes" validate:"omitempty" mod:"dive,keys,trim,endkeys,trim"`
+	CategoryId  *string                         `field:"categoryId" validate:"omitempty,uuidv7" mod:"trim"`
+	IsActive    *bool                           `field:"isActive" validate:"omitempty"`
+	Variants    []*UpdateProductRequest_Variant `field:"variants" validate:"omitempty,dive"`
+	Images      []string                        `field:"images" validate:"omitempty,dive,url" mod:"dive,trim"`
 }
 
 type DeleteProductRequest struct {
-	ProductId string `validate:"required,uuidv7" mod:"trim"`
+	ProductId string `field:"productId" validate:"required,uuidv7" mod:"trim"`
 }
 
 type GetProductsByIdsRequest struct {
-	ProductIds []string `validate:"required,dive,uuidv7" mod:"dive,trim"`
+	ProductIds []string `field:"productIds" validate:"required,dive,uuidv7" mod:"dive,trim"`
 }
 
 type VirtualTryOnRequest struct {
-	PersonImageUrl    string `validate:"required,url" mod:"trim"`
-	ClothImageUrl     string `validate:"required,url" mod:"trim"`
-	ClothType         string `validate:"omitempty,oneof=upper lower overall" mod:"trim"`
-	NumInferenceSteps int64  `validate:"omitempty,gte=1,lte=100"`
+	PersonImageUrl    string `field:"personImageUrl" validate:"required,url" mod:"trim"`
+	ClothImageUrl     string `field:"clothImageUrl" validate:"required,url" mod:"trim"`
+	ClothType         string `field:"clothType" validate:"omitempty,oneof=upper lower overall" mod:"trim"`
+	NumInferenceSteps int64  `field:"numInferenceSteps" validate:"omitempty,gte=1,lte=100"`
 }
 
 type CreateProductRequest_Variant struct {
-	Sku        string            `validate:"required,min=1,max=255" mod:"trim"`
-	Name       string            `validate:"required,min=1,max=255" mod:"trim"`
-	Price      int64             `validate:"gte=0"`
-	Images     []string          `validate:"omitempty,dive,url" mod:"dive,trim"`
-	Attributes map[string]string `validate:"omitempty" mod:"dive,keys,trim,endkeys,trim"`
+	Sku        string            `field:"sku" validate:"required,min=1,max=255" mod:"trim"`
+	Name       string            `field:"name" validate:"required,min=1,max=255" mod:"trim"`
+	Price      int64             `field:"price" validate:"gte=0"`
+	Images     []string          `field:"images" validate:"omitempty,dive,url" mod:"dive,trim"`
+	Attributes map[string]string `field:"attributes" validate:"omitempty" mod:"dive,keys,trim,endkeys,trim"`
 }
 
 type UpdateProductRequest_Variant struct {
-	VariantId  *string           `validate:"omitempty,uuidv7" mod:"trim"`
-	Sku        string            `validate:"required,min=1,max=255" mod:"trim"`
-	Name       string            `validate:"required,min=1,max=255" mod:"trim"`
-	Price      int64             `validate:"gte=0"`
-	Images     []string          `validate:"omitempty,dive,url" mod:"dive,trim"`
-	Attributes map[string]string `validate:"omitempty" mod:"dive,keys,trim,endkeys,trim"`
+	VariantId  *string           `field:"variantId" validate:"omitempty,uuidv7" mod:"trim"`
+	Sku        string            `field:"sku" validate:"required,min=1,max=255" mod:"trim"`
+	Name       string            `field:"name" validate:"required,min=1,max=255" mod:"trim"`
+	Price      int64             `field:"price" validate:"gte=0"`
+	Images     []string          `field:"images" validate:"omitempty,dive,url" mod:"dive,trim"`
+	Attributes map[string]string `field:"attributes" validate:"omitempty" mod:"dive,keys,trim,endkeys,trim"`
 }

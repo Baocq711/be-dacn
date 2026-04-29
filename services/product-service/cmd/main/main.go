@@ -43,6 +43,7 @@ func main() {
 	}
 
 	v := validation.New()
+	validation.RegisterFieldTagName(v.Validator)
 	s := newGRPCServer(rootLog, v)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

@@ -43,3 +43,13 @@ func RegisterJsonTagName(v *validator.Validate) {
 		return name
 	})
 }
+
+func RegisterFieldTagName(v *validator.Validate) {
+	v.RegisterTagNameFunc(func(fld reflect.StructField) string {
+		name := strings.SplitN(fld.Tag.Get("field"), ",", 2)[0]
+		if name == "-" {
+			return ""
+		}
+		return name
+	})
+}

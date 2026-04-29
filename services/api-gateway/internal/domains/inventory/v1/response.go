@@ -37,12 +37,12 @@ type SetAllowPreOrderResponse struct {
 
 type ListLowStockVariantsResponse struct {
 	Items              []*StockInfoResponse    `json:"items"`
-	PaginationResponse *dto.PaginationResponse `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
 }
 
 type GetStockMovementsResponse struct {
 	Movements          []*StockMovementResponse `json:"movements"`
-	PaginationResponse *dto.PaginationResponse  `json:"paginationResponse"`
+	PaginationResponse *dto.PaginationResponse  `json:"pagination"`
 }
 
 type StockInfoResponse struct {
