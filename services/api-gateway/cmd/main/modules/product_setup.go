@@ -37,8 +37,8 @@ type FlashSaleModuleDeps = ProductModuleDeps
 type BulkDiscountModuleDeps = ProductModuleDeps
 
 const (
-	defaultClientTimeout      = 5 * time.Second
-	uploadImagesClientTimeout = 30 * time.Second
+	defaultClientTimeout      = 30 * time.Second
+	uploadImagesClientTimeout = 200 * time.Second
 	defaultClientTimeWait     = 200 * time.Millisecond
 )
 

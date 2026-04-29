@@ -28,7 +28,7 @@ type UpdateBulkDiscountTierResponse struct {
 }
 
 type BulkDiscountTierResponse struct {
-	BulkDiscountTierId string     `json:"id"`
+	BulkDiscountTierId string     `json:"bulkDiscountTierId"`
 	ProductId          *string    `json:"productId,omitempty"`
 	CategoryId         *string    `json:"categoryId,omitempty"`
 	MinQuantity        int64      `json:"minQuantity"`

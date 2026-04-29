@@ -32,7 +32,7 @@ type ListTagsByProductIdResponse struct {
 }
 
 type TagResponse struct {
-	TagId       string     `json:"id"`
+	TagId       string     `json:"tagId"`
 	Name        string     `json:"name"`
 	Slug        string     `json:"slug"`
 	Description *string    `json:"description,omitempty"`

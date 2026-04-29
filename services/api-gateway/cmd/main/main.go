@@ -30,7 +30,7 @@ func main() {
 			EnableColor: true,
 		},
 		File: logger.FileConfig{
-			Enabled:          true,
+			Enabled:          false,
 			Dir:              "./logs",
 			MaxSizeMB:        100,
 			MaxAgeDays:       7,

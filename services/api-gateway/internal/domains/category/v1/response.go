@@ -28,7 +28,7 @@ type UpdateCategoryResponse struct {
 }
 
 type CategoryResponse struct {
-	CategoryId string     `json:"id"`
+	CategoryId string     `json:"categoryId"`
 	Name       string     `json:"name"`
 	Slug       string     `json:"slug"`
 	Path       string     `json:"path"`

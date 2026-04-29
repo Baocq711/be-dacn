@@ -38,7 +38,7 @@ type UpdateProductResponse struct {
 }
 
 type ProductResponse struct {
-	ProductId   string            `json:"id"`
+	ProductId   string            `json:"productId"`
 	Name        string            `json:"name"`
 	Slug        string            `json:"slug"`
 	Description *string           `json:"description,omitempty"`
@@ -52,7 +52,7 @@ type ProductResponse struct {
 }
 
 type ProductVariantResponse struct {
-	VariantId         string            `json:"id"`
+	VariantId         string            `json:"variantId"`
 	ProductId         string            `json:"productId"`
 	Sku               string            `json:"sku"`
 	Name              string            `json:"name"`
@@ -68,7 +68,7 @@ type ProductVariantResponse struct {
 }
 
 type CategoryResponse struct {
-	CategoryId string     `json:"id"`
+	CategoryId string     `json:"categoryId"`
 	Name       string     `json:"name"`
 	Slug       string     `json:"slug"`
 	Path       string     `json:"path"`
@@ -79,7 +79,7 @@ type CategoryResponse struct {
 }
 
 type TagResponse struct {
-	TagId       string     `json:"id"`
+	TagId       string     `json:"tagId"`
 	Name        string     `json:"name"`
 	Slug        string     `json:"slug"`
 	Description *string    `json:"description,omitempty"`

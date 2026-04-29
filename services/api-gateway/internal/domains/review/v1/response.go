@@ -34,7 +34,7 @@ type ModerateReviewResponse struct {
 }
 
 type ReviewResponse struct {
-	ReviewId   string     `json:"id"`
+	ReviewId   string     `json:"reviewId"`
 	ProductId  string     `json:"productId"`
 	UserId     string     `json:"userId"`
 	OrderId    string     `json:"orderId"`

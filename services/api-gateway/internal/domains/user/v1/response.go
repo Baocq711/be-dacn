@@ -15,7 +15,7 @@ type UploadAvatarResponse struct {
 }
 
 type UserResponse struct {
-	UserId        string     `json:"id"`
+	UserId        string     `json:"userId"`
 	Email         string     `json:"email"`
 	Name          *string    `json:"name,omitempty"`
 	Phone         *string    `json:"phone,omitempty"`

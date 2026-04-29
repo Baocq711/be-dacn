@@ -28,7 +28,7 @@ type UpdateVariantResponse struct {
 }
 
 type VariantResponse struct {
-	VariantId         string            `json:"id"`
+	VariantId         string            `json:"variantId"`
 	ProductId         string            `json:"productId"`
 	Sku               string            `json:"sku"`
 	Name              string            `json:"name"`

@@ -31,7 +31,7 @@ type AdjustPointsResponse struct {
 }
 
 type PointTransactionResponse struct {
-	PointTransactionId string     `json:"id"`
+	PointTransactionId string     `json:"pointTransactionId"`
 	UserId             string     `json:"userId"`
 	Type               string     `json:"type"`
 	Points             int64      `json:"points"`

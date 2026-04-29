@@ -50,7 +50,7 @@ type PromotionUsageItemResponse struct {
 }
 
 type PromotionResponse struct {
-	PromotionId       string     `json:"id"`
+	PromotionId       string     `json:"promotionId"`
 	Name              string     `json:"name"`
 	Description       *string    `json:"description,omitempty"`
 	DiscountType      string     `json:"discountType"`

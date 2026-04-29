@@ -28,7 +28,7 @@ type UpdateFlashSaleResponse struct {
 }
 
 type FlashSaleResponse struct {
-	FlashSaleId string                   `json:"id"`
+	FlashSaleId string                   `json:"flashSaleId"`
 	Name        string                   `json:"name"`
 	Description *string                  `json:"description,omitempty"`
 	StartTime   *time.Time               `json:"startTime,omitempty"`
@@ -41,7 +41,7 @@ type FlashSaleResponse struct {
 }
 
 type FlashSaleItemResponse struct {
-	FlashSaleItemId string `json:"id"`
+	FlashSaleItemId string `json:"flashSaleItemId"`
 	VariantId       string `json:"variantId"`
 	FlashPrice      int64  `json:"flashPrice"`
 	OriginalPrice   int64  `json:"originalPrice"`

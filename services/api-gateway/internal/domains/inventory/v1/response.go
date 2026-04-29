@@ -55,7 +55,7 @@ type StockInfoResponse struct {
 }
 
 type StockMovementResponse struct {
-	MovementId          string     `json:"id"`
+	MovementId          string     `json:"movementId"`
 	VariantId           string     `json:"variantId"`
 	Type                string     `json:"type"`
 	Delta               int64      `json:"delta"`
