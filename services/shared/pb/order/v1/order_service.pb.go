@@ -7,11 +7,10 @@
 package orderv1
 
 import (
-	reflect "reflect"
-	unsafe "unsafe"
-
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	reflect "reflect"
+	unsafe "unsafe"
 )
 
 const (
@@ -41,7 +40,7 @@ const file_order_v1_order_service_proto_rawDesc = "" +
 	"ListOrders\x12\x1b.order.v1.ListOrdersRequest\x1a\x1c.order.v1.ListOrdersResponse\x12\\\n" +
 	"\x11UpdateOrderStatus\x12\".order.v1.UpdateOrderStatusRequest\x1a#.order.v1.UpdateOrderStatusResponse\x12V\n" +
 	"\x0fSoftDeleteOrder\x12 .order.v1.SoftDeleteOrderRequest\x1a!.order.v1.SoftDeleteOrderResponse\x12M\n" +
-	"\fRestoreOrder\x12\x1d.order.v1.RestoreOrderRequest\x1a\x1e.order.v1.RestoreOrderResponseB0Z.github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
+	"\fRestoreOrder\x12\x1d.order.v1.RestoreOrderRequest\x1a\x1e.order.v1.RestoreOrderResponseB8Z6github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
 
 var file_order_v1_order_service_proto_goTypes = []any{
 	(*CreateOrderRequest)(nil),                 // 0: order.v1.CreateOrderRequest

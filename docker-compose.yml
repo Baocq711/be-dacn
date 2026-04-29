@@ -61,3 +61,12 @@ services:
       - ./services/shared:/app/shared
     env_file:
       - ./services/cart-service/.env
+  order_service:
+    build:
+      context: ./services
+      dockerfile: order-service/Dockerfile.dev
+    volumes:
+      - ./services/order-service:/app/order-service
+      - ./services/shared:/app/shared
+    env_file:
+      - ./services/order-service/.env

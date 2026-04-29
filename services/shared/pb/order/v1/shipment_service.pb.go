@@ -7,11 +7,10 @@
 package orderv1
 
 import (
-	reflect "reflect"
-	unsafe "unsafe"
-
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	reflect "reflect"
+	unsafe "unsafe"
 )
 
 const (
@@ -36,7 +35,7 @@ const file_order_v1_shipment_service_proto_rawDesc = "" +
 	"\x14UpdateShipmentStatus\x12%.order.v1.UpdateShipmentStatusRequest\x1a&.order.v1.UpdateShipmentStatusResponse\x12_\n" +
 	"\x12UpdateTrackingInfo\x12#.order.v1.UpdateTrackingInfoRequest\x1a$.order.v1.UpdateTrackingInfoResponse\x12_\n" +
 	"\x12SoftDeleteShipment\x12#.order.v1.SoftDeleteShipmentRequest\x1a$.order.v1.SoftDeleteShipmentResponse\x12V\n" +
-	"\x0fRestoreShipment\x12 .order.v1.RestoreShipmentRequest\x1a!.order.v1.RestoreShipmentResponseB0Z.github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
+	"\x0fRestoreShipment\x12 .order.v1.RestoreShipmentRequest\x1a!.order.v1.RestoreShipmentResponseB8Z6github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
 
 var file_order_v1_shipment_service_proto_goTypes = []any{
 	(*GetShipmentByOrderIdRequest)(nil),         // 0: order.v1.GetShipmentByOrderIdRequest

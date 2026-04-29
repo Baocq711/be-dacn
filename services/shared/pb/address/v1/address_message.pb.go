@@ -7,13 +7,12 @@
 package addressv1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -1400,7 +1399,7 @@ const file_address_v1_address_message_proto_rawDesc = "" +
 	"\aaddress\x18\x01 \x01(\v2\x13.address.v1.AddressR\aaddress\"5\n" +
 	"\x14DeleteAddressRequest\x12\x1d\n" +
 	"\n" +
-	"address_id\x18\x01 \x01(\tR\taddressIdB4Z2github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1b\x06proto3"
+	"address_id\x18\x01 \x01(\tR\taddressIdB<Z:github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1b\x06proto3"
 
 var (
 	file_address_v1_address_message_proto_rawDescOnce sync.Once

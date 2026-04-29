@@ -7,12 +7,11 @@
 package addressv1
 
 import (
-	reflect "reflect"
-	unsafe "unsafe"
-
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
+	reflect "reflect"
+	unsafe "unsafe"
 )
 
 const (
@@ -37,7 +36,7 @@ const file_address_v1_address_service_proto_rawDesc = "" +
 	"\fGetAddresses\x12\x16.google.protobuf.Empty\x1a .address.v1.GetAddressesResponse\x12W\n" +
 	"\x0eGetAddressById\x12!.address.v1.GetAddressByIdRequest\x1a\".address.v1.GetAddressByIdResponse\x12T\n" +
 	"\rUpdateAddress\x12 .address.v1.UpdateAddressRequest\x1a!.address.v1.UpdateAddressResponse\x12I\n" +
-	"\rDeleteAddress\x12 .address.v1.DeleteAddressRequest\x1a\x16.google.protobuf.EmptyB4Z2github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1b\x06proto3"
+	"\rDeleteAddress\x12 .address.v1.DeleteAddressRequest\x1a\x16.google.protobuf.EmptyB<Z:github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1b\x06proto3"
 
 var file_address_v1_address_service_proto_goTypes = []any{
 	(*emptypb.Empty)(nil),                      // 0: google.protobuf.Empty

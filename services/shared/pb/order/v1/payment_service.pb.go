@@ -7,11 +7,10 @@
 package orderv1
 
 import (
-	reflect "reflect"
-	unsafe "unsafe"
-
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	reflect "reflect"
+	unsafe "unsafe"
 )
 
 const (
@@ -43,7 +42,7 @@ const file_order_v1_payment_service_proto_rawDesc = "" +
 	"\rRefundPayment\x12\x1e.order.v1.RefundPaymentRequest\x1a\x1f.order.v1.RefundPaymentResponse2\xb3\x01\n" +
 	"\x16PaymentInternalService\x12G\n" +
 	"\x0eHandleVNPayIPN\x12\x19.order.v1.VNPayIPNRequest\x1a\x1a.order.v1.VNPayIPNResponse\x12P\n" +
-	"\x11HandleVNPayReturn\x12\x1c.order.v1.VNPayReturnRequest\x1a\x1d.order.v1.VNPayReturnResponseB0Z.github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
+	"\x11HandleVNPayReturn\x12\x1c.order.v1.VNPayReturnRequest\x1a\x1d.order.v1.VNPayReturnResponseB8Z6github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
 
 var file_order_v1_payment_service_proto_goTypes = []any{
 	(*GetPaymentByOrderIdRequest)(nil),  // 0: order.v1.GetPaymentByOrderIdRequest

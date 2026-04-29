@@ -7,14 +7,13 @@
 package orderv1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	v1 "github.com/Baocq711/be-dacn/shared/pb/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -2460,7 +2459,7 @@ const file_order_v1_order_message_proto_rawDesc = "" +
 	"\x16RELATION_TYPE_EXCHANGE\x10\x01\x12\x18\n" +
 	"\x14RELATION_TYPE_RETURN\x10\x02\x12\x17\n" +
 	"\x13RELATION_TYPE_SPLIT\x10\x03\x12\x17\n" +
-	"\x13RELATION_TYPE_MERGE\x10\x04B0Z.github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
+	"\x13RELATION_TYPE_MERGE\x10\x04B8Z6github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
 
 var (
 	file_order_v1_order_message_proto_rawDescOnce sync.Once

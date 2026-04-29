@@ -7,14 +7,13 @@
 package orderv1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	v1 "github.com/Baocq711/be-dacn/shared/pb/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -1111,7 +1110,7 @@ const file_order_v1_shipment_message_proto_rawDesc = "" +
 	"\x17SHIPMENT_STATUS_SHIPPED\x10\x02\x12\x1e\n" +
 	"\x1aSHIPMENT_STATUS_IN_TRANSIT\x10\x03\x12\x1d\n" +
 	"\x19SHIPMENT_STATUS_DELIVERED\x10\x04\x12\x1c\n" +
-	"\x18SHIPMENT_STATUS_RETURNED\x10\x05B0Z.github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
+	"\x18SHIPMENT_STATUS_RETURNED\x10\x05B8Z6github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1b\x06proto3"
 
 var (
 	file_order_v1_shipment_message_proto_rawDescOnce sync.Once
