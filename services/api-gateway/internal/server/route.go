@@ -13,9 +13,9 @@ import (
 	categoryV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/category/v1"
 	flashSaleV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/flash_sale/v1"
 	imageV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/image/v1"
-
-	// inventoryV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/inventory/v1"
+	inventoryV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/inventory/v1"
 	loyaltyV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/loyalty/v1"
+
 	// orderV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/order/v1"
 	// paymentV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/payment/v1"
 	productV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/product/v1"
@@ -51,14 +51,15 @@ type RegisterAllRoutesDeps struct {
 	// OrderHandler            orderV1.Handler
 	// PaymentHandler          paymentV1.Handler
 	// ShipmentHandler         shipmentV1.Handler
-	// InventoryHandler    inventoryV1.Handler
+	InventoryHandler    inventoryV1.Handler
 	ImageHandler        imageV1.Handler
 	PromotionHandler    promotionV1.Handler
 	FlashSaleHandler    flashSaleV1.Handler
 	BulkDiscountHandler bulkDiscountV1.Handler
 	LoyaltyHandler      loyaltyV1.Handler
 
-	LoyaltyManagementHandler loyaltyV1.ManagementHandler
+	InventoryManagementHandler inventoryV1.ManagementHandler
+	LoyaltyManagementHandler   loyaltyV1.ManagementHandler
 }
 
 func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
@@ -82,7 +83,7 @@ func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
 		// orderV1.RegisterRoutes(apiGroup, deps.OrderHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		// paymentV1.RegisterRoutes(apiGroup, deps.PaymentHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		// shipmentV1.RegisterRoutes(apiGroup, deps.ShipmentHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
-		// inventoryV1.RegisterRoutes(apiGroup, deps.InventoryHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
+		inventoryV1.RegisterRoutes(apiGroup, deps.InventoryHandler, deps.InventoryManagementHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		imageV1.RegisterRoutes(apiGroup, deps.ImageHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		promotionV1.RegisterRoutes(apiGroup, deps.PromotionHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		flashSaleV1.RegisterRoutes(apiGroup, deps.FlashSaleHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)

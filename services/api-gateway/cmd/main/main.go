@@ -198,13 +198,13 @@ func main() {
 	imageHandler, closeImageModule := modules.InitImageModule(imageModuleDeps)
 	defer closeImageModule()
 
-	// inventoryModuleDeps := modules.InventoryModuleDeps{
-	// 	Address:    env.ProductServiceAddr,
-	// 	Logger:     rootLog.WithComponent("InventoryModule"),
-	// 	Validation: validation,
-	// }
-	// inventoryHandler, closeInventoryModule := modules.InitInventoryModule(inventoryModuleDeps)
-	// defer closeInventoryModule()
+	inventoryModuleDeps := modules.InventoryModuleDeps{
+		Address:    env.ProductServiceAddr,
+		Logger:     rootLog.WithComponent("InventoryModule"),
+		Validation: validation,
+	}
+	inventoryHandler, closeInventoryModule := modules.InitInventoryModule(inventoryModuleDeps)
+	defer closeInventoryModule()
 
 	promotionModuleDeps := modules.PromotionModuleDeps{
 		Address:    env.ProductServiceAddr,
@@ -267,19 +267,19 @@ func main() {
 		// OrderHandler:            orderHandler,
 		// PaymentHandler:          paymentHandler,
 		// ShipmentHandler:         shipmentHandler,
-		ImageHandler: imageHandler,
-		// InventoryHandler:    inventoryHandler,
+		ImageHandler:        imageHandler,
+		InventoryHandler:    inventoryHandler.Handler,
 		PromotionHandler:    promotionHandler,
 		FlashSaleHandler:    flashSaleHandler,
 		BulkDiscountHandler: bulkDiscountHandler,
 		LoyaltyHandler:      loyaltyHandler.Handler,
 
-		LoyaltyManagementHandler: loyaltyHandler.ManagementHandler,
+		InventoryManagementHandler: inventoryHandler.ManagementHandler,
+		LoyaltyManagementHandler:   loyaltyHandler.ManagementHandler,
 	}
 
 	routes.RegisterAllRoutes(registerAllRoutesDeps)
 
-	// 7. Start server
 	log.Info("Server starting on port " + env.ServerPort)
 	if err := r.Run(":" + env.ServerPort); err != nil {
 		log.Error("Lỗi khi khởi động server", logger.Attr("error", err))
