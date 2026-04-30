@@ -66,3 +66,4 @@ func InitLoyaltyModule(deps LoyaltyModuleDeps) (LoyaltyModule, func()) {
 		ManagementHandler: loyaltyV1.NewManagementHandler(handlerDeps),
 	}, closeFunc
 }
+

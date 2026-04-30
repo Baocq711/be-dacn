@@ -109,21 +109,21 @@ func main() {
 	wishlistHandler, closeWishlistModule := modules.InitWishlistModule(wishlistModuleDeps)
 	defer closeWishlistModule()
 
-	// addressModuleDeps := modules.AddressModuleDeps{
-	// 	Address:    env.AddressServiceAddr,
-	// 	Logger:     rootLog.WithComponent("AddressModule"),
-	// 	Validation: validation,
-	// }
-	// addressHandler, closeAddressModule := modules.InitAddressModule(addressModuleDeps)
-	// defer closeAddressModule()
+	addressModuleDeps := modules.AddressModuleDeps{
+		Address:    env.AddressServiceAddr,
+		Logger:     rootLog.WithComponent("AddressModule"),
+		Validation: validation,
+	}
+	addressHandler, closeAddressModule := modules.InitAddressModule(addressModuleDeps)
+	defer closeAddressModule()
 
-	// cartModuleDeps := modules.CartModuleDeps{
-	// 	Address:    env.CartServiceAddr,
-	// 	Logger:     rootLog.WithComponent("CartModule"),
-	// 	Validation: validation,
-	// }
-	// cartHandler, closeCartModule := modules.InitCartModule(cartModuleDeps)
-	// defer closeCartModule()
+	cartModuleDeps := modules.CartModuleDeps{
+		Address:    env.CartServiceAddr,
+		Logger:     rootLog.WithComponent("CartModule"),
+		Validation: validation,
+	}
+	cartHandler, closeCartModule := modules.InitCartModule(cartModuleDeps)
+	defer closeCartModule()
 
 	productModuleDeps := modules.ProductModuleDeps{
 		Address:    env.ProductServiceAddr,
@@ -165,30 +165,30 @@ func main() {
 	tagHandler, closeTagModule := modules.InitTagModule(tagModuleDeps)
 	defer closeTagModule()
 
-	// orderModuleDeps := modules.OrderModuleDeps{
-	// 	Address:    env.OrderServiceAddr,
-	// 	Logger:     rootLog.WithComponent("OrderModule"),
-	// 	Validation: validation,
-	// }
-	// orderHandler, closeOrderModule := modules.InitOrderModule(orderModuleDeps)
-	// defer closeOrderModule()
+	orderModuleDeps := modules.OrderModuleDeps{
+		Address:    env.OrderServiceAddr,
+		Logger:     rootLog.WithComponent("OrderModule"),
+		Validation: validation,
+	}
+	orderHandler, closeOrderModule := modules.InitOrderModule(orderModuleDeps)
+	defer closeOrderModule()
 
-	// paymentModuleDeps := modules.PaymentModuleDeps{
-	// 	Address:           env.OrderServiceAddr,
-	// 	Logger:            rootLog.WithComponent("PaymentModule"),
-	// 	Validation:        validation,
-	// 	FrontendReturnURL: env.VNPayFrontendReturnURL,
-	// }
-	// paymentHandler, closePaymentModule := modules.InitPaymentModule(paymentModuleDeps)
-	// defer closePaymentModule()
+	paymentModuleDeps := modules.PaymentModuleDeps{
+		Address:           env.OrderServiceAddr,
+		Logger:            rootLog.WithComponent("PaymentModule"),
+		Validation:        validation,
+		FrontendReturnURL: env.VNPayFrontendReturnURL,
+	}
+	paymentHandler, closePaymentModule := modules.InitPaymentModule(paymentModuleDeps)
+	defer closePaymentModule()
 
-	// shipmentModuleDeps := modules.ShipmentModuleDeps{
-	// 	Address:    env.OrderServiceAddr,
-	// 	Logger:     rootLog.WithComponent("ShipmentModule"),
-	// 	Validation: validation,
-	// }
-	// shipmentHandler, closeShipmentModule := modules.InitShipmentModule(shipmentModuleDeps)
-	// defer closeShipmentModule()
+	shipmentModuleDeps := modules.ShipmentModuleDeps{
+		Address:    env.OrderServiceAddr,
+		Logger:     rootLog.WithComponent("ShipmentModule"),
+		Validation: validation,
+	}
+	shipmentHandler, closeShipmentModule := modules.InitShipmentModule(shipmentModuleDeps)
+	defer closeShipmentModule()
 
 	imageModuleDeps := modules.ImageModuleDeps{
 		Address:    env.ProductServiceAddr,
@@ -257,29 +257,33 @@ func main() {
 		AuthHandler:             authHandler,
 		UserHandler:             userHandler,
 		WishlistHandler:         wishlistHandler,
-		// AddressHandler:          addressHandler,
-		// CartHandler:             cartHandler,
-		ProductHandler:  productHandler,
-		CategoryHandler: categoryHandler,
-		VariantHandler:  variantHandler,
-		ReviewHandler:   reviewHandler,
-		TagHandler:      tagHandler,
-		// OrderHandler:            orderHandler,
-		// PaymentHandler:          paymentHandler,
-		// ShipmentHandler:         shipmentHandler,
-		ImageHandler:        imageHandler,
-		InventoryHandler:    inventoryHandler.Handler,
-		PromotionHandler:    promotionHandler,
-		FlashSaleHandler:    flashSaleHandler,
-		BulkDiscountHandler: bulkDiscountHandler,
-		LoyaltyHandler:      loyaltyHandler.Handler,
+		AddressHandler:          addressHandler,
+		CartHandler:             cartHandler,
+		ProductHandler:          productHandler,
+		CategoryHandler:         categoryHandler,
+		VariantHandler:          variantHandler,
+		ReviewHandler:           reviewHandler,
+		TagHandler:              tagHandler,
+		OrderHandler:            orderHandler.Handler,
+		PaymentHandler:          paymentHandler.Handler,
+		ShipmentHandler:         shipmentHandler.Handler,
+		ImageHandler:            imageHandler,
+		InventoryHandler:        inventoryHandler.Handler,
+		PromotionHandler:        promotionHandler,
+		FlashSaleHandler:        flashSaleHandler,
+		BulkDiscountHandler:     bulkDiscountHandler,
+		LoyaltyHandler:          loyaltyHandler.Handler,
 
+		OrderManagementHandler:     orderHandler.ManagementHandler,
+		PaymentManagementHandler:   paymentHandler.ManagementHandler,
+		ShipmentManagementHandler:  shipmentHandler.ManagementHandler,
 		InventoryManagementHandler: inventoryHandler.ManagementHandler,
 		LoyaltyManagementHandler:   loyaltyHandler.ManagementHandler,
 	}
 
 	routes.RegisterAllRoutes(registerAllRoutesDeps)
 
+	// 7. Start server
 	log.Info("Server starting on port " + env.ServerPort)
 	if err := r.Run(":" + env.ServerPort); err != nil {
 		log.Error("Lỗi khi khởi động server", logger.Attr("error", err))

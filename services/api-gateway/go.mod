@@ -7,6 +7,7 @@ replace github.com/Baocq711/be-dacn/shared => ../shared
 require (
 	github.com/Baocq711/be-dacn/shared v0.0.0
 	github.com/caarlos0/env/v11 v11.4.0
+	github.com/dmarkham/enumer v1.6.3
 	github.com/gin-gonic/gin v1.12.0
 	github.com/jmattheis/goverter v1.9.4
 	github.com/joho/godotenv v1.5.1
@@ -25,7 +26,6 @@ require (
 	github.com/cloudwego/base64x v0.1.6 // indirect
 	github.com/dave/jennifer v1.6.0 // indirect
 	github.com/dgryski/go-rendezvous v0.0.0-20200823014737-9f7001d12a5f // indirect
-	github.com/dmarkham/enumer v1.6.3 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.13 // indirect
 	github.com/gin-contrib/cors v1.7.7 // indirect
 	github.com/gin-contrib/sse v1.1.0 // indirect

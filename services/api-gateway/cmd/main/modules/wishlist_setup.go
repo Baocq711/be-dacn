@@ -53,3 +53,4 @@ func InitWishlistModule(deps WishlistModuleDeps) (wishlistV1.Handler, func()) {
 	}
 	return wishlistV1.NewHandler(handlerDeps), closeFunc
 }
+

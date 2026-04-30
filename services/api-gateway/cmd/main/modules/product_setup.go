@@ -487,3 +487,4 @@ func InitBulkDiscountModule(deps BulkDiscountModuleDeps) (bulkDiscountV1.Handler
 	})
 	return handler, closeFunc
 }
+

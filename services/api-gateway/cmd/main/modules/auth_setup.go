@@ -66,3 +66,4 @@ func InitAuthModule(deps AuthModuleDeps) (authV1.Handler, func()) {
 	}
 	return authV1.NewHandler(handlerDeps), closeFunc
 }
+

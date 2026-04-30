@@ -53,3 +53,4 @@ func InitUserModule(deps UserModuleDeps) (userV1.Handler, func()) {
 	}
 	return userV1.NewHandler(handlerDeps), closeFunc
 }
+

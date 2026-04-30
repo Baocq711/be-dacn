@@ -20,9 +20,9 @@ type Env struct {
 	// Địa chỉ gRPC Microservices
 	AuthServiceAddr    string `env:"AUTH_SERVICE_ADDR,required"`
 	ProductServiceAddr string `env:"PRODUCT_SERVICE_ADDR,required"`
-	// CartServiceAddr    string `env:"CART_SERVICE_ADDR,required"`
-	// OrderServiceAddr   string `env:"ORDER_SERVICE_ADDR,required"`
-	// AddressServiceAddr string `env:"ADDRESS_SERVICE_ADDR,required"`
+	CartServiceAddr    string `env:"CART_SERVICE_ADDR,required"`
+	OrderServiceAddr   string `env:"ORDER_SERVICE_ADDR,required"`
+	AddressServiceAddr string `env:"ADDRESS_SERVICE_ADDR,required"`
 
 	RequestTimeout time.Duration `env:"REQUEST_TIMEOUT" envDefault:"10m"`
 	PublicKeyHex   string        `env:"PUBLIC_KEY_HEX,required"`
@@ -84,3 +84,4 @@ func formatEnvError(err error) error {
 	}
 	return fmt.Errorf("lỗi khi parse biến môi trường: %w", err)
 }
+
