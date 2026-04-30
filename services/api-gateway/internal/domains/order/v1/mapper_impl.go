@@ -526,7 +526,6 @@ func (c *ClientMapperImpl) pV1CreateOrderItemInputToPOrderv1CreateOrderRequest_C
 	var pOrderv1CreateOrderRequest_CreateOrderItem *v1.CreateOrderRequest_CreateOrderItem
 	if source != nil {
 		var orderv1CreateOrderRequest_CreateOrderItem v1.CreateOrderRequest_CreateOrderItem
-		orderv1CreateOrderRequest_CreateOrderItem.ProductId = (*source).ProductId
 		orderv1CreateOrderRequest_CreateOrderItem.VariantId = (*source).VariantId
 		orderv1CreateOrderRequest_CreateOrderItem.Quantity = (*source).Quantity
 		pOrderv1CreateOrderRequest_CreateOrderItem = &orderv1CreateOrderRequest_CreateOrderItem
@@ -969,7 +968,6 @@ func (c *HandlerMapperImpl) pV1CreateOrderItemBodyToPV1CreateOrderItemInput(sour
 	var pV1CreateOrderItemInput *CreateOrderItemInput
 	if source != nil {
 		var v1CreateOrderItemInput CreateOrderItemInput
-		v1CreateOrderItemInput.ProductId = (*source).ProductId
 		v1CreateOrderItemInput.VariantId = (*source).VariantId
 		v1CreateOrderItemInput.Quantity = (*source).Quantity
 		pV1CreateOrderItemInput = &v1CreateOrderItemInput

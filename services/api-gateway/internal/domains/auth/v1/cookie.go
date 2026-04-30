@@ -10,11 +10,11 @@ import (
 
 func (h *handler) SetRefreshToken(c *gin.Context, token string, expiresAt time.Time) {
 	cookie := &http.Cookie{
-		Name:     constants.RefreshTokenCookie,
-		Value:    token,
-		Expires:  expiresAt,
-		Path:     constants.RefreshTokenPath,
-		Domain:   h.env.ServerHost,
+		Name:    constants.RefreshTokenCookie,
+		Value:   token,
+		Expires: expiresAt,
+		Path:    constants.RefreshTokenPath,
+		// Domain:   h.env.ServerHost,
 		Secure:   h.env.Secure,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
@@ -29,11 +29,11 @@ func (h *handler) ClearRefreshToken(c *gin.Context) {
 
 func (h *handler) SetAccessToken(c *gin.Context, token string, expiresAt time.Time) {
 	cookie := &http.Cookie{
-		Name:     constants.AccessTokenCookie,
-		Value:    token,
-		Expires:  expiresAt,
-		Path:     "/",
-		Domain:   h.env.ServerHost,
+		Name:    constants.AccessTokenCookie,
+		Value:   token,
+		Expires: expiresAt,
+		Path:    "/",
+		// Domain:   h.env.ServerHost,
 		Secure:   h.env.Secure,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,

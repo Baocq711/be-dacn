@@ -96,13 +96,12 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		return nil, s.grpc.InvalidArgument("Địa chỉ giao hàng không hợp lệ")
 	}
 
-	productIds := uniqueProductIds(orderItems)
-	productResp, err := s.productClient.GetProductsByIds(ctx, productIds)
+	variantIds := uniqueVariantIds(input.OrderItems)
+	variantResp, err := s.productClient.GetVariantsByIds(ctx, variantIds)
 	if err != nil {
 		return nil, err
 	}
-
-	variantMap := buildVariantMap(productResp)
+	variantMap := buildVariantMap(variantResp)
 
 	var totalProductsPrice int64
 	for _, item := range orderItems {
@@ -493,12 +492,11 @@ type variantInfo struct {
 func parseCreateOrderItems(items []*dto.CreateOrderInput_CreateOrderItem) ([]*createOrderItemInput, error) {
 	results := make([]*createOrderItemInput, 0, len(items))
 	for _, item := range items {
-		if item == nil || item.ProductId == uuid.Nil || item.VariantId == uuid.Nil || item.Quantity <= 0 {
+		if item == nil || item.VariantId == uuid.Nil || item.Quantity <= 0 {
 			return nil, errors.New("invalid order item")
 		}
 
 		results = append(results, &createOrderItemInput{
-			ProductId: item.ProductId,
 			VariantId: item.VariantId,
 			Quantity:  item.Quantity,
 		})
@@ -506,42 +504,48 @@ func parseCreateOrderItems(items []*dto.CreateOrderInput_CreateOrderItem) ([]*cr
 	return results, nil
 }
 
-func uniqueProductIds(items []*createOrderItemInput) []uuid.UUID {
-	productIdSet := map[uuid.UUID]struct{}{}
+func uniqueVariantIds(items []*dto.CreateOrderInput_CreateOrderItem) []uuid.UUID {
+	m := map[uuid.UUID]struct{}{}
+
 	for _, item := range items {
-		productIdSet[item.ProductId] = struct{}{}
-	}
-
-	productIds := make([]uuid.UUID, 0, len(productIdSet))
-	for productId := range productIdSet {
-		productIds = append(productIds, productId)
-	}
-	return productIds
-}
-
-func buildVariantMap(res *productV1.GetProductsByIdsResponse) map[uuid.UUID]*variantInfo {
-	variantMap := map[uuid.UUID]*variantInfo{}
-	if res == nil {
-		return variantMap
-	}
-
-	for _, productWithVariants := range res.Products {
-		if productWithVariants.Product == nil {
+		if item == nil || item.VariantId == uuid.Nil {
 			continue
 		}
 
-		for _, variant := range productWithVariants.Variants {
-			variantMap[variant.VariantId] = &variantInfo{
-				VariantId:   variant.VariantId,
-				ProductId:   productWithVariants.Product.ProductId,
-				ProductName: productWithVariants.Product.Name,
-				Sku:         variant.Sku,
-				Price:       variant.Price,
-				Images:      variant.Images,
-			}
+		m[item.VariantId] = struct{}{}
+	}
+
+	out := make([]uuid.UUID, 0, len(m))
+	for id := range m {
+		out = append(out, id)
+	}
+
+	return out
+}
+
+func buildVariantMap(res *productV1.GetVariantsByIdsResponse) map[uuid.UUID]*variantInfo {
+	out := map[uuid.UUID]*variantInfo{}
+
+	if res == nil {
+		return out
+	}
+
+	for _, v := range res.Variants {
+		if v == nil {
+			continue
+		}
+
+		out[v.VariantId] = &variantInfo{
+			VariantId:   v.VariantId,
+			ProductId:   v.ProductId,
+			ProductName: v.Name,
+			Sku:         v.Sku,
+			Price:       v.Price,
+			Images:      v.Images,
 		}
 	}
-	return variantMap
+
+	return out
 }
 
 func resolvePagination(p *grpcDto.PaginationRequest) (page int64, limit int64, offset int64, order string) {

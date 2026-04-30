@@ -21,7 +21,6 @@ type ShipmentAddressInput struct {
 }
 
 type CreateOrderItemInput struct {
-	ProductId string
 	VariantId string
 	Quantity  int64
 }

@@ -19,7 +19,6 @@ type CreateOrderInput struct {
 }
 
 type CreateOrderInput_CreateOrderItem struct {
-	ProductId uuid.UUID
 	VariantId uuid.UUID
 	Quantity  int64
 }

@@ -107,9 +107,8 @@ message OrderDetail {
 
 message CreateOrderRequest {
   message CreateOrderItem {
-    string product_id = 1;
-    string variant_id = 2;
-    int64  quantity   = 3;
+    string variant_id = 1;
+    int64  quantity   = 2;
   }
 
   repeated CreateOrderItem order_items      = 1;

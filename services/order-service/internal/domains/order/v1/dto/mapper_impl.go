@@ -700,7 +700,6 @@ func (c *HandlerMapperImpl) pDtoCreateOrderRequest_CreateOrderItemToPDtoCreateOr
 	var pDtoCreateOrderInput_CreateOrderItem *CreateOrderInput_CreateOrderItem
 	if source != nil {
 		var dtoCreateOrderInput_CreateOrderItem CreateOrderInput_CreateOrderItem
-		dtoCreateOrderInput_CreateOrderItem.ProductId = converter.StringToUUID((*source).ProductId)
 		dtoCreateOrderInput_CreateOrderItem.VariantId = converter.StringToUUID((*source).VariantId)
 		dtoCreateOrderInput_CreateOrderItem.Quantity = (*source).Quantity
 		pDtoCreateOrderInput_CreateOrderItem = &dtoCreateOrderInput_CreateOrderItem
@@ -940,7 +939,6 @@ func (c *HandlerMapperImpl) pOrderv1CreateOrderRequest_CreateOrderItemToPDtoCrea
 	var pDtoCreateOrderRequest_CreateOrderItem *CreateOrderRequest_CreateOrderItem
 	if source != nil {
 		var dtoCreateOrderRequest_CreateOrderItem CreateOrderRequest_CreateOrderItem
-		dtoCreateOrderRequest_CreateOrderItem.ProductId = (*source).ProductId
 		dtoCreateOrderRequest_CreateOrderItem.VariantId = (*source).VariantId
 		dtoCreateOrderRequest_CreateOrderItem.Quantity = (*source).Quantity
 		pDtoCreateOrderRequest_CreateOrderItem = &dtoCreateOrderRequest_CreateOrderItem

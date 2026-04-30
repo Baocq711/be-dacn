@@ -12,7 +12,6 @@ type ShipmentAddressBody struct {
 }
 
 type CreateOrderItemBody struct {
-	ProductId string `json:"productId" validate:"required,uuidv7" mod:"trim"`
 	VariantId string `json:"variantId" validate:"required,uuidv7" mod:"trim"`
 	Quantity  int64  `json:"quantity" validate:"required,gt=0"`
 }

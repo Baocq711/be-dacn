@@ -18,7 +18,6 @@ type CreateOrderRequest struct {
 }
 
 type CreateOrderRequest_CreateOrderItem struct {
-	ProductId string `field:"productId"`
 	VariantId string `field:"variantId"`
 	Quantity  int64  `field:"quantity"`
 }

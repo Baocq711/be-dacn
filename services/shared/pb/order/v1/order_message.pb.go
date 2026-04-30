@@ -2066,9 +2066,8 @@ func (x *RestoreOrderResponse) GetOrder() *Order {
 
 type CreateOrderRequest_CreateOrderItem struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
-	VariantId     string                 `protobuf:"bytes,2,opt,name=variant_id,json=variantId,proto3" json:"variant_id,omitempty"`
-	Quantity      int64                  `protobuf:"varint,3,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	VariantId     string                 `protobuf:"bytes,1,opt,name=variant_id,json=variantId,proto3" json:"variant_id,omitempty"`
+	Quantity      int64                  `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2101,13 +2100,6 @@ func (x *CreateOrderRequest_CreateOrderItem) ProtoReflect() protoreflect.Message
 // Deprecated: Use CreateOrderRequest_CreateOrderItem.ProtoReflect.Descriptor instead.
 func (*CreateOrderRequest_CreateOrderItem) Descriptor() ([]byte, []int) {
 	return file_order_v1_order_message_proto_rawDescGZIP(), []int{5, 0}
-}
-
-func (x *CreateOrderRequest_CreateOrderItem) GetProductId() string {
-	if x != nil {
-		return x.ProductId
-	}
-	return ""
 }
 
 func (x *CreateOrderRequest_CreateOrderItem) GetVariantId() string {
@@ -2308,7 +2300,7 @@ const file_order_v1_order_message_proto_rawDesc = "" +
 	"orderItems\x125\n" +
 	"\trelations\x18\x03 \x03(\v2\x17.order.v1.OrderRelationR\trelations\x12+\n" +
 	"\apayment\x18\x04 \x01(\v2\x11.order.v1.PaymentR\apayment\x12.\n" +
-	"\bshipment\x18\x05 \x01(\v2\x12.order.v1.ShipmentR\bshipment\"\x8e\x04\n" +
+	"\bshipment\x18\x05 \x01(\v2\x12.order.v1.ShipmentR\bshipment\"\xef\x03\n" +
 	"\x12CreateOrderRequest\x12M\n" +
 	"\vorder_items\x18\x01 \x03(\v2,.order.v1.CreateOrderRequest.CreateOrderItemR\n" +
 	"orderItems\x12D\n" +
@@ -2318,13 +2310,11 @@ const file_order_v1_order_message_proto_rawDesc = "" +
 	"\n" +
 	"used_point\x18\x05 \x01(\x03H\x01R\tusedPoint\x88\x01\x01\x12\x17\n" +
 	"\x04note\x18\x06 \x01(\tH\x02R\x04note\x88\x01\x01\x12\x1c\n" +
-	"\acart_id\x18\a \x01(\tH\x03R\x06cartId\x88\x01\x01\x1ak\n" +
+	"\acart_id\x18\a \x01(\tH\x03R\x06cartId\x88\x01\x01\x1aL\n" +
 	"\x0fCreateOrderItem\x12\x1d\n" +
 	"\n" +
-	"product_id\x18\x01 \x01(\tR\tproductId\x12\x1d\n" +
-	"\n" +
-	"variant_id\x18\x02 \x01(\tR\tvariantId\x12\x1a\n" +
-	"\bquantity\x18\x03 \x01(\x03R\bquantityB\x0f\n" +
+	"variant_id\x18\x01 \x01(\tR\tvariantId\x12\x1a\n" +
+	"\bquantity\x18\x02 \x01(\x03R\bquantityB\x0f\n" +
 	"\r_voucher_codeB\r\n" +
 	"\v_used_pointB\a\n" +
 	"\x05_noteB\n" +
