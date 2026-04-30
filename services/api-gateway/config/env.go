@@ -37,10 +37,10 @@ type Env struct {
 	FrontendURL string `env:"FRONTEND_URL,required"`
 
 	// Redis
-	RedisHost     string `env:"REDIS_HOST" envDefault:"localhost"`
-	RedisPort     string `env:"REDIS_PORT" envDefault:"6379"`
-	RedisPassword string `env:"REDIS_PASSWORD" envDefault:""`
-	RedisDB       int    `env:"REDIS_DB" envDefault:"0"`
+	RedisHost     string `env:"REDIS_HOST"`
+	RedisPort     string `env:"REDIS_PORT"`
+	RedisPassword string `env:"REDIS_PASSWORD"`
+	RedisDB       int    `env:"REDIS_DB"`
 }
 
 func NewEnv() (*Env, error) {
@@ -84,4 +84,3 @@ func formatEnvError(err error) error {
 	}
 	return fmt.Errorf("lỗi khi parse biến môi trường: %w", err)
 }
-
