@@ -9,8 +9,8 @@ import (
 	"github.com/Baocq711/be-dacn/auth-service/config"
 	"github.com/Baocq711/be-dacn/auth-service/internal/platform/db"
 	"github.com/Baocq711/be-dacn/shared/pkg/logger"
+	sharedRedis "github.com/Baocq711/be-dacn/shared/pkg/redis"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
-	"github.com/redis/go-redis/v9"
 )
 
 const (
@@ -74,20 +74,18 @@ func main() {
 	}
 	defer natsPublisher.Close()
 
-	// Redis is intentionally disabled for local runs without Redis.
-	// redisClient, err := redis.NewClient(ctx, redis.Config{
-	// 	Host:     env.RedisHost,
-	// 	Port:     env.RedisPort,
-	// 	Password: env.RedisPassword,
-	// 	DB:       env.RedisDB,
-	// })
-	// if err != nil {
-	// 	log.Error("Lỗi khi kết nối Redis", logger.Attr("error", err))
-	// 	return
-	// }
-	// defer redisClient.Close()
-	// log.Info("Redis connected")
-	var redisClient = (*redis.Client)(nil)
+	redisClient, err := sharedRedis.NewClient(ctx, sharedRedis.Config{
+		Host:     env.RedisHost,
+		Port:     env.RedisPort,
+		Password: env.RedisPassword,
+		DB:       env.RedisDB,
+	})
+	if err != nil {
+		log.Error("Lỗi khi kết nối Redis", logger.Attr("error", err))
+		return
+	}
+	defer redisClient.Close()
+	log.Info("Redis connected")
 
 	modules.RegisterAllServices(modules.RegisterAllServicesDeps{
 		Server:     s,

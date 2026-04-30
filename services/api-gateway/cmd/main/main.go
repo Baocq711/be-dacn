@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 
 	"github.com/Baocq711/be-dacn/api-gateway/cmd/main/modules"
@@ -8,10 +9,10 @@ import (
 	"github.com/Baocq711/be-dacn/api-gateway/internal/middlewares"
 	routes "github.com/Baocq711/be-dacn/api-gateway/internal/server"
 	"github.com/Baocq711/be-dacn/shared/pkg/logger"
+	sharedRedis "github.com/Baocq711/be-dacn/shared/pkg/redis"
 	"github.com/Baocq711/be-dacn/shared/pkg/token/paseto"
 	v "github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"github.com/gin-gonic/gin"
-	"github.com/redis/go-redis/v9"
 )
 
 const (
@@ -69,20 +70,18 @@ func main() {
 	validation := v.New()
 	v.RegisterJsonTagName(validation.Validator)
 
-	// Redis connection is temporarily disabled for local runs without Redis.
-	// redisClient, err := sharedRedis.NewClient(context.Background(), sharedRedis.Config{
-	// 	Host:     env.RedisHost,
-	// 	Port:     env.RedisPort,
-	// 	Password: env.RedisPassword,
-	// 	DB:       env.RedisDB,
-	// })
-	// if err != nil {
-	// 	log.Error("Lỗi khi kết nối Redis", logger.Attr("error", err))
-	// 	return
-	// }
-	// defer redisClient.Close()
-	// log.Info("Redis connected")
-	var redisClient = (*redis.Client)(nil)
+	redisClient, err := sharedRedis.NewClient(context.Background(), sharedRedis.Config{
+		Host:     env.RedisHost,
+		Port:     env.RedisPort,
+		Password: env.RedisPassword,
+		DB:       env.RedisDB,
+	})
+	if err != nil {
+		log.Error("Lỗi khi kết nối Redis", logger.Attr("error", err))
+		return
+	}
+	defer redisClient.Close()
+	log.Info("Redis connected")
 
 	authModuleDeps := modules.AuthModuleDeps{
 		Address:    env.AuthServiceAddr,
@@ -283,7 +282,6 @@ func main() {
 
 	routes.RegisterAllRoutes(registerAllRoutesDeps)
 
-	// 7. Start server
 	log.Info("Server starting on port " + env.ServerPort)
 	if err := r.Run(":" + env.ServerPort); err != nil {
 		log.Error("Lỗi khi khởi động server", logger.Attr("error", err))
