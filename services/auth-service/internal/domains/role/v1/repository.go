@@ -25,7 +25,7 @@ type Repository interface {
 	SoftDeleteRole(context.Context, *dto.SoftDeleteRoleParams) (int64, error)
 	UpdateRole(context.Context, *dto.UpdateRoleParams) (*dto.UpdateRoleResult, error)
 
-	AddRolePermissions(context.Context, []*dto.AddRolePermissionsParams) (int64, error)
+	AddRolePermissions(context.Context, []*dto.AddRolePermissionsParams) ([]*dto.AddRolePermissionsParams, error)
 	CountRolePermissionsByCodes(context.Context, *dto.CountRolePermissionsByCodesParams) (int64, error)
 	DeleteRolePermissionsByPermissionId(context.Context, *dto.DeleteRolePermissionsByPermissionIdParams) (int64, error)
 	DeleteRolePermissionsByRoleId(context.Context, *dto.DeleteRolePermissionsByRoleIdParams) (int64, error)
@@ -195,31 +195,50 @@ func (r *repository) UpdateRole(ctx context.Context, params *dto.UpdateRoleParam
 	return r.mapper.ToUpdateRoleResult(row), nil
 }
 
-func (r *repository) AddRolePermissions(ctx context.Context, params []*dto.AddRolePermissionsParams) (int64, error) {
+func (r *repository) AddRolePermissions(ctx context.Context, params []*dto.AddRolePermissionsParams) ([]*dto.AddRolePermissionsParams, error) {
 	if len(params) == 0 {
-		return 0, nil
+		return []*dto.AddRolePermissionsParams{}, nil
 	}
 
-	sqlcParams := make([]*sqlc.AddRolePermissionsParams, 0, len(params))
-	for _, param := range params {
-		if param == nil {
-			continue
+	batch := r.q.AddRolePermissions(ctx, r.mapper.ToAddRolePermissionsParams(params))
+
+	var err error
+	defer func(cause error) {
+		if cause != nil {
+			err = errors.Join(cause, err)
+		}
+	}(batch.Close())
+
+	rows := make([]*sqlc.AddRolePermissionsRow, 0, len(params))
+
+	batch.QueryRow(func(i int, row *sqlc.AddRolePermissionsRow, batchErr error) {
+		if batchErr != nil {
+			err = errors.Join(err, batchErr)
+			return
 		}
 
-		mapped := r.mapper.ToAddRolePermissionsParams(param)
-		if mapped == nil {
-			continue
+		rows = append(rows, row)
+	})
+
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrForeignKeyViolation) {
+			return nil, ErrRoleNotFound
 		}
-
-		sqlcParams = append(sqlcParams, mapped)
+		if errors.Is(dbError, db.ErrUniqueViolation) {
+			return nil, db.ErrUniqueViolation
+		}
+		return nil, dbError
 	}
 
-	if len(sqlcParams) == 0 {
-		return 0, nil
+	results := make([]*dto.AddRolePermissionsParams, 0, len(rows))
+	for _, row := range rows {
+		results = append(results, &dto.AddRolePermissionsParams{
+			RoleId:       row.RoleId,
+			PermissionId: row.PermissionId,
+		})
 	}
 
-	rows, err := r.q.AddRolePermissions(ctx, sqlcParams)
-	return rows, db.HandleDBError(err)
+	return results, nil
 }
 
 func (r *repository) CountRolePermissionsByCodes(ctx context.Context, params *dto.CountRolePermissionsByCodesParams) (int64, error) {

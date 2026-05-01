@@ -12,19 +12,16 @@ import (
 	"github.com/google/uuid"
 )
 
-type AddRolePermissionsParams struct {
-	RoleId       uuid.UUID `db:"role_id"`
-	PermissionId uuid.UUID `db:"permission_id"`
-}
-
 const countRolePermissionsByCodes = `-- name: CountRolePermissionsByCodes :one
-SELECT COUNT(DISTINCT p.code)::BIGINT
-FROM role_permissions rp
-JOIN permissions p ON p.id = rp.permission_id
-JOIN roles r ON r.id = rp.role_id
+SELECT
+  COUNT(DISTINCT p.code)::BIGINT
+FROM
+  role_permissions rp
+  JOIN permissions p ON p.id = rp.permission_id
+  JOIN roles r ON r.id = rp.role_id
 WHERE
-  rp.role_id = $1::UUID
-  AND p.code = ANY($2::TEXT[])
+  rp.role_id = $1
+  AND p.code = ANY ($2::TEXT[])
   AND r.deleted_at IS NULL
   AND r.is_active = TRUE
   AND p.deleted_at IS NULL
@@ -38,13 +35,15 @@ type CountRolePermissionsByCodesParams struct {
 
 // CountRolePermissionsByCodes
 //
-//	SELECT COUNT(DISTINCT p.code)::BIGINT
-//	FROM role_permissions rp
-//	JOIN permissions p ON p.id = rp.permission_id
-//	JOIN roles r ON r.id = rp.role_id
+//	SELECT
+//	  COUNT(DISTINCT p.code)::BIGINT
+//	FROM
+//	  role_permissions rp
+//	  JOIN permissions p ON p.id = rp.permission_id
+//	  JOIN roles r ON r.id = rp.role_id
 //	WHERE
-//	  rp.role_id = $1::UUID
-//	  AND p.code = ANY($2::TEXT[])
+//	  rp.role_id = $1
+//	  AND p.code = ANY ($2::TEXT[])
 //	  AND r.deleted_at IS NULL
 //	  AND r.is_active = TRUE
 //	  AND p.deleted_at IS NULL
@@ -58,7 +57,8 @@ func (q *Queries) CountRolePermissionsByCodes(ctx context.Context, arg *CountRol
 
 const deleteRolePermissionsByPermissionId = `-- name: DeleteRolePermissionsByPermissionId :execrows
 DELETE FROM role_permissions
-WHERE permission_id = $1::UUID
+WHERE
+  permission_id = $1
 `
 
 type DeleteRolePermissionsByPermissionIdParams struct {
@@ -68,7 +68,8 @@ type DeleteRolePermissionsByPermissionIdParams struct {
 // DeleteRolePermissionsByPermissionId
 //
 //	DELETE FROM role_permissions
-//	WHERE permission_id = $1::UUID
+//	WHERE
+//	  permission_id = $1
 func (q *Queries) DeleteRolePermissionsByPermissionId(ctx context.Context, arg *DeleteRolePermissionsByPermissionIdParams) (int64, error) {
 	result, err := q.db.Exec(ctx, deleteRolePermissionsByPermissionId, arg.PermissionId)
 	if err != nil {
@@ -79,7 +80,8 @@ func (q *Queries) DeleteRolePermissionsByPermissionId(ctx context.Context, arg *
 
 const deleteRolePermissionsByRoleId = `-- name: DeleteRolePermissionsByRoleId :execrows
 DELETE FROM role_permissions
-WHERE role_id = $1::UUID
+WHERE
+  role_id = $1
 `
 
 type DeleteRolePermissionsByRoleIdParams struct {
@@ -89,7 +91,8 @@ type DeleteRolePermissionsByRoleIdParams struct {
 // DeleteRolePermissionsByRoleId
 //
 //	DELETE FROM role_permissions
-//	WHERE role_id = $1::UUID
+//	WHERE
+//	  role_id = $1
 func (q *Queries) DeleteRolePermissionsByRoleId(ctx context.Context, arg *DeleteRolePermissionsByRoleIdParams) (int64, error) {
 	result, err := q.db.Exec(ctx, deleteRolePermissionsByRoleId, arg.RoleId)
 	if err != nil {
@@ -99,17 +102,20 @@ func (q *Queries) DeleteRolePermissionsByRoleId(ctx context.Context, arg *Delete
 }
 
 const listPermissionCodesByRoleId = `-- name: ListPermissionCodesByRoleId :many
-SELECT p.code
-FROM role_permissions rp
-JOIN permissions p ON p.id = rp.permission_id
-JOIN roles r ON r.id = rp.role_id
+SELECT
+  p.code
+FROM
+  role_permissions rp
+  JOIN permissions p ON p.id = rp.permission_id
+  JOIN roles r ON r.id = rp.role_id
 WHERE
-  rp.role_id = $1::UUID
+  rp.role_id = $1
   AND r.deleted_at IS NULL
   AND r.is_active = TRUE
   AND p.deleted_at IS NULL
   AND p.is_active = TRUE
-ORDER BY p.code ASC
+ORDER BY
+  p.code ASC
 `
 
 type ListPermissionCodesByRoleIdParams struct {
@@ -118,17 +124,20 @@ type ListPermissionCodesByRoleIdParams struct {
 
 // ListPermissionCodesByRoleId
 //
-//	SELECT p.code
-//	FROM role_permissions rp
-//	JOIN permissions p ON p.id = rp.permission_id
-//	JOIN roles r ON r.id = rp.role_id
+//	SELECT
+//	  p.code
+//	FROM
+//	  role_permissions rp
+//	  JOIN permissions p ON p.id = rp.permission_id
+//	  JOIN roles r ON r.id = rp.role_id
 //	WHERE
-//	  rp.role_id = $1::UUID
+//	  rp.role_id = $1
 //	  AND r.deleted_at IS NULL
 //	  AND r.is_active = TRUE
 //	  AND p.deleted_at IS NULL
 //	  AND p.is_active = TRUE
-//	ORDER BY p.code ASC
+//	ORDER BY
+//	  p.code ASC
 func (q *Queries) ListPermissionCodesByRoleId(ctx context.Context, arg *ListPermissionCodesByRoleIdParams) ([]*string, error) {
 	rows, err := q.db.Query(ctx, listPermissionCodesByRoleId, arg.RoleId)
 	if err != nil {
@@ -165,13 +174,16 @@ SELECT
   p.created_at,
   p.updated_at,
   p.deleted_at
-FROM role_permissions rp
-JOIN permissions p ON p.id = rp.permission_id
+FROM
+  role_permissions rp
+  JOIN permissions p ON p.id = rp.permission_id
 WHERE
-  rp.role_id = $1::UUID
+  rp.role_id = $1
   AND p.deleted_at IS NULL
   AND p.is_active = TRUE
-ORDER BY p.resource ASC, p.action ASC
+ORDER BY
+  p.resource ASC,
+  p.action ASC
 `
 
 type ListPermissionsByRoleIdParams struct {
@@ -212,13 +224,16 @@ type ListPermissionsByRoleIdRow struct {
 //	  p.created_at,
 //	  p.updated_at,
 //	  p.deleted_at
-//	FROM role_permissions rp
-//	JOIN permissions p ON p.id = rp.permission_id
+//	FROM
+//	  role_permissions rp
+//	  JOIN permissions p ON p.id = rp.permission_id
 //	WHERE
-//	  rp.role_id = $1::UUID
+//	  rp.role_id = $1
 //	  AND p.deleted_at IS NULL
 //	  AND p.is_active = TRUE
-//	ORDER BY p.resource ASC, p.action ASC
+//	ORDER BY
+//	  p.resource ASC,
+//	  p.action ASC
 func (q *Queries) ListPermissionsByRoleId(ctx context.Context, arg *ListPermissionsByRoleIdParams) ([]*ListPermissionsByRoleIdRow, error) {
 	rows, err := q.db.Query(ctx, listPermissionsByRoleId, arg.RoleId)
 	if err != nil {

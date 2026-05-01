@@ -97,7 +97,7 @@ type RepositoryMapper interface {
 	ToRestoreRoleParams(*RestoreRoleParams) *sqlc.RestoreRoleParams
 	ToSoftDeleteRoleParams(*SoftDeleteRoleParams) *sqlc.SoftDeleteRoleParams
 	ToUpdateRoleParams(*UpdateRoleParams) *sqlc.UpdateRoleParams
-	ToAddRolePermissionsParams(*AddRolePermissionsParams) *sqlc.AddRolePermissionsParams
+	ToAddRolePermissionsParams([]*AddRolePermissionsParams) []*sqlc.AddRolePermissionsParams
 	ToCountRolePermissionsByCodesParams(*CountRolePermissionsByCodesParams) *sqlc.CountRolePermissionsByCodesParams
 	ToDeleteRolePermissionsByPermissionIdParams(*DeleteRolePermissionsByPermissionIdParams) *sqlc.DeleteRolePermissionsByPermissionIdParams
 	ToDeleteRolePermissionsByRoleIdParams(*DeleteRolePermissionsByRoleIdParams) *sqlc.DeleteRolePermissionsByRoleIdParams

@@ -613,15 +613,15 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) 
 
 type RepositoryMapperImpl struct{}
 
-func (c *RepositoryMapperImpl) ToAddRolePermissionsParams(source *AddRolePermissionsParams) *sqlc.AddRolePermissionsParams {
-	var pSqlcAddRolePermissionsParams *sqlc.AddRolePermissionsParams
+func (c *RepositoryMapperImpl) ToAddRolePermissionsParams(source []*AddRolePermissionsParams) []*sqlc.AddRolePermissionsParams {
+	var pSqlcAddRolePermissionsParamsList []*sqlc.AddRolePermissionsParams
 	if source != nil {
-		var sqlcAddRolePermissionsParams sqlc.AddRolePermissionsParams
-		sqlcAddRolePermissionsParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
-		sqlcAddRolePermissionsParams.PermissionId = c.uuidUUIDToUuidUUID((*source).PermissionId)
-		pSqlcAddRolePermissionsParams = &sqlcAddRolePermissionsParams
+		pSqlcAddRolePermissionsParamsList = make([]*sqlc.AddRolePermissionsParams, len(source))
+		for i := 0; i < len(source); i++ {
+			pSqlcAddRolePermissionsParamsList[i] = c.pDtoAddRolePermissionsParamsToPSqlcAddRolePermissionsParams(source[i])
+		}
 	}
-	return pSqlcAddRolePermissionsParams
+	return pSqlcAddRolePermissionsParamsList
 }
 func (c *RepositoryMapperImpl) ToAssignUserRoleParams(source *AssignUserRoleParams) *sqlc.AssignUserRoleParams {
 	var pSqlcAssignUserRoleParams *sqlc.AssignUserRoleParams
@@ -1023,6 +1023,16 @@ func (c *RepositoryMapperImpl) ToUpdateRoleResult(source *sqlc.UpdateRoleRow) *U
 		pDtoUpdateRoleResult = &dtoUpdateRoleResult
 	}
 	return pDtoUpdateRoleResult
+}
+func (c *RepositoryMapperImpl) pDtoAddRolePermissionsParamsToPSqlcAddRolePermissionsParams(source *AddRolePermissionsParams) *sqlc.AddRolePermissionsParams {
+	var pSqlcAddRolePermissionsParams *sqlc.AddRolePermissionsParams
+	if source != nil {
+		var sqlcAddRolePermissionsParams sqlc.AddRolePermissionsParams
+		sqlcAddRolePermissionsParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		sqlcAddRolePermissionsParams.PermissionId = c.uuidUUIDToUuidUUID((*source).PermissionId)
+		pSqlcAddRolePermissionsParams = &sqlcAddRolePermissionsParams
+	}
+	return pSqlcAddRolePermissionsParams
 }
 func (c *RepositoryMapperImpl) pSqlcListPermissionsByRoleIdRowToPDtoListPermissionsByRoleIdResult(source *sqlc.ListPermissionsByRoleIdRow) *ListPermissionsByRoleIdResult {
 	var pDtoListPermissionsByRoleIdResult *ListPermissionsByRoleIdResult

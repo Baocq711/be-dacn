@@ -13,9 +13,14 @@ import (
 type Querier interface {
 	//AddRolePermissions
 	//
-	//  INSERT INTO role_permissions (role_id, permission_id)
-	//  VALUES ($1, $2)
-	AddRolePermissions(ctx context.Context, arg []*AddRolePermissionsParams) (int64, error)
+	//  INSERT INTO
+	//    role_permissions (role_id, permission_id)
+	//  VALUES
+	//    ($1, $2)
+	//  RETURNING
+	//    role_id,
+	//    permission_id
+	AddRolePermissions(ctx context.Context, arg []*AddRolePermissionsParams) *AddRolePermissionsBatchResults
 	//AddToWishlist
 	//
 	//  INSERT INTO
@@ -117,13 +122,15 @@ type Querier interface {
 	CountPointTransactions(ctx context.Context, arg *CountPointTransactionsParams) (int64, error)
 	//CountRolePermissionsByCodes
 	//
-	//  SELECT COUNT(DISTINCT p.code)::BIGINT
-	//  FROM role_permissions rp
-	//  JOIN permissions p ON p.id = rp.permission_id
-	//  JOIN roles r ON r.id = rp.role_id
+	//  SELECT
+	//    COUNT(DISTINCT p.code)::BIGINT
+	//  FROM
+	//    role_permissions rp
+	//    JOIN permissions p ON p.id = rp.permission_id
+	//    JOIN roles r ON r.id = rp.role_id
 	//  WHERE
-	//    rp.role_id = $1::UUID
-	//    AND p.code = ANY($2::TEXT[])
+	//    rp.role_id = $1
+	//    AND p.code = ANY ($2::TEXT[])
 	//    AND r.deleted_at IS NULL
 	//    AND r.is_active = TRUE
 	//    AND p.deleted_at IS NULL
@@ -375,12 +382,14 @@ type Querier interface {
 	//DeleteRolePermissionsByPermissionId
 	//
 	//  DELETE FROM role_permissions
-	//  WHERE permission_id = $1::UUID
+	//  WHERE
+	//    permission_id = $1
 	DeleteRolePermissionsByPermissionId(ctx context.Context, arg *DeleteRolePermissionsByPermissionIdParams) (int64, error)
 	//DeleteRolePermissionsByRoleId
 	//
 	//  DELETE FROM role_permissions
-	//  WHERE role_id = $1::UUID
+	//  WHERE
+	//    role_id = $1
 	DeleteRolePermissionsByRoleId(ctx context.Context, arg *DeleteRolePermissionsByRoleIdParams) (int64, error)
 	//FindRefreshTokenById
 	//
@@ -638,17 +647,20 @@ type Querier interface {
 	GetWishlistByUserId(ctx context.Context, arg *GetWishlistByUserIdParams) ([]*GetWishlistByUserIdRow, error)
 	//ListPermissionCodesByRoleId
 	//
-	//  SELECT p.code
-	//  FROM role_permissions rp
-	//  JOIN permissions p ON p.id = rp.permission_id
-	//  JOIN roles r ON r.id = rp.role_id
+	//  SELECT
+	//    p.code
+	//  FROM
+	//    role_permissions rp
+	//    JOIN permissions p ON p.id = rp.permission_id
+	//    JOIN roles r ON r.id = rp.role_id
 	//  WHERE
-	//    rp.role_id = $1::UUID
+	//    rp.role_id = $1
 	//    AND r.deleted_at IS NULL
 	//    AND r.is_active = TRUE
 	//    AND p.deleted_at IS NULL
 	//    AND p.is_active = TRUE
-	//  ORDER BY p.code ASC
+	//  ORDER BY
+	//    p.code ASC
 	ListPermissionCodesByRoleId(ctx context.Context, arg *ListPermissionCodesByRoleIdParams) ([]*string, error)
 	//ListPermissions
 	//
@@ -706,13 +718,16 @@ type Querier interface {
 	//    p.created_at,
 	//    p.updated_at,
 	//    p.deleted_at
-	//  FROM role_permissions rp
-	//  JOIN permissions p ON p.id = rp.permission_id
+	//  FROM
+	//    role_permissions rp
+	//    JOIN permissions p ON p.id = rp.permission_id
 	//  WHERE
-	//    rp.role_id = $1::UUID
+	//    rp.role_id = $1
 	//    AND p.deleted_at IS NULL
 	//    AND p.is_active = TRUE
-	//  ORDER BY p.resource ASC, p.action ASC
+	//  ORDER BY
+	//    p.resource ASC,
+	//    p.action ASC
 	ListPermissionsByRoleId(ctx context.Context, arg *ListPermissionsByRoleIdParams) ([]*ListPermissionsByRoleIdRow, error)
 	//ListPointTransactions
 	//
