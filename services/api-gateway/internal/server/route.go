@@ -16,9 +16,11 @@ import (
 	loyaltyV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/loyalty/v1"
 	orderV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/order/v1"
 	paymentV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/payment/v1"
+	permissionV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/permission/v1"
 	productV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/product/v1"
 	promotionV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1"
 	reviewV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/review/v1"
+	roleV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/role/v1"
 	shipmentV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/shipment/v1"
 	tagV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/tag/v1"
 	userV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/user/v1"
@@ -38,6 +40,8 @@ type RegisterAllRoutesDeps struct {
 	AuthHandler             authV1.Handler
 	UserHandler             userV1.Handler
 	WishlistHandler         wishlistV1.Handler
+	RoleHandler             roleV1.Handler
+	PermissionHandler       permissionV1.Handler
 	AddressHandler          addressV1.Handler
 	CartHandler             cartV1.Handler
 	ProductHandler          productV1.Handler
@@ -73,6 +77,8 @@ func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
 		authV1.RegisterRoutes(apiGroup, deps.AuthHandler, deps.AuthMiddleware)
 		userV1.RegisterRoutes(apiGroup, deps.UserHandler, deps.AuthMiddleware)
 		wishlistV1.RegisterRoutes(apiGroup, deps.WishlistHandler, deps.AuthMiddleware)
+		roleV1.RegisterRoutes(apiGroup, deps.RoleHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
+		permissionV1.RegisterRoutes(apiGroup, deps.PermissionHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		addressV1.RegisterRoutes(apiGroup, deps.AddressHandler, deps.AuthMiddleware)
 		cartV1.RegisterRoutes(apiGroup, deps.CartHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		productV1.RegisterRoutes(apiGroup, deps.ProductHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)

@@ -56,12 +56,12 @@ type GetOrderRequest struct {
 
 type GetOrderRelationsByOrderIdRequest struct {
 	OrderId           string                 `field:"orderId"`
-	PaginationRequest *dto.PaginationRequest `field:"paginationRequest"`
+	PaginationRequest *dto.PaginationRequest `field:"pagination"`
 	OrderBy           *string                `field:"orderBy"`
 }
 
 type ListMyOrdersRequest struct {
-	PaginationRequest *dto.PaginationRequest         `field:"paginationRequest"`
+	PaginationRequest *dto.PaginationRequest         `field:"pagination"`
 	OrderBy           *string                        `field:"orderBy"`
 	Status            *orderEnumV1.OrderStatus       `field:"status"`
 	OrderType         *orderEnumV1.OrderType         `field:"orderType"`
@@ -71,7 +71,7 @@ type ListMyOrdersRequest struct {
 }
 
 type ListOrdersRequest struct {
-	PaginationRequest *dto.PaginationRequest         `field:"paginationRequest"`
+	PaginationRequest *dto.PaginationRequest         `field:"pagination"`
 	OrderBy           *string                        `field:"orderBy"`
 	Status            *orderEnumV1.OrderStatus       `field:"status"`
 	OrderType         *orderEnumV1.OrderType         `field:"orderType"`

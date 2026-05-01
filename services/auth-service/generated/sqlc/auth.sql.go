@@ -9,7 +9,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+	authEnum "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
 	"github.com/google/uuid"
 )
 
@@ -23,9 +23,9 @@ RETURNING
 `
 
 type CreateAuthParams struct {
-	UserId       uuid.UUID         `db:"user_id"`
-	PasswordHash *string           `db:"password_hash"`
-	Provider     enum.AuthProvider `db:"provider"`
+	UserId       uuid.UUID             `db:"user_id"`
+	PasswordHash *string               `db:"password_hash"`
+	Provider     authEnum.AuthProvider `db:"provider"`
 }
 
 // CreateAuth
@@ -58,10 +58,10 @@ RETURNING
 `
 
 type CreateAuthForExistingUserParams struct {
-	UserId               uuid.UUID         `db:"user_id"`
-	Provider             enum.AuthProvider `db:"provider"`
-	ProviderId           *string           `db:"provider_id"`
-	ProviderRefreshToken *string           `db:"provider_refresh_token"`
+	UserId               uuid.UUID             `db:"user_id"`
+	Provider             authEnum.AuthProvider `db:"provider"`
+	ProviderId           *string               `db:"provider_id"`
+	ProviderRefreshToken *string               `db:"provider_refresh_token"`
 }
 
 // CreateAuthForExistingUser
@@ -103,10 +103,10 @@ SET
 `
 
 type CreateOtpParams struct {
-	Email     string       `db:"email"`
-	Otp       string       `db:"otp"`
-	Type      enum.OtpType `db:"type"`
-	ExpiresAt time.Time    `db:"expires_at"`
+	Email     string           `db:"email"`
+	Otp       string           `db:"otp"`
+	Type      authEnum.OtpType `db:"type"`
+	ExpiresAt time.Time        `db:"expires_at"`
 }
 
 // CreateOtp
@@ -243,8 +243,8 @@ WHERE
 `
 
 type DeleteOtpByEmailAndTypeParams struct {
-	Email string       `db:"email"`
-	Type  enum.OtpType `db:"type"`
+	Email string           `db:"email"`
+	Type  authEnum.OtpType `db:"type"`
 }
 
 // DeleteOtpByEmailAndType
@@ -400,17 +400,17 @@ WHERE
 `
 
 type GetAuthByEmailParams struct {
-	Email    string            `db:"email"`
-	Provider enum.AuthProvider `db:"provider"`
+	Email    string                `db:"email"`
+	Provider authEnum.AuthProvider `db:"provider"`
 }
 
 type GetAuthByEmailRow struct {
-	AuthId       uuid.UUID         `db:"auth_id"`
-	UserId       uuid.UUID         `db:"user_id"`
-	Email        string            `db:"email"`
-	PasswordHash *string           `db:"password_hash"`
-	Provider     enum.AuthProvider `db:"provider"`
-	RoleId       uuid.UUID         `db:"role_id"`
+	AuthId       uuid.UUID             `db:"auth_id"`
+	UserId       uuid.UUID             `db:"user_id"`
+	Email        string                `db:"email"`
+	PasswordHash *string               `db:"password_hash"`
+	Provider     authEnum.AuthProvider `db:"provider"`
+	RoleId       uuid.UUID             `db:"role_id"`
 }
 
 // GetAuthByEmail
@@ -498,8 +498,8 @@ WHERE
 `
 
 type GetAuthByProviderIdParams struct {
-	Provider   enum.AuthProvider `db:"provider"`
-	ProviderId *string           `db:"provider_id"`
+	Provider   authEnum.AuthProvider `db:"provider"`
+	ProviderId *string               `db:"provider_id"`
 }
 
 type GetAuthByProviderIdRow struct {
@@ -549,8 +549,8 @@ WHERE
 `
 
 type GetOtpByEmailAndTypeParams struct {
-	Email string       `db:"email"`
-	Type  enum.OtpType `db:"type"`
+	Email string           `db:"email"`
+	Type  authEnum.OtpType `db:"type"`
 }
 
 type GetOtpByEmailAndTypeRow struct {

@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/api-gateway/pkg/constants"
-	"github.com/Baocq711/be-dacn/shared/pkg/http/middlewares"
+	sharedMiddlewares "github.com/Baocq711/be-dacn/shared/pkg/http/middlewares"
 	"github.com/Baocq711/be-dacn/shared/pkg/logger"
 	"github.com/Baocq711/be-dacn/shared/pkg/token"
 	"github.com/gin-gonic/gin"
@@ -23,36 +23,37 @@ const (
 )
 
 type Dependencies struct {
-	Token token.Verifier
-	Redis *redis.Client
+	Token              token.Verifier
+	Redis              *redis.Client
+	AuthServiceAddress string
 }
 
 func SetupMiddlewares(r *gin.Engine, l *logger.Logger, deps Dependencies) map[string]gin.HandlerFunc {
 	defer func() {
 		l.Info("All middlewares loaded")
 	}()
-	var middlewaresMap map[string]gin.HandlerFunc = make(map[string]gin.HandlerFunc, 8)
+	middlewaresMap := make(map[string]gin.HandlerFunc, 8)
 
-	panicDeps := middlewares.PanicDependencies{
+	panicDeps := sharedMiddlewares.PanicDependencies{
 		Logger: l.WithComponent("PanicHandlerMiddleware"),
 	}
-	panicMiddleware := middlewares.NewPanic(panicDeps)
+	panicMiddleware := sharedMiddlewares.NewPanic(panicDeps)
 	middlewaresMap[PanicHandlerMiddleware] = panicMiddleware
 
-	metadataMiddleware := middlewares.NewMetadata()
+	metadataMiddleware := sharedMiddlewares.NewMetadata()
 	middlewaresMap[MetadataMiddleware] = metadataMiddleware
 
-	errorHandlerMiddleware := middlewares.NewErrorHandler()
+	errorHandlerMiddleware := sharedMiddlewares.NewErrorHandler()
 	middlewaresMap[ErrorHandlerMiddleware] = errorHandlerMiddleware
 
-	accessLoggerDeps := middlewares.AccessLoggerDependencies{
+	accessLoggerDeps := sharedMiddlewares.AccessLoggerDependencies{
 		Logger: l.WithComponent("AccessLoggerMiddleware"),
 	}
-	accessLoggerMiddleware := middlewares.NewAccessLogger(accessLoggerDeps)
+	accessLoggerMiddleware := sharedMiddlewares.NewAccessLogger(accessLoggerDeps)
 	middlewaresMap[AccessLoggerMiddleware] = accessLoggerMiddleware
 
-	corsDeps := middlewares.CORSDependencies{
-		Config: middlewares.CORSConfig{
+	corsDeps := sharedMiddlewares.CORSDependencies{
+		Config: sharedMiddlewares.CORSConfig{
 			AllowOrigins: []string{
 				"http://localhost:3000",
 			},
@@ -73,18 +74,24 @@ func SetupMiddlewares(r *gin.Engine, l *logger.Logger, deps Dependencies) map[st
 			MaxAge:           12 * time.Hour,
 		},
 	}
-	corsMiddleware := middlewares.NewCORS(corsDeps)
+	corsMiddleware := sharedMiddlewares.NewCORS(corsDeps)
 	middlewaresMap[CORSMiddleware] = corsMiddleware
 
-	authenticationDeps := middlewares.AuthenticationDependencies{
+	authenticationDeps := sharedMiddlewares.AuthenticationDependencies{
 		Token:          deps.Token,
 		AccessTokenKey: constants.AccessTokenCookie,
 	}
-	authenticationMiddleware := middlewares.NewAuthentication(authenticationDeps)
+	authenticationMiddleware := sharedMiddlewares.NewAuthentication(authenticationDeps)
 	middlewaresMap[AuthenticationMiddleware] = authenticationMiddleware
 	l.Info("Authentication Middleware loaded")
 
-	authorizationMiddleware := middlewares.NewAuthorization()
+	authorizationMiddleware := NewPermissionAuthorization(AuthorizationDependencies{
+		Redis:              deps.Redis,
+		AuthServiceAddress: deps.AuthServiceAddress,
+		Logger:             l.WithComponent("AuthorizationMiddleware"),
+		CacheTTL:           5 * time.Minute,
+		Timeout:            5 * time.Second,
+	})
 	middlewaresMap[AuthorizationMiddleware] = authorizationMiddleware
 	l.Info("Authorization Middleware loaded")
 
@@ -100,14 +107,14 @@ func SetupMiddlewares(r *gin.Engine, l *logger.Logger, deps Dependencies) map[st
 	l.Info("CORS Middleware loaded")
 
 	if deps.Redis != nil {
-		rateLimiterDeps := middlewares.RateLimiterDependencies{
+		rateLimiterDeps := sharedMiddlewares.RateLimiterDependencies{
 			Redis: deps.Redis,
-			Config: middlewares.RateLimiterConfig{
+			Config: sharedMiddlewares.RateLimiterConfig{
 				MaxRequests: 100,
 				Window:      1 * time.Minute,
 			},
 		}
-		rateLimiterMiddleware := middlewares.NewRateLimiter(rateLimiterDeps)
+		rateLimiterMiddleware := sharedMiddlewares.NewRateLimiter(rateLimiterDeps)
 		middlewaresMap[RateLimiterMiddleware] = rateLimiterMiddleware
 		r.Use(rateLimiterMiddleware)
 		l.Info("Rate Limiter Middleware loaded")

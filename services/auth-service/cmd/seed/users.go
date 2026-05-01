@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"strings"
 
 	"github.com/Baocq711/be-dacn/shared/pkg/seed"
@@ -16,19 +17,43 @@ type userSeed struct {
 	id            uuid.UUID
 	authID        uuid.UUID
 	email         string
+	password      string
 	name          string
 	phone         string
 	gender        string
-	dateOfBirth   string // YYYY-MM-DD
+	dateOfBirth   string
 	emailVerified bool
 	phoneVerified bool
 	roleID        uuid.UUID
 }
 
-var users = []userSeed{
-	{seed.UserAdminID, seed.AuthAdminID, "admin@gmail.com", "Admin", "0901234567", "male", "1990-01-01", true, true, seed.RoleAdminID},
-	{seed.UserModeratorID, seed.AuthModeratorID, "moderator@gmail.com", "Moderator", "0912345678", "male", "1992-06-15", true, true, seed.RoleModeratorID},
-	{seed.UserNormalID, seed.AuthNormalID, "user@gmail.com", "User", "0923456789", "female", "1995-03-20", true, false, seed.RoleUserID},
+func users() []userSeed {
+	return []userSeed{
+		{
+			id:            seed.UserSuperAdminID,
+			authID:        seed.AuthSuperAdminID,
+			email:         envOrDefault("SEED_SUPER_ADMIN_EMAIL", "superadmin@gmail.com"),
+			password:      envOrDefault("SEED_SUPER_ADMIN_PASSWORD", "Password@123"),
+			name:          envOrDefault("SEED_SUPER_ADMIN_NAME", "Super Admin"),
+			phone:         envOrDefault("SEED_SUPER_ADMIN_PHONE", "0900000000"),
+			gender:        "male",
+			dateOfBirth:   "1990-01-01",
+			emailVerified: true,
+			phoneVerified: true,
+			roleID:        seed.RoleSuperAdminID,
+		},
+		{seed.UserAdminID, seed.AuthAdminID, "admin@gmail.com", "Password@123", "Admin", "0901234567", "male", "1990-01-01", true, true, seed.RoleAdminID},
+		{seed.UserStaffID, seed.AuthStaffID, "staff@gmail.com", "Password@123", "Staff", "0912345678", "male", "1992-06-15", true, true, seed.RoleStaffID},
+		{seed.UserNormalID, seed.AuthNormalID, "user@gmail.com", "Password@123", "User", "0923456789", "female", "1995-03-20", true, false, seed.RoleUserID},
+	}
+}
+
+func envOrDefault(key string, fallback string) string {
+	value := strings.TrimSpace(os.Getenv(key))
+	if value == "" {
+		return fallback
+	}
+	return value
 }
 
 func avatarURL(name string) string {
@@ -49,28 +74,27 @@ func avatarURL(name string) string {
 }
 
 func seedUsers(ctx context.Context, pool *pgxpool.Pool) {
-	log.Println("Computing argon2id hash for Password@123 ...")
+	log.Println("Seeding users, auth, and notification_settings ...")
 	h, err := hasher.NewHasher(hasher.DefaultConfig())
 	if err != nil {
 		log.Fatalf("hasher error: %v", err)
 	}
-	passwordHash, err := h.HashPassword("Password@123")
-	if err != nil {
-		log.Fatalf("hash error: %v", err)
-	}
-	log.Println("Argon2id hash computed")
 
-	log.Println("Seeding users, auth, and notification_settings ...")
-	for _, u := range users {
+	for _, u := range users() {
+		passwordHash, err := h.HashPassword(u.password)
+		if err != nil {
+			log.Fatalf("hash password for %s: %v", u.email, err)
+		}
+
 		avatar := avatarURL(u.name)
 
-		_, err := pool.Exec(ctx, `
+		_, err = pool.Exec(ctx, `
 			INSERT INTO users (id, email, name, phone, avatar, date_of_birth, gender, email_verified, phone_verified, role_id)
-			VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9, $10)`,
+			VALUES ($1, $2, $3, $4, $5, $6::date, $7::gender, $8, $9, $10)`,
 			u.id, u.email, u.name, u.phone, avatar, u.dateOfBirth, u.gender, u.emailVerified, u.phoneVerified, u.roleID,
 		)
 		if err != nil {
-			log.Printf("WARN: insert user %s: %v", u.name, err)
+			log.Printf("WARN: insert user %s: %v", u.email, err)
 		}
 
 		_, err = pool.Exec(ctx, `
@@ -79,7 +103,7 @@ func seedUsers(ctx context.Context, pool *pgxpool.Pool) {
 			u.authID, u.id, passwordHash,
 		)
 		if err != nil {
-			log.Printf("WARN: insert auth for %s: %v", u.name, err)
+			log.Printf("WARN: insert auth for %s: %v", u.email, err)
 		}
 
 		_, err = pool.Exec(ctx, `
@@ -88,8 +112,8 @@ func seedUsers(ctx context.Context, pool *pgxpool.Pool) {
 			u.id,
 		)
 		if err != nil {
-			log.Printf("WARN: insert notification_settings for %s: %v", u.name, err)
+			log.Printf("WARN: insert notification_settings for %s: %v", u.email, err)
 		}
 	}
-	log.Printf("Seeded %d users + auth + notification_settings", len(users))
+	log.Printf("Seeded %d users + auth + notification_settings", len(users()))
 }

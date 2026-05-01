@@ -5,7 +5,8 @@ package dto
 
 import (
 	sqlc "github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
-	enum "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+	enum1 "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+	enum "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum"
 	v1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
 	converter "github.com/Baocq711/be-dacn/shared/pkg/utils/converter"
 	uuid "github.com/google/uuid"
@@ -19,7 +20,7 @@ func (c *HandlerMapperImpl) ToGetMeResponse(source *GetMeResponse) *v1.GetMeResp
 	var pAuthv1GetMeResponse *v1.GetMeResponse
 	if source != nil {
 		var authv1GetMeResponse v1.GetMeResponse
-		authv1GetMeResponse.User = c.pDtoUserToPAuthv1User((*source).User)
+		authv1GetMeResponse.User = c.pDtoUserResponseToPAuthv1User((*source).User)
 		pAuthv1GetMeResponse = &authv1GetMeResponse
 	}
 	return pAuthv1GetMeResponse
@@ -38,8 +39,8 @@ func (c *HandlerMapperImpl) ToUpdateMeInput(source *UpdateMeRequest) *UpdateMeIn
 		}
 		dtoUpdateMeInput.DateOfBirth = c.pTimeTimeToPTimeTime((*source).DateOfBirth)
 		if (*source).Gender != nil {
-			xstring3 := *(*source).Gender
-			dtoUpdateMeInput.Gender = &xstring3
+			enumGender := c.enumGenderToEnumGender(*(*source).Gender)
+			dtoUpdateMeInput.Gender = &enumGender
 		}
 		pDtoUpdateMeInput = &dtoUpdateMeInput
 	}
@@ -59,8 +60,8 @@ func (c *HandlerMapperImpl) ToUpdateMeRequest(source *v1.UpdateMeRequest) *Updat
 		}
 		dtoUpdateMeRequest.DateOfBirth = converter.TimestampToTimePtr((*source).DateOfBirth)
 		if (*source).Gender != nil {
-			xstring3 := *(*source).Gender
-			dtoUpdateMeRequest.Gender = &xstring3
+			enumGender := ProtoToEnumGender(*(*source).Gender)
+			dtoUpdateMeRequest.Gender = &enumGender
 		}
 		pDtoUpdateMeRequest = &dtoUpdateMeRequest
 	}
@@ -70,7 +71,7 @@ func (c *HandlerMapperImpl) ToUpdateMeResponse(source *UpdateMeResponse) *v1.Upd
 	var pAuthv1UpdateMeResponse *v1.UpdateMeResponse
 	if source != nil {
 		var authv1UpdateMeResponse v1.UpdateMeResponse
-		authv1UpdateMeResponse.User = c.pDtoUserToPAuthv1User((*source).User)
+		authv1UpdateMeResponse.User = c.pDtoUserResponseToPAuthv1User((*source).User)
 		pAuthv1UpdateMeResponse = &authv1UpdateMeResponse
 	}
 	return pAuthv1UpdateMeResponse
@@ -114,7 +115,22 @@ func (c *HandlerMapperImpl) ToUploadAvatarResponse(source *UploadAvatarResponse)
 	}
 	return pAuthv1UploadAvatarResponse
 }
-func (c *HandlerMapperImpl) pDtoUserToPAuthv1User(source *User) *v1.User {
+func (c *HandlerMapperImpl) enumGenderToEnumGender(source enum.Gender) enum.Gender {
+	var enumGender enum.Gender
+	switch source {
+	case enum.GenderFEMALE:
+		enumGender = enum.GenderFEMALE
+	case enum.GenderMALE:
+		enumGender = enum.GenderMALE
+	case enum.GenderOTHER:
+		enumGender = enum.GenderOTHER
+	case enum.GenderUNSPECIFIED:
+		enumGender = enum.GenderUNSPECIFIED
+	default: // ignored
+	}
+	return enumGender
+}
+func (c *HandlerMapperImpl) pDtoUserResponseToPAuthv1User(source *UserResponse) *v1.User {
 	var pAuthv1User *v1.User
 	if source != nil {
 		var authv1User v1.User
@@ -134,13 +150,13 @@ func (c *HandlerMapperImpl) pDtoUserToPAuthv1User(source *User) *v1.User {
 		}
 		authv1User.DateOfBirth = c.pTimeTimeToPTimestamppbTimestamp((*source).DateOfBirth)
 		if (*source).Gender != nil {
-			xstring4 := *(*source).Gender
-			authv1User.Gender = &xstring4
+			authv1Gender := EnumToProtoGender(*(*source).Gender)
+			authv1User.Gender = &authv1Gender
 		}
 		authv1User.EmailVerified = (*source).EmailVerified
 		authv1User.PhoneVerified = (*source).PhoneVerified
-		authv1User.CreatedAt = c.timeTimeToPTimestamppbTimestamp((*source).CreatedAt)
-		authv1User.UpdatedAt = c.timeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
+		authv1User.CreatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).CreatedAt)
+		authv1User.UpdatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
 		pAuthv1User = &authv1User
 	}
 	return pAuthv1User
@@ -160,10 +176,6 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) 
 		pTimestamppbTimestamp = &timestamppbTimestamp
 	}
 	return pTimestamppbTimestamp
-}
-func (c *HandlerMapperImpl) timeTimeToPTimestamppbTimestamp(source time.Time) *timestamppb.Timestamp {
-	timestamppbTimestamp := converter.TimeToTimestamp(source)
-	return &timestamppbTimestamp
 }
 
 type RepositoryMapperImpl struct{}
@@ -192,6 +204,16 @@ func (c *RepositoryMapperImpl) ToCreateUserParams(source *CreateUserParams) *sql
 	}
 	return pSqlcCreateUserParams
 }
+func (c *RepositoryMapperImpl) ToCreateUserResult(source *sqlc.CreateUserRow) *CreateUserResult {
+	var pDtoCreateUserResult *CreateUserResult
+	if source != nil {
+		var dtoCreateUserResult CreateUserResult
+		dtoCreateUserResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoCreateUserResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		pDtoCreateUserResult = &dtoCreateUserResult
+	}
+	return pDtoCreateUserResult
+}
 func (c *RepositoryMapperImpl) ToGetUserByIdParams(source *GetUserByIdParams) *sqlc.GetUserByIdParams {
 	var pSqlcGetUserByIdParams *sqlc.GetUserByIdParams
 	if source != nil {
@@ -205,7 +227,29 @@ func (c *RepositoryMapperImpl) ToGetUserByIdResult(source *sqlc.GetUserByIdRow) 
 	var pDtoGetUserByIdResult *GetUserByIdResult
 	if source != nil {
 		var dtoGetUserByIdResult GetUserByIdResult
-		dtoGetUserByIdResult.User = c.sqlcGetUserByIdRowToPDtoUser((*source))
+		dtoGetUserByIdResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoGetUserByIdResult.Email = (*source).Email
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoGetUserByIdResult.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoGetUserByIdResult.Phone = &xstring2
+		}
+		if (*source).Avatar != nil {
+			xstring3 := *(*source).Avatar
+			dtoGetUserByIdResult.Avatar = &xstring3
+		}
+		dtoGetUserByIdResult.DateOfBirth = c.pTimeTimeToPTimeTime2((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender2(*(*source).Gender)
+			dtoGetUserByIdResult.Gender = &enumGender
+		}
+		dtoGetUserByIdResult.EmailVerified = (*source).EmailVerified
+		dtoGetUserByIdResult.PhoneVerified = (*source).PhoneVerified
+		dtoGetUserByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoGetUserByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		pDtoGetUserByIdResult = &dtoGetUserByIdResult
 	}
 	return pDtoGetUserByIdResult
@@ -237,8 +281,8 @@ func (c *RepositoryMapperImpl) ToUpdateUserByIdParams(source *UpdateUserByIdPara
 		}
 		sqlcUpdateUserByIdParams.DateOfBirth = c.pTimeTimeToPTimeTime2((*source).DateOfBirth)
 		if (*source).Gender != nil {
-			xstring3 := *(*source).Gender
-			sqlcUpdateUserByIdParams.Gender = &xstring3
+			enumGender := c.enumGenderToEnumGender2(*(*source).Gender)
+			sqlcUpdateUserByIdParams.Gender = &enumGender
 		}
 		sqlcUpdateUserByIdParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
 		pSqlcUpdateUserByIdParams = &sqlcUpdateUserByIdParams
@@ -249,23 +293,60 @@ func (c *RepositoryMapperImpl) ToUpdateUserByIdResult(source *sqlc.UpdateUserByI
 	var pDtoUpdateUserByIdResult *UpdateUserByIdResult
 	if source != nil {
 		var dtoUpdateUserByIdResult UpdateUserByIdResult
-		dtoUpdateUserByIdResult.User = c.sqlcUpdateUserByIdRowToPDtoUser((*source))
+		dtoUpdateUserByIdResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoUpdateUserByIdResult.Email = (*source).Email
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoUpdateUserByIdResult.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoUpdateUserByIdResult.Phone = &xstring2
+		}
+		if (*source).Avatar != nil {
+			xstring3 := *(*source).Avatar
+			dtoUpdateUserByIdResult.Avatar = &xstring3
+		}
+		dtoUpdateUserByIdResult.DateOfBirth = c.pTimeTimeToPTimeTime2((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender2(*(*source).Gender)
+			dtoUpdateUserByIdResult.Gender = &enumGender
+		}
+		dtoUpdateUserByIdResult.EmailVerified = (*source).EmailVerified
+		dtoUpdateUserByIdResult.PhoneVerified = (*source).PhoneVerified
+		dtoUpdateUserByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoUpdateUserByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		pDtoUpdateUserByIdResult = &dtoUpdateUserByIdResult
 	}
 	return pDtoUpdateUserByIdResult
 }
-func (c *RepositoryMapperImpl) enumAuthProviderToEnumAuthProvider(source enum.AuthProvider) enum.AuthProvider {
-	var enumAuthProvider enum.AuthProvider
+func (c *RepositoryMapperImpl) enumAuthProviderToEnumAuthProvider(source enum1.AuthProvider) enum1.AuthProvider {
+	var enumAuthProvider enum1.AuthProvider
 	switch source {
-	case enum.AuthProviderGOOGLE:
-		enumAuthProvider = enum.AuthProviderGOOGLE
-	case enum.AuthProviderLOCAL:
-		enumAuthProvider = enum.AuthProviderLOCAL
-	case enum.AuthProviderUNSPECIFIED:
-		enumAuthProvider = enum.AuthProviderUNSPECIFIED
+	case enum1.AuthProviderGOOGLE:
+		enumAuthProvider = enum1.AuthProviderGOOGLE
+	case enum1.AuthProviderLOCAL:
+		enumAuthProvider = enum1.AuthProviderLOCAL
+	case enum1.AuthProviderUNSPECIFIED:
+		enumAuthProvider = enum1.AuthProviderUNSPECIFIED
 	default: // ignored
 	}
 	return enumAuthProvider
+}
+func (c *RepositoryMapperImpl) enumGenderToEnumGender2(source enum.Gender) enum.Gender {
+	var enumGender enum.Gender
+	switch source {
+	case enum.GenderFEMALE:
+		enumGender = enum.GenderFEMALE
+	case enum.GenderMALE:
+		enumGender = enum.GenderMALE
+	case enum.GenderOTHER:
+		enumGender = enum.GenderOTHER
+	case enum.GenderUNSPECIFIED:
+		enumGender = enum.GenderUNSPECIFIED
+	default: // ignored
+	}
+	return enumGender
 }
 func (c *RepositoryMapperImpl) pTimeTimeToPTimeTime2(source *time.Time) *time.Time {
 	var pTimeTime *time.Time
@@ -274,60 +355,6 @@ func (c *RepositoryMapperImpl) pTimeTimeToPTimeTime2(source *time.Time) *time.Ti
 		pTimeTime = &timeTime
 	}
 	return pTimeTime
-}
-func (c *RepositoryMapperImpl) sqlcGetUserByIdRowToPDtoUser(source sqlc.GetUserByIdRow) *User {
-	var dtoUser User
-	dtoUser.UserId = c.uuidUUIDToUuidUUID(source.UserId)
-	dtoUser.Email = source.Email
-	if source.Name != nil {
-		xstring := *source.Name
-		dtoUser.Name = &xstring
-	}
-	if source.Phone != nil {
-		xstring2 := *source.Phone
-		dtoUser.Phone = &xstring2
-	}
-	if source.Avatar != nil {
-		xstring3 := *source.Avatar
-		dtoUser.Avatar = &xstring3
-	}
-	dtoUser.DateOfBirth = c.pTimeTimeToPTimeTime2(source.DateOfBirth)
-	if source.Gender != nil {
-		xstring4 := *source.Gender
-		dtoUser.Gender = &xstring4
-	}
-	dtoUser.EmailVerified = source.EmailVerified
-	dtoUser.PhoneVerified = source.PhoneVerified
-	dtoUser.CreatedAt = converter.TimeToTime(source.CreatedAt)
-	dtoUser.UpdatedAt = converter.TimeToTime(source.UpdatedAt)
-	return &dtoUser
-}
-func (c *RepositoryMapperImpl) sqlcUpdateUserByIdRowToPDtoUser(source sqlc.UpdateUserByIdRow) *User {
-	var dtoUser User
-	dtoUser.UserId = c.uuidUUIDToUuidUUID(source.UserId)
-	dtoUser.Email = source.Email
-	if source.Name != nil {
-		xstring := *source.Name
-		dtoUser.Name = &xstring
-	}
-	if source.Phone != nil {
-		xstring2 := *source.Phone
-		dtoUser.Phone = &xstring2
-	}
-	if source.Avatar != nil {
-		xstring3 := *source.Avatar
-		dtoUser.Avatar = &xstring3
-	}
-	dtoUser.DateOfBirth = c.pTimeTimeToPTimeTime2(source.DateOfBirth)
-	if source.Gender != nil {
-		xstring4 := *source.Gender
-		dtoUser.Gender = &xstring4
-	}
-	dtoUser.EmailVerified = source.EmailVerified
-	dtoUser.PhoneVerified = source.PhoneVerified
-	dtoUser.CreatedAt = converter.TimeToTime(source.CreatedAt)
-	dtoUser.UpdatedAt = converter.TimeToTime(source.UpdatedAt)
-	return &dtoUser
 }
 func (c *RepositoryMapperImpl) uuidUUIDToUuidUUID(source uuid.UUID) uuid.UUID {
 	var uuidUUID uuid.UUID

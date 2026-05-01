@@ -25,7 +25,7 @@ type GetBulkDiscountTierByIdRequest struct {
 }
 
 type ListBulkDiscountTiersRequest struct {
-	PaginationRequest *grpcDto.PaginationRequest `field:"paginationRequest"`
+	PaginationRequest *grpcDto.PaginationRequest `field:"pagination"`
 	ProductId         *string                    `field:"productId" validate:"omitempty,uuidv7" mod:"trim"`
 	CategoryId        *string                    `field:"categoryId" validate:"omitempty,uuidv7" mod:"trim"`
 }

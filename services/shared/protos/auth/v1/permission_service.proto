@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package auth.v1;
+
+import "auth/v1/permission_message.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+service PermissionManagementService {
+  rpc ListPermissions(ListPermissionsRequest) returns (ListPermissionsResponse);
+  rpc CreatePermission(CreatePermissionRequest) returns (CreatePermissionResponse);
+  rpc GetPermissionById(GetPermissionByIdRequest) returns (GetPermissionByIdResponse);
+  rpc UpdatePermission(UpdatePermissionRequest) returns (UpdatePermissionResponse);
+  rpc SoftDeletePermission(SoftDeletePermissionRequest) returns (google.protobuf.Empty);
+  rpc RestorePermission(RestorePermissionRequest) returns (RestorePermissionResponse);
+}
+
+service PermissionInternalService {
+  rpc GetPermissionsByCodes(GetPermissionsByCodesRequest) returns (GetPermissionsByCodesResponse);
+}

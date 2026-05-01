@@ -108,6 +108,22 @@ func main() {
 	wishlistHandler, closeWishlistModule := modules.InitWishlistModule(wishlistModuleDeps)
 	defer closeWishlistModule()
 
+	roleModuleDeps := modules.RoleModuleDeps{
+		Address:    env.AuthServiceAddr,
+		Logger:     rootLog.WithComponent("RoleModule"),
+		Validation: validation,
+	}
+	roleHandler, closeRoleModule := modules.InitRoleModule(roleModuleDeps)
+	defer closeRoleModule()
+
+	permissionModuleDeps := modules.PermissionModuleDeps{
+		Address:    env.AuthServiceAddr,
+		Logger:     rootLog.WithComponent("PermissionModule"),
+		Validation: validation,
+	}
+	permissionHandler, closePermissionModule := modules.InitPermissionModule(permissionModuleDeps)
+	defer closePermissionModule()
+
 	addressModuleDeps := modules.AddressModuleDeps{
 		Address:    env.AddressServiceAddr,
 		Logger:     rootLog.WithComponent("AddressModule"),
@@ -243,8 +259,9 @@ func main() {
 	log.Info("Gin framework initialized")
 
 	middlewaresDeps := middlewares.Dependencies{
-		Token: tokenVerifier,
-		Redis: redisClient,
+		Token:              tokenVerifier,
+		Redis:              redisClient,
+		AuthServiceAddress: env.AuthServiceAddr,
 	}
 	middlewaresMap := middlewares.SetupMiddlewares(r, rootLog, middlewaresDeps)
 
@@ -256,6 +273,8 @@ func main() {
 		AuthHandler:             authHandler,
 		UserHandler:             userHandler,
 		WishlistHandler:         wishlistHandler,
+		RoleHandler:             roleHandler,
+		PermissionHandler:       permissionHandler,
 		AddressHandler:          addressHandler,
 		CartHandler:             cartHandler,
 		ProductHandler:          productHandler,

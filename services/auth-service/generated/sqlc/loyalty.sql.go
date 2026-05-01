@@ -9,7 +9,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Baocq711/be-dacn/auth-service/internal/domains/loyalty/v1/enum"
+	loyaltyEnum "github.com/Baocq711/be-dacn/auth-service/internal/domains/loyalty/v1/enum"
 	"github.com/google/uuid"
 )
 
@@ -67,25 +67,25 @@ RETURNING
 `
 
 type CreatePointTransactionParams struct {
-	UserId        uuid.UUID                 `db:"user_id"`
-	Type          enum.PointTransactionType `db:"type"`
-	Points        int64                     `db:"points"`
-	BalanceAfter  int64                     `db:"balance_after"`
-	ReferenceType *string                   `db:"reference_type"`
-	ReferenceId   *uuid.UUID                `db:"reference_id"`
-	Description   *string                   `db:"description"`
+	UserId        uuid.UUID                        `db:"user_id"`
+	Type          loyaltyEnum.PointTransactionType `db:"type"`
+	Points        int64                            `db:"points"`
+	BalanceAfter  int64                            `db:"balance_after"`
+	ReferenceType *string                          `db:"reference_type"`
+	ReferenceId   *uuid.UUID                       `db:"reference_id"`
+	Description   *string                          `db:"description"`
 }
 
 type CreatePointTransactionRow struct {
-	PointTransactionId uuid.UUID                 `db:"point_transaction_id"`
-	UserId             uuid.UUID                 `db:"user_id"`
-	Type               enum.PointTransactionType `db:"type"`
-	Points             int64                     `db:"points"`
-	BalanceAfter       int64                     `db:"balance_after"`
-	ReferenceType      *string                   `db:"reference_type"`
-	ReferenceId        *uuid.UUID                `db:"reference_id"`
-	Description        *string                   `db:"description"`
-	CreatedAt          time.Time                 `db:"created_at"`
+	PointTransactionId uuid.UUID                        `db:"point_transaction_id"`
+	UserId             uuid.UUID                        `db:"user_id"`
+	Type               loyaltyEnum.PointTransactionType `db:"type"`
+	Points             int64                            `db:"points"`
+	BalanceAfter       int64                            `db:"balance_after"`
+	ReferenceType      *string                          `db:"reference_type"`
+	ReferenceId        *uuid.UUID                       `db:"reference_id"`
+	Description        *string                          `db:"description"`
+	CreatedAt          time.Time                        `db:"created_at"`
 }
 
 // CreatePointTransaction
@@ -159,21 +159,21 @@ LIMIT
 `
 
 type GetPointTransactionByReferenceParams struct {
-	ReferenceType *string                   `db:"reference_type"`
-	ReferenceId   *uuid.UUID                `db:"reference_id"`
-	Type          enum.PointTransactionType `db:"type"`
+	ReferenceType *string                          `db:"reference_type"`
+	ReferenceId   *uuid.UUID                       `db:"reference_id"`
+	Type          loyaltyEnum.PointTransactionType `db:"type"`
 }
 
 type GetPointTransactionByReferenceRow struct {
-	PointTransactionId uuid.UUID                 `db:"point_transaction_id"`
-	UserId             uuid.UUID                 `db:"user_id"`
-	Type               enum.PointTransactionType `db:"type"`
-	Points             int64                     `db:"points"`
-	BalanceAfter       int64                     `db:"balance_after"`
-	ReferenceType      *string                   `db:"reference_type"`
-	ReferenceId        *uuid.UUID                `db:"reference_id"`
-	Description        *string                   `db:"description"`
-	CreatedAt          time.Time                 `db:"created_at"`
+	PointTransactionId uuid.UUID                        `db:"point_transaction_id"`
+	UserId             uuid.UUID                        `db:"user_id"`
+	Type               loyaltyEnum.PointTransactionType `db:"type"`
+	Points             int64                            `db:"points"`
+	BalanceAfter       int64                            `db:"balance_after"`
+	ReferenceType      *string                          `db:"reference_type"`
+	ReferenceId        *uuid.UUID                       `db:"reference_id"`
+	Description        *string                          `db:"description"`
+	CreatedAt          time.Time                        `db:"created_at"`
 }
 
 // GetPointTransactionByReference
@@ -273,15 +273,15 @@ type ListPointTransactionsParams struct {
 }
 
 type ListPointTransactionsRow struct {
-	PointTransactionId uuid.UUID                 `db:"point_transaction_id"`
-	UserId             uuid.UUID                 `db:"user_id"`
-	Type               enum.PointTransactionType `db:"type"`
-	Points             int64                     `db:"points"`
-	BalanceAfter       int64                     `db:"balance_after"`
-	ReferenceType      *string                   `db:"reference_type"`
-	ReferenceId        *uuid.UUID                `db:"reference_id"`
-	Description        *string                   `db:"description"`
-	CreatedAt          time.Time                 `db:"created_at"`
+	PointTransactionId uuid.UUID                        `db:"point_transaction_id"`
+	UserId             uuid.UUID                        `db:"user_id"`
+	Type               loyaltyEnum.PointTransactionType `db:"type"`
+	Points             int64                            `db:"points"`
+	BalanceAfter       int64                            `db:"balance_after"`
+	ReferenceType      *string                          `db:"reference_type"`
+	ReferenceId        *uuid.UUID                       `db:"reference_id"`
+	Description        *string                          `db:"description"`
+	CreatedAt          time.Time                        `db:"created_at"`
 }
 
 // ListPointTransactions

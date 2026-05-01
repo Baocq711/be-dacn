@@ -45,7 +45,7 @@ type GetPromotionByIdRequest struct {
 }
 
 type ListPromotionsRequest struct {
-	PaginationRequest *grpcDto.PaginationRequest `field:"paginationRequest"`
+	PaginationRequest *grpcDto.PaginationRequest `field:"pagination"`
 	IsActive          *bool                      `field:"isActive" validate:"omitempty"`
 	TargetType        *enum.PromotionTargetType  `field:"targetType" validate:"omitempty,oneof=1 2 3"`
 }

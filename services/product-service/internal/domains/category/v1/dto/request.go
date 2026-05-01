@@ -17,7 +17,7 @@ type GetCategoryBySlugRequest struct {
 }
 
 type ListCategoriesRequest struct {
-	PaginationRequest *grpcDto.PaginationRequest `field:"paginationRequest"`
+	PaginationRequest *grpcDto.PaginationRequest `field:"pagination"`
 	OrderBy           *string                    `field:"orderBy" validate:"omitempty,oneof=created_at" mod:"trim"`
 }
 

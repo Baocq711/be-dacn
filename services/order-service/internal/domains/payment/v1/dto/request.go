@@ -16,7 +16,7 @@ type GetPaymentByOrderIdRequest struct {
 }
 
 type ListPaymentsRequest struct {
-	PaginationRequest *dto.PaginationRequest `field:"paginationRequest"`
+	PaginationRequest *dto.PaginationRequest `field:"pagination"`
 	OrderBy           *string                `field:"orderBy"`
 	Status            *enum.PaymentStatus    `field:"status"`
 	PaymentMethod     *enum.PaymentMethod    `field:"paymentMethod"`

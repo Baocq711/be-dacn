@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-const _GenderName = "UNKNOWNMALEFEMALEOTHERNOTSPECIFIED"
+const _GenderName = "UNSPECIFIEDMALEFEMALEOTHER"
 
-var _GenderIndex = [...]uint8{0, 7, 11, 17, 22, 34}
+var _GenderIndex = [...]uint8{0, 11, 15, 21, 26}
 
-const _GenderLowerName = "unknownmalefemaleothernotspecified"
+const _GenderLowerName = "unspecifiedmalefemaleother"
 
 func (i Gender) String() string {
 	if i < 0 || i >= Gender(len(_GenderIndex)-1) {
@@ -27,34 +27,30 @@ func (i Gender) String() string {
 // Re-run the stringer command to generate them again.
 func _GenderNoOp() {
 	var x [1]struct{}
-	_ = x[GenderUnknown-(0)]
-	_ = x[GenderMale-(1)]
-	_ = x[GenderFemale-(2)]
-	_ = x[GenderOther-(3)]
-	_ = x[GenderNotSpecified-(4)]
+	_ = x[GenderUNSPECIFIED-(0)]
+	_ = x[GenderMALE-(1)]
+	_ = x[GenderFEMALE-(2)]
+	_ = x[GenderOTHER-(3)]
 }
 
-var _GenderValues = []Gender{GenderUnknown, GenderMale, GenderFemale, GenderOther, GenderNotSpecified}
+var _GenderValues = []Gender{GenderUNSPECIFIED, GenderMALE, GenderFEMALE, GenderOTHER}
 
 var _GenderNameToValueMap = map[string]Gender{
-	_GenderName[0:7]:        GenderUnknown,
-	_GenderLowerName[0:7]:   GenderUnknown,
-	_GenderName[7:11]:       GenderMale,
-	_GenderLowerName[7:11]:  GenderMale,
-	_GenderName[11:17]:      GenderFemale,
-	_GenderLowerName[11:17]: GenderFemale,
-	_GenderName[17:22]:      GenderOther,
-	_GenderLowerName[17:22]: GenderOther,
-	_GenderName[22:34]:      GenderNotSpecified,
-	_GenderLowerName[22:34]: GenderNotSpecified,
+	_GenderName[0:11]:       GenderUNSPECIFIED,
+	_GenderLowerName[0:11]:  GenderUNSPECIFIED,
+	_GenderName[11:15]:      GenderMALE,
+	_GenderLowerName[11:15]: GenderMALE,
+	_GenderName[15:21]:      GenderFEMALE,
+	_GenderLowerName[15:21]: GenderFEMALE,
+	_GenderName[21:26]:      GenderOTHER,
+	_GenderLowerName[21:26]: GenderOTHER,
 }
 
 var _GenderNames = []string{
-	_GenderName[0:7],
-	_GenderName[7:11],
-	_GenderName[11:17],
-	_GenderName[17:22],
-	_GenderName[22:34],
+	_GenderName[0:11],
+	_GenderName[11:15],
+	_GenderName[15:21],
+	_GenderName[21:26],
 }
 
 // GenderString retrieves an enum value from the enum constants string name.

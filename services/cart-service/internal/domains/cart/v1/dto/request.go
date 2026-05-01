@@ -3,7 +3,7 @@ package dto
 import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type GetAllCartsRequest struct {
-	*grpcDto.PaginationRequest `field:"paginationRequest"`
+	*grpcDto.PaginationRequest `field:"pagination"`
 	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=created_at updated_at name status" mod:"trim"`
 }
 

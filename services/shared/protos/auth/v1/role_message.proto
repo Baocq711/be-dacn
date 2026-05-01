@@ -1,0 +1,168 @@
+syntax = "proto3";
+
+package auth.v1;
+
+import "common/v1/pagination.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+message Role {
+  string role_id = 1;
+  string code = 2;
+  string name = 3;
+  optional string description = 4;
+  bool is_system = 5;
+  bool is_active = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  optional google.protobuf.Timestamp deleted_at = 9;
+  optional string created_by = 10;
+  optional string updated_by = 11;
+  optional string deleted_by = 12;
+  int64 permission_count = 13;
+}
+
+message RolePermission {
+  string permission_id = 1;
+  string code = 2;
+  string resource = 3;
+  string action = 4;
+  string name = 5;
+  optional string description = 6;
+  bool is_system = 7;
+  bool is_active = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  optional google.protobuf.Timestamp deleted_at = 11;
+}
+
+message RoleDetail {
+  Role role = 1;
+  repeated RolePermission permissions = 2;
+}
+
+message ListRolesRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string code = 2;
+  optional bool is_active = 3;
+  optional bool include_permission_count = 4;
+}
+
+message ListRolesResponse {
+  repeated Role roles = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message CreateRoleRequest {
+  string code = 1;
+  string name = 2;
+  optional string description = 3;
+  bool is_active = 4;
+  repeated string permission_ids = 5;
+}
+
+message CreateRoleResponse {
+  RoleDetail role_detail = 1;
+}
+
+message GetRoleByIdRequest {
+  string role_id = 1;
+  optional bool include_permissions = 2;
+}
+
+message GetRoleByIdResponse {
+  RoleDetail role_detail = 1;
+}
+
+message UpdateRoleRequest {
+  string role_id = 1;
+  optional string name = 2;
+  optional string description = 3;
+  optional bool is_active = 4;
+}
+
+message UpdateRoleResponse {
+  Role role = 1;
+}
+
+message SoftDeleteRoleRequest {
+  string role_id = 1;
+}
+
+message RestoreRoleRequest {
+  string role_id = 1;
+}
+
+message RestoreRoleResponse {
+  Role role = 1;
+}
+
+message ReplaceRolePermissionsRequest {
+  string role_id = 1;
+  repeated string permission_ids = 2;
+}
+
+message ReplaceRolePermissionsResponse {
+  RoleDetail role_detail = 1;
+}
+
+message ListUsersByRoleRequest {
+  string role_id = 1;
+  common.v1.PaginationRequest pagination_request = 2;
+}
+
+message ListUsersByRoleResponse {
+  repeated UserRoleItem users = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message UserRoleItem {
+  string user_id = 1;
+  string email = 2;
+  optional string name = 3;
+  optional string avatar = 4;
+  string role_id = 5;
+  string role_code = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message AssignUserRoleRequest {
+  string user_id = 1;
+  string role_id = 2;
+}
+
+message AssignUserRoleResponse {
+  UserRoleItem user = 1;
+}
+
+message GetUserRoleRequest {
+  string user_id = 1;
+}
+
+message GetUserRoleResponse {
+  string user_id = 1;
+  string role_id = 2;
+  string role_code = 3;
+  bool role_is_active = 4;
+}
+
+message GetRolePermissionsRequest {
+  string role_id = 1;
+}
+
+message GetRolePermissionsResponse {
+  string role_id = 1;
+  repeated string permissions = 2;
+}
+
+message CheckRolePermissionsRequest {
+  string role_id = 1;
+  repeated string permissions = 2;
+}
+
+message CheckRolePermissionsResponse {
+  bool allowed = 1;
+  repeated string missing_permissions = 2;
+}

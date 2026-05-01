@@ -46,18 +46,18 @@ func (s *service) GetMe(ctx context.Context, md metadata.RequestMetadata) (*dto.
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi truy vấn user")
 	}
 	return &dto.GetMeResponse{
-		User: &dto.User{
-			UserId:        getUserByIdResult.User.UserId,
-			Email:         getUserByIdResult.User.Email,
-			Name:          getUserByIdResult.User.Name,
-			Phone:         getUserByIdResult.User.Phone,
-			Avatar:        getUserByIdResult.User.Avatar,
-			Gender:        getUserByIdResult.User.Gender,
-			DateOfBirth:   getUserByIdResult.User.DateOfBirth,
-			EmailVerified: getUserByIdResult.User.EmailVerified,
-			PhoneVerified: getUserByIdResult.User.PhoneVerified,
-			CreatedAt:     getUserByIdResult.User.CreatedAt,
-			UpdatedAt:     getUserByIdResult.User.UpdatedAt,
+		User: &dto.UserResponse{
+			UserId:        getUserByIdResult.UserId,
+			Email:         getUserByIdResult.Email,
+			Name:          getUserByIdResult.Name,
+			Phone:         getUserByIdResult.Phone,
+			Avatar:        getUserByIdResult.Avatar,
+			Gender:        getUserByIdResult.Gender,
+			DateOfBirth:   getUserByIdResult.DateOfBirth,
+			EmailVerified: getUserByIdResult.EmailVerified,
+			PhoneVerified: getUserByIdResult.PhoneVerified,
+			CreatedAt:     &getUserByIdResult.CreatedAt,
+			UpdatedAt:     &getUserByIdResult.UpdatedAt,
 		}}, nil
 }
 
@@ -78,18 +78,18 @@ func (s *service) UpdateMe(ctx context.Context, input *dto.UpdateMeInput, md met
 	}
 
 	return &dto.UpdateMeResponse{
-		User: &dto.User{
-			UserId:        updateUserByIdResult.User.UserId,
-			Email:         updateUserByIdResult.User.Email,
-			Name:          updateUserByIdResult.User.Name,
-			Phone:         updateUserByIdResult.User.Phone,
-			Avatar:        updateUserByIdResult.User.Avatar,
-			Gender:        updateUserByIdResult.User.Gender,
-			DateOfBirth:   updateUserByIdResult.User.DateOfBirth,
-			EmailVerified: updateUserByIdResult.User.EmailVerified,
-			PhoneVerified: updateUserByIdResult.User.PhoneVerified,
-			CreatedAt:     updateUserByIdResult.User.CreatedAt,
-			UpdatedAt:     updateUserByIdResult.User.UpdatedAt,
+		User: &dto.UserResponse{
+			UserId:        updateUserByIdResult.UserId,
+			Email:         updateUserByIdResult.Email,
+			Name:          updateUserByIdResult.Name,
+			Phone:         updateUserByIdResult.Phone,
+			Avatar:        updateUserByIdResult.Avatar,
+			Gender:        updateUserByIdResult.Gender,
+			DateOfBirth:   updateUserByIdResult.DateOfBirth,
+			EmailVerified: updateUserByIdResult.EmailVerified,
+			PhoneVerified: updateUserByIdResult.PhoneVerified,
+			CreatedAt:     &updateUserByIdResult.CreatedAt,
+			UpdatedAt:     &updateUserByIdResult.UpdatedAt,
 		},
 	}, nil
 }

@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package auth.v1;
+
+import "auth/v1/role_message.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
+
+service RoleManagementService {
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse);
+  rpc CreateRole(CreateRoleRequest) returns (CreateRoleResponse);
+  rpc GetRoleById(GetRoleByIdRequest) returns (GetRoleByIdResponse);
+  rpc UpdateRole(UpdateRoleRequest) returns (UpdateRoleResponse);
+  rpc SoftDeleteRole(SoftDeleteRoleRequest) returns (google.protobuf.Empty);
+  rpc RestoreRole(RestoreRoleRequest) returns (RestoreRoleResponse);
+  rpc ReplaceRolePermissions(ReplaceRolePermissionsRequest) returns (ReplaceRolePermissionsResponse);
+  rpc ListUsersByRole(ListUsersByRoleRequest) returns (ListUsersByRoleResponse);
+  rpc AssignUserRole(AssignUserRoleRequest) returns (AssignUserRoleResponse);
+}
+
+service RoleInternalService {
+  rpc GetUserRole(GetUserRoleRequest) returns (GetUserRoleResponse);
+  rpc GetRolePermissions(GetRolePermissionsRequest) returns (GetRolePermissionsResponse);
+  rpc CheckRolePermissions(CheckRolePermissionsRequest) returns (CheckRolePermissionsResponse);
+}

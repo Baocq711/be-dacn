@@ -22,6 +22,58 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type Gender int32
+
+const (
+	Gender_GENDER_UNSPECIFIED Gender = 0
+	Gender_GENDER_MALE        Gender = 1
+	Gender_GENDER_FEMALE      Gender = 2
+	Gender_GENDER_OTHER       Gender = 3
+)
+
+// Enum value maps for Gender.
+var (
+	Gender_name = map[int32]string{
+		0: "GENDER_UNSPECIFIED",
+		1: "GENDER_MALE",
+		2: "GENDER_FEMALE",
+		3: "GENDER_OTHER",
+	}
+	Gender_value = map[string]int32{
+		"GENDER_UNSPECIFIED": 0,
+		"GENDER_MALE":        1,
+		"GENDER_FEMALE":      2,
+		"GENDER_OTHER":       3,
+	}
+)
+
+func (x Gender) Enum() *Gender {
+	p := new(Gender)
+	*p = x
+	return p
+}
+
+func (x Gender) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Gender) Descriptor() protoreflect.EnumDescriptor {
+	return file_auth_v1_user_message_proto_enumTypes[0].Descriptor()
+}
+
+func (Gender) Type() protoreflect.EnumType {
+	return &file_auth_v1_user_message_proto_enumTypes[0]
+}
+
+func (x Gender) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Gender.Descriptor instead.
+func (Gender) EnumDescriptor() ([]byte, []int) {
+	return file_auth_v1_user_message_proto_rawDescGZIP(), []int{0}
+}
+
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -30,7 +82,7 @@ type User struct {
 	Phone         *string                `protobuf:"bytes,4,opt,name=phone,proto3,oneof" json:"phone,omitempty"`
 	Avatar        *string                `protobuf:"bytes,5,opt,name=avatar,proto3,oneof" json:"avatar,omitempty"`
 	DateOfBirth   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_of_birth,json=dateOfBirth,proto3,oneof" json:"date_of_birth,omitempty"`
-	Gender        *string                `protobuf:"bytes,7,opt,name=gender,proto3,oneof" json:"gender,omitempty"`
+	Gender        *Gender                `protobuf:"varint,7,opt,name=gender,proto3,enum=auth.v1.Gender,oneof" json:"gender,omitempty"`
 	EmailVerified bool                   `protobuf:"varint,8,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
 	PhoneVerified bool                   `protobuf:"varint,9,opt,name=phone_verified,json=phoneVerified,proto3" json:"phone_verified,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -111,11 +163,11 @@ func (x *User) GetDateOfBirth() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *User) GetGender() string {
+func (x *User) GetGender() Gender {
 	if x != nil && x.Gender != nil {
 		return *x.Gender
 	}
-	return ""
+	return Gender_GENDER_UNSPECIFIED
 }
 
 func (x *User) GetEmailVerified() bool {
@@ -195,7 +247,7 @@ type UpdateMeRequest struct {
 	Name          *string                `protobuf:"bytes,1,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	Phone         *string                `protobuf:"bytes,2,opt,name=phone,proto3,oneof" json:"phone,omitempty"`
 	DateOfBirth   *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=date_of_birth,json=dateOfBirth,proto3,oneof" json:"date_of_birth,omitempty"`
-	Gender        *string                `protobuf:"bytes,4,opt,name=gender,proto3,oneof" json:"gender,omitempty"`
+	Gender        *Gender                `protobuf:"varint,4,opt,name=gender,proto3,enum=auth.v1.Gender,oneof" json:"gender,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -251,11 +303,11 @@ func (x *UpdateMeRequest) GetDateOfBirth() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *UpdateMeRequest) GetGender() string {
+func (x *UpdateMeRequest) GetGender() Gender {
 	if x != nil && x.Gender != nil {
 		return *x.Gender
 	}
-	return ""
+	return Gender_GENDER_UNSPECIFIED
 }
 
 type UpdateMeResponse struct {
@@ -402,15 +454,15 @@ var File_auth_v1_user_message_proto protoreflect.FileDescriptor
 
 const file_auth_v1_user_message_proto_rawDesc = "" +
 	"\n" +
-	"\x1aauth/v1/user_message.proto\x12\aauth.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe7\x03\n" +
+	"\x1aauth/v1/user_message.proto\x12\aauth.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf8\x03\n" +
 	"\x04User\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x17\n" +
 	"\x04name\x18\x03 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x19\n" +
 	"\x05phone\x18\x04 \x01(\tH\x01R\x05phone\x88\x01\x01\x12\x1b\n" +
 	"\x06avatar\x18\x05 \x01(\tH\x02R\x06avatar\x88\x01\x01\x12C\n" +
-	"\rdate_of_birth\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x03R\vdateOfBirth\x88\x01\x01\x12\x1b\n" +
-	"\x06gender\x18\a \x01(\tH\x04R\x06gender\x88\x01\x01\x12%\n" +
+	"\rdate_of_birth\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x03R\vdateOfBirth\x88\x01\x01\x12,\n" +
+	"\x06gender\x18\a \x01(\x0e2\x0f.auth.v1.GenderH\x04R\x06gender\x88\x01\x01\x12%\n" +
 	"\x0eemail_verified\x18\b \x01(\bR\remailVerified\x12%\n" +
 	"\x0ephone_verified\x18\t \x01(\bR\rphoneVerified\x129\n" +
 	"\n" +
@@ -424,12 +476,12 @@ const file_auth_v1_user_message_proto_rawDesc = "" +
 	"\x0e_date_of_birthB\t\n" +
 	"\a_gender\"2\n" +
 	"\rGetMeResponse\x12!\n" +
-	"\x04user\x18\x01 \x01(\v2\r.auth.v1.UserR\x04user\"\xd7\x01\n" +
+	"\x04user\x18\x01 \x01(\v2\r.auth.v1.UserR\x04user\"\xe8\x01\n" +
 	"\x0fUpdateMeRequest\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x19\n" +
 	"\x05phone\x18\x02 \x01(\tH\x01R\x05phone\x88\x01\x01\x12C\n" +
-	"\rdate_of_birth\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\vdateOfBirth\x88\x01\x01\x12\x1b\n" +
-	"\x06gender\x18\x04 \x01(\tH\x03R\x06gender\x88\x01\x01B\a\n" +
+	"\rdate_of_birth\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\vdateOfBirth\x88\x01\x01\x12,\n" +
+	"\x06gender\x18\x04 \x01(\x0e2\x0f.auth.v1.GenderH\x03R\x06gender\x88\x01\x01B\a\n" +
 	"\x05_nameB\b\n" +
 	"\x06_phoneB\x10\n" +
 	"\x0e_date_of_birthB\t\n" +
@@ -441,7 +493,12 @@ const file_auth_v1_user_message_proto_rawDesc = "" +
 	"\tfile_name\x18\x02 \x01(\tR\bfileName\"5\n" +
 	"\x14UploadAvatarResponse\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\x01 \x01(\tR\tavatarUrlB6Z4github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1b\x06proto3"
+	"avatar_url\x18\x01 \x01(\tR\tavatarUrl*V\n" +
+	"\x06Gender\x12\x16\n" +
+	"\x12GENDER_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vGENDER_MALE\x10\x01\x12\x11\n" +
+	"\rGENDER_FEMALE\x10\x02\x12\x10\n" +
+	"\fGENDER_OTHER\x10\x03B6Z4github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1b\x06proto3"
 
 var (
 	file_auth_v1_user_message_proto_rawDescOnce sync.Once
@@ -455,28 +512,32 @@ func file_auth_v1_user_message_proto_rawDescGZIP() []byte {
 	return file_auth_v1_user_message_proto_rawDescData
 }
 
+var file_auth_v1_user_message_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_auth_v1_user_message_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_auth_v1_user_message_proto_goTypes = []any{
-	(*User)(nil),                  // 0: auth.v1.User
-	(*GetMeResponse)(nil),         // 1: auth.v1.GetMeResponse
-	(*UpdateMeRequest)(nil),       // 2: auth.v1.UpdateMeRequest
-	(*UpdateMeResponse)(nil),      // 3: auth.v1.UpdateMeResponse
-	(*UploadAvatarRequest)(nil),   // 4: auth.v1.UploadAvatarRequest
-	(*UploadAvatarResponse)(nil),  // 5: auth.v1.UploadAvatarResponse
-	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
+	(Gender)(0),                   // 0: auth.v1.Gender
+	(*User)(nil),                  // 1: auth.v1.User
+	(*GetMeResponse)(nil),         // 2: auth.v1.GetMeResponse
+	(*UpdateMeRequest)(nil),       // 3: auth.v1.UpdateMeRequest
+	(*UpdateMeResponse)(nil),      // 4: auth.v1.UpdateMeResponse
+	(*UploadAvatarRequest)(nil),   // 5: auth.v1.UploadAvatarRequest
+	(*UploadAvatarResponse)(nil),  // 6: auth.v1.UploadAvatarResponse
+	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
 }
 var file_auth_v1_user_message_proto_depIdxs = []int32{
-	6, // 0: auth.v1.User.date_of_birth:type_name -> google.protobuf.Timestamp
-	6, // 1: auth.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	6, // 2: auth.v1.User.updated_at:type_name -> google.protobuf.Timestamp
-	0, // 3: auth.v1.GetMeResponse.user:type_name -> auth.v1.User
-	6, // 4: auth.v1.UpdateMeRequest.date_of_birth:type_name -> google.protobuf.Timestamp
-	0, // 5: auth.v1.UpdateMeResponse.user:type_name -> auth.v1.User
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	7, // 0: auth.v1.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	0, // 1: auth.v1.User.gender:type_name -> auth.v1.Gender
+	7, // 2: auth.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	7, // 3: auth.v1.User.updated_at:type_name -> google.protobuf.Timestamp
+	1, // 4: auth.v1.GetMeResponse.user:type_name -> auth.v1.User
+	7, // 5: auth.v1.UpdateMeRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	0, // 6: auth.v1.UpdateMeRequest.gender:type_name -> auth.v1.Gender
+	1, // 7: auth.v1.UpdateMeResponse.user:type_name -> auth.v1.User
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_auth_v1_user_message_proto_init() }
@@ -491,13 +552,14 @@ func file_auth_v1_user_message_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_v1_user_message_proto_rawDesc), len(file_auth_v1_user_message_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_auth_v1_user_message_proto_goTypes,
 		DependencyIndexes: file_auth_v1_user_message_proto_depIdxs,
+		EnumInfos:         file_auth_v1_user_message_proto_enumTypes,
 		MessageInfos:      file_auth_v1_user_message_proto_msgTypes,
 	}.Build()
 	File_auth_v1_user_message_proto = out.File

@@ -9,7 +9,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+	authEnum "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+	userEnum "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum"
 	"github.com/google/uuid"
 )
 
@@ -29,8 +30,8 @@ SELECT
 `
 
 type CheckUserExistsByEmailParams struct {
-	Email    string            `db:"email"`
-	Provider enum.AuthProvider `db:"provider"`
+	Email    string                `db:"email"`
+	Provider authEnum.AuthProvider `db:"provider"`
 }
 
 // Kiểm tra xem email đã tồn tại chưa (tránh lỗi duplicate key hoảng loạn)
@@ -122,17 +123,17 @@ type GetUserByIdParams struct {
 }
 
 type GetUserByIdRow struct {
-	UserId        uuid.UUID  `db:"user_id"`
-	Email         string     `db:"email"`
-	Name          *string    `db:"name"`
-	Phone         *string    `db:"phone"`
-	Avatar        *string    `db:"avatar"`
-	DateOfBirth   *time.Time `db:"date_of_birth"`
-	Gender        *string    `db:"gender"`
-	EmailVerified bool       `db:"email_verified"`
-	PhoneVerified bool       `db:"phone_verified"`
-	CreatedAt     time.Time  `db:"created_at"`
-	UpdatedAt     time.Time  `db:"updated_at"`
+	UserId        uuid.UUID        `db:"user_id"`
+	Email         string           `db:"email"`
+	Name          *string          `db:"name"`
+	Phone         *string          `db:"phone"`
+	Avatar        *string          `db:"avatar"`
+	DateOfBirth   *time.Time       `db:"date_of_birth"`
+	Gender        *userEnum.Gender `db:"gender"`
+	EmailVerified bool             `db:"email_verified"`
+	PhoneVerified bool             `db:"phone_verified"`
+	CreatedAt     time.Time        `db:"created_at"`
+	UpdatedAt     time.Time        `db:"updated_at"`
 }
 
 // GetUserById
@@ -231,25 +232,25 @@ RETURNING
 `
 
 type UpdateUserByIdParams struct {
-	Name        *string    `db:"name"`
-	Phone       *string    `db:"phone"`
-	DateOfBirth *time.Time `db:"date_of_birth"`
-	Gender      *string    `db:"gender"`
-	UserId      uuid.UUID  `db:"user_id"`
+	Name        *string          `db:"name"`
+	Phone       *string          `db:"phone"`
+	DateOfBirth *time.Time       `db:"date_of_birth"`
+	Gender      *userEnum.Gender `db:"gender"`
+	UserId      uuid.UUID        `db:"user_id"`
 }
 
 type UpdateUserByIdRow struct {
-	UserId        uuid.UUID  `db:"user_id"`
-	Email         string     `db:"email"`
-	Name          *string    `db:"name"`
-	Phone         *string    `db:"phone"`
-	Avatar        *string    `db:"avatar"`
-	DateOfBirth   *time.Time `db:"date_of_birth"`
-	Gender        *string    `db:"gender"`
-	EmailVerified bool       `db:"email_verified"`
-	PhoneVerified bool       `db:"phone_verified"`
-	CreatedAt     time.Time  `db:"created_at"`
-	UpdatedAt     time.Time  `db:"updated_at"`
+	UserId        uuid.UUID        `db:"user_id"`
+	Email         string           `db:"email"`
+	Name          *string          `db:"name"`
+	Phone         *string          `db:"phone"`
+	Avatar        *string          `db:"avatar"`
+	DateOfBirth   *time.Time       `db:"date_of_birth"`
+	Gender        *userEnum.Gender `db:"gender"`
+	EmailVerified bool             `db:"email_verified"`
+	PhoneVerified bool             `db:"phone_verified"`
+	CreatedAt     time.Time        `db:"created_at"`
+	UpdatedAt     time.Time        `db:"updated_at"`
 }
 
 // UpdateUserById

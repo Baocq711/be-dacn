@@ -36,7 +36,7 @@ type GetFlashSaleByIdRequest struct {
 }
 
 type ListFlashSalesRequest struct {
-	PaginationRequest *grpcDto.PaginationRequest       `field:"paginationRequest"`
+	PaginationRequest *grpcDto.PaginationRequest       `field:"pagination"`
 	Status            *flashSaleEnumV1.FlashSaleStatus `field:"status" validate:"omitempty,oneof=1 2 3"`
 }
 

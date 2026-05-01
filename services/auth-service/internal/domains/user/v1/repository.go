@@ -13,7 +13,7 @@ type Repository interface {
 	CheckUserExistsByEmail(context.Context, *dto.CheckUserExistsByEmailParams) (bool, error)
 	CreateUser(context.Context, *dto.CreateUserParams) (*dto.CreateUserResult, error)
 	GetUserById(context.Context, *dto.GetUserByIdParams) (*dto.GetUserByIdResult, error)
-	UpdateUserAvatar(context.Context, *dto.UpdateUserAvatarParams) (*dto.UpdateUserAvatarResult, error)
+	UpdateUserAvatar(context.Context, *dto.UpdateUserAvatarParams) (*string, error)
 	UpdateUserById(context.Context, *dto.UpdateUserByIdParams) (*dto.UpdateUserByIdResult, error)
 }
 
@@ -61,7 +61,7 @@ func (r *repository) GetUserById(ctx context.Context, params *dto.GetUserByIdPar
 	return r.mapper.ToGetUserByIdResult(res), nil
 }
 
-func (r *repository) UpdateUserAvatar(ctx context.Context, params *dto.UpdateUserAvatarParams) (*dto.UpdateUserAvatarResult, error) {
+func (r *repository) UpdateUserAvatar(ctx context.Context, params *dto.UpdateUserAvatarParams) (*string, error) {
 	avatarUrl, err := r.q.UpdateUserAvatar(ctx, r.mapper.ToUpdateUserAvatarParams(params))
 	if err != nil {
 		if dbError := db.HandleDBError(err); dbError != nil {
@@ -71,9 +71,7 @@ func (r *repository) UpdateUserAvatar(ctx context.Context, params *dto.UpdateUse
 			return nil, dbError
 		}
 	}
-	return &dto.UpdateUserAvatarResult{
-		AvatarUrl: avatarUrl,
-	}, nil
+	return avatarUrl, nil
 }
 
 func (r *repository) UpdateUserById(ctx context.Context, params *dto.UpdateUserByIdParams) (*dto.UpdateUserByIdResult, error) {

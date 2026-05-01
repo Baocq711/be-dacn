@@ -14,6 +14,10 @@ import authv1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToString
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToTime
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
+// goverter:extend EnumToProtoGender
+// goverter:extend ProtoToEnumGender
+// goverter:extend GenderStringToEnum
+// goverter:extend GenderEnumToString
 type HandlerMapper interface {
 	// goverter:autoMap Body
 	ToUpdateMeInput(*UpdateMeRequest) *UpdateMeInput
@@ -37,6 +41,10 @@ type HandlerMapper interface {
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToString
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringToTime
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
+// goverter:extend EnumToProtoGender
+// goverter:extend ProtoToEnumGender
+// goverter:extend GenderStringToEnum
+// goverter:extend GenderEnumToString
 type ClientMapper interface {
 	ToUpdateMeRequest(*UpdateMeInput) *authv1.UpdateMeRequest
 	ToUploadAvatarRequest(*UploadAvatarInput) *authv1.UploadAvatarRequest

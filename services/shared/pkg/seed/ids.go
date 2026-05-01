@@ -9,9 +9,13 @@ func p(s string) uuid.UUID { return uuid.MustParse(s) }
 // ═══════════════════════════════════════════════════════════════════════
 
 var (
-	RoleAdminID     = p("019d90d3-68d4-7a46-9466-f3014dd27d19")
-	RoleModeratorID = p("019d90d3-68d4-7a47-bf8e-9bec69409f60")
-	RoleUserID      = p("019d90d3-68d4-7a48-bc79-e02b9ef22e12")
+	RoleSuperAdminID = p("019d90d3-68d4-7a45-a521-d3f5fc7e7e01")
+	RoleAdminID      = p("019d90d3-68d4-7a46-9466-f3014dd27d19")
+	RoleStaffID      = p("019d90d3-68d4-7a47-bf8e-9bec69409f60")
+	RoleUserID       = p("019d90d3-68d4-7a48-bc79-e02b9ef22e12")
+
+	// Backward-compatible alias for old seed references.
+	RoleModeratorID = RoleStaffID
 )
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -19,13 +23,19 @@ var (
 // ═══════════════════════════════════════════════════════════════════════
 
 var (
-	UserAdminID     = p("019d90d3-68d4-7a49-8dbf-017fa0f09300")
-	UserModeratorID = p("019d90d3-68d4-7a4a-b2e5-d3907c4b8992")
-	UserNormalID    = p("019d90d3-68d4-7a4b-9289-d09b4e6b7d2f")
+	UserSuperAdminID = p("019d90d3-68d4-7a44-9d0d-6f7b6e2a1001")
+	UserAdminID      = p("019d90d3-68d4-7a49-8dbf-017fa0f09300")
+	UserStaffID      = p("019d90d3-68d4-7a4a-b2e5-d3907c4b8992")
+	UserNormalID     = p("019d90d3-68d4-7a4b-9289-d09b4e6b7d2f")
 
-	AuthAdminID     = p("019d90d3-68d4-7a4c-99be-3b4da35c73da")
-	AuthModeratorID = p("019d90d3-68d4-7a4d-b79e-23f2f4b6f98f")
-	AuthNormalID    = p("019d90d3-68d4-7a4e-bf0f-2bae9d250525")
+	AuthSuperAdminID = p("019d90d3-68d4-7a43-a71d-2f0425aa1001")
+	AuthAdminID      = p("019d90d3-68d4-7a4c-99be-3b4da35c73da")
+	AuthStaffID      = p("019d90d3-68d4-7a4d-b79e-23f2f4b6f98f")
+	AuthNormalID     = p("019d90d3-68d4-7a4e-bf0f-2bae9d250525")
+
+	// Backward-compatible aliases for old seed references.
+	UserModeratorID = UserStaffID
+	AuthModeratorID = AuthStaffID
 )
 
 // ═══════════════════════════════════════════════════════════════════════

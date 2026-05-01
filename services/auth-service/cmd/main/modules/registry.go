@@ -83,9 +83,26 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 		Validation: deps.Validation,
 	})
 
+	roleModule := InitRoleModule(RoleModuleDeps{
+		Querier:    querier,
+		Tx:         txManager,
+		Grpc:       grpc,
+		Validation: deps.Validation,
+	})
+
+	permissionModule := InitPermissionModule(PermissionModuleDeps{
+		Querier:    querier,
+		Grpc:       grpc,
+		Validation: deps.Validation,
+	})
+
 	authv1.RegisterAuthServiceServer(deps.Server, authHandler)
 	authv1.RegisterUserServiceServer(deps.Server, userModule.Handler)
 	authv1.RegisterWishlistServiceServer(deps.Server, wishlistHandler)
 	authv1.RegisterLoyaltyServiceServer(deps.Server, loyaltyModule.Handler)
 	authv1.RegisterLoyaltyManagementServiceServer(deps.Server, loyaltyModule.ManagementHandler)
+	authv1.RegisterRoleManagementServiceServer(deps.Server, roleModule.ManagementHandler)
+	authv1.RegisterRoleInternalServiceServer(deps.Server, roleModule.InternalHandler)
+	authv1.RegisterPermissionManagementServiceServer(deps.Server, permissionModule.ManagementHandler)
+	authv1.RegisterPermissionInternalServiceServer(deps.Server, permissionModule.InternalHandler)
 }

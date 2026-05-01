@@ -25,6 +25,8 @@ import (
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:StringSliceToBytes
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
+// goverter:extend EnumToProtoGender
+// goverter:extend ProtoToEnumGender
 type HandlerMapper interface {
 	ToUpdateMeRequest(*authv1.UpdateMeRequest) *UpdateMeRequest
 	ToUploadAvatarRequest(*authv1.UploadAvatarRequest) *UploadAvatarRequest
@@ -62,8 +64,7 @@ type RepositoryMapper interface {
 	ToUpdateUserAvatarParams(*UpdateUserAvatarParams) *sqlc.UpdateUserAvatarParams
 	ToUpdateUserByIdParams(*UpdateUserByIdParams) *sqlc.UpdateUserByIdParams
 
-	// goverter:map . User
+	ToCreateUserResult(*sqlc.CreateUserRow) *CreateUserResult
 	ToGetUserByIdResult(*sqlc.GetUserByIdRow) *GetUserByIdResult
-	// goverter:map . User
 	ToUpdateUserByIdResult(*sqlc.UpdateUserByIdRow) *UpdateUserByIdResult
 }

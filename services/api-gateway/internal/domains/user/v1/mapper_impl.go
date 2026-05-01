@@ -35,8 +35,8 @@ func (c *ClientMapperImpl) ToUpdateMeRequest(source *UpdateMeInput) *v1.UpdateMe
 		}
 		authv1UpdateMeRequest.DateOfBirth = c.pTimeTimeToPTimestamppbTimestamp((*source).DateOfBirth)
 		if (*source).Gender != nil {
-			xstring3 := *(*source).Gender
-			authv1UpdateMeRequest.Gender = &xstring3
+			authv1Gender := EnumToProtoGender(*(*source).Gender)
+			authv1UpdateMeRequest.Gender = &authv1Gender
 		}
 		pAuthv1UpdateMeRequest = &authv1UpdateMeRequest
 	}
@@ -103,8 +103,8 @@ func (c *ClientMapperImpl) userToResult(source *v1.User) *User {
 		}
 		v1User.DateOfBirth = converter.TimestampToTimePtr((*source).DateOfBirth)
 		if (*source).Gender != nil {
-			xstring4 := *(*source).Gender
-			v1User.Gender = &xstring4
+			enumGender := ProtoToEnumGender(*(*source).Gender)
+			v1User.Gender = &enumGender
 		}
 		v1User.EmailVerified = (*source).EmailVerified
 		v1User.PhoneVerified = (*source).PhoneVerified
@@ -143,8 +143,8 @@ func (c *HandlerMapperImpl) ToUpdateMeInput(source *UpdateMeRequest) *UpdateMeIn
 			v1UpdateMeInput.DateOfBirth = &timeTime
 		}
 		if (*source).Body.Gender != nil {
-			xstring3 := *(*source).Body.Gender
-			v1UpdateMeInput.Gender = &xstring3
+			enumGender := GenderStringToEnum(*(*source).Body.Gender)
+			v1UpdateMeInput.Gender = &enumGender
 		}
 		pV1UpdateMeInput = &v1UpdateMeInput
 	}
@@ -211,7 +211,7 @@ func (c *HandlerMapperImpl) userToResponse(source *User) *UserResponse {
 		}
 		v1UserResponse.DateOfBirth = c.pTimeTimeToPTimeTime((*source).DateOfBirth)
 		if (*source).Gender != nil {
-			xstring4 := *(*source).Gender
+			xstring4 := GenderEnumToString(*(*source).Gender)
 			v1UserResponse.Gender = &xstring4
 		}
 		v1UserResponse.EmailVerified = (*source).EmailVerified

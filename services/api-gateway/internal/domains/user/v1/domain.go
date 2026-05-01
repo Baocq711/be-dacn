@@ -1,6 +1,10 @@
 package v1
 
-import "time"
+import (
+	"time"
+
+	"github.com/Baocq711/be-dacn/api-gateway/internal/domains/user/v1/enum"
+)
 
 type GetMeResult struct {
 	User *User
@@ -10,7 +14,7 @@ type UpdateMeInput struct {
 	Name        *string
 	Phone       *string
 	DateOfBirth *time.Time
-	Gender      *string
+	Gender      *enum.Gender
 }
 
 type UpdateMeResult struct {
@@ -33,7 +37,7 @@ type User struct {
 	Phone         *string
 	Avatar        *string
 	DateOfBirth   *time.Time
-	Gender        *string
+	Gender        *enum.Gender
 	EmailVerified bool
 	PhoneVerified bool
 	CreatedAt     *time.Time

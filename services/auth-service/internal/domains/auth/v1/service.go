@@ -21,6 +21,7 @@ import (
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/logger"
+	"github.com/Baocq711/be-dacn/shared/pkg/seed"
 	"github.com/Baocq711/be-dacn/shared/pkg/token"
 	"github.com/Baocq711/be-dacn/shared/pkg/utils/hasher"
 	"github.com/Baocq711/be-dacn/shared/pkg/utils/otp"
@@ -188,7 +189,7 @@ func (s *service) SignUp(ctx context.Context, input *dto.SignUpInput, md metadat
 		createUserParams := userDtoV1.CreateUserParams{
 			Email:  input.Email,
 			Name:   &input.Name,
-			RoleId: uuid.MustParse("019d90d3-68d4-7a48-bc79-e02b9ef22e12"),
+			RoleId: seed.RoleUserID,
 		}
 		createUserResult, err := userRepository.CreateUser(ctx, &createUserParams)
 		if err != nil {

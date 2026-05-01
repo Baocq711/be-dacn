@@ -58,10 +58,10 @@ type SetAllowPreOrderRequest struct {
 }
 
 type ListLowStockVariantsRequest struct {
-	PaginationRequest *grpcDto.PaginationRequest `field:"paginationRequest"`
+	PaginationRequest *grpcDto.PaginationRequest `field:"pagination"`
 }
 
 type GetStockMovementsRequest struct {
 	VariantId         string                     `field:"variantId" validate:"required,uuidv7" mod:"trim"`
-	PaginationRequest *grpcDto.PaginationRequest `field:"paginationRequest"`
+	PaginationRequest *grpcDto.PaginationRequest `field:"pagination"`
 }

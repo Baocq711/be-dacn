@@ -3,7 +3,7 @@ package dto
 import "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type GetWishlistRequest struct {
-	*dto.PaginationRequest `field:"paginationRequest"`
+	*dto.PaginationRequest `field:"pagination"`
 	OrderBy                *string `field:"orderBy" validate:"omitempty,oneof=created_at" mod:"trim"`
 }
 

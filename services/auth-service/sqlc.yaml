@@ -74,37 +74,55 @@ sql:
             go_type: "time.Time"
 
           - db_type: "auth_provider"
-            go_type: "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum.AuthProvider"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+              package: "authEnum"
+              type: "AuthProvider"
           - db_type: "auth_provider"
             go_type:
               import: "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+              package: "authEnum"
               type: "AuthProvider"
               pointer: true
             nullable: true
 
           - db_type: "otp_type"
-            go_type: "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum.OtpType"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+              package: "authEnum"
+              type: "OtpType"
           - db_type: "otp_type"
             go_type:
               import: "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
+              package: "authEnum"
               type: "OtpType"
               pointer: true
             nullable: true
 
           - db_type: "gender"
-            go_type: "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum.Gender"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum"
+              package: "userEnum"
+              type: "Gender"
+            nullable: false
           - db_type: "gender"
             go_type:
               import: "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum"
+              package: "userEnum"
               type: "Gender"
               pointer: true
             nullable: true
 
           - db_type: "point_transaction_type"
-            go_type: "github.com/Baocq711/be-dacn/auth-service/internal/domains/loyalty/v1/enum.PointTransactionType"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/auth-service/internal/domains/loyalty/v1/enum"
+              package: "loyaltyEnum"
+              type: "PointTransactionType"
+              pointer: false
           - db_type: "point_transaction_type"
             go_type:
               import: "github.com/Baocq711/be-dacn/auth-service/internal/domains/loyalty/v1/enum"
               type: "PointTransactionType"
+              package: "loyaltyEnum"
               pointer: true
             nullable: true

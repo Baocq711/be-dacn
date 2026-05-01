@@ -5,6 +5,8 @@ CREATE TYPE otp_type AS ENUM('SIGN_UP', 'CHANGE_PASSWORD', 'RESET_PASSWORD');
 
 CREATE TYPE point_transaction_type AS ENUM('EARN', 'REDEEM', 'EXPIRE', 'ADJUST');
 
+CREATE TYPE gender AS ENUM('male', 'female', 'other');
+
 -- ===================== FUNCTIONS =====================
 CREATE OR REPLACE FUNCTION update_modified_column () RETURNS TRIGGER AS $$
 BEGIN
@@ -16,13 +18,26 @@ $$ language 'plpgsql';
 -- ===================== ROLES =====================
 CREATE TABLE IF NOT EXISTS roles (
   id UUID DEFAULT uuidv7 (),
+  code TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT,
+  is_system BOOLEAN NOT NULL DEFAULT FALSE,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by UUID,
+  updated_by UUID,
+  deleted_by UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  deleted_at TIMESTAMPTZ,
   CONSTRAINT pk_roles PRIMARY KEY (id),
-  CONSTRAINT uq_roles_name UNIQUE (name)
+  CONSTRAINT uq_roles_code UNIQUE (code)
 );
+
+CREATE INDEX idx_roles_code ON roles (code);
+
+CREATE INDEX idx_roles_is_active ON roles (is_active);
+
+CREATE INDEX idx_roles_deleted_at ON roles (deleted_at);
 
 CREATE TRIGGER update_roles_modtime BEFORE
 UPDATE ON roles FOR EACH ROW
@@ -31,24 +46,47 @@ EXECUTE FUNCTION update_modified_column ();
 -- ===================== PERMISSIONS =====================
 CREATE TABLE IF NOT EXISTS permissions (
   id UUID DEFAULT uuidv7 (),
+  code TEXT GENERATED ALWAYS AS (resource::TEXT || ':' || action::TEXT) STORED,
+  resource TEXT NOT NULL,
+  action TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT,
-  path TEXT NOT NULL,
-  method TEXT NOT NULL,
-  module TEXT NOT NULL,
+  is_system BOOLEAN NOT NULL DEFAULT FALSE,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by UUID,
+  updated_by UUID,
+  deleted_by UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  deleted_at TIMESTAMPTZ,
   CONSTRAINT pk_permissions PRIMARY KEY (id),
-  CONSTRAINT uq_permissions_name UNIQUE (name)
+  CONSTRAINT uq_permissions_code UNIQUE (code),
+  CONSTRAINT uq_permissions_resource_action UNIQUE (resource, action)
 );
+
+CREATE INDEX idx_permissions_resource ON permissions (resource);
+
+CREATE INDEX idx_permissions_action ON permissions (action);
+
+CREATE INDEX idx_permissions_is_active ON permissions (is_active);
+
+CREATE INDEX idx_permissions_deleted_at ON permissions (deleted_at);
+
+CREATE TRIGGER update_permissions_modtime BEFORE
+UPDATE ON permissions FOR EACH ROW
+EXECUTE FUNCTION update_modified_column ();
 
 -- ===================== ROLE_PERMISSIONS =====================
 CREATE TABLE IF NOT EXISTS role_permissions (
   role_id UUID NOT NULL,
   permission_id UUID NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT pk_role_permissions PRIMARY KEY (role_id, permission_id),
   CONSTRAINT fk_role_permissions_role_id FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_role_permissions_permission_id FOREIGN KEY (permission_id) REFERENCES permissions (id) ON DELETE CASCADE ON UPDATE CASCADE
 );
+
+CREATE INDEX idx_role_permissions_permission_id ON role_permissions (permission_id);
 
 -- ===================== USERS =====================
 CREATE TABLE IF NOT EXISTS users (
@@ -58,7 +96,7 @@ CREATE TABLE IF NOT EXISTS users (
   phone TEXT,
   avatar TEXT,
   date_of_birth DATE,
-  gender TEXT,
+  gender gender,
   loyalty_points BIGINT NOT NULL DEFAULT 0,
   email_verified BOOLEAN NOT NULL DEFAULT FALSE,
   phone_verified BOOLEAN NOT NULL DEFAULT FALSE,
@@ -68,7 +106,6 @@ CREATE TABLE IF NOT EXISTS users (
   deleted_at TIMESTAMPTZ,
   CONSTRAINT pk_users PRIMARY KEY (id),
   CONSTRAINT uq_users_email UNIQUE (email),
-  CONSTRAINT chk_users_gender CHECK (gender IN ('male', 'female', 'other')),
   CONSTRAINT fk_users_role_id FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 

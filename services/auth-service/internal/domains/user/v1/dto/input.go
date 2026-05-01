@@ -1,12 +1,16 @@
 package dto
 
-import "time"
+import (
+	"time"
+
+	"github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum"
+)
 
 type UpdateMeInput struct {
 	Name        *string
 	Phone       *string
 	DateOfBirth *time.Time
-	Gender      *string
+	Gender      *enum.Gender
 }
 
 type UploadAvatarInput struct {

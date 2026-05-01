@@ -34,7 +34,7 @@ type UpdateTrackingInfoRequest struct {
 }
 
 type ListShipmentsRequest struct {
-	PaginationRequest *dto.PaginationRequest `field:"paginationRequest"`
+	PaginationRequest *dto.PaginationRequest `field:"pagination"`
 	OrderBy           *string                `field:"orderBy"`
 	Status            *enum.ShipmentStatus   `field:"status"`
 	OrderId           *string                `field:"orderId"`
