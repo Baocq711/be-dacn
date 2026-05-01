@@ -10,9 +10,13 @@ import (
 )
 
 type Env struct {
-	ServerHost       string `env:"SERVER_HOST,required"`
-	ServerPort       string `env:"SERVER_PORT,required"`
-	HTTPPort         string `env:"HTTP_PORT" envDefault:"8081"`
+	ServerHost string `env:"SERVER_HOST,required"`
+	ServerPort string `env:"SERVER_PORT,required"`
+
+	LoggerColor     bool `env:"LOGGER_COLOR" envDefault:"true"`
+	LoggerToFile    bool `env:"LOGGER_TO_FILE" envDefault:"true"`
+	LoggerToConsole bool `env:"LOGGER_TO_CONSOLE" envDefault:"true"`
+
 	DatabaseHost     string `env:"DATABASE_HOST,required"`
 	DatabasePort     int    `env:"DATABASE_PORT,required"`
 	DatabaseUser     string `env:"DATABASE_USER,required"`
@@ -27,7 +31,6 @@ type Env struct {
 
 	TryOnBaseURL string `env:"TRYON_BASE_URL" envDefault:""`
 
-	// Redis
 	RedisHost     string `env:"REDIS_HOST" envDefault:"localhost"`
 	RedisPort     string `env:"REDIS_PORT" envDefault:"6379"`
 	RedisPassword string `env:"REDIS_PASSWORD" envDefault:""`

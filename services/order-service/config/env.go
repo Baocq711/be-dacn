@@ -13,6 +13,10 @@ type Env struct {
 	ServerHost string `env:"SERVER_HOST,required"`
 	ServerPort string `env:"SERVER_PORT,required"`
 
+	LoggerColor     bool `env:"LOGGER_COLOR" envDefault:"true"`
+	LoggerToFile    bool `env:"LOGGER_TO_FILE" envDefault:"true"`
+	LoggerToConsole bool `env:"LOGGER_TO_CONSOLE" envDefault:"true"`
+
 	DatabaseHost     string `env:"DATABASE_HOST,required"`
 	DatabasePort     int    `env:"DATABASE_PORT,required"`
 	DatabaseUser     string `env:"DATABASE_USER,required"`

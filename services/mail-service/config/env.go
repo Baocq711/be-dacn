@@ -10,13 +10,19 @@ import (
 )
 
 type Env struct {
-	ServerHost   string `env:"SERVER_HOST,required"`
-	ServerPort   string `env:"SERVER_PORT,required"`
+	ServerHost string `env:"SERVER_HOST,required"`
+	ServerPort string `env:"SERVER_PORT,required"`
+
+	LoggerColor     bool `env:"LOGGER_COLOR" envDefault:"true"`
+	LoggerToFile    bool `env:"LOGGER_TO_FILE" envDefault:"true"`
+	LoggerToConsole bool `env:"LOGGER_TO_CONSOLE" envDefault:"true"`
+
 	SmtpHost     string `env:"SMTP_HOST,required"`
 	SmtpPort     int    `env:"SMTP_PORT,required"`
 	SmtpUsername string `env:"SMTP_USERNAME,required"`
 	SmtpPassword string `env:"SMTP_PASSWORD,required"`
 	SmtpFrom     string `env:"SMTP_FROM,required"`
+
 	NatsUrl      string `env:"NATS_URL,required"`
 	NatsName     string `env:"NATS_NAME" envDefault:"mail-service"`
 	NatsUsername string `env:"NATS_USERNAME"`

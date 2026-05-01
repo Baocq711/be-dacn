@@ -29,13 +29,13 @@ func InitAuthModule(deps AuthModuleDeps) (authV1.Handler, func()) {
 	clientDeps := authV1.ClientDeps{
 		Cc: grpcConn,
 		Timeout: authV1.ClientTimeoutConfig{
-			SignIn:           5 * time.Second,
-			SignUp:           5 * time.Second,
-			SendSignUpOtp:    5 * time.Second,
-			SignOut:          5 * time.Second,
-			RefreshToken:     5 * time.Second,
-			ChangePassword:   5 * time.Second,
-			GetGoogleAuthUrl: 5 * time.Second,
+			SignIn:           300 * time.Second,
+			SignUp:           300 * time.Second,
+			SendSignUpOtp:    300 * time.Second,
+			SignOut:          300 * time.Second,
+			RefreshToken:     300 * time.Second,
+			ChangePassword:   300 * time.Second,
+			GetGoogleAuthUrl: 300 * time.Second,
 			GoogleCallback:   10 * time.Second,
 		},
 		Logger: deps.Logger,
@@ -66,4 +66,3 @@ func InitAuthModule(deps AuthModuleDeps) (authV1.Handler, func()) {
 	}
 	return authV1.NewHandler(handlerDeps), closeFunc
 }
-

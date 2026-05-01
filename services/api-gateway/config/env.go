@@ -15,7 +15,14 @@ import (
 type Env struct {
 	ServerHost string `env:"SERVER_HOST,required"`
 	ServerPort string `env:"SERVER_PORT,required"`
-	Secure     bool   `env:"SECURE" envDefault:"false"`
+
+	LoggerColor     bool `env:"LOGGER_COLOR" envDefault:"true"`
+	LoggerToFile    bool `env:"LOGGER_TO_FILE" envDefault:"true"`
+	LoggerToConsole bool `env:"LOGGER_TO_CONSOLE" envDefault:"true"`
+
+	CookieDomain   string `env:"COOKIE_DOMAIN" envDefault:"localhost"`
+	CookieSecure   bool   `env:"COOKIE_SECURE" envDefault:"false"`
+	CookieSameSite string `env:"COOKIE_SAME_SITE" envDefault:"lax"`
 
 	// Địa chỉ gRPC Microservices
 	AuthServiceAddr    string `env:"AUTH_SERVICE_ADDR,required"`

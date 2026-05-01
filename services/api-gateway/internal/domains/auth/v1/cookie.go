@@ -14,8 +14,8 @@ func (h *handler) SetRefreshToken(c *gin.Context, token string, expiresAt time.T
 		Value:   token,
 		Expires: expiresAt,
 		Path:    constants.RefreshTokenPath,
-		// Domain:   h.env.ServerHost,
-		Secure:   h.env.Secure,
+		// Domain:   h.env.CookieDomain,
+		Secure:   h.env.CookieSecure,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 	}
@@ -24,17 +24,17 @@ func (h *handler) SetRefreshToken(c *gin.Context, token string, expiresAt time.T
 
 func (h *handler) ClearRefreshToken(c *gin.Context) {
 	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie(constants.RefreshTokenCookie, "", -1, constants.RefreshTokenPath, h.env.ServerHost, h.env.Secure, true)
+	// c.SetCookie(constants.RefreshTokenCookie, "", -1, constants.RefreshTokenPath, h.env.CookieDomain, h.env.CookieSecure, true)
+	c.SetCookie(constants.RefreshTokenCookie, "", -1, constants.RefreshTokenPath, "", h.env.CookieSecure, true)
 }
 
 func (h *handler) SetAccessToken(c *gin.Context, token string, expiresAt time.Time) {
 	cookie := &http.Cookie{
-		Name:    constants.AccessTokenCookie,
-		Value:   token,
-		Expires: expiresAt,
-		Path:    "/",
-		// Domain:   h.env.ServerHost,
-		Secure:   h.env.Secure,
+		Name:     constants.AccessTokenCookie,
+		Value:    token,
+		Expires:  expiresAt,
+		Path:     "/",
+		Secure:   h.env.CookieSecure,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 	}
@@ -43,5 +43,6 @@ func (h *handler) SetAccessToken(c *gin.Context, token string, expiresAt time.Ti
 
 func (h *handler) ClearAccessToken(c *gin.Context) {
 	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie(constants.AccessTokenCookie, "", -1, "/", h.env.ServerHost, h.env.Secure, true)
+	// c.SetCookie(constants.AccessTokenCookie, "", -1, "/", h.env.CookieDomain, h.env.CookieSecure, true)
+	c.SetCookie(constants.AccessTokenCookie, "", -1, "/", "", h.env.CookieSecure, true)
 }

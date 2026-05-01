@@ -28,9 +28,9 @@ func InitWishlistModule(deps WishlistModuleDeps) (wishlistV1.Handler, func()) {
 		Cc:     grpcConn,
 		Mapper: &wishlistV1.ClientMapperImpl{},
 		Timeout: wishlistV1.ClientTimeoutConfig{
-			GetWishlist:        5 * time.Second,
-			AddToWishlist:      5 * time.Second,
-			RemoveFromWishlist: 5 * time.Second,
+			GetWishlist:        300 * time.Second,
+			AddToWishlist:      300 * time.Second,
+			RemoveFromWishlist: 300 * time.Second,
 		},
 		TimeWait: wishlistV1.ClientTimeWaitConfig{
 			GetWishlist:        200 * time.Millisecond,
@@ -53,4 +53,3 @@ func InitWishlistModule(deps WishlistModuleDeps) (wishlistV1.Handler, func()) {
 	}
 	return wishlistV1.NewHandler(handlerDeps), closeFunc
 }
-

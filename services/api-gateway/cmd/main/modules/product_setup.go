@@ -39,7 +39,7 @@ type BulkDiscountModuleDeps = ProductModuleDeps
 const (
 	defaultClientTimeout      = 30 * time.Second
 	uploadImagesClientTimeout = 200 * time.Second
-	defaultClientTimeWait     = 200 * time.Millisecond
+	defaultClientTimeWait     = 200 * time.Second
 )
 
 func productTimeoutConfig() productV1.ClientTimeoutConfig {
@@ -487,4 +487,3 @@ func InitBulkDiscountModule(deps BulkDiscountModuleDeps) (bulkDiscountV1.Handler
 	})
 	return handler, closeFunc
 }
-

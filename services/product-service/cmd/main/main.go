@@ -20,7 +20,13 @@ const (
 )
 
 func main() {
-	rootLog, err := newLogger()
+	env, err := config.NewEnv()
+	if err != nil {
+		slog.Error("Lỗi khi tải biến môi trường", logger.Attr("error", err))
+		return
+	}
+
+	rootLog, err := newLogger(env)
 	if err != nil {
 		slog.Error("Lỗi khi khởi tạo logger", slog.String("error", err.Error()))
 		return
@@ -29,12 +35,6 @@ func main() {
 
 	log := rootLog.WithComponent("Main")
 	log.Info("Starting Product Service...")
-
-	env, err := config.NewEnv()
-	if err != nil {
-		log.Error("Lỗi khi tải biến môi trường", logger.Attr("error", err))
-		return
-	}
 
 	lis, err := newListener(env)
 	if err != nil {

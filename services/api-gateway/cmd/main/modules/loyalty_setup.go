@@ -33,12 +33,12 @@ func InitLoyaltyModule(deps LoyaltyModuleDeps) (LoyaltyModule, func()) {
 		Cc:     grpcConn,
 		Mapper: &loyaltyV1.ClientMapperImpl{},
 		Timeout: loyaltyV1.ClientTimeoutConfig{
-			GetPointsBalance: 5 * time.Second,
-			GetPointHistory:  5 * time.Second,
-			EarnPoints:       5 * time.Second,
-			RedeemPoints:     5 * time.Second,
-			RefundPoints:     5 * time.Second,
-			AdjustPoints:     5 * time.Second,
+			GetPointsBalance: 300 * time.Second,
+			GetPointHistory:  300 * time.Second,
+			EarnPoints:       300 * time.Second,
+			RedeemPoints:     300 * time.Second,
+			RefundPoints:     300 * time.Second,
+			AdjustPoints:     300 * time.Second,
 		},
 		TimeWait: loyaltyV1.ClientTimeWaitConfig{
 			GetPointsBalance: 200 * time.Millisecond,
@@ -66,4 +66,3 @@ func InitLoyaltyModule(deps LoyaltyModuleDeps) (LoyaltyModule, func()) {
 		ManagementHandler: loyaltyV1.NewManagementHandler(handlerDeps),
 	}, closeFunc
 }
-

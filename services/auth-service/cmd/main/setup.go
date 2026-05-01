@@ -22,18 +22,18 @@ import (
 	"google.golang.org/grpc/reflection"
 )
 
-func newLogger() (*logger.Logger, error) {
+func newLogger(env *config.Env) (*logger.Logger, error) {
 	return logger.New(logger.Config{
 		ServiceName: serviceName,
 		Env:         logger.EnvDevelopment,
 		Level:       levelLogger,
 		Console: logger.ConsoleConfig{
-			Enabled:     true,
+			Enabled:     env.LoggerToConsole,
 			Pretty:      true,
-			EnableColor: true,
+			EnableColor: env.LoggerColor,
 		},
 		File: logger.FileConfig{
-			Enabled:          true,
+			Enabled:          env.LoggerToFile,
 			Dir:              "./logs",
 			MaxSizeMB:        100,
 			MaxAgeDays:       7,

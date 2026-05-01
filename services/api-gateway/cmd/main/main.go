@@ -21,17 +21,24 @@ const (
 )
 
 func main() {
+	env, err := config.NewEnv()
+	if err != nil {
+		slog.Error("Lỗi khi tải biến môi trường", logger.Attr("error", err))
+		return
+	}
+	slog.Info("Biến môi trường đã được tải thành công")
+
 	loggerCfg := logger.Config{
 		ServiceName: serviceName,
 		Env:         logger.EnvDevelopment,
 		Level:       levelLogger,
 		Console: logger.ConsoleConfig{
-			Enabled:     true,
+			Enabled:     env.LoggerToConsole,
 			Pretty:      true,
-			EnableColor: true,
+			EnableColor: env.LoggerColor,
 		},
 		File: logger.FileConfig{
-			Enabled:          false,
+			Enabled:          env.LoggerToFile,
 			Dir:              "./logs",
 			MaxSizeMB:        100,
 			MaxAgeDays:       7,
@@ -48,13 +55,6 @@ func main() {
 
 	log := rootLog.WithComponent("Main")
 	log.Info("Starting API Gateway...")
-
-	env, err := config.NewEnv()
-	if err != nil {
-		log.Error("Lỗi khi tải biến môi trường", logger.Attr("error", err))
-		return
-	}
-	log.Info("Biến môi trường đã được tải thành công")
 
 	pasetoConfig := paseto.VerifierConfig{
 		Issuer:       env.TokenIssuer,

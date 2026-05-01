@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"math/rand"
+	"net/url"
 	"strings"
 	"time"
 
@@ -58,9 +59,9 @@ const (
 	initialStockNote         = "Seed tồn kho ban đầu"
 
 	categorySlugMenTShirt    = "ao-thun-nam"
-	categorySlugShoes        = "giay-dep"
-	categorySlugAccessories  = "phu-kien"
+	categorySlugMenPants     = "quan-jeans-nam"
 	categorySlugWomenBlouses = "ao-kieu-nu"
+	categorySlugWomenPants   = "quan-tay-nu"
 
 	promotionProductIndexA = 16
 	promotionProductIndexB = 36
@@ -156,12 +157,14 @@ var sizes = []string{
 
 var materials = []string{
 	"100% Cotton",
+	"Cotton Compact",
 	"Linen",
 	"Denim",
+	"Kaki",
 	"Polyester",
+	"Kate",
 	"Lụa",
 	"Len",
-	"Da",
 }
 
 type categorySeed struct {
@@ -286,17 +289,16 @@ var fashionCategories = []categorySeed{
 	{id: uuidV7(), name: "Thời trang Nam", slug: "thoi-trang-nam", path: "thoi_trang_nam", level: 1, isActive: true},
 	{id: uuidV7(), name: "Áo thun nam", slug: "ao-thun-nam", path: "thoi_trang_nam.ao_thun", level: 2, isActive: true},
 	{id: uuidV7(), name: "Áo sơ mi nam", slug: "ao-so-mi-nam", path: "thoi_trang_nam.ao_so_mi", level: 2, isActive: true},
+	{id: uuidV7(), name: "Áo khoác nam", slug: "ao-khoac-nam", path: "thoi_trang_nam.ao_khoac", level: 2, isActive: true},
 	{id: uuidV7(), name: "Quần Jeans nam", slug: "quan-jeans-nam", path: "thoi_trang_nam.quan_jeans", level: 2, isActive: true},
+	{id: uuidV7(), name: "Quần Kaki nam", slug: "quan-kaki-nam", path: "thoi_trang_nam.quan_kaki", level: 2, isActive: true},
 	{id: uuidV7(), name: "Thời trang Nữ", slug: "thoi-trang-nu", path: "thoi_trang_nu", level: 1, isActive: true},
-	{id: uuidV7(), name: "Váy Đầm", slug: "vay-dam-nu", path: "thoi_trang_nu.vay_dam", level: 2, isActive: true},
 	{id: uuidV7(), name: "Áo kiểu nữ", slug: "ao-kieu-nu", path: "thoi_trang_nu.ao_kieu", level: 2, isActive: true},
-	{id: uuidV7(), name: "Giày dép", slug: "giay-dep", path: "giay_dep", level: 1, isActive: true},
-	{id: uuidV7(), name: "Sneaker", slug: "sneaker", path: "giay_dep.sneaker", level: 2, isActive: true},
-	{id: uuidV7(), name: "Giày cao gót", slug: "giay-cao-got", path: "giay_dep.giay_cao_got", level: 2, isActive: true},
-	{id: uuidV7(), name: "Phụ kiện", slug: "phu-kien", path: "phu_kien", level: 1, isActive: true},
-	{id: uuidV7(), name: "Túi xách", slug: "tui-xach", path: "phu_kien.tui_xach", level: 2, isActive: true},
+	{id: uuidV7(), name: "Áo sơ mi nữ", slug: "ao-so-mi-nu", path: "thoi_trang_nu.ao_so_mi", level: 2, isActive: true},
+	{id: uuidV7(), name: "Áo khoác nữ", slug: "ao-khoac-nu", path: "thoi_trang_nu.ao_khoac", level: 2, isActive: true},
+	{id: uuidV7(), name: "Quần tây nữ", slug: "quan-tay-nu", path: "thoi_trang_nu.quan_tay", level: 2, isActive: true},
+	{id: uuidV7(), name: "Quần Jeans nữ", slug: "quan-jeans-nu", path: "thoi_trang_nu.quan_jeans", level: 2, isActive: true},
 }
-
 var fashionTags = []tagSeed{
 	{id: uuidV7(), name: "Bộ sưu tập Hè", slug: "bst-he", description: "Trang phục mùa hè", icon: "sun", color: "#fbbf24", isActive: true},
 	{id: uuidV7(), name: "Bộ sưu tập Đông", slug: "bst-dong", description: "Trang phục mùa đông", icon: "snowflake", color: "#38bdf8", isActive: true},
@@ -353,15 +355,16 @@ func buildProductsAndVariants(rng *rand.Rand, categories []categorySeed, tags []
 		category := childCategories[rng.Intn(len(childCategories))]
 		material := materials[rng.Intn(len(materials))]
 		basePrice := generateBasePrice(rng)
+		productName := fmt.Sprintf("%s %s MS%03d", category.name, material, productIndex+1)
 
 		product := productSeed{
 			id:          productID,
 			categoryID:  category.id,
-			name:        fmt.Sprintf("%s %s MS%03d", category.name, material, productIndex+1),
+			name:        productName,
 			slug:        fmt.Sprintf("%s-ms%03d", category.slug, productIndex+1),
 			description: fmt.Sprintf("%s chất liệu %s cao cấp, thiết kế hiện đại.", category.name, material),
 			basePrice:   basePrice,
-			images:      productImageURLs(productIndex),
+			images:      productImageURLs(productName, productIndex),
 			attributes: mustJSON(map[string]any{
 				"material": material,
 				"brand":    defaultProductBrand,
@@ -406,7 +409,7 @@ func buildVariantsForProduct(
 			sku:       fmt.Sprintf("SKU-%03d-%s-%s", productIndex+1, skuPart(color), skuPart(size)),
 			name:      fmt.Sprintf("Màu %s - Size %s", color, size),
 			price:     product.basePrice + priceDiff,
-			images:    variantImageURLs(productIndex, variantIndex),
+			images:    variantImageURLs(product.name, color, size, productIndex, variantIndex),
 			attributes: mustJSON(map[string]any{
 				"color": color,
 				"size":  size,
@@ -492,8 +495,8 @@ func buildPromotions(now time.Time, categories []categorySeed, products []produc
 		},
 		{
 			id:                uuidV7(),
-			name:              "Giảm 15% sản phẩm hot",
-			description:       "Ưu đãi cho một số sản phẩm đang bán tốt",
+			name:              "Giảm 15% áo/quần hot",
+			description:       "Ưu đãi cho một số sản phẩm áo/quần đang bán tốt",
 			discountType:      discountTypePercentage,
 			discountValue:     15,
 			targetType:        promotionTargetProduct,
@@ -550,8 +553,8 @@ func buildFlashSales(now time.Time, variants []variantSeed) []flashSaleSeed {
 
 func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) []bulkDiscountTierSeed {
 	productID := pickProduct(products, bulkDiscountProductIndex).id
-	shoesCategoryID := mustCategoryID(categories, categorySlugShoes)
-	accessoriesCategoryID := mustCategoryID(categories, categorySlugAccessories)
+	menPantsCategoryID := mustCategoryID(categories, categorySlugMenPants)
+	womenPantsCategoryID := mustCategoryID(categories, categorySlugWomenPants)
 
 	return []bulkDiscountTierSeed{
 		{
@@ -569,14 +572,14 @@ func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) [
 			isActive:      true,
 		},
 		{
-			categoryID:    uuidPtr(shoesCategoryID),
+			categoryID:    uuidPtr(menPantsCategoryID),
 			minQuantity:   2,
 			discountType:  discountTypeFixedAmount,
 			discountValue: 50_000,
 			isActive:      true,
 		},
 		{
-			categoryID:    uuidPtr(accessoriesCategoryID),
+			categoryID:    uuidPtr(womenPantsCategoryID),
 			minQuantity:   3,
 			discountType:  discountTypePercentage,
 			discountValue: 7,
@@ -961,17 +964,27 @@ func generateBasePrice(rng *rand.Rand) int64 {
 	return int64(priceMultiplier) * productPriceStep
 }
 
-func productImageURLs(productIndex int) []string {
+func productImageURLs(productName string, productIndex int) []string {
 	return []string{
-		fmt.Sprintf("https://res.cloudinary.com/demo/image/upload/v1/fashion/p-%d-1.jpg", productIndex+1),
-		fmt.Sprintf("https://res.cloudinary.com/demo/image/upload/v1/fashion/p-%d-2.jpg", productIndex+1),
+		placeholderImageURL("800x1000", "f8fafc", "334155", fmt.Sprintf("%s ảnh %d", productName, 1)),
+		placeholderImageURL("800x1000", "f1f5f9", "0f172a", fmt.Sprintf("%s ảnh %d", productName, 2)),
 	}
 }
 
-func variantImageURLs(productIndex int, variantIndex int) []string {
+func variantImageURLs(productName string, color string, size string, productIndex int, variantIndex int) []string {
 	return []string{
-		fmt.Sprintf("https://res.cloudinary.com/demo/image/upload/v1/fashion/v-%d-%d.jpg", productIndex+1, variantIndex+1),
+		placeholderImageURL("800x1000", "f8fafc", "1e293b", fmt.Sprintf("%s %s %s", productName, color, size)),
 	}
+}
+
+func placeholderImageURL(size string, backgroundColor string, textColor string, text string) string {
+	return fmt.Sprintf(
+		"https://placehold.co/%s/%s/%s/png?text=%s&font=roboto",
+		size,
+		backgroundColor,
+		textColor,
+		url.QueryEscape(text),
+	)
 }
 
 func skuPart(value string) string {

@@ -15,15 +15,21 @@ import (
 )
 
 type Env struct {
-	ServerHost         string        `env:"SERVER_HOST,required"`
-	ServerPort         string        `env:"SERVER_PORT,required"`
-	DatabaseHost       string        `env:"DATABASE_HOST,required"`
-	DatabasePort       int           `env:"DATABASE_PORT,required"`
-	DatabaseUser       string        `env:"DATABASE_USER,required"`
-	DatabasePassword   string        `env:"DATABASE_PASSWORD,required"`
-	DatabaseName       string        `env:"DATABASE_NAME,required"`
-	DatabaseSSLMode    string        `env:"DATABASE_SSLMODE,required"`
-	TimeZone           string        `env:"TIMEZONE,required"`
+	ServerHost string `env:"SERVER_HOST,required"`
+	ServerPort string `env:"SERVER_PORT,required"`
+
+	LoggerColor     bool `env:"LOGGER_COLOR" envDefault:"true"`
+	LoggerToFile    bool `env:"LOGGER_TO_FILE" envDefault:"true"`
+	LoggerToConsole bool `env:"LOGGER_TO_CONSOLE" envDefault:"true"`
+
+	DatabaseHost     string `env:"DATABASE_HOST,required"`
+	DatabasePort     int    `env:"DATABASE_PORT,required"`
+	DatabaseUser     string `env:"DATABASE_USER,required"`
+	DatabasePassword string `env:"DATABASE_PASSWORD,required"`
+	DatabaseName     string `env:"DATABASE_NAME,required"`
+	DatabaseSSLMode  string `env:"DATABASE_SSLMODE,required"`
+	TimeZone         string `env:"TIMEZONE,required"`
+
 	AccessTokenExpire  time.Duration `env:"ACCESS_TOKEN_EXPIRE,required"`
 	RefreshTokenExpire time.Duration `env:"REFRESH_TOKEN_EXPIRE,required"`
 	OtpExpire          time.Duration `env:"OTP_EXPIRE,required"`
@@ -39,7 +45,6 @@ type Env struct {
 	RedisPassword string `env:"REDIS_PASSWORD" envDefault:""`
 	RedisDB       int    `env:"REDIS_DB" envDefault:"0"`
 
-	// Google OAuth2
 	GoogleOAuthClientId     string        `env:"GOOGLE_OAUTH_CLIENT_ID,required"`
 	GoogleOAuthClientSecret string        `env:"GOOGLE_OAUTH_CLIENT_SECRET,required"`
 	GoogleOAuthRedirectURL  string        `env:"GOOGLE_OAUTH_REDIRECT_URL,required"`
