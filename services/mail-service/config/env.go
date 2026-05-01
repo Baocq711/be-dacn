@@ -23,7 +23,7 @@ type Env struct {
 	SmtpPassword string `env:"SMTP_PASSWORD,required"`
 	SmtpFrom     string `env:"SMTP_FROM,required"`
 
-	NatsUrl      string `env:"NATS_URL,required"`
+	NatsUrl      string `env:"NATS_Url,required"`
 	NatsName     string `env:"NATS_NAME" envDefault:"mail-service"`
 	NatsUsername string `env:"NATS_USERNAME"`
 	NatsPassword string `env:"NATS_PASSWORD"`

@@ -11,16 +11,16 @@ import (
 )
 
 type Client struct {
-	BaseURL string
+	BaseUrl string
 }
 
-func NewClient(baseURL string) *Client {
-	return &Client{BaseURL: strings.TrimRight(baseURL, "/")}
+func NewClient(baseUrl string) *Client {
+	return &Client{BaseUrl: strings.TrimRight(baseUrl, "/")}
 }
 
 type TryOnRequest struct {
-	PersonImageURL    string
-	ClothImageURL     string
+	PersonImageUrl    string
+	ClothImageUrl     string
 	ClothType         string
 	NumInferenceSteps int64
 }
@@ -45,13 +45,13 @@ func resolvePythonCommand() (string, []string, error) {
 }
 
 func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, error) {
-	if strings.TrimSpace(c.BaseURL) == "" {
+	if strings.TrimSpace(c.BaseUrl) == "" {
 		return nil, fmt.Errorf("tryon base url is empty")
 	}
-	if strings.TrimSpace(req.PersonImageURL) == "" {
+	if strings.TrimSpace(req.PersonImageUrl) == "" {
 		return nil, fmt.Errorf("person image path is empty")
 	}
-	if strings.TrimSpace(req.ClothImageURL) == "" {
+	if strings.TrimSpace(req.ClothImageUrl) == "" {
 		return nil, fmt.Errorf("cloth image path is empty")
 	}
 
@@ -76,9 +76,9 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 	args := append([]string{}, pythonPrefixArgs...)
 	args = append(args,
 		scriptPath,
-		"--base-url", c.BaseURL,
-		"--person-image", req.PersonImageURL,
-		"--cloth-image", req.ClothImageURL,
+		"--base-url", c.BaseUrl,
+		"--person-image", req.PersonImageUrl,
+		"--cloth-image", req.ClothImageUrl,
 		"--cloth-type", req.ClothType,
 		"--num-inference-steps", fmt.Sprintf("%d", req.NumInferenceSteps),
 	)
@@ -87,7 +87,7 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 	stdout, err := cmd.Output()
 	if err != nil {
 		if exitErr, ok := err.(*exec.ExitError); ok {
-			return nil, fmt.Errorf("python predict failed: %s (base_url=%q, person=%q, cloth=%q)", strings.TrimSpace(string(exitErr.Stderr)), c.BaseURL, req.PersonImageURL, req.ClothImageURL)
+			return nil, fmt.Errorf("python predict failed: %s (base_url=%q, person=%q, cloth=%q)", strings.TrimSpace(string(exitErr.Stderr)), c.BaseUrl, req.PersonImageUrl, req.ClothImageUrl)
 		}
 		return nil, fmt.Errorf("run python predict failed: %w", err)
 	}

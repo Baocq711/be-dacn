@@ -35,13 +35,13 @@ type Env struct {
 	PublicKeyHex   string        `env:"PUBLIC_KEY_HEX,required"`
 	TokenIssuer    string        `env:"TOKEN_ISSUER" envDefault:"auth-service"`
 
-	// TryOnBaseURL string `env:"TRYON_BASE_URL,required"`
+	// TryOnBaseUrl string `env:"TRYON_BASE_Url,required"`
 
-	// VNPay
-	VNPayFrontendReturnURL string `env:"VNPAY_FRONTEND_RETURN_URL,required"`
+	// Vnpay
+	VnpayFrontendReturnUrl string `env:"VNPAY_FRONTEND_RETURN_Url,required"`
 
 	// OAuth
-	FrontendURL string `env:"FRONTEND_URL,required"`
+	FrontendUrl string `env:"FRONTEND_Url,required"`
 
 	// Redis
 	RedisHost     string `env:"REDIS_HOST"`

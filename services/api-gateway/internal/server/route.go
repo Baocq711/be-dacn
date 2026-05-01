@@ -51,6 +51,7 @@ type RegisterAllRoutesDeps struct {
 	TagHandler              tagV1.Handler
 	OrderHandler            orderV1.Handler
 	PaymentHandler          paymentV1.Handler
+	PaymentInternalHandler  paymentV1.InternalHandler
 	ShipmentHandler         shipmentV1.Handler
 	InventoryHandler        inventoryV1.Handler
 	ImageHandler            imageV1.Handler
@@ -87,7 +88,7 @@ func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
 		reviewV1.RegisterRoutes(apiGroup, deps.ReviewHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		tagV1.RegisterRoutes(apiGroup, deps.TagHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		orderV1.RegisterRoutes(apiGroup, deps.OrderHandler, deps.OrderManagementHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
-		paymentV1.RegisterRoutes(apiGroup, deps.PaymentHandler, deps.PaymentManagementHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
+		paymentV1.RegisterRoutes(apiGroup, deps.PaymentHandler, deps.PaymentManagementHandler, deps.PaymentInternalHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		shipmentV1.RegisterRoutes(apiGroup, deps.ShipmentHandler, deps.ShipmentManagementHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		inventoryV1.RegisterRoutes(apiGroup, deps.InventoryHandler, deps.InventoryManagementHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		imageV1.RegisterRoutes(apiGroup, deps.ImageHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)

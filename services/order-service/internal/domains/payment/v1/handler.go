@@ -71,14 +71,14 @@ func (h *handler) RetryPayment(ctx context.Context, msg *orderv1.RetryPaymentReq
 	return h.mapper.ToRetryPaymentResponse(res), err
 }
 
-func (h *handler) CreatePaymentURL(ctx context.Context, msg *orderv1.CreatePaymentURLRequest) (*orderv1.CreatePaymentURLResponse, error) {
-	req := h.mapper.ToCreatePaymentURLRequest(msg)
+func (h *handler) CreatePaymentUrl(ctx context.Context, msg *orderv1.CreatePaymentUrlRequest) (*orderv1.CreatePaymentUrlResponse, error) {
+	req := h.mapper.ToCreatePaymentUrlRequest(msg)
 	if err := h.validation.Parse(ctx, req); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.CreatePaymentURL(ctx, h.mapper.ToCreatePaymentURLInput(req))
-	return h.mapper.ToCreatePaymentURLResponse(res), err
+	res, err := h.service.CreatePaymentUrl(ctx, h.mapper.ToCreatePaymentUrlInput(req))
+	return h.mapper.ToCreatePaymentUrlResponse(res), err
 }
 
 func (h *managementHandler) GetPayment(ctx context.Context, msg *orderv1.GetPaymentRequest) (*orderv1.GetPaymentResponse, error) {
@@ -171,14 +171,14 @@ func (h *managementHandler) RefundPayment(ctx context.Context, msg *orderv1.Refu
 	return h.mapper.ToRefundPaymentResponse(res), err
 }
 
-func (h *internalHandler) HandleVNPayIPN(ctx context.Context, msg *orderv1.VNPayIPNRequest) (*orderv1.VNPayIPNResponse, error) {
-	req := h.mapper.ToVNPayIPNRequest(msg)
-	res, err := h.service.HandleVNPayIPN(ctx, h.mapper.ToVNPayIPNInput(req))
-	return h.mapper.ToVNPayIPNResponse(res), err
+func (h *internalHandler) HandleVnpayIpn(ctx context.Context, msg *orderv1.VnpayIpnRequest) (*orderv1.VnpayIpnResponse, error) {
+	req := h.mapper.ToVnpayIpnRequest(msg)
+	res, err := h.service.HandleVnpayIpn(ctx, h.mapper.ToVnpayIpnInput(req))
+	return h.mapper.ToVnpayIpnResponse(res), err
 }
 
-func (h *internalHandler) HandleVNPayReturn(ctx context.Context, msg *orderv1.VNPayReturnRequest) (*orderv1.VNPayReturnResponse, error) {
-	req := h.mapper.ToVNPayReturnRequest(msg)
-	res, err := h.service.HandleVNPayReturn(ctx, h.mapper.ToVNPayReturnInput(req))
-	return h.mapper.ToVNPayReturnResponse(res), err
+func (h *internalHandler) HandleVnpayReturn(ctx context.Context, msg *orderv1.VnpayReturnRequest) (*orderv1.VnpayReturnResponse, error) {
+	req := h.mapper.ToVnpayReturnRequest(msg)
+	res, err := h.service.HandleVnpayReturn(ctx, h.mapper.ToVnpayReturnInput(req))
+	return h.mapper.ToVnpayReturnResponse(res), err
 }

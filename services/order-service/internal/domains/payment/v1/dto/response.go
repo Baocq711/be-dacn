@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
+	uuid "github.com/google/uuid"
 
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 )
@@ -41,18 +42,18 @@ type RestorePaymentResponse struct {
 	Payment *PaymentResponse
 }
 
-type CreatePaymentURLResponse struct {
+type CreatePaymentUrlResponse struct {
 	PaymentUrl string
 }
 
-type VNPayIPNResponse struct {
+type VnpayIpnResponse struct {
 	RspCode string
 	Message string
 }
 
-type VNPayReturnResponse struct {
+type VnpayReturnResponse struct {
 	Status  string
-	OrderId string
+	OrderId uuid.UUID
 	Amount  int64
 	Message string
 }
@@ -62,18 +63,21 @@ type RefundPaymentResponse struct {
 }
 
 type PaymentResponse struct {
-	PaymentId         string
-	OrderId           string
-	PaymentMethod     enum.PaymentMethod
-	Status            enum.PaymentStatus
-	Amount            int64
-	PaidAt            *time.Time
-	CreatedAt         *time.Time
-	UpdatedAt         *time.Time
-	TransactionNo     *string
-	BankCode          *string
-	CardType          *string
-	TxnRef            *string
-	VnpayResponseCode *string
-	DeletedAt         *time.Time
+	PaymentId              uuid.UUID
+	OrderId                uuid.UUID
+	PaymentMethod          enum.PaymentMethod
+	Status                 enum.PaymentStatus
+	Amount                 int64
+	PaidAt                 *time.Time
+	CreatedAt              *time.Time
+	UpdatedAt              *time.Time
+	TransactionNo          *string
+	BankCode               *string
+	CardType               *string
+	TxnRef                 *string
+	VnpayResponseCode      *string
+	VnpayPayDate           *string
+	VnpayTransactionStatus *string
+	UrlExpiresAt           *time.Time
+	DeletedAt              *time.Time
 }

@@ -62,6 +62,7 @@ SELECT
   card_type,
   txn_ref,
   vnpay_response_code,
+  vnpay_pay_date,
   created_at,
   updated_at,
   deleted_at
@@ -207,7 +208,7 @@ RETURNING
   updated_at,
   deleted_at;
 
--- name: UpdatePaymentVNPayFieldsByOrderId :one
+-- name: UpdatePaymentVnpayFieldsByOrderId :one
 UPDATE payments
 SET
   transaction_no = COALESCE(
@@ -225,7 +226,15 @@ SET
   paid_at = CASE
     WHEN sqlc.narg ('status')::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
     ELSE paid_at
-  END
+  END,
+  vnpay_pay_date = COALESCE(
+    sqlc.narg ('vnpay_pay_date')::VARCHAR,
+    vnpay_pay_date
+  ),
+  vnpay_transaction_status = COALESCE(
+    sqlc.narg ('vnpay_transaction_status')::VARCHAR,
+    vnpay_transaction_status
+  )
 WHERE
   order_id = sqlc.arg ('order_id')
   AND deleted_at IS NULL
@@ -241,6 +250,8 @@ RETURNING
   card_type,
   txn_ref,
   vnpay_response_code,
+  vnpay_pay_date,
+  vnpay_transaction_status,
   created_at,
   updated_at,
   deleted_at;
@@ -285,6 +296,54 @@ RETURNING
   card_type,
   txn_ref,
   vnpay_response_code,
+  created_at,
+  updated_at,
+  deleted_at;
+
+-- name: GetPaymentByTxnRef :one
+SELECT
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  vnpay_pay_date,
+  created_at,
+  updated_at,
+  deleted_at
+FROM
+  payments
+WHERE
+  txn_ref = sqlc.arg ('txn_ref')
+  AND deleted_at IS NULL;
+
+-- name: SetPaymentTxnRefAndExpiry :one
+UPDATE payments
+SET
+  txn_ref = sqlc.arg ('txn_ref'),
+  url_expires_at = sqlc.arg ('url_expires_at')
+WHERE
+  order_id = sqlc.arg ('order_id')
+  AND deleted_at IS NULL
+RETURNING
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  url_expires_at,
   created_at,
   updated_at,
   deleted_at;

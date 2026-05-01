@@ -17,9 +17,11 @@ type Repository interface {
 	CountPayments(context.Context, *dto.CountPaymentsParams) (int64, error)
 	UpdatePaymentMethodByOrderId(context.Context, *dto.UpdatePaymentMethodByOrderIdParams) (*dto.PaymentResponse, error)
 	UpdatePaymentStatusById(context.Context, *dto.UpdatePaymentStatusByIdParams) (*dto.PaymentResponse, error)
-	UpdatePaymentVNPayFieldsByOrderId(context.Context, *dto.UpdatePaymentVNPayFieldsByOrderIdParams) (*dto.PaymentResponse, error)
+	UpdatePaymentVnpayFieldsByOrderId(context.Context, *dto.UpdatePaymentVnpayFieldsByOrderIdParams) (*dto.PaymentResponse, error)
 	SoftDeletePaymentById(context.Context, *dto.SoftDeletePaymentByIdParams) (*dto.PaymentResponse, error)
 	RestorePaymentById(context.Context, *dto.RestorePaymentByIdParams) (*dto.PaymentResponse, error)
+	GetPaymentByTxnRef(context.Context, *dto.GetPaymentByTxnRefParams) (*dto.PaymentResponse, error)
+	SetPaymentTxnRefAndExpiry(context.Context, *dto.SetPaymentTxnRefAndExpiryParams) (*dto.PaymentResponse, error)
 }
 
 type repository struct {
@@ -84,12 +86,12 @@ func (r *repository) UpdatePaymentStatusById(ctx context.Context, params *dto.Up
 	return paymentResponseFromUpdatePaymentStatusByIdResult(r.mapper.ToUpdatePaymentStatusByIdResult(res)), nil
 }
 
-func (r *repository) UpdatePaymentVNPayFieldsByOrderId(ctx context.Context, params *dto.UpdatePaymentVNPayFieldsByOrderIdParams) (*dto.PaymentResponse, error) {
-	res, err := r.q.UpdatePaymentVNPayFieldsByOrderId(ctx, r.mapper.ToUpdatePaymentVNPayFieldsByOrderIdParams(params))
+func (r *repository) UpdatePaymentVnpayFieldsByOrderId(ctx context.Context, params *dto.UpdatePaymentVnpayFieldsByOrderIdParams) (*dto.PaymentResponse, error) {
+	res, err := r.q.UpdatePaymentVnpayFieldsByOrderId(ctx, r.mapper.ToUpdatePaymentVnpayFieldsByOrderIdParams(params))
 	if dbError := mapPaymentNotFound(err); dbError != nil {
 		return nil, dbError
 	}
-	return paymentResponseFromUpdatePaymentVNPayFieldsByOrderIdResult(r.mapper.ToUpdatePaymentVNPayFieldsByOrderIdResult(res)), nil
+	return paymentResponseFromUpdatePaymentVnpayFieldsByOrderIdResult(r.mapper.ToUpdatePaymentVnpayFieldsByOrderIdResult(res)), nil
 }
 
 func (r *repository) SoftDeletePaymentById(ctx context.Context, params *dto.SoftDeletePaymentByIdParams) (*dto.PaymentResponse, error) {
@@ -106,6 +108,22 @@ func (r *repository) RestorePaymentById(ctx context.Context, params *dto.Restore
 		return nil, dbError
 	}
 	return paymentResponseFromRestorePaymentByIdResult(r.mapper.ToRestorePaymentByIdResult(res)), nil
+}
+
+func (r *repository) GetPaymentByTxnRef(ctx context.Context, params *dto.GetPaymentByTxnRefParams) (*dto.PaymentResponse, error) {
+	res, err := r.q.GetPaymentByTxnRef(ctx, r.mapper.ToGetPaymentByTxnRefParams(params))
+	if dbError := mapPaymentNotFound(err); dbError != nil {
+		return nil, dbError
+	}
+	return paymentResponseFromGetPaymentByTxnRefResult(r.mapper.ToGetPaymentByTxnRefResult(res)), nil
+}
+
+func (r *repository) SetPaymentTxnRefAndExpiry(ctx context.Context, params *dto.SetPaymentTxnRefAndExpiryParams) (*dto.PaymentResponse, error) {
+	res, err := r.q.SetPaymentTxnRefAndExpiry(ctx, r.mapper.ToSetPaymentTxnRefAndExpiryParams(params))
+	if dbError := mapPaymentNotFound(err); dbError != nil {
+		return nil, dbError
+	}
+	return paymentResponseFromSetPaymentTxnRefAndExpiryResult(r.mapper.ToSetPaymentTxnRefAndExpiryResult(res)), nil
 }
 
 func mapPaymentNotFound(err error) error {

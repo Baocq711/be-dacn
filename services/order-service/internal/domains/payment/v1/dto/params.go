@@ -1,6 +1,8 @@
 package dto
 
 import (
+	"time"
+
 	paymentEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
 	"github.com/google/uuid"
 )
@@ -58,12 +60,24 @@ type UpdatePaymentStatusByIdParams struct {
 	PaymentId uuid.UUID
 }
 
-type UpdatePaymentVNPayFieldsByOrderIdParams struct {
-	TransactionNo     *string
-	BankCode          *string
-	CardType          *string
-	TxnRef            *string
-	VnpayResponseCode *string
-	Status            *paymentEnumV1.PaymentStatus
-	OrderId           uuid.UUID
+type UpdatePaymentVnpayFieldsByOrderIdParams struct {
+	TransactionNo          *string
+	BankCode               *string
+	CardType               *string
+	TxnRef                 *string
+	VnpayResponseCode      *string
+	Status                 *paymentEnumV1.PaymentStatus
+	VnpayPayDate           *string
+	VnpayTransactionStatus *string
+	OrderId                uuid.UUID
+}
+
+type GetPaymentByTxnRefParams struct {
+	TxnRef string
+}
+
+type SetPaymentTxnRefAndExpiryParams struct {
+	OrderId      uuid.UUID
+	TxnRef       string
+	UrlExpiresAt time.Time
 }

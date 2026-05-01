@@ -49,8 +49,8 @@ message SendSignUpOtpRequest {
 }
 
 message GetGoogleAuthUrlRequest {
-  // Optional: URL frontend muon redirect ve sau khi dang nhap thanh cong.
-  // Neu de trong, gateway se redirect ve FRONTEND_URL mac dinh.
+  // Optional: Url frontend muon redirect ve sau khi dang nhap thanh cong.
+  // Neu de trong, gateway se redirect ve FRONTEND_Url mac dinh.
   string redirect_uri = 1;
 }
 

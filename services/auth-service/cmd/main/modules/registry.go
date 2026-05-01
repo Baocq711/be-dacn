@@ -45,7 +45,7 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	googleClient := google.NewClient(google.Config{
 		ClientId:     deps.Env.GoogleOAuthClientId,
 		ClientSecret: deps.Env.GoogleOAuthClientSecret,
-		RedirectURL:  deps.Env.GoogleOAuthRedirectURL,
+		RedirectUrl:  deps.Env.GoogleOAuthRedirectUrl,
 	})
 	googleStateStore := authV1.NewGoogleStateStore(deps.Redis, deps.Env.OAuthStateTTL)
 

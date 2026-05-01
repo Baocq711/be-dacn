@@ -71,7 +71,7 @@ func (c *Client) DeleteByObjectKey(ctx context.Context, objectKey string) error 
 	return nil
 }
 
-// extractPublicID extracts the public ID from a Cloudinary URL.
+// extractPublicID extracts the public ID from a Cloudinary Url.
 // Example: https://res.cloudinary.com/xxx/image/upload/v123/folder/file.jpg → folder/file
 func extractPublicID(url string) string {
 	_, after, ok := strings.Cut(url, "/upload/")

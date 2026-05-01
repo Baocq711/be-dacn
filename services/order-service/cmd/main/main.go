@@ -66,6 +66,7 @@ func main() {
 		Pool:        pool,
 		ProductConn: productConn,
 		Validation:  v,
+		Env:         env,
 	})
 
 	log.Info("gRPC server started on port " + env.ServerPort)

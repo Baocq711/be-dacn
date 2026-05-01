@@ -48,17 +48,17 @@ type RestorePaymentInput struct {
 	PaymentId uuid.UUID
 }
 
-type CreatePaymentURLInput struct {
+type CreatePaymentUrlInput struct {
 	OrderId   uuid.UUID
 	IpAddress string
 	Locale    string
 }
 
-type VNPayIPNInput struct {
+type VnpayIpnInput struct {
 	Params map[string]string
 }
 
-type VNPayReturnInput struct {
+type VnpayReturnInput struct {
 	Params map[string]string
 }
 

@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"github.com/Baocq711/be-dacn/order-service/config"
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	productClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
 	orderV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1"
@@ -13,6 +14,7 @@ import (
 	orderv1 "github.com/Baocq711/be-dacn/shared/pb/order/v1"
 	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
+	"github.com/Baocq711/be-dacn/shared/pkg/vnpay"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc"
 )
@@ -22,6 +24,7 @@ type RegisterAllServicesDeps struct {
 	Pool        *pgxpool.Pool
 	ProductConn *grpc.ClientConn
 	Validation  *validation.Validation
+	Env         *config.Env
 }
 
 func RegisterAllServices(deps RegisterAllServicesDeps) {
@@ -38,6 +41,15 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	paymentService := paymentV1.NewService(paymentV1.ServiceDeps{
 		Repository: paymentRepo,
 		Grpc:       grpcErr,
+		VnpayClient: vnpay.New(vnpay.Config{
+			TmnCode:    deps.Env.VnpayTmnCode,
+			HashSecret: deps.Env.VnpayHashSecret,
+			PayUrl:     deps.Env.VnpayPayUrl,
+			ReturnUrl:  deps.Env.VnpayReturnUrl,
+			IpnUrl:     deps.Env.VnpayIpnUrl,
+			APIUrl:     deps.Env.VnpayAPIUrl,
+		}),
+		VnpayFrontendReturnUrl: deps.Env.VnpayFrontendReturnUrl,
 	})
 	shipmentService := shipmentV1.NewService(shipmentV1.ServiceDeps{
 		Repository: shipmentRepo,

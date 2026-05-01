@@ -140,11 +140,11 @@ func fetchJSON(url string, headers map[string]string, target interface{}) error 
 
 // ─── GHN API fetchers ───────────────────────────────────────────────────────
 
-const ghnBaseURL = "https://online-gateway.ghn.vn/shiip/public-api/master-data"
+const ghnBaseUrl = "https://online-gateway.ghn.vn/shiip/public-api/master-data"
 
 func fetchGHNProvinces(token string) ([]GHNProvince, error) {
 	var resp GHNResponse[[]GHNProvince]
-	err := fetchJSON(ghnBaseURL+"/province", map[string]string{"Token": token}, &resp)
+	err := fetchJSON(ghnBaseUrl+"/province", map[string]string{"Token": token}, &resp)
 	if err != nil {
 		return nil, fmt.Errorf("fetch GHN provinces: %w", err)
 	}
@@ -153,7 +153,7 @@ func fetchGHNProvinces(token string) ([]GHNProvince, error) {
 
 func fetchGHNDistricts(token string, provinceId int) ([]GHNDistrict, error) {
 	var resp GHNResponse[[]GHNDistrict]
-	url := fmt.Sprintf("%s/district?province_id=%d", ghnBaseURL, provinceId)
+	url := fmt.Sprintf("%s/district?province_id=%d", ghnBaseUrl, provinceId)
 	err := fetchJSON(url, map[string]string{"Token": token}, &resp)
 	if err != nil {
 		return nil, fmt.Errorf("fetch GHN districts for province %d: %w", provinceId, err)
@@ -163,7 +163,7 @@ func fetchGHNDistricts(token string, provinceId int) ([]GHNDistrict, error) {
 
 func fetchGHNWards(token string, districtId int) ([]GHNWard, error) {
 	var resp GHNResponse[[]GHNWard]
-	url := fmt.Sprintf("%s/ward?district_id=%d", ghnBaseURL, districtId)
+	url := fmt.Sprintf("%s/ward?district_id=%d", ghnBaseUrl, districtId)
 	err := fetchJSON(url, map[string]string{"Token": token}, &resp)
 	if err != nil {
 		return nil, fmt.Errorf("fetch GHN wards for district %d: %w", districtId, err)
@@ -183,7 +183,7 @@ func main() {
 	if ghnToken == "" {
 		log.Fatal("GHN_TOKEN env var is required")
 	}
-	dbURL := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s",
+	dbUrl := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s",
 		os.Getenv("DATABASE_USER"), os.Getenv("DATABASE_PASSWORD"),
 		os.Getenv("DATABASE_HOST"), os.Getenv("DATABASE_PORT"),
 		os.Getenv("DATABASE_NAME"), os.Getenv("DATABASE_SSLMODE"),
@@ -193,7 +193,7 @@ func main() {
 	ctx := context.Background()
 
 	// ── Connect to database ──
-	pool, err := pgxpool.New(ctx, dbURL)
+	pool, err := pgxpool.New(ctx, dbUrl)
 	if err != nil {
 		log.Fatalf("Cannot connect to database: %v", err)
 	}

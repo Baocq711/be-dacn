@@ -85,7 +85,7 @@ func main() {
 		Validation:   v,
 		Cloudinary:   cldClient,
 		Redis:        redisClient,
-		TryOnBaseURL: env.TryOnBaseURL,
+		TryOnBaseUrl: env.TryOnBaseUrl,
 	})
 
 	log.Info("gRPC server started on port " + env.ServerPort)

@@ -38,9 +38,9 @@ type HandlerMapper interface {
 	ToRetryPaymentRequest(*orderv1.RetryPaymentRequest) *RetryPaymentRequest
 	ToSoftDeletePaymentRequest(*orderv1.SoftDeletePaymentRequest) *SoftDeletePaymentRequest
 	ToRestorePaymentRequest(*orderv1.RestorePaymentRequest) *RestorePaymentRequest
-	ToCreatePaymentURLRequest(*orderv1.CreatePaymentURLRequest) *CreatePaymentURLRequest
-	ToVNPayIPNRequest(*orderv1.VNPayIPNRequest) *VNPayIPNRequest
-	ToVNPayReturnRequest(*orderv1.VNPayReturnRequest) *VNPayReturnRequest
+	ToCreatePaymentUrlRequest(*orderv1.CreatePaymentUrlRequest) *CreatePaymentUrlRequest
+	ToVnpayIpnRequest(*orderv1.VnpayIpnRequest) *VnpayIpnRequest
+	ToVnpayReturnRequest(*orderv1.VnpayReturnRequest) *VnpayReturnRequest
 	ToRefundPaymentRequest(*orderv1.RefundPaymentRequest) *RefundPaymentRequest
 
 	ToGetPaymentInput(*GetPaymentRequest) *GetPaymentInput
@@ -51,9 +51,9 @@ type HandlerMapper interface {
 	ToRetryPaymentInput(*RetryPaymentRequest) *RetryPaymentInput
 	ToSoftDeletePaymentInput(*SoftDeletePaymentRequest) *SoftDeletePaymentInput
 	ToRestorePaymentInput(*RestorePaymentRequest) *RestorePaymentInput
-	ToCreatePaymentURLInput(*CreatePaymentURLRequest) *CreatePaymentURLInput
-	ToVNPayIPNInput(*VNPayIPNRequest) *VNPayIPNInput
-	ToVNPayReturnInput(*VNPayReturnRequest) *VNPayReturnInput
+	ToCreatePaymentUrlInput(*CreatePaymentUrlRequest) *CreatePaymentUrlInput
+	ToVnpayIpnInput(*VnpayIpnRequest) *VnpayIpnInput
+	ToVnpayReturnInput(*VnpayReturnRequest) *VnpayReturnInput
 	ToRefundPaymentInput(*RefundPaymentRequest) *RefundPaymentInput
 
 	ToGetPaymentResponse(*GetPaymentResponse) *orderv1.GetPaymentResponse
@@ -64,9 +64,9 @@ type HandlerMapper interface {
 	ToRetryPaymentResponse(*RetryPaymentResponse) *orderv1.RetryPaymentResponse
 	ToSoftDeletePaymentResponse(*SoftDeletePaymentResponse) *orderv1.SoftDeletePaymentResponse
 	ToRestorePaymentResponse(*RestorePaymentResponse) *orderv1.RestorePaymentResponse
-	ToCreatePaymentURLResponse(*CreatePaymentURLResponse) *orderv1.CreatePaymentURLResponse
-	ToVNPayIPNResponse(*VNPayIPNResponse) *orderv1.VNPayIPNResponse
-	ToVNPayReturnResponse(*VNPayReturnResponse) *orderv1.VNPayReturnResponse
+	ToCreatePaymentUrlResponse(*CreatePaymentUrlResponse) *orderv1.CreatePaymentUrlResponse
+	ToVnpayIpnResponse(*VnpayIpnResponse) *orderv1.VnpayIpnResponse
+	ToVnpayReturnResponse(*VnpayReturnResponse) *orderv1.VnpayReturnResponse
 	ToRefundPaymentResponse(*RefundPaymentResponse) *orderv1.RefundPaymentResponse
 }
 
@@ -102,7 +102,9 @@ type RepositoryMapper interface {
 	ToSoftDeletePaymentByIdParams(*SoftDeletePaymentByIdParams) *sqlc.SoftDeletePaymentByIdParams
 	ToUpdatePaymentMethodByOrderIdParams(*UpdatePaymentMethodByOrderIdParams) *sqlc.UpdatePaymentMethodByOrderIdParams
 	ToUpdatePaymentStatusByIdParams(*UpdatePaymentStatusByIdParams) *sqlc.UpdatePaymentStatusByIdParams
-	ToUpdatePaymentVNPayFieldsByOrderIdParams(*UpdatePaymentVNPayFieldsByOrderIdParams) *sqlc.UpdatePaymentVNPayFieldsByOrderIdParams
+	ToUpdatePaymentVnpayFieldsByOrderIdParams(*UpdatePaymentVnpayFieldsByOrderIdParams) *sqlc.UpdatePaymentVnpayFieldsByOrderIdParams
+	ToGetPaymentByTxnRefParams(*GetPaymentByTxnRefParams) *sqlc.GetPaymentByTxnRefParams
+	ToSetPaymentTxnRefAndExpiryParams(*SetPaymentTxnRefAndExpiryParams) *sqlc.SetPaymentTxnRefAndExpiryParams
 
 	ToCreatePaymentResult(*sqlc.CreatePaymentRow) *CreatePaymentResult
 	ToGetPaymentByIdResult(*sqlc.GetPaymentByIdRow) *GetPaymentByIdResult
@@ -112,5 +114,7 @@ type RepositoryMapper interface {
 	ToSoftDeletePaymentByIdResult(*sqlc.SoftDeletePaymentByIdRow) *SoftDeletePaymentByIdResult
 	ToUpdatePaymentMethodByOrderIdResult(*sqlc.UpdatePaymentMethodByOrderIdRow) *UpdatePaymentMethodByOrderIdResult
 	ToUpdatePaymentStatusByIdResult(*sqlc.UpdatePaymentStatusByIdRow) *UpdatePaymentStatusByIdResult
-	ToUpdatePaymentVNPayFieldsByOrderIdResult(*sqlc.UpdatePaymentVNPayFieldsByOrderIdRow) *UpdatePaymentVNPayFieldsByOrderIdResult
+	ToUpdatePaymentVnpayFieldsByOrderIdResult(*sqlc.UpdatePaymentVnpayFieldsByOrderIdRow) *UpdatePaymentVnpayFieldsByOrderIdResult
+	ToGetPaymentByTxnRefResult(*sqlc.GetPaymentByTxnRefRow) *GetPaymentByTxnRefResult
+	ToSetPaymentTxnRefAndExpiryResult(*sqlc.SetPaymentTxnRefAndExpiryRow) *SetPaymentTxnRefAndExpiryResult
 }

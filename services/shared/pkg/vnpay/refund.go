@@ -9,24 +9,24 @@ import (
 	"time"
 )
 
-// RefundParams holds parameters for a VNPay refund request.
+// RefundParams holds parameters for a Vnpay refund request.
 type RefundParams struct {
 	TxnRef        string // Original transaction reference
-	TransactionNo string // VNPay transaction number
+	TransactionNo string // Vnpay transaction number
 	Amount        int64  // Refund amount in VND
 	OrderInfo     string // Refund description
 	IPAddr        string // Admin IP address
 	TransDate     string // Original transaction date (yyyyMMddHHmmss)
 }
 
-// RefundResponse represents VNPay refund API response.
+// RefundResponse represents Vnpay refund API response.
 type RefundResponse struct {
 	ResponseCode string `json:"vnp_ResponseCode"`
 	Message      string `json:"vnp_Message"`
 	TxnRef       string `json:"vnp_TxnRef"`
 }
 
-// Refund calls VNPay refund API to process a refund.
+// Refund calls Vnpay refund API to process a refund.
 func (c *Client) Refund(params RefundParams) (*RefundResponse, error) {
 	loc, _ := time.LoadLocation("Asia/Ho_Chi_Minh")
 	now := time.Now().In(loc)
@@ -74,7 +74,7 @@ func (c *Client) Refund(params RefundParams) (*RefundResponse, error) {
 	}
 
 	httpClient := &http.Client{Timeout: 30 * time.Second}
-	resp, err := httpClient.Post(c.cfg.APIURL, "application/json", bytes.NewBuffer(jsonData))
+	resp, err := httpClient.Post(c.cfg.APIUrl, "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
 		return nil, fmt.Errorf("vnpay refund: request error: %w", err)
 	}

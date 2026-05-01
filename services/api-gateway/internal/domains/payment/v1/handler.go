@@ -1,6 +1,9 @@
 package v1
 
 import (
+	"fmt"
+	"net/http"
+
 	"github.com/Baocq711/be-dacn/shared/pkg/http/response"
 	"github.com/Baocq711/be-dacn/shared/pkg/http/validate"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
@@ -10,7 +13,7 @@ import (
 type Handler interface {
 	GetPaymentByOrderId(*gin.Context)
 	RetryPayment(*gin.Context)
-	CreatePaymentURL(*gin.Context)
+	CreatePaymentUrl(*gin.Context)
 }
 type ManagementHandler interface {
 	GetPayment(*gin.Context)
@@ -23,24 +26,32 @@ type ManagementHandler interface {
 	RestorePayment(*gin.Context)
 	RefundPayment(*gin.Context)
 }
+type InternalHandler interface {
+	VnpayIpn(*gin.Context)
+	VnpayReturn(*gin.Context)
+}
 
 type handler struct {
 	service           Service
 	mapper            HandlerMapper
 	validation        *validation.Validation
-	frontendReturnURL string
+	frontendReturnUrl string
 }
 type managementHandler struct {
 	service           Service
 	mapper            HandlerMapper
 	validation        *validation.Validation
-	frontendReturnURL string
+	frontendReturnUrl string
+}
+type internalHandler struct {
+	service           Service
+	frontendReturnUrl string
 }
 type HandlerDeps struct {
 	Service           Service
 	Mapper            HandlerMapper
 	Validation        *validation.Validation
-	FrontendReturnURL string
+	FrontendReturnUrl string
 }
 
 func NewHandler(deps HandlerDeps) Handler {
@@ -48,7 +59,7 @@ func NewHandler(deps HandlerDeps) Handler {
 		service:           deps.Service,
 		mapper:            deps.Mapper,
 		validation:        deps.Validation,
-		frontendReturnURL: deps.FrontendReturnURL,
+		frontendReturnUrl: deps.FrontendReturnUrl,
 	}
 }
 func NewManagementHandler(deps HandlerDeps) ManagementHandler {
@@ -56,7 +67,13 @@ func NewManagementHandler(deps HandlerDeps) ManagementHandler {
 		service:           deps.Service,
 		mapper:            deps.Mapper,
 		validation:        deps.Validation,
-		frontendReturnURL: deps.FrontendReturnURL,
+		frontendReturnUrl: deps.FrontendReturnUrl,
+	}
+}
+func NewInternalHandler(deps HandlerDeps) InternalHandler {
+	return &internalHandler{
+		service:           deps.Service,
+		frontendReturnUrl: deps.FrontendReturnUrl,
 	}
 }
 
@@ -93,25 +110,25 @@ func (h *handler) RetryPayment(c *gin.Context) {
 	}
 	response.Ok(c, h.mapper.ToRetryPaymentResponse(res))
 }
-func (h *handler) CreatePaymentURL(c *gin.Context) {
+func (h *handler) CreatePaymentUrl(c *gin.Context) {
 	uri, err := validate.URI[OrderIdUri](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	body, err := validate.JSON[CreatePaymentURLBody](c, h.validation)
+	body, err := validate.JSON[CreatePaymentUrlBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 	body.IpAddress = c.ClientIP()
-	req := &CreatePaymentURLRequest{Uri: *uri, Body: *body}
-	res, err := h.service.CreatePaymentURL(c.Request.Context(), h.mapper.ToCreatePaymentURLInput(req))
+	req := &CreatePaymentUrlRequest{Uri: *uri, Body: *body}
+	res, err := h.service.CreatePaymentUrl(c.Request.Context(), h.mapper.ToCreatePaymentUrlInput(req))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	response.Ok(c, h.mapper.ToCreatePaymentURLResponse(res))
+	response.Ok(c, h.mapper.ToCreatePaymentUrlResponse(res))
 }
 
 func (h *managementHandler) GetPayment(c *gin.Context) {
@@ -270,4 +287,36 @@ func (h *managementHandler) RefundPayment(c *gin.Context) {
 		return
 	}
 	response.Ok(c, h.mapper.ToRefundPaymentResponse(res))
+}
+
+func (h *internalHandler) VnpayIpn(c *gin.Context) {
+	params := make(map[string]string)
+	for k, v := range c.Request.URL.Query() {
+		if len(v) > 0 {
+			params[k] = v[0]
+		}
+	}
+	res, err := h.service.HandleVnpayIpn(c.Request.Context(), &VnpayIpnInput{Params: params})
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusOK, &VnpayIpnResponse{RspCode: res.RspCode, Message: res.Message})
+}
+
+func (h *internalHandler) VnpayReturn(c *gin.Context) {
+	params := make(map[string]string)
+	for k, v := range c.Request.URL.Query() {
+		if len(v) > 0 {
+			params[k] = v[0]
+		}
+	}
+	res, err := h.service.HandleVnpayReturn(c.Request.Context(), &VnpayReturnInput{Params: params})
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	redirectUrl := fmt.Sprintf("%s?status=%s&orderId=%s&amount=%d&message=%s",
+		h.frontendReturnUrl, res.Status, res.OrderId, res.Amount, res.Message)
+	c.Redirect(http.StatusFound, redirectUrl)
 }

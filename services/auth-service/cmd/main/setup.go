@@ -94,7 +94,7 @@ func newDBPool(ctx context.Context, rootLog *logger.Logger, env *config.Env) (*p
 
 func newLazyNATSPublisher(env *config.Env, rootLog *logger.Logger) (*nats.LazyPublisher, error) {
 	return nats.NewLazyPublisher(nats.Config{
-		Url:           env.NatsURL,
+		Url:           env.NatsUrl,
 		Name:          env.NatsName,
 		Username:      env.NatsUsername,
 		Password:      env.NatsPassword,

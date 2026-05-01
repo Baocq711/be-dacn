@@ -18,7 +18,7 @@ type PaymentModuleDeps struct {
 	Address           string
 	Logger            *logger.Logger
 	Validation        *validation.Validation
-	FrontendReturnURL string
+	FrontendReturnUrl string
 }
 
 type ShipmentModuleDeps struct {
@@ -35,6 +35,7 @@ type OrderModule struct {
 type PaymentModule struct {
 	Handler           paymentV1.Handler
 	ManagementHandler paymentV1.ManagementHandler
+	InternalHandler   paymentV1.InternalHandler
 }
 
 type ShipmentModule struct {
@@ -82,10 +83,12 @@ func paymentTimeoutConfig() paymentV1.ClientTimeoutConfig {
 		UpdatePaymentMethod: defaultClientTimeout,
 		UpdatePaymentStatus: defaultClientTimeout,
 		RetryPayment:        defaultClientTimeout,
-		CreatePaymentURL:    defaultClientTimeout,
+		CreatePaymentUrl:    defaultClientTimeout,
 		SoftDeletePayment:   defaultClientTimeout,
 		RestorePayment:      defaultClientTimeout,
 		RefundPayment:       defaultClientTimeout,
+		HandleVnpayIpn:      defaultClientTimeout,
+		HandleVnpayReturn:   defaultClientTimeout,
 	}
 }
 
@@ -97,10 +100,12 @@ func paymentTimeWaitConfig() paymentV1.ClientTimeWaitConfig {
 		UpdatePaymentMethod: defaultClientTimeWait,
 		UpdatePaymentStatus: defaultClientTimeWait,
 		RetryPayment:        defaultClientTimeWait,
-		CreatePaymentURL:    defaultClientTimeWait,
+		CreatePaymentUrl:    defaultClientTimeWait,
 		SoftDeletePayment:   defaultClientTimeWait,
 		RestorePayment:      defaultClientTimeWait,
 		RefundPayment:       defaultClientTimeWait,
+		HandleVnpayIpn:      defaultClientTimeWait,
+		HandleVnpayReturn:   defaultClientTimeWait,
 	}
 }
 
@@ -176,12 +181,13 @@ func InitPaymentModule(deps PaymentModuleDeps) (PaymentModule, func()) {
 		Service:           service,
 		Mapper:            &paymentV1.HandlerMapperImpl{},
 		Validation:        deps.Validation,
-		FrontendReturnURL: deps.FrontendReturnURL,
+		FrontendReturnUrl: deps.FrontendReturnUrl,
 	}
 
 	return PaymentModule{
 		Handler:           paymentV1.NewHandler(handlerDeps),
 		ManagementHandler: paymentV1.NewManagementHandler(handlerDeps),
+		InternalHandler:   paymentV1.NewInternalHandler(handlerDeps),
 	}, closeFunc
 }
 

@@ -25,20 +25,23 @@ enum PaymentStatus {
 }
 
 message Payment {
-  string                             payment_id          = 1;
-  string                             order_id            = 2;
-  PaymentMethod                      payment_method      = 3;
-  PaymentStatus                      status              = 4;
-  int64                              amount              = 5;
-  optional google.protobuf.Timestamp paid_at             = 6;
-  google.protobuf.Timestamp          created_at          = 7;
-  google.protobuf.Timestamp          updated_at          = 8;
-  optional string                    transaction_no      = 9;
-  optional string                    bank_code           = 10;
-  optional string                    card_type           = 11;
-  optional string                    txn_ref             = 12;
-  optional string                    vnpay_response_code = 13;
-  optional google.protobuf.Timestamp deleted_at          = 14;
+  string                             payment_id               = 1;
+  string                             order_id                 = 2;
+  PaymentMethod                      payment_method           = 3;
+  PaymentStatus                      status                   = 4;
+  int64                              amount                   = 5;
+  optional google.protobuf.Timestamp paid_at                  = 6;
+  google.protobuf.Timestamp          created_at               = 7;
+  google.protobuf.Timestamp          updated_at               = 8;
+  optional string                    transaction_no           = 9;
+  optional string                    bank_code                = 10;
+  optional string                    card_type                = 11;
+  optional string                    txn_ref                  = 12;
+  optional string                    vnpay_response_code      = 13;
+  optional google.protobuf.Timestamp deleted_at               = 14;
+  optional string                    vnpay_pay_date           = 15;
+  optional string                    vnpay_transaction_status = 16;
+  optional google.protobuf.Timestamp url_expires_at           = 17;
 }
 
 message GetPaymentRequest {
@@ -116,30 +119,30 @@ message RestorePaymentResponse {
   Payment payment = 1;
 }
 
-message CreatePaymentURLRequest {
+message CreatePaymentUrlRequest {
   string order_id   = 1;
   string ip_address = 2;
   string locale     = 3;
 }
 
-message CreatePaymentURLResponse {
+message CreatePaymentUrlResponse {
   string payment_url = 1;
 }
 
-message VNPayIPNRequest {
+message VnpayIpnRequest {
   map<string, string> params = 1;
 }
 
-message VNPayIPNResponse {
+message VnpayIpnResponse {
   string rsp_code = 1;
   string message  = 2;
 }
 
-message VNPayReturnRequest {
+message VnpayReturnRequest {
   map<string, string> params = 1;
 }
 
-message VNPayReturnResponse {
+message VnpayReturnResponse {
   string status   = 1;
   string order_id = 2;
   int64  amount   = 3;

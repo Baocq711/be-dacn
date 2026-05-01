@@ -21,7 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	PaymentService_GetPaymentByOrderId_FullMethodName = "/order.v1.PaymentService/GetPaymentByOrderId"
 	PaymentService_RetryPayment_FullMethodName        = "/order.v1.PaymentService/RetryPayment"
-	PaymentService_CreatePaymentURL_FullMethodName    = "/order.v1.PaymentService/CreatePaymentURL"
+	PaymentService_CreatePaymentUrl_FullMethodName    = "/order.v1.PaymentService/CreatePaymentUrl"
 )
 
 // PaymentServiceClient is the client API for PaymentService service.
@@ -30,7 +30,7 @@ const (
 type PaymentServiceClient interface {
 	GetPaymentByOrderId(ctx context.Context, in *GetPaymentByOrderIdRequest, opts ...grpc.CallOption) (*GetPaymentByOrderIdResponse, error)
 	RetryPayment(ctx context.Context, in *RetryPaymentRequest, opts ...grpc.CallOption) (*RetryPaymentResponse, error)
-	CreatePaymentURL(ctx context.Context, in *CreatePaymentURLRequest, opts ...grpc.CallOption) (*CreatePaymentURLResponse, error)
+	CreatePaymentUrl(ctx context.Context, in *CreatePaymentUrlRequest, opts ...grpc.CallOption) (*CreatePaymentUrlResponse, error)
 }
 
 type paymentServiceClient struct {
@@ -61,10 +61,10 @@ func (c *paymentServiceClient) RetryPayment(ctx context.Context, in *RetryPaymen
 	return out, nil
 }
 
-func (c *paymentServiceClient) CreatePaymentURL(ctx context.Context, in *CreatePaymentURLRequest, opts ...grpc.CallOption) (*CreatePaymentURLResponse, error) {
+func (c *paymentServiceClient) CreatePaymentUrl(ctx context.Context, in *CreatePaymentUrlRequest, opts ...grpc.CallOption) (*CreatePaymentUrlResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreatePaymentURLResponse)
-	err := c.cc.Invoke(ctx, PaymentService_CreatePaymentURL_FullMethodName, in, out, cOpts...)
+	out := new(CreatePaymentUrlResponse)
+	err := c.cc.Invoke(ctx, PaymentService_CreatePaymentUrl_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +77,7 @@ func (c *paymentServiceClient) CreatePaymentURL(ctx context.Context, in *CreateP
 type PaymentServiceServer interface {
 	GetPaymentByOrderId(context.Context, *GetPaymentByOrderIdRequest) (*GetPaymentByOrderIdResponse, error)
 	RetryPayment(context.Context, *RetryPaymentRequest) (*RetryPaymentResponse, error)
-	CreatePaymentURL(context.Context, *CreatePaymentURLRequest) (*CreatePaymentURLResponse, error)
+	CreatePaymentUrl(context.Context, *CreatePaymentUrlRequest) (*CreatePaymentUrlResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
 
@@ -94,8 +94,8 @@ func (UnimplementedPaymentServiceServer) GetPaymentByOrderId(context.Context, *G
 func (UnimplementedPaymentServiceServer) RetryPayment(context.Context, *RetryPaymentRequest) (*RetryPaymentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RetryPayment not implemented")
 }
-func (UnimplementedPaymentServiceServer) CreatePaymentURL(context.Context, *CreatePaymentURLRequest) (*CreatePaymentURLResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreatePaymentURL not implemented")
+func (UnimplementedPaymentServiceServer) CreatePaymentUrl(context.Context, *CreatePaymentUrlRequest) (*CreatePaymentUrlResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreatePaymentUrl not implemented")
 }
 func (UnimplementedPaymentServiceServer) mustEmbedUnimplementedPaymentServiceServer() {}
 func (UnimplementedPaymentServiceServer) testEmbeddedByValue()                        {}
@@ -154,20 +154,20 @@ func _PaymentService_RetryPayment_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PaymentService_CreatePaymentURL_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreatePaymentURLRequest)
+func _PaymentService_CreatePaymentUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreatePaymentUrlRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PaymentServiceServer).CreatePaymentURL(ctx, in)
+		return srv.(PaymentServiceServer).CreatePaymentUrl(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: PaymentService_CreatePaymentURL_FullMethodName,
+		FullMethod: PaymentService_CreatePaymentUrl_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PaymentServiceServer).CreatePaymentURL(ctx, req.(*CreatePaymentURLRequest))
+		return srv.(PaymentServiceServer).CreatePaymentUrl(ctx, req.(*CreatePaymentUrlRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -188,8 +188,8 @@ var PaymentService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _PaymentService_RetryPayment_Handler,
 		},
 		{
-			MethodName: "CreatePaymentURL",
-			Handler:    _PaymentService_CreatePaymentURL_Handler,
+			MethodName: "CreatePaymentUrl",
+			Handler:    _PaymentService_CreatePaymentUrl_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -604,16 +604,16 @@ var PaymentManagementService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	PaymentInternalService_HandleVNPayIPN_FullMethodName    = "/order.v1.PaymentInternalService/HandleVNPayIPN"
-	PaymentInternalService_HandleVNPayReturn_FullMethodName = "/order.v1.PaymentInternalService/HandleVNPayReturn"
+	PaymentInternalService_HandleVnpayIpn_FullMethodName    = "/order.v1.PaymentInternalService/HandleVnpayIpn"
+	PaymentInternalService_HandleVnpayReturn_FullMethodName = "/order.v1.PaymentInternalService/HandleVnpayReturn"
 )
 
 // PaymentInternalServiceClient is the client API for PaymentInternalService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PaymentInternalServiceClient interface {
-	HandleVNPayIPN(ctx context.Context, in *VNPayIPNRequest, opts ...grpc.CallOption) (*VNPayIPNResponse, error)
-	HandleVNPayReturn(ctx context.Context, in *VNPayReturnRequest, opts ...grpc.CallOption) (*VNPayReturnResponse, error)
+	HandleVnpayIpn(ctx context.Context, in *VnpayIpnRequest, opts ...grpc.CallOption) (*VnpayIpnResponse, error)
+	HandleVnpayReturn(ctx context.Context, in *VnpayReturnRequest, opts ...grpc.CallOption) (*VnpayReturnResponse, error)
 }
 
 type paymentInternalServiceClient struct {
@@ -624,20 +624,20 @@ func NewPaymentInternalServiceClient(cc grpc.ClientConnInterface) PaymentInterna
 	return &paymentInternalServiceClient{cc}
 }
 
-func (c *paymentInternalServiceClient) HandleVNPayIPN(ctx context.Context, in *VNPayIPNRequest, opts ...grpc.CallOption) (*VNPayIPNResponse, error) {
+func (c *paymentInternalServiceClient) HandleVnpayIpn(ctx context.Context, in *VnpayIpnRequest, opts ...grpc.CallOption) (*VnpayIpnResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(VNPayIPNResponse)
-	err := c.cc.Invoke(ctx, PaymentInternalService_HandleVNPayIPN_FullMethodName, in, out, cOpts...)
+	out := new(VnpayIpnResponse)
+	err := c.cc.Invoke(ctx, PaymentInternalService_HandleVnpayIpn_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *paymentInternalServiceClient) HandleVNPayReturn(ctx context.Context, in *VNPayReturnRequest, opts ...grpc.CallOption) (*VNPayReturnResponse, error) {
+func (c *paymentInternalServiceClient) HandleVnpayReturn(ctx context.Context, in *VnpayReturnRequest, opts ...grpc.CallOption) (*VnpayReturnResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(VNPayReturnResponse)
-	err := c.cc.Invoke(ctx, PaymentInternalService_HandleVNPayReturn_FullMethodName, in, out, cOpts...)
+	out := new(VnpayReturnResponse)
+	err := c.cc.Invoke(ctx, PaymentInternalService_HandleVnpayReturn_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -648,8 +648,8 @@ func (c *paymentInternalServiceClient) HandleVNPayReturn(ctx context.Context, in
 // All implementations must embed UnimplementedPaymentInternalServiceServer
 // for forward compatibility.
 type PaymentInternalServiceServer interface {
-	HandleVNPayIPN(context.Context, *VNPayIPNRequest) (*VNPayIPNResponse, error)
-	HandleVNPayReturn(context.Context, *VNPayReturnRequest) (*VNPayReturnResponse, error)
+	HandleVnpayIpn(context.Context, *VnpayIpnRequest) (*VnpayIpnResponse, error)
+	HandleVnpayReturn(context.Context, *VnpayReturnRequest) (*VnpayReturnResponse, error)
 	mustEmbedUnimplementedPaymentInternalServiceServer()
 }
 
@@ -660,11 +660,11 @@ type PaymentInternalServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedPaymentInternalServiceServer struct{}
 
-func (UnimplementedPaymentInternalServiceServer) HandleVNPayIPN(context.Context, *VNPayIPNRequest) (*VNPayIPNResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method HandleVNPayIPN not implemented")
+func (UnimplementedPaymentInternalServiceServer) HandleVnpayIpn(context.Context, *VnpayIpnRequest) (*VnpayIpnResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method HandleVnpayIpn not implemented")
 }
-func (UnimplementedPaymentInternalServiceServer) HandleVNPayReturn(context.Context, *VNPayReturnRequest) (*VNPayReturnResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method HandleVNPayReturn not implemented")
+func (UnimplementedPaymentInternalServiceServer) HandleVnpayReturn(context.Context, *VnpayReturnRequest) (*VnpayReturnResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method HandleVnpayReturn not implemented")
 }
 func (UnimplementedPaymentInternalServiceServer) mustEmbedUnimplementedPaymentInternalServiceServer() {
 }
@@ -688,38 +688,38 @@ func RegisterPaymentInternalServiceServer(s grpc.ServiceRegistrar, srv PaymentIn
 	s.RegisterService(&PaymentInternalService_ServiceDesc, srv)
 }
 
-func _PaymentInternalService_HandleVNPayIPN_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(VNPayIPNRequest)
+func _PaymentInternalService_HandleVnpayIpn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VnpayIpnRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PaymentInternalServiceServer).HandleVNPayIPN(ctx, in)
+		return srv.(PaymentInternalServiceServer).HandleVnpayIpn(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: PaymentInternalService_HandleVNPayIPN_FullMethodName,
+		FullMethod: PaymentInternalService_HandleVnpayIpn_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PaymentInternalServiceServer).HandleVNPayIPN(ctx, req.(*VNPayIPNRequest))
+		return srv.(PaymentInternalServiceServer).HandleVnpayIpn(ctx, req.(*VnpayIpnRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PaymentInternalService_HandleVNPayReturn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(VNPayReturnRequest)
+func _PaymentInternalService_HandleVnpayReturn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VnpayReturnRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PaymentInternalServiceServer).HandleVNPayReturn(ctx, in)
+		return srv.(PaymentInternalServiceServer).HandleVnpayReturn(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: PaymentInternalService_HandleVNPayReturn_FullMethodName,
+		FullMethod: PaymentInternalService_HandleVnpayReturn_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PaymentInternalServiceServer).HandleVNPayReturn(ctx, req.(*VNPayReturnRequest))
+		return srv.(PaymentInternalServiceServer).HandleVnpayReturn(ctx, req.(*VnpayReturnRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -732,12 +732,12 @@ var PaymentInternalService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*PaymentInternalServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "HandleVNPayIPN",
-			Handler:    _PaymentInternalService_HandleVNPayIPN_Handler,
+			MethodName: "HandleVnpayIpn",
+			Handler:    _PaymentInternalService_HandleVnpayIpn_Handler,
 		},
 		{
-			MethodName: "HandleVNPayReturn",
-			Handler:    _PaymentInternalService_HandleVNPayReturn_Handler,
+			MethodName: "HandleVnpayReturn",
+			Handler:    _PaymentInternalService_HandleVnpayReturn_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

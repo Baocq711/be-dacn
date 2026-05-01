@@ -472,8 +472,8 @@ func (x *SendSignUpOtpRequest) GetEmail() string {
 
 type GetGoogleAuthUrlRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional: URL frontend muon redirect ve sau khi dang nhap thanh cong.
-	// Neu de trong, gateway se redirect ve FRONTEND_URL mac dinh.
+	// Optional: Url frontend muon redirect ve sau khi dang nhap thanh cong.
+	// Neu de trong, gateway se redirect ve FRONTEND_Url mac dinh.
 	RedirectUri   string `protobuf:"bytes,1,opt,name=redirect_uri,json=redirectUri,proto3" json:"redirect_uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

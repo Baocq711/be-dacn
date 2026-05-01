@@ -456,6 +456,14 @@ type Querier interface {
 	//      OR deleted_at IS NULL
 	//    )
 	GetPaymentByOrderId(ctx context.Context, arg *GetPaymentByOrderIdParams) (*GetPaymentByOrderIdRow, error)
+	//GetPaymentByTxnRef
+	//
+	//  SELECT ... FROM payments WHERE txn_ref = $1 AND deleted_at IS NULL
+	GetPaymentByTxnRef(ctx context.Context, arg *GetPaymentByTxnRefParams) (*GetPaymentByTxnRefRow, error)
+	//SetPaymentTxnRefAndExpiry
+	//
+	//  UPDATE payments SET txn_ref = $1, url_expires_at = $2 WHERE order_id = $3 ... RETURNING ...
+	SetPaymentTxnRefAndExpiry(ctx context.Context, arg *SetPaymentTxnRefAndExpiryParams) (*SetPaymentTxnRefAndExpiryRow, error)
 	//GetShipmentById
 	//
 	//  SELECT
@@ -995,7 +1003,7 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	UpdatePaymentStatusById(ctx context.Context, arg *UpdatePaymentStatusByIdParams) (*UpdatePaymentStatusByIdRow, error)
-	//UpdatePaymentVNPayFieldsByOrderId
+	//UpdatePaymentVnpayFieldsByOrderId
 	//
 	//  UPDATE payments
 	//  SET
@@ -1033,7 +1041,7 @@ type Querier interface {
 	//    created_at,
 	//    updated_at,
 	//    deleted_at
-	UpdatePaymentVNPayFieldsByOrderId(ctx context.Context, arg *UpdatePaymentVNPayFieldsByOrderIdParams) (*UpdatePaymentVNPayFieldsByOrderIdRow, error)
+	UpdatePaymentVnpayFieldsByOrderId(ctx context.Context, arg *UpdatePaymentVnpayFieldsByOrderIdParams) (*UpdatePaymentVnpayFieldsByOrderIdRow, error)
 	//UpdateShipmentStatusById
 	//
 	//  UPDATE shipments

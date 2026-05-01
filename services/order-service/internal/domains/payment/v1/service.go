@@ -3,11 +3,15 @@ package v1
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strconv"
+	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/dto"
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	"github.com/Baocq711/be-dacn/shared/pkg/vnpay"
 	"github.com/google/uuid"
 )
 
@@ -17,8 +21,10 @@ const (
 )
 
 type ServiceDeps struct {
-	Repository Repository
-	Grpc       *grpc.Error
+	Repository             Repository
+	Grpc                   *grpc.Error
+	VnpayClient            *vnpay.Client
+	VnpayFrontendReturnUrl string
 }
 
 type Service interface {
@@ -30,19 +36,26 @@ type Service interface {
 	RetryPayment(context.Context, *dto.RetryPaymentInput) (*dto.RetryPaymentResponse, error)
 	SoftDeletePayment(context.Context, *dto.SoftDeletePaymentInput) (*dto.SoftDeletePaymentResponse, error)
 	RestorePayment(context.Context, *dto.RestorePaymentInput) (*dto.RestorePaymentResponse, error)
-	CreatePaymentURL(context.Context, *dto.CreatePaymentURLInput) (*dto.CreatePaymentURLResponse, error)
-	HandleVNPayIPN(context.Context, *dto.VNPayIPNInput) (*dto.VNPayIPNResponse, error)
-	HandleVNPayReturn(context.Context, *dto.VNPayReturnInput) (*dto.VNPayReturnResponse, error)
+	CreatePaymentUrl(context.Context, *dto.CreatePaymentUrlInput) (*dto.CreatePaymentUrlResponse, error)
+	HandleVnpayIpn(context.Context, *dto.VnpayIpnInput) (*dto.VnpayIpnResponse, error)
+	HandleVnpayReturn(context.Context, *dto.VnpayReturnInput) (*dto.VnpayReturnResponse, error)
 	RefundPayment(context.Context, *dto.RefundPaymentInput) (*dto.RefundPaymentResponse, error)
 }
 
 type service struct {
-	repository Repository
-	grpc       *grpc.Error
+	repository             Repository
+	grpc                   *grpc.Error
+	vnpayClient            *vnpay.Client
+	vnpayFrontendReturnUrl string
 }
 
 func NewService(deps ServiceDeps) Service {
-	return &service{repository: deps.Repository, grpc: deps.Grpc}
+	return &service{
+		repository:             deps.Repository,
+		grpc:                   deps.Grpc,
+		vnpayClient:            deps.VnpayClient,
+		vnpayFrontendReturnUrl: deps.VnpayFrontendReturnUrl,
+	}
 }
 
 func (s *service) GetPayment(ctx context.Context, input *dto.GetPaymentInput) (*dto.GetPaymentResponse, error) {
@@ -118,7 +131,7 @@ func (s *service) UpdatePaymentMethod(ctx context.Context, input *dto.UpdatePaym
 	if input.OrderId == uuid.Nil {
 		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
 	}
-	if input.PaymentMethod == enum.PaymentMethod_UNSPECIFIED {
+	if input.PaymentMethod == enum.PaymentMethodUNSPECIFIED {
 		return nil, s.grpc.InvalidArgument("Phương thức thanh toán không hợp lệ")
 	}
 
@@ -137,7 +150,7 @@ func (s *service) UpdatePaymentStatus(ctx context.Context, input *dto.UpdatePaym
 	if input.PaymentId == uuid.Nil {
 		return nil, s.grpc.InvalidArgument("PaymentId không hợp lệ")
 	}
-	if input.Status == enum.PaymentStatus_UNSPECIFIED {
+	if input.Status == enum.PaymentStatusUNSPECIFIED {
 		return nil, s.grpc.InvalidArgument("Trạng thái thanh toán không hợp lệ")
 	}
 
@@ -158,7 +171,7 @@ func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput
 	}
 
 	if input.PaymentMethod != nil {
-		if *input.PaymentMethod == enum.PaymentMethod_UNSPECIFIED {
+		if *input.PaymentMethod == enum.PaymentMethodUNSPECIFIED {
 			return nil, s.grpc.InvalidArgument("Phương thức thanh toán không hợp lệ")
 		}
 
@@ -177,19 +190,14 @@ func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput
 		return nil, s.mapPaymentError(err)
 	}
 
-	if payment.Status == enum.PaymentStatus_PAID || payment.Status == enum.PaymentStatus_REFUNDED {
+	if payment.Status == enum.PaymentStatusPAID || payment.Status == enum.PaymentStatusREFUNDED {
 		return nil, s.grpc.FailedPrecondition("Không thể thanh toán lại giao dịch đã hoàn tất hoặc đã hoàn tiền")
 	}
 
-	if payment.Status != enum.PaymentStatus_PENDING {
-		paymentId, err := uuid.Parse(payment.PaymentId)
-		if err != nil {
-			return nil, s.grpc.Internal("PaymentId không hợp lệ trong dữ liệu thanh toán")
-		}
-
+	if payment.Status != enum.PaymentStatusPENDING {
 		payment, err = s.repository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
-			PaymentId: paymentId,
-			Status:    enum.PaymentStatus_PENDING,
+			PaymentId: payment.PaymentId,
+			Status:    enum.PaymentStatusPENDING,
 		})
 		if err != nil {
 			return nil, s.mapPaymentError(err)
@@ -225,20 +233,206 @@ func (s *service) RestorePayment(ctx context.Context, input *dto.RestorePaymentI
 	return &dto.RestorePaymentResponse{Payment: payment}, nil
 }
 
-func (s *service) CreatePaymentURL(context.Context, *dto.CreatePaymentURLInput) (*dto.CreatePaymentURLResponse, error) {
-	return nil, s.grpc.Unimplemented("Chưa cấu hình VNPay client")
+func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePaymentUrlInput) (*dto.CreatePaymentUrlResponse, error) {
+	if s.vnpayClient == nil {
+		return nil, s.grpc.Unimplemented("Chưa cấu hình Vnpay client")
+	}
+	if input.OrderId == uuid.Nil {
+		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
+	}
+
+	payment, err := s.repository.GetPaymentByOrderId(ctx, &dto.GetPaymentByOrderIdParams{OrderId: input.OrderId})
+	if err != nil {
+		return nil, s.mapPaymentError(err)
+	}
+
+	if payment.PaymentMethod != enum.PaymentMethodVNPAY {
+		return nil, s.grpc.FailedPrecondition("Phương thức thanh toán không phải Vnpay")
+	}
+	if payment.Status != enum.PaymentStatusPENDING {
+		return nil, s.grpc.FailedPrecondition("Thanh toán không ở trạng thái chờ xử lý")
+	}
+
+	txnRef, err := uuid.NewV7()
+	if err != nil {
+		return nil, s.grpc.Internal("Không thể tạo transaction reference")
+	}
+
+	locale := input.Locale
+	if locale == "" {
+		locale = "vn"
+	}
+
+	paymentUrl := s.vnpayClient.CreatePaymentUrl(vnpay.CreatePaymentUrlParams{
+		Amount:    payment.Amount,
+		OrderID:   payment.OrderId.String(),
+		TxnRef:    txnRef.String(),
+		IPAddr:    input.IpAddress,
+		Locale:    locale,
+		OrderInfo: fmt.Sprintf("Thanh toan don hang %s", payment.OrderId.String()),
+	})
+
+	expiresAt := time.Now().Add(15 * time.Minute)
+	_, err = s.repository.SetPaymentTxnRefAndExpiry(ctx, &dto.SetPaymentTxnRefAndExpiryParams{
+		OrderId:      input.OrderId,
+		TxnRef:       txnRef.String(),
+		UrlExpiresAt: expiresAt,
+	})
+	if err != nil {
+		return nil, s.mapPaymentError(err)
+	}
+
+	return &dto.CreatePaymentUrlResponse{PaymentUrl: paymentUrl}, nil
 }
 
-func (s *service) HandleVNPayIPN(context.Context, *dto.VNPayIPNInput) (*dto.VNPayIPNResponse, error) {
-	return &dto.VNPayIPNResponse{RspCode: "00", Message: "Confirm Success"}, nil
+func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput) (*dto.VnpayIpnResponse, error) {
+	if s.vnpayClient == nil {
+		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError, Message: "Vnpay client not configured"}, nil
+	}
+
+	if !s.vnpayClient.VerifySignature(input.Params) {
+		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnInvalidHash, Message: "Invalid signature"}, nil
+	}
+
+	txnRef := input.Params["vnp_TxnRef"]
+	payment, err := s.repository.GetPaymentByTxnRef(ctx, &dto.GetPaymentByTxnRefParams{TxnRef: txnRef})
+	if err != nil {
+		if errors.Is(err, ErrPaymentNotFound) {
+			return &dto.VnpayIpnResponse{RspCode: vnpay.IpnOrderNotFound, Message: "Order not found"}, nil
+		}
+		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError, Message: "Internal error"}, nil
+	}
+
+	// Validate amount: vnp_Amount is already * 100
+	vnpAmountStr := input.Params["vnp_Amount"]
+	vnpAmount, parseErr := strconv.ParseInt(vnpAmountStr, 10, 64)
+	if parseErr != nil || vnpAmount/100 != payment.Amount {
+		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnInvalidAmount, Message: "Invalid amount"}, nil
+	}
+
+	// Idempotency: already processed
+	if payment.Status == enum.PaymentStatusPAID || payment.Status == enum.PaymentStatusREFUNDED {
+		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnAlreadyUpdated, Message: "Order already updated"}, nil
+	}
+
+	respCode := input.Params["vnp_ResponseCode"]
+	txnStatus := input.Params["vnp_TransactionStatus"]
+
+	if respCode == vnpay.ResponseCodeSuccess && txnStatus == vnpay.ResponseCodeSuccess {
+		paidStatus := enum.PaymentStatusPAID
+		transactionNo := input.Params["vnp_TransactionNo"]
+		bankCode := input.Params["vnp_BankCode"]
+		cardType := input.Params["vnp_CardType"]
+		payDate := input.Params["vnp_PayDate"]
+		_, err = s.repository.UpdatePaymentVnpayFieldsByOrderId(ctx, &dto.UpdatePaymentVnpayFieldsByOrderIdParams{
+			OrderId:                payment.OrderId,
+			Status:                 &paidStatus,
+			TransactionNo:          &transactionNo,
+			BankCode:               &bankCode,
+			CardType:               &cardType,
+			VnpayResponseCode:      &respCode,
+			VnpayPayDate:           &payDate,
+			VnpayTransactionStatus: &txnStatus,
+		})
+	} else {
+		failedStatus := enum.PaymentStatusFAILED
+		_, err = s.repository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
+			PaymentId: payment.PaymentId,
+			Status:    failedStatus,
+		})
+	}
+
+	if err != nil {
+		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError, Message: "Internal error"}, nil
+	}
+
+	return &dto.VnpayIpnResponse{RspCode: vnpay.IpnSuccess, Message: "Confirm Success"}, nil
 }
 
-func (s *service) HandleVNPayReturn(context.Context, *dto.VNPayReturnInput) (*dto.VNPayReturnResponse, error) {
-	return &dto.VNPayReturnResponse{Status: enum.PaymentStatus_PENDING.String(), Message: "VNPay return received"}, nil
+func (s *service) HandleVnpayReturn(ctx context.Context, input *dto.VnpayReturnInput) (*dto.VnpayReturnResponse, error) {
+	if s.vnpayClient == nil {
+		return &dto.VnpayReturnResponse{Status: enum.PaymentStatusPENDING.String(), Message: "Vnpay client not configured"}, nil
+	}
+
+	if !s.vnpayClient.VerifySignature(input.Params) {
+		return &dto.VnpayReturnResponse{Status: enum.PaymentStatusFAILED.String(), Message: "Invalid signature"}, nil
+	}
+
+	txnRef := input.Params["vnp_TxnRef"]
+	payment, err := s.repository.GetPaymentByTxnRef(ctx, &dto.GetPaymentByTxnRefParams{TxnRef: txnRef})
+	if err != nil {
+		if errors.Is(err, ErrPaymentNotFound) {
+			return &dto.VnpayReturnResponse{Status: enum.PaymentStatusFAILED.String(), Message: "Order not found"}, nil
+		}
+		return &dto.VnpayReturnResponse{Status: enum.PaymentStatusFAILED.String(), Message: "Internal error"}, nil
+	}
+
+	return &dto.VnpayReturnResponse{
+		Status:  payment.Status.String(),
+		OrderId: payment.OrderId,
+		Amount:  payment.Amount,
+		Message: "Vnpay return received",
+	}, nil
 }
 
-func (s *service) RefundPayment(context.Context, *dto.RefundPaymentInput) (*dto.RefundPaymentResponse, error) {
-	return nil, s.grpc.Unimplemented("Refund payment sẽ được nối với payment gateway ở batch tiếp theo")
+func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInput) (*dto.RefundPaymentResponse, error) {
+	if s.vnpayClient == nil {
+		return nil, s.grpc.Unimplemented("Chưa cấu hình Vnpay client")
+	}
+	if input.OrderId == uuid.Nil {
+		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
+	}
+
+	payment, err := s.repository.GetPaymentByOrderId(ctx, &dto.GetPaymentByOrderIdParams{OrderId: input.OrderId})
+	if err != nil {
+		return nil, s.mapPaymentError(err)
+	}
+
+	if payment.PaymentMethod != enum.PaymentMethodVNPAY {
+		return nil, s.grpc.FailedPrecondition("Phương thức thanh toán không phải Vnpay")
+	}
+	if payment.Status != enum.PaymentStatusPAID {
+		return nil, s.grpc.FailedPrecondition("Chỉ có thể hoàn tiền giao dịch đã thanh toán")
+	}
+
+	transDate := ""
+	if payment.VnpayPayDate != nil {
+		transDate = *payment.VnpayPayDate
+	}
+	transactionNo := ""
+	if payment.TransactionNo != nil {
+		transactionNo = *payment.TransactionNo
+	}
+	txnRef := ""
+	if payment.TxnRef != nil {
+		txnRef = *payment.TxnRef
+	}
+
+	refundResp, err := s.vnpayClient.Refund(vnpay.RefundParams{
+		TxnRef:        txnRef,
+		TransactionNo: transactionNo,
+		Amount:        payment.Amount,
+		OrderInfo:     fmt.Sprintf("Hoan tien don hang %s: %s", payment.OrderId, input.Reason),
+		IPAddr:        input.IpAddress,
+		TransDate:     transDate,
+	})
+	if err != nil {
+		return nil, s.grpc.Internal("Lỗi kết nối Vnpay refund")
+	}
+
+	if refundResp.ResponseCode != vnpay.ResponseCodeSuccess {
+		return nil, s.grpc.FailedPrecondition(fmt.Sprintf("Vnpay refund thất bại: %s", refundResp.Message))
+	}
+
+	updated, err := s.repository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
+		PaymentId: payment.PaymentId,
+		Status:    enum.PaymentStatusREFUNDED,
+	})
+	if err != nil {
+		return nil, s.mapPaymentError(err)
+	}
+
+	return &dto.RefundPaymentResponse{Payment: updated}, nil
 }
 
 func (s *service) mapPaymentError(err error) error {
@@ -299,8 +493,8 @@ func paymentResponseFromCreatePaymentResult(result *dto.CreatePaymentResult) *dt
 		return nil
 	}
 	return &dto.PaymentResponse{
-		PaymentId:         result.PaymentId.String(),
-		OrderId:           result.OrderId.String(),
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
 		PaymentMethod:     result.PaymentMethod,
 		Status:            result.Status,
 		Amount:            result.Amount,
@@ -321,8 +515,8 @@ func paymentResponseFromGetPaymentByIdResult(result *dto.GetPaymentByIdResult) *
 		return nil
 	}
 	return &dto.PaymentResponse{
-		PaymentId:         result.PaymentId.String(),
-		OrderId:           result.OrderId.String(),
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
 		PaymentMethod:     result.PaymentMethod,
 		Status:            result.Status,
 		Amount:            result.Amount,
@@ -343,8 +537,8 @@ func paymentResponseFromGetPaymentByOrderIdResult(result *dto.GetPaymentByOrderI
 		return nil
 	}
 	return &dto.PaymentResponse{
-		PaymentId:         result.PaymentId.String(),
-		OrderId:           result.OrderId.String(),
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
 		PaymentMethod:     result.PaymentMethod,
 		Status:            result.Status,
 		Amount:            result.Amount,
@@ -356,6 +550,7 @@ func paymentResponseFromGetPaymentByOrderIdResult(result *dto.GetPaymentByOrderI
 		CardType:          result.CardType,
 		TxnRef:            result.TxnRef,
 		VnpayResponseCode: result.VnpayResponseCode,
+		VnpayPayDate:      result.VnpayPayDate,
 		DeletedAt:         result.DeletedAt,
 	}
 }
@@ -367,8 +562,8 @@ func paymentResponsesFromListPaymentsResults(results []*dto.ListPaymentsResult) 
 			continue
 		}
 		payments = append(payments, &dto.PaymentResponse{
-			PaymentId:         result.PaymentId.String(),
-			OrderId:           result.OrderId.String(),
+			PaymentId:         result.PaymentId,
+			OrderId:           result.OrderId,
 			PaymentMethod:     result.PaymentMethod,
 			Status:            result.Status,
 			Amount:            result.Amount,
@@ -391,8 +586,8 @@ func paymentResponseFromUpdatePaymentMethodByOrderIdResult(result *dto.UpdatePay
 		return nil
 	}
 	return &dto.PaymentResponse{
-		PaymentId:         result.PaymentId.String(),
-		OrderId:           result.OrderId.String(),
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
 		PaymentMethod:     result.PaymentMethod,
 		Status:            result.Status,
 		Amount:            result.Amount,
@@ -413,8 +608,8 @@ func paymentResponseFromUpdatePaymentStatusByIdResult(result *dto.UpdatePaymentS
 		return nil
 	}
 	return &dto.PaymentResponse{
-		PaymentId:         result.PaymentId.String(),
-		OrderId:           result.OrderId.String(),
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
 		PaymentMethod:     result.PaymentMethod,
 		Status:            result.Status,
 		Amount:            result.Amount,
@@ -430,25 +625,27 @@ func paymentResponseFromUpdatePaymentStatusByIdResult(result *dto.UpdatePaymentS
 	}
 }
 
-func paymentResponseFromUpdatePaymentVNPayFieldsByOrderIdResult(result *dto.UpdatePaymentVNPayFieldsByOrderIdResult) *dto.PaymentResponse {
+func paymentResponseFromUpdatePaymentVnpayFieldsByOrderIdResult(result *dto.UpdatePaymentVnpayFieldsByOrderIdResult) *dto.PaymentResponse {
 	if result == nil {
 		return nil
 	}
 	return &dto.PaymentResponse{
-		PaymentId:         result.PaymentId.String(),
-		OrderId:           result.OrderId.String(),
-		PaymentMethod:     result.PaymentMethod,
-		Status:            result.Status,
-		Amount:            result.Amount,
-		PaidAt:            result.PaidAt,
-		CreatedAt:         &result.CreatedAt,
-		UpdatedAt:         &result.UpdatedAt,
-		TransactionNo:     result.TransactionNo,
-		BankCode:          result.BankCode,
-		CardType:          result.CardType,
-		TxnRef:            result.TxnRef,
-		VnpayResponseCode: result.VnpayResponseCode,
-		DeletedAt:         result.DeletedAt,
+		PaymentId:              result.PaymentId,
+		OrderId:                result.OrderId,
+		PaymentMethod:          result.PaymentMethod,
+		Status:                 result.Status,
+		Amount:                 result.Amount,
+		PaidAt:                 result.PaidAt,
+		CreatedAt:              &result.CreatedAt,
+		UpdatedAt:              &result.UpdatedAt,
+		TransactionNo:          result.TransactionNo,
+		BankCode:               result.BankCode,
+		CardType:               result.CardType,
+		TxnRef:                 result.TxnRef,
+		VnpayResponseCode:      result.VnpayResponseCode,
+		VnpayPayDate:           result.VnpayPayDate,
+		VnpayTransactionStatus: result.VnpayTransactionStatus,
+		DeletedAt:              result.DeletedAt,
 	}
 }
 
@@ -457,8 +654,8 @@ func paymentResponseFromSoftDeletePaymentByIdResult(result *dto.SoftDeletePaymen
 		return nil
 	}
 	return &dto.PaymentResponse{
-		PaymentId:         result.PaymentId.String(),
-		OrderId:           result.OrderId.String(),
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
 		PaymentMethod:     result.PaymentMethod,
 		Status:            result.Status,
 		Amount:            result.Amount,
@@ -479,8 +676,8 @@ func paymentResponseFromRestorePaymentByIdResult(result *dto.RestorePaymentByIdR
 		return nil
 	}
 	return &dto.PaymentResponse{
-		PaymentId:         result.PaymentId.String(),
-		OrderId:           result.OrderId.String(),
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
 		PaymentMethod:     result.PaymentMethod,
 		Status:            result.Status,
 		Amount:            result.Amount,
@@ -492,6 +689,52 @@ func paymentResponseFromRestorePaymentByIdResult(result *dto.RestorePaymentByIdR
 		CardType:          result.CardType,
 		TxnRef:            result.TxnRef,
 		VnpayResponseCode: result.VnpayResponseCode,
+		DeletedAt:         result.DeletedAt,
+	}
+}
+
+func paymentResponseFromGetPaymentByTxnRefResult(result *dto.GetPaymentByTxnRefResult) *dto.PaymentResponse {
+	if result == nil {
+		return nil
+	}
+	return &dto.PaymentResponse{
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
+		PaymentMethod:     result.PaymentMethod,
+		Status:            result.Status,
+		Amount:            result.Amount,
+		PaidAt:            result.PaidAt,
+		CreatedAt:         &result.CreatedAt,
+		UpdatedAt:         &result.UpdatedAt,
+		TransactionNo:     result.TransactionNo,
+		BankCode:          result.BankCode,
+		CardType:          result.CardType,
+		TxnRef:            result.TxnRef,
+		VnpayResponseCode: result.VnpayResponseCode,
+		VnpayPayDate:      result.VnpayPayDate,
+		DeletedAt:         result.DeletedAt,
+	}
+}
+
+func paymentResponseFromSetPaymentTxnRefAndExpiryResult(result *dto.SetPaymentTxnRefAndExpiryResult) *dto.PaymentResponse {
+	if result == nil {
+		return nil
+	}
+	return &dto.PaymentResponse{
+		PaymentId:         result.PaymentId,
+		OrderId:           result.OrderId,
+		PaymentMethod:     result.PaymentMethod,
+		Status:            result.Status,
+		Amount:            result.Amount,
+		PaidAt:            result.PaidAt,
+		CreatedAt:         &result.CreatedAt,
+		UpdatedAt:         &result.UpdatedAt,
+		TransactionNo:     result.TransactionNo,
+		BankCode:          result.BankCode,
+		CardType:          result.CardType,
+		TxnRef:            result.TxnRef,
+		VnpayResponseCode: result.VnpayResponseCode,
+		UrlExpiresAt:      result.UrlExpiresAt,
 		DeletedAt:         result.DeletedAt,
 	}
 }

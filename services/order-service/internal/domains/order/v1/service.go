@@ -162,7 +162,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		_, err = paymentRepository.CreatePayment(ctx, &paymentDto.CreatePaymentParams{
 			OrderId: orderResult.OrderId,
 			Method:  input.PaymentMethod,
-			Status:  paymentEnum.PaymentStatus_PENDING,
+			Status:  paymentEnum.PaymentStatusPENDING,
 			Amount:  finalAmount,
 		})
 		if err != nil {

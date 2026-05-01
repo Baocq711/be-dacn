@@ -39,7 +39,7 @@ type RegisterAllServicesDeps struct {
 	Validation   *validation.Validation
 	Cloudinary   *cloudinary.Client
 	Redis        *redis.Client
-	TryOnBaseURL string
+	TryOnBaseUrl string
 }
 
 func RegisterAllServices(deps RegisterAllServicesDeps) {
@@ -68,8 +68,8 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 
 	// Create optional tryon client
 	var tryOnClient productV1.TryOnClient
-	if deps.TryOnBaseURL != "" {
-		tryOnRawClient := tryon.NewClient(deps.TryOnBaseURL)
+	if deps.TryOnBaseUrl != "" {
+		tryOnRawClient := tryon.NewClient(deps.TryOnBaseUrl)
 		tryOnClient = productV1.NewTryOnAdapter(tryOnRawClient)
 	}
 

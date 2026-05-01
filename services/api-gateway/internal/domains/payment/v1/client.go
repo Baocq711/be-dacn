@@ -22,10 +22,12 @@ type Client interface {
 	UpdatePaymentMethod(context.Context, *UpdatePaymentMethodInput) (*UpdatePaymentMethodResult, error)
 	UpdatePaymentStatus(context.Context, *UpdatePaymentStatusInput) (*UpdatePaymentStatusResult, error)
 	RetryPayment(context.Context, *RetryPaymentInput) (*RetryPaymentResult, error)
-	CreatePaymentURL(context.Context, *CreatePaymentURLInput) (*CreatePaymentURLResult, error)
+	CreatePaymentUrl(context.Context, *CreatePaymentUrlInput) (*CreatePaymentUrlResult, error)
 	SoftDeletePayment(context.Context, *SoftDeletePaymentInput) (*SoftDeletePaymentResult, error)
 	RestorePayment(context.Context, *RestorePaymentInput) (*RestorePaymentResult, error)
 	RefundPayment(context.Context, *RefundPaymentInput) (*RefundPaymentResult, error)
+	HandleVnpayIpn(context.Context, *VnpayIpnInput) (*VnpayIpnResult, error)
+	HandleVnpayReturn(context.Context, *VnpayReturnInput) (*VnpayReturnResult, error)
 }
 
 type ClientDeps struct {
@@ -39,6 +41,7 @@ type ClientDeps struct {
 type client struct {
 	public     orderv1.PaymentServiceClient
 	management orderv1.PaymentManagementServiceClient
+	internal   orderv1.PaymentInternalServiceClient
 	mapper     ClientMapper
 	timeout    ClientTimeoutConfig
 	timeWait   ClientTimeWaitConfig
@@ -46,7 +49,7 @@ type client struct {
 }
 
 func NewClient(deps ClientDeps) Client {
-	return &client{public: orderv1.NewPaymentServiceClient(deps.Cc), management: orderv1.NewPaymentManagementServiceClient(deps.Cc), mapper: deps.Mapper, timeout: deps.Timeout, timeWait: deps.TimeWait, logger: deps.Logger}
+	return &client{public: orderv1.NewPaymentServiceClient(deps.Cc), management: orderv1.NewPaymentManagementServiceClient(deps.Cc), internal: orderv1.NewPaymentInternalServiceClient(deps.Cc), mapper: deps.Mapper, timeout: deps.Timeout, timeWait: deps.TimeWait, logger: deps.Logger}
 }
 
 func (c *client) GetPayment(ctx context.Context, input *GetPaymentInput) (*GetPaymentResult, error) {
@@ -143,11 +146,11 @@ func (c *client) RetryPayment(ctx context.Context, input *RetryPaymentInput) (*R
 	}
 	return c.mapper.ToRetryPaymentResult(resp), nil
 }
-func (c *client) CreatePaymentURL(ctx context.Context, input *CreatePaymentURLInput) (*CreatePaymentURLResult, error) {
-	var resp *orderv1.CreatePaymentURLResponse
-	err := c.grpcCall(ctx, c.timeout.CreatePaymentURL, c.timeWait.CreatePaymentURL, func(grpcCtx context.Context) error {
+func (c *client) CreatePaymentUrl(ctx context.Context, input *CreatePaymentUrlInput) (*CreatePaymentUrlResult, error) {
+	var resp *orderv1.CreatePaymentUrlResponse
+	err := c.grpcCall(ctx, c.timeout.CreatePaymentUrl, c.timeWait.CreatePaymentUrl, func(grpcCtx context.Context) error {
 		var err error
-		resp, err = c.public.CreatePaymentURL(grpcCtx, c.mapper.ToCreatePaymentURLRequest(input))
+		resp, err = c.public.CreatePaymentUrl(grpcCtx, c.mapper.ToCreatePaymentUrlRequest(input))
 		return err
 	})
 	if err != nil {
@@ -156,7 +159,7 @@ func (c *client) CreatePaymentURL(ctx context.Context, input *CreatePaymentURLIn
 	if resp == nil {
 		return nil, c.nilResponseError()
 	}
-	return c.mapper.ToCreatePaymentURLResult(resp), nil
+	return c.mapper.ToCreatePaymentUrlResult(resp), nil
 }
 func (c *client) SoftDeletePayment(ctx context.Context, input *SoftDeletePaymentInput) (*SoftDeletePaymentResult, error) {
 	var resp *orderv1.SoftDeletePaymentResponse
@@ -202,6 +205,36 @@ func (c *client) RefundPayment(ctx context.Context, input *RefundPaymentInput) (
 		return nil, c.nilResponseError()
 	}
 	return c.mapper.ToRefundPaymentResult(resp), nil
+}
+func (c *client) HandleVnpayIpn(ctx context.Context, input *VnpayIpnInput) (*VnpayIpnResult, error) {
+	var resp *orderv1.VnpayIpnResponse
+	err := c.grpcCall(ctx, c.timeout.HandleVnpayIpn, c.timeWait.HandleVnpayIpn, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.internal.HandleVnpayIpn(grpcCtx, c.mapper.ToHandleVnpayIpnRequest(input))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil {
+		return nil, c.nilResponseError()
+	}
+	return c.mapper.ToHandleVnpayIpnResult(resp), nil
+}
+func (c *client) HandleVnpayReturn(ctx context.Context, input *VnpayReturnInput) (*VnpayReturnResult, error) {
+	var resp *orderv1.VnpayReturnResponse
+	err := c.grpcCall(ctx, c.timeout.HandleVnpayReturn, c.timeWait.HandleVnpayReturn, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.internal.HandleVnpayReturn(grpcCtx, c.mapper.ToHandleVnpayReturnRequest(input))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil {
+		return nil, c.nilResponseError()
+	}
+	return c.mapper.ToHandleVnpayReturnResult(resp), nil
 }
 
 func (c *client) nilResponseError() error {

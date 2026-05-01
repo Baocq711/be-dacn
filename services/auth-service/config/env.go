@@ -1,4 +1,3 @@
-
 package config
 
 import (
@@ -36,7 +35,7 @@ type Env struct {
 	OtpExpire          time.Duration `env:"OTP_EXPIRE,required"`
 	TokenPrivateKey    string        `env:"PRIVATE_KEY,required"`
 
-	NatsURL      string `env:"NATS_URL,required"`
+	NatsUrl      string `env:"NATS_Url,required"`
 	NatsName     string `env:"NATS_NAME,required"`
 	NatsUsername string `env:"NATS_USERNAME,required"`
 	NatsPassword string `env:"NATS_PASSWORD,required"`
@@ -48,7 +47,7 @@ type Env struct {
 
 	GoogleOAuthClientId     string        `env:"GOOGLE_OAUTH_CLIENT_ID,required"`
 	GoogleOAuthClientSecret string        `env:"GOOGLE_OAUTH_CLIENT_SECRET,required"`
-	GoogleOAuthRedirectURL  string        `env:"GOOGLE_OAUTH_REDIRECT_URL,required"`
+	GoogleOAuthRedirectUrl  string        `env:"GOOGLE_OAUTH_REDIRECT_Url,required"`
 	GoogleOAuthDefaultRole  string        `env:"GOOGLE_OAUTH_DEFAULT_ROLE_ID" envDefault:"019d90d3-68d4-7a48-bc79-e02b9ef22e12"`
 	OAuthStateTTL           time.Duration `env:"OAUTH_STATE_TTL" envDefault:"10m"`
 }
@@ -129,4 +128,3 @@ func humanizeEnvError(err error) string {
 
 	return err.Error()
 }
-

@@ -9,7 +9,7 @@ import "order/v1/payment_message.proto";
 service PaymentService {
   rpc GetPaymentByOrderId(GetPaymentByOrderIdRequest) returns (GetPaymentByOrderIdResponse);
   rpc RetryPayment(RetryPaymentRequest) returns (RetryPaymentResponse);
-  rpc CreatePaymentURL(CreatePaymentURLRequest) returns (CreatePaymentURLResponse);
+  rpc CreatePaymentUrl(CreatePaymentUrlRequest) returns (CreatePaymentUrlResponse);
 }
 
 service PaymentManagementService {
@@ -26,6 +26,6 @@ service PaymentManagementService {
 
 
 service PaymentInternalService {
-  rpc HandleVNPayIPN(VNPayIPNRequest) returns (VNPayIPNResponse);
-  rpc HandleVNPayReturn(VNPayReturnRequest) returns (VNPayReturnResponse);
+  rpc HandleVnpayIpn(VnpayIpnRequest) returns (VnpayIpnResponse);
+  rpc HandleVnpayReturn(VnpayReturnRequest) returns (VnpayReturnResponse);
 }

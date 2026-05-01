@@ -56,13 +56,13 @@ type RetryPaymentRequest struct {
 	Body RetryPaymentBody
 }
 
-type CreatePaymentURLBody struct {
+type CreatePaymentUrlBody struct {
 	Locale    string `json:"locale" validate:"required,oneof=vn en" mod:"trim,lower"`
 	IpAddress string `json:"-"`
 }
-type CreatePaymentURLRequest struct {
+type CreatePaymentUrlRequest struct {
 	Uri  OrderIdUri
-	Body CreatePaymentURLBody
+	Body CreatePaymentUrlBody
 }
 
 type SoftDeletePaymentRequest struct{ Uri PaymentIdUri }

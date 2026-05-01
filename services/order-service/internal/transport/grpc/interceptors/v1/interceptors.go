@@ -9,8 +9,8 @@ import (
 
 func getPublicMethods() []string {
 	return []string{
-		"/order.v1.PaymentInternalService/HandleVNPayIPN",
-		"/order.v1.PaymentInternalService/HandleVNPayReturn",
+		"/order.v1.PaymentInternalService/HandleVnpayIpn",
+		"/order.v1.PaymentInternalService/HandleVnpayReturn",
 	}
 }
 

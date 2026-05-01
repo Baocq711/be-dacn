@@ -2,15 +2,19 @@ package v1
 
 import "github.com/gin-gonic/gin"
 
-func RegisterRoutes(rg *gin.RouterGroup, h Handler, mh ManagementHandler, authMw gin.HandlerFunc, authorizationMw gin.HandlerFunc) {
+func RegisterRoutes(rg *gin.RouterGroup, h Handler, mh ManagementHandler, ih InternalHandler, authMw gin.HandlerFunc, authorizationMw gin.HandlerFunc) {
 	v1Group := rg.Group("/v1")
 	{
 		paymentsGroup := v1Group.Group("/payments")
+		{
+			paymentsGroup.GET("/vnpay/ipn", ih.VnpayIpn)
+			paymentsGroup.GET("/vnpay/return", ih.VnpayReturn)
+		}
 		paymentsGroup.Use(authMw)
 		{
 			paymentsGroup.GET("/orders/:orderId", h.GetPaymentByOrderId)
 			paymentsGroup.POST("/orders/:orderId/retry", h.RetryPayment)
-			paymentsGroup.POST("/orders/:orderId/url", h.CreatePaymentURL)
+			paymentsGroup.POST("/orders/:orderId/url", h.CreatePaymentUrl)
 
 			managementGroup := paymentsGroup.Group("/management")
 			managementGroup.Use(authorizationMw)

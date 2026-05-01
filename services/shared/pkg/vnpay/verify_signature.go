@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// VerifySignature verifies the HMAC-SHA512 signature from VNPay callback parameters.
+// VerifySignature verifies the HMAC-SHA512 signature from Vnpay callback parameters.
 // Returns true if the signature is valid.
 func (c *Client) VerifySignature(params map[string]string) bool {
 	receivedHash, ok := params["vnp_SecureHash"]

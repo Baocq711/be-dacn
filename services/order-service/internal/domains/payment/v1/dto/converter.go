@@ -7,15 +7,15 @@ import (
 
 func EnumToProtoPaymentMethod(pm enum.PaymentMethod) orderv1.PaymentMethod {
 	switch pm {
-	case enum.PaymentMethod_COD:
+	case enum.PaymentMethodCOD:
 		return orderv1.PaymentMethod_PAYMENT_METHOD_COD
-	case enum.PaymentMethod_BANK_TRANSFER:
+	case enum.PaymentMethodBANK_TRANSFER:
 		return orderv1.PaymentMethod_PAYMENT_METHOD_BANK_TRANSFER
-	case enum.PaymentMethod_CREDIT_CARD:
+	case enum.PaymentMethodCREDIT_CARD:
 		return orderv1.PaymentMethod_PAYMENT_METHOD_CREDIT_CARD
-	case enum.PaymentMethod_E_WALLET:
+	case enum.PaymentMethodE_WALLET:
 		return orderv1.PaymentMethod_PAYMENT_METHOD_E_WALLET
-	case enum.PaymentMethod_VNPAY:
+	case enum.PaymentMethodVNPAY:
 		return orderv1.PaymentMethod_PAYMENT_METHOD_VNPAY
 	default:
 		return orderv1.PaymentMethod_PAYMENT_METHOD_UNSPECIFIED
@@ -25,29 +25,29 @@ func EnumToProtoPaymentMethod(pm enum.PaymentMethod) orderv1.PaymentMethod {
 func ProtoToEnumPaymentMethod(pm orderv1.PaymentMethod) enum.PaymentMethod {
 	switch pm {
 	case orderv1.PaymentMethod_PAYMENT_METHOD_COD:
-		return enum.PaymentMethod_COD
+		return enum.PaymentMethodCOD
 	case orderv1.PaymentMethod_PAYMENT_METHOD_BANK_TRANSFER:
-		return enum.PaymentMethod_BANK_TRANSFER
+		return enum.PaymentMethodBANK_TRANSFER
 	case orderv1.PaymentMethod_PAYMENT_METHOD_CREDIT_CARD:
-		return enum.PaymentMethod_CREDIT_CARD
+		return enum.PaymentMethodCREDIT_CARD
 	case orderv1.PaymentMethod_PAYMENT_METHOD_E_WALLET:
-		return enum.PaymentMethod_E_WALLET
+		return enum.PaymentMethodE_WALLET
 	case orderv1.PaymentMethod_PAYMENT_METHOD_VNPAY:
-		return enum.PaymentMethod_VNPAY
+		return enum.PaymentMethodVNPAY
 	default:
-		return enum.PaymentMethod_UNSPECIFIED
+		return enum.PaymentMethodUNSPECIFIED
 	}
 }
 
 func EnumToProtoPaymentStatus(ps enum.PaymentStatus) orderv1.PaymentStatus {
 	switch ps {
-	case enum.PaymentStatus_PENDING:
+	case enum.PaymentStatusPENDING:
 		return orderv1.PaymentStatus_PAYMENT_STATUS_PENDING
-	case enum.PaymentStatus_PAID:
+	case enum.PaymentStatusPAID:
 		return orderv1.PaymentStatus_PAYMENT_STATUS_PAID
-	case enum.PaymentStatus_FAILED:
+	case enum.PaymentStatusFAILED:
 		return orderv1.PaymentStatus_PAYMENT_STATUS_FAILED
-	case enum.PaymentStatus_REFUNDED:
+	case enum.PaymentStatusREFUNDED:
 		return orderv1.PaymentStatus_PAYMENT_STATUS_REFUNDED
 	default:
 		return orderv1.PaymentStatus_PAYMENT_STATUS_UNSPECIFIED
@@ -57,14 +57,14 @@ func EnumToProtoPaymentStatus(ps enum.PaymentStatus) orderv1.PaymentStatus {
 func ProtoToEnumPaymentStatus(ps orderv1.PaymentStatus) enum.PaymentStatus {
 	switch ps {
 	case orderv1.PaymentStatus_PAYMENT_STATUS_PENDING:
-		return enum.PaymentStatus_PENDING
+		return enum.PaymentStatusPENDING
 	case orderv1.PaymentStatus_PAYMENT_STATUS_PAID:
-		return enum.PaymentStatus_PAID
+		return enum.PaymentStatusPAID
 	case orderv1.PaymentStatus_PAYMENT_STATUS_FAILED:
-		return enum.PaymentStatus_FAILED
+		return enum.PaymentStatusFAILED
 	case orderv1.PaymentStatus_PAYMENT_STATUS_REFUNDED:
-		return enum.PaymentStatus_REFUNDED
+		return enum.PaymentStatusREFUNDED
 	default:
-		return enum.PaymentStatus_UNSPECIFIED
+		return enum.PaymentStatusUNSPECIFIED
 	}
 }

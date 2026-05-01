@@ -41,7 +41,7 @@ type RetryPaymentInput struct {
 	PaymentMethod *enum.PaymentMethod
 }
 
-type CreatePaymentURLInput struct {
+type CreatePaymentUrlInput struct {
 	OrderId   string
 	IpAddress string
 	Locale    string
@@ -87,7 +87,7 @@ type RetryPaymentResult struct {
 	Payment *PaymentResult
 }
 
-type CreatePaymentURLResult struct {
+type CreatePaymentUrlResult struct {
 	PaymentUrl string
 }
 
@@ -103,19 +103,42 @@ type RefundPaymentResult struct {
 	Payment *PaymentResult
 }
 
+type VnpayIpnInput struct {
+	Params map[string]string
+}
+
+type VnpayIpnResult struct {
+	RspCode string
+	Message string
+}
+
+type VnpayReturnInput struct {
+	Params map[string]string
+}
+
+type VnpayReturnResult struct {
+	Status  string
+	OrderId string
+	Amount  int64
+	Message string
+}
+
 type PaymentResult struct {
-	PaymentId         string
-	OrderId           string
-	PaymentMethod     enum.PaymentMethod
-	Status            enum.PaymentStatus
-	Amount            int64
-	PaidAt            *time.Time
-	CreatedAt         *time.Time
-	UpdatedAt         *time.Time
-	TransactionNo     *string
-	BankCode          *string
-	CardType          *string
-	TxnRef            *string
-	VnpayResponseCode *string
-	DeletedAt         *time.Time
+	PaymentId              string
+	OrderId                string
+	PaymentMethod          enum.PaymentMethod
+	Status                 enum.PaymentStatus
+	Amount                 int64
+	PaidAt                 *time.Time
+	CreatedAt              *time.Time
+	UpdatedAt              *time.Time
+	TransactionNo          *string
+	BankCode               *string
+	CardType               *string
+	TxnRef                 *string
+	VnpayResponseCode      *string
+	VnpayPayDate           *string
+	VnpayTransactionStatus *string
+	UrlExpiresAt           *time.Time
+	DeletedAt              *time.Time
 }

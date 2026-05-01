@@ -4,33 +4,34 @@
 package v1
 
 import (
+	"time"
+
 	v1 "github.com/Baocq711/be-dacn/shared/pb/order/v1"
 	dto "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 	converter "github.com/Baocq711/be-dacn/shared/pkg/utils/converter"
-	"time"
 )
 
 type ClientMapperImpl struct{}
 
-func (c *ClientMapperImpl) ToCreatePaymentURLRequest(source *CreatePaymentURLInput) *v1.CreatePaymentURLRequest {
-	var pOrderv1CreatePaymentURLRequest *v1.CreatePaymentURLRequest
+func (c *ClientMapperImpl) ToCreatePaymentUrlRequest(source *CreatePaymentUrlInput) *v1.CreatePaymentUrlRequest {
+	var pOrderv1CreatePaymentUrlRequest *v1.CreatePaymentUrlRequest
 	if source != nil {
-		var orderv1CreatePaymentURLRequest v1.CreatePaymentURLRequest
-		orderv1CreatePaymentURLRequest.OrderId = (*source).OrderId
-		orderv1CreatePaymentURLRequest.IpAddress = (*source).IpAddress
-		orderv1CreatePaymentURLRequest.Locale = (*source).Locale
-		pOrderv1CreatePaymentURLRequest = &orderv1CreatePaymentURLRequest
+		var orderv1CreatePaymentUrlRequest v1.CreatePaymentUrlRequest
+		orderv1CreatePaymentUrlRequest.OrderId = (*source).OrderId
+		orderv1CreatePaymentUrlRequest.IpAddress = (*source).IpAddress
+		orderv1CreatePaymentUrlRequest.Locale = (*source).Locale
+		pOrderv1CreatePaymentUrlRequest = &orderv1CreatePaymentUrlRequest
 	}
-	return pOrderv1CreatePaymentURLRequest
+	return pOrderv1CreatePaymentUrlRequest
 }
-func (c *ClientMapperImpl) ToCreatePaymentURLResult(source *v1.CreatePaymentURLResponse) *CreatePaymentURLResult {
-	var pV1CreatePaymentURLResult *CreatePaymentURLResult
+func (c *ClientMapperImpl) ToCreatePaymentUrlResult(source *v1.CreatePaymentUrlResponse) *CreatePaymentUrlResult {
+	var pV1CreatePaymentUrlResult *CreatePaymentUrlResult
 	if source != nil {
-		var v1CreatePaymentURLResult CreatePaymentURLResult
-		v1CreatePaymentURLResult.PaymentUrl = (*source).PaymentUrl
-		pV1CreatePaymentURLResult = &v1CreatePaymentURLResult
+		var v1CreatePaymentUrlResult CreatePaymentUrlResult
+		v1CreatePaymentUrlResult.PaymentUrl = (*source).PaymentUrl
+		pV1CreatePaymentUrlResult = &v1CreatePaymentUrlResult
 	}
-	return pV1CreatePaymentURLResult
+	return pV1CreatePaymentUrlResult
 }
 func (c *ClientMapperImpl) ToGetPaymentByOrderIdRequest(source *GetPaymentByOrderIdInput) *v1.GetPaymentByOrderIdRequest {
 	var pOrderv1GetPaymentByOrderIdRequest *v1.GetPaymentByOrderIdRequest
@@ -75,6 +76,56 @@ func (c *ClientMapperImpl) ToGetPaymentResult(source *v1.GetPaymentResponse) *Ge
 		pV1GetPaymentResult = &v1GetPaymentResult
 	}
 	return pV1GetPaymentResult
+}
+func (c *ClientMapperImpl) ToHandleVnpayIpnRequest(source *VnpayIpnInput) *v1.VnpayIpnRequest {
+	var pOrderv1VnpayIpnRequest *v1.VnpayIpnRequest
+	if source != nil {
+		var orderv1VnpayIpnRequest v1.VnpayIpnRequest
+		if (*source).Params != nil {
+			orderv1VnpayIpnRequest.Params = make(map[string]string, len((*source).Params))
+			for key, value := range (*source).Params {
+				orderv1VnpayIpnRequest.Params[key] = value
+			}
+		}
+		pOrderv1VnpayIpnRequest = &orderv1VnpayIpnRequest
+	}
+	return pOrderv1VnpayIpnRequest
+}
+func (c *ClientMapperImpl) ToHandleVnpayIpnResult(source *v1.VnpayIpnResponse) *VnpayIpnResult {
+	var pV1VnpayIpnResult *VnpayIpnResult
+	if source != nil {
+		var v1VnpayIpnResult VnpayIpnResult
+		v1VnpayIpnResult.RspCode = (*source).RspCode
+		v1VnpayIpnResult.Message = (*source).Message
+		pV1VnpayIpnResult = &v1VnpayIpnResult
+	}
+	return pV1VnpayIpnResult
+}
+func (c *ClientMapperImpl) ToHandleVnpayReturnRequest(source *VnpayReturnInput) *v1.VnpayReturnRequest {
+	var pOrderv1VnpayReturnRequest *v1.VnpayReturnRequest
+	if source != nil {
+		var orderv1VnpayReturnRequest v1.VnpayReturnRequest
+		if (*source).Params != nil {
+			orderv1VnpayReturnRequest.Params = make(map[string]string, len((*source).Params))
+			for key, value := range (*source).Params {
+				orderv1VnpayReturnRequest.Params[key] = value
+			}
+		}
+		pOrderv1VnpayReturnRequest = &orderv1VnpayReturnRequest
+	}
+	return pOrderv1VnpayReturnRequest
+}
+func (c *ClientMapperImpl) ToHandleVnpayReturnResult(source *v1.VnpayReturnResponse) *VnpayReturnResult {
+	var pV1VnpayReturnResult *VnpayReturnResult
+	if source != nil {
+		var v1VnpayReturnResult VnpayReturnResult
+		v1VnpayReturnResult.Status = (*source).Status
+		v1VnpayReturnResult.OrderId = (*source).OrderId
+		v1VnpayReturnResult.Amount = (*source).Amount
+		v1VnpayReturnResult.Message = (*source).Message
+		pV1VnpayReturnResult = &v1VnpayReturnResult
+	}
+	return pV1VnpayReturnResult
 }
 func (c *ClientMapperImpl) ToListPaymentsRequest(source *ListPaymentsInput) *v1.ListPaymentsRequest {
 	var pOrderv1ListPaymentsRequest *v1.ListPaymentsRequest
@@ -272,6 +323,15 @@ func (c *ClientMapperImpl) pOrderv1PaymentToPV1PaymentResult(source *v1.Payment)
 			xstring5 := *(*source).VnpayResponseCode
 			v1PaymentResult.VnpayResponseCode = &xstring5
 		}
+		if (*source).VnpayPayDate != nil {
+			xstring6 := *(*source).VnpayPayDate
+			v1PaymentResult.VnpayPayDate = &xstring6
+		}
+		if (*source).VnpayTransactionStatus != nil {
+			xstring7 := *(*source).VnpayTransactionStatus
+			v1PaymentResult.VnpayTransactionStatus = &xstring7
+		}
+		v1PaymentResult.UrlExpiresAt = converter.TimestampToTimePtr((*source).UrlExpiresAt)
 		v1PaymentResult.DeletedAt = converter.TimestampToTimePtr((*source).DeletedAt)
 		pV1PaymentResult = &v1PaymentResult
 	}
@@ -280,25 +340,25 @@ func (c *ClientMapperImpl) pOrderv1PaymentToPV1PaymentResult(source *v1.Payment)
 
 type HandlerMapperImpl struct{}
 
-func (c *HandlerMapperImpl) ToCreatePaymentURLInput(source *CreatePaymentURLRequest) *CreatePaymentURLInput {
-	var pV1CreatePaymentURLInput *CreatePaymentURLInput
+func (c *HandlerMapperImpl) ToCreatePaymentUrlInput(source *CreatePaymentUrlRequest) *CreatePaymentUrlInput {
+	var pV1CreatePaymentUrlInput *CreatePaymentUrlInput
 	if source != nil {
-		var v1CreatePaymentURLInput CreatePaymentURLInput
-		v1CreatePaymentURLInput.OrderId = (*source).Uri.OrderId
-		v1CreatePaymentURLInput.IpAddress = (*source).Body.IpAddress
-		v1CreatePaymentURLInput.Locale = (*source).Body.Locale
-		pV1CreatePaymentURLInput = &v1CreatePaymentURLInput
+		var v1CreatePaymentUrlInput CreatePaymentUrlInput
+		v1CreatePaymentUrlInput.OrderId = (*source).Uri.OrderId
+		v1CreatePaymentUrlInput.IpAddress = (*source).Body.IpAddress
+		v1CreatePaymentUrlInput.Locale = (*source).Body.Locale
+		pV1CreatePaymentUrlInput = &v1CreatePaymentUrlInput
 	}
-	return pV1CreatePaymentURLInput
+	return pV1CreatePaymentUrlInput
 }
-func (c *HandlerMapperImpl) ToCreatePaymentURLResponse(source *CreatePaymentURLResult) *CreatePaymentURLResponse {
-	var pV1CreatePaymentURLResponse *CreatePaymentURLResponse
+func (c *HandlerMapperImpl) ToCreatePaymentUrlResponse(source *CreatePaymentUrlResult) *CreatePaymentUrlResponse {
+	var pV1CreatePaymentUrlResponse *CreatePaymentUrlResponse
 	if source != nil {
-		var v1CreatePaymentURLResponse CreatePaymentURLResponse
-		v1CreatePaymentURLResponse.PaymentUrl = (*source).PaymentUrl
-		pV1CreatePaymentURLResponse = &v1CreatePaymentURLResponse
+		var v1CreatePaymentUrlResponse CreatePaymentUrlResponse
+		v1CreatePaymentUrlResponse.PaymentUrl = (*source).PaymentUrl
+		pV1CreatePaymentUrlResponse = &v1CreatePaymentUrlResponse
 	}
-	return pV1CreatePaymentURLResponse
+	return pV1CreatePaymentUrlResponse
 }
 func (c *HandlerMapperImpl) ToGetPaymentByOrderIdInput(source *GetPaymentByOrderIdRequest) *GetPaymentByOrderIdInput {
 	var pV1GetPaymentByOrderIdInput *GetPaymentByOrderIdInput
@@ -597,6 +657,15 @@ func (c *HandlerMapperImpl) pV1PaymentResultToPV1PaymentResponse(source *Payment
 			xstring5 := *(*source).VnpayResponseCode
 			v1PaymentResponse.VnpayResponseCode = &xstring5
 		}
+		if (*source).VnpayPayDate != nil {
+			xstring6 := *(*source).VnpayPayDate
+			v1PaymentResponse.VnpayPayDate = &xstring6
+		}
+		if (*source).VnpayTransactionStatus != nil {
+			xstring7 := *(*source).VnpayTransactionStatus
+			v1PaymentResponse.VnpayTransactionStatus = &xstring7
+		}
+		v1PaymentResponse.UrlExpiresAt = c.pTimeTimeToPTimeTime((*source).UrlExpiresAt)
 		v1PaymentResponse.DeletedAt = c.pTimeTimeToPTimeTime((*source).DeletedAt)
 		pV1PaymentResponse = &v1PaymentResponse
 	}

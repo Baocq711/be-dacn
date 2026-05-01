@@ -56,7 +56,7 @@ func envOrDefault(key string, fallback string) string {
 	return value
 }
 
-func avatarURL(name string) string {
+func avatarUrl(name string) string {
 	var initials strings.Builder
 	words := []rune(name)
 	count := 0
@@ -86,7 +86,7 @@ func seedUsers(ctx context.Context, pool *pgxpool.Pool) {
 			log.Fatalf("hash password for %s: %v", u.email, err)
 		}
 
-		avatar := avatarURL(u.name)
+		avatar := avatarUrl(u.name)
 
 		_, err = pool.Exec(ctx, `
 			INSERT INTO users (id, email, name, phone, avatar, date_of_birth, gender, email_verified, phone_verified, role_id)

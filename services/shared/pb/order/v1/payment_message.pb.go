@@ -137,23 +137,26 @@ func (PaymentStatus) EnumDescriptor() ([]byte, []int) {
 }
 
 type Payment struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	PaymentId         string                 `protobuf:"bytes,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
-	OrderId           string                 `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	PaymentMethod     PaymentMethod          `protobuf:"varint,3,opt,name=payment_method,json=paymentMethod,proto3,enum=order.v1.PaymentMethod" json:"payment_method,omitempty"`
-	Status            PaymentStatus          `protobuf:"varint,4,opt,name=status,proto3,enum=order.v1.PaymentStatus" json:"status,omitempty"`
-	Amount            int64                  `protobuf:"varint,5,opt,name=amount,proto3" json:"amount,omitempty"`
-	PaidAt            *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=paid_at,json=paidAt,proto3,oneof" json:"paid_at,omitempty"`
-	CreatedAt         *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt         *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	TransactionNo     *string                `protobuf:"bytes,9,opt,name=transaction_no,json=transactionNo,proto3,oneof" json:"transaction_no,omitempty"`
-	BankCode          *string                `protobuf:"bytes,10,opt,name=bank_code,json=bankCode,proto3,oneof" json:"bank_code,omitempty"`
-	CardType          *string                `protobuf:"bytes,11,opt,name=card_type,json=cardType,proto3,oneof" json:"card_type,omitempty"`
-	TxnRef            *string                `protobuf:"bytes,12,opt,name=txn_ref,json=txnRef,proto3,oneof" json:"txn_ref,omitempty"`
-	VnpayResponseCode *string                `protobuf:"bytes,13,opt,name=vnpay_response_code,json=vnpayResponseCode,proto3,oneof" json:"vnpay_response_code,omitempty"`
-	DeletedAt         *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=deleted_at,json=deletedAt,proto3,oneof" json:"deleted_at,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId              string                 `protobuf:"bytes,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	OrderId                string                 `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	PaymentMethod          PaymentMethod          `protobuf:"varint,3,opt,name=payment_method,json=paymentMethod,proto3,enum=order.v1.PaymentMethod" json:"payment_method,omitempty"`
+	Status                 PaymentStatus          `protobuf:"varint,4,opt,name=status,proto3,enum=order.v1.PaymentStatus" json:"status,omitempty"`
+	Amount                 int64                  `protobuf:"varint,5,opt,name=amount,proto3" json:"amount,omitempty"`
+	PaidAt                 *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=paid_at,json=paidAt,proto3,oneof" json:"paid_at,omitempty"`
+	CreatedAt              *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt              *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	TransactionNo          *string                `protobuf:"bytes,9,opt,name=transaction_no,json=transactionNo,proto3,oneof" json:"transaction_no,omitempty"`
+	BankCode               *string                `protobuf:"bytes,10,opt,name=bank_code,json=bankCode,proto3,oneof" json:"bank_code,omitempty"`
+	CardType               *string                `protobuf:"bytes,11,opt,name=card_type,json=cardType,proto3,oneof" json:"card_type,omitempty"`
+	TxnRef                 *string                `protobuf:"bytes,12,opt,name=txn_ref,json=txnRef,proto3,oneof" json:"txn_ref,omitempty"`
+	VnpayResponseCode      *string                `protobuf:"bytes,13,opt,name=vnpay_response_code,json=vnpayResponseCode,proto3,oneof" json:"vnpay_response_code,omitempty"`
+	DeletedAt              *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=deleted_at,json=deletedAt,proto3,oneof" json:"deleted_at,omitempty"`
+	VnpayPayDate           *string                `protobuf:"bytes,15,opt,name=vnpay_pay_date,json=vnpayPayDate,proto3,oneof" json:"vnpay_pay_date,omitempty"`
+	VnpayTransactionStatus *string                `protobuf:"bytes,16,opt,name=vnpay_transaction_status,json=vnpayTransactionStatus,proto3,oneof" json:"vnpay_transaction_status,omitempty"`
+	UrlExpiresAt           *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=url_expires_at,json=urlExpiresAt,proto3,oneof" json:"url_expires_at,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *Payment) Reset() {
@@ -280,6 +283,27 @@ func (x *Payment) GetVnpayResponseCode() string {
 func (x *Payment) GetDeletedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.DeletedAt
+	}
+	return nil
+}
+
+func (x *Payment) GetVnpayPayDate() string {
+	if x != nil && x.VnpayPayDate != nil {
+		return *x.VnpayPayDate
+	}
+	return ""
+}
+
+func (x *Payment) GetVnpayTransactionStatus() string {
+	if x != nil && x.VnpayTransactionStatus != nil {
+		return *x.VnpayTransactionStatus
+	}
+	return ""
+}
+
+func (x *Payment) GetUrlExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UrlExpiresAt
 	}
 	return nil
 }
@@ -1076,7 +1100,7 @@ func (x *RestorePaymentResponse) GetPayment() *Payment {
 	return nil
 }
 
-type CreatePaymentURLRequest struct {
+type CreatePaymentUrlRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	IpAddress     string                 `protobuf:"bytes,2,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
@@ -1085,20 +1109,20 @@ type CreatePaymentURLRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreatePaymentURLRequest) Reset() {
-	*x = CreatePaymentURLRequest{}
+func (x *CreatePaymentUrlRequest) Reset() {
+	*x = CreatePaymentUrlRequest{}
 	mi := &file_order_v1_payment_message_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreatePaymentURLRequest) String() string {
+func (x *CreatePaymentUrlRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreatePaymentURLRequest) ProtoMessage() {}
+func (*CreatePaymentUrlRequest) ProtoMessage() {}
 
-func (x *CreatePaymentURLRequest) ProtoReflect() protoreflect.Message {
+func (x *CreatePaymentUrlRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_order_v1_payment_message_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1110,53 +1134,53 @@ func (x *CreatePaymentURLRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreatePaymentURLRequest.ProtoReflect.Descriptor instead.
-func (*CreatePaymentURLRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreatePaymentUrlRequest.ProtoReflect.Descriptor instead.
+func (*CreatePaymentUrlRequest) Descriptor() ([]byte, []int) {
 	return file_order_v1_payment_message_proto_rawDescGZIP(), []int{17}
 }
 
-func (x *CreatePaymentURLRequest) GetOrderId() string {
+func (x *CreatePaymentUrlRequest) GetOrderId() string {
 	if x != nil {
 		return x.OrderId
 	}
 	return ""
 }
 
-func (x *CreatePaymentURLRequest) GetIpAddress() string {
+func (x *CreatePaymentUrlRequest) GetIpAddress() string {
 	if x != nil {
 		return x.IpAddress
 	}
 	return ""
 }
 
-func (x *CreatePaymentURLRequest) GetLocale() string {
+func (x *CreatePaymentUrlRequest) GetLocale() string {
 	if x != nil {
 		return x.Locale
 	}
 	return ""
 }
 
-type CreatePaymentURLResponse struct {
+type CreatePaymentUrlResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PaymentUrl    string                 `protobuf:"bytes,1,opt,name=payment_url,json=paymentUrl,proto3" json:"payment_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreatePaymentURLResponse) Reset() {
-	*x = CreatePaymentURLResponse{}
+func (x *CreatePaymentUrlResponse) Reset() {
+	*x = CreatePaymentUrlResponse{}
 	mi := &file_order_v1_payment_message_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreatePaymentURLResponse) String() string {
+func (x *CreatePaymentUrlResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreatePaymentURLResponse) ProtoMessage() {}
+func (*CreatePaymentUrlResponse) ProtoMessage() {}
 
-func (x *CreatePaymentURLResponse) ProtoReflect() protoreflect.Message {
+func (x *CreatePaymentUrlResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_order_v1_payment_message_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1168,39 +1192,39 @@ func (x *CreatePaymentURLResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreatePaymentURLResponse.ProtoReflect.Descriptor instead.
-func (*CreatePaymentURLResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreatePaymentUrlResponse.ProtoReflect.Descriptor instead.
+func (*CreatePaymentUrlResponse) Descriptor() ([]byte, []int) {
 	return file_order_v1_payment_message_proto_rawDescGZIP(), []int{18}
 }
 
-func (x *CreatePaymentURLResponse) GetPaymentUrl() string {
+func (x *CreatePaymentUrlResponse) GetPaymentUrl() string {
 	if x != nil {
 		return x.PaymentUrl
 	}
 	return ""
 }
 
-type VNPayIPNRequest struct {
+type VnpayIpnRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Params        map[string]string      `protobuf:"bytes,1,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *VNPayIPNRequest) Reset() {
-	*x = VNPayIPNRequest{}
+func (x *VnpayIpnRequest) Reset() {
+	*x = VnpayIpnRequest{}
 	mi := &file_order_v1_payment_message_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *VNPayIPNRequest) String() string {
+func (x *VnpayIpnRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*VNPayIPNRequest) ProtoMessage() {}
+func (*VnpayIpnRequest) ProtoMessage() {}
 
-func (x *VNPayIPNRequest) ProtoReflect() protoreflect.Message {
+func (x *VnpayIpnRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_order_v1_payment_message_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1212,19 +1236,19 @@ func (x *VNPayIPNRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use VNPayIPNRequest.ProtoReflect.Descriptor instead.
-func (*VNPayIPNRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use VnpayIpnRequest.ProtoReflect.Descriptor instead.
+func (*VnpayIpnRequest) Descriptor() ([]byte, []int) {
 	return file_order_v1_payment_message_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *VNPayIPNRequest) GetParams() map[string]string {
+func (x *VnpayIpnRequest) GetParams() map[string]string {
 	if x != nil {
 		return x.Params
 	}
 	return nil
 }
 
-type VNPayIPNResponse struct {
+type VnpayIpnResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RspCode       string                 `protobuf:"bytes,1,opt,name=rsp_code,json=rspCode,proto3" json:"rsp_code,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
@@ -1232,20 +1256,20 @@ type VNPayIPNResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *VNPayIPNResponse) Reset() {
-	*x = VNPayIPNResponse{}
+func (x *VnpayIpnResponse) Reset() {
+	*x = VnpayIpnResponse{}
 	mi := &file_order_v1_payment_message_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *VNPayIPNResponse) String() string {
+func (x *VnpayIpnResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*VNPayIPNResponse) ProtoMessage() {}
+func (*VnpayIpnResponse) ProtoMessage() {}
 
-func (x *VNPayIPNResponse) ProtoReflect() protoreflect.Message {
+func (x *VnpayIpnResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_order_v1_payment_message_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1257,46 +1281,46 @@ func (x *VNPayIPNResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use VNPayIPNResponse.ProtoReflect.Descriptor instead.
-func (*VNPayIPNResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use VnpayIpnResponse.ProtoReflect.Descriptor instead.
+func (*VnpayIpnResponse) Descriptor() ([]byte, []int) {
 	return file_order_v1_payment_message_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *VNPayIPNResponse) GetRspCode() string {
+func (x *VnpayIpnResponse) GetRspCode() string {
 	if x != nil {
 		return x.RspCode
 	}
 	return ""
 }
 
-func (x *VNPayIPNResponse) GetMessage() string {
+func (x *VnpayIpnResponse) GetMessage() string {
 	if x != nil {
 		return x.Message
 	}
 	return ""
 }
 
-type VNPayReturnRequest struct {
+type VnpayReturnRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Params        map[string]string      `protobuf:"bytes,1,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *VNPayReturnRequest) Reset() {
-	*x = VNPayReturnRequest{}
+func (x *VnpayReturnRequest) Reset() {
+	*x = VnpayReturnRequest{}
 	mi := &file_order_v1_payment_message_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *VNPayReturnRequest) String() string {
+func (x *VnpayReturnRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*VNPayReturnRequest) ProtoMessage() {}
+func (*VnpayReturnRequest) ProtoMessage() {}
 
-func (x *VNPayReturnRequest) ProtoReflect() protoreflect.Message {
+func (x *VnpayReturnRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_order_v1_payment_message_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1308,19 +1332,19 @@ func (x *VNPayReturnRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use VNPayReturnRequest.ProtoReflect.Descriptor instead.
-func (*VNPayReturnRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use VnpayReturnRequest.ProtoReflect.Descriptor instead.
+func (*VnpayReturnRequest) Descriptor() ([]byte, []int) {
 	return file_order_v1_payment_message_proto_rawDescGZIP(), []int{21}
 }
 
-func (x *VNPayReturnRequest) GetParams() map[string]string {
+func (x *VnpayReturnRequest) GetParams() map[string]string {
 	if x != nil {
 		return x.Params
 	}
 	return nil
 }
 
-type VNPayReturnResponse struct {
+type VnpayReturnResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
 	OrderId       string                 `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
@@ -1330,20 +1354,20 @@ type VNPayReturnResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *VNPayReturnResponse) Reset() {
-	*x = VNPayReturnResponse{}
+func (x *VnpayReturnResponse) Reset() {
+	*x = VnpayReturnResponse{}
 	mi := &file_order_v1_payment_message_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *VNPayReturnResponse) String() string {
+func (x *VnpayReturnResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*VNPayReturnResponse) ProtoMessage() {}
+func (*VnpayReturnResponse) ProtoMessage() {}
 
-func (x *VNPayReturnResponse) ProtoReflect() protoreflect.Message {
+func (x *VnpayReturnResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_order_v1_payment_message_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1355,33 +1379,33 @@ func (x *VNPayReturnResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use VNPayReturnResponse.ProtoReflect.Descriptor instead.
-func (*VNPayReturnResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use VnpayReturnResponse.ProtoReflect.Descriptor instead.
+func (*VnpayReturnResponse) Descriptor() ([]byte, []int) {
 	return file_order_v1_payment_message_proto_rawDescGZIP(), []int{22}
 }
 
-func (x *VNPayReturnResponse) GetStatus() string {
+func (x *VnpayReturnResponse) GetStatus() string {
 	if x != nil {
 		return x.Status
 	}
 	return ""
 }
 
-func (x *VNPayReturnResponse) GetOrderId() string {
+func (x *VnpayReturnResponse) GetOrderId() string {
 	if x != nil {
 		return x.OrderId
 	}
 	return ""
 }
 
-func (x *VNPayReturnResponse) GetAmount() int64 {
+func (x *VnpayReturnResponse) GetAmount() int64 {
 	if x != nil {
 		return x.Amount
 	}
 	return 0
 }
 
-func (x *VNPayReturnResponse) GetMessage() string {
+func (x *VnpayReturnResponse) GetMessage() string {
 	if x != nil {
 		return x.Message
 	}
@@ -1504,7 +1528,7 @@ var File_order_v1_payment_message_proto protoreflect.FileDescriptor
 
 const file_order_v1_payment_message_proto_rawDesc = "" +
 	"\n" +
-	"\x1eorder/v1/payment_message.proto\x12\border.v1\x1a\x1acommon/v1/pagination.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xed\x05\n" +
+	"\x1eorder/v1/payment_message.proto\x12\border.v1\x1a\x1acommon/v1/pagination.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe1\a\n" +
 	"\aPayment\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\tR\tpaymentId\x12\x19\n" +
@@ -1524,7 +1548,10 @@ const file_order_v1_payment_message_proto_rawDesc = "" +
 	"\atxn_ref\x18\f \x01(\tH\x04R\x06txnRef\x88\x01\x01\x123\n" +
 	"\x13vnpay_response_code\x18\r \x01(\tH\x05R\x11vnpayResponseCode\x88\x01\x01\x12>\n" +
 	"\n" +
-	"deleted_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampH\x06R\tdeletedAt\x88\x01\x01B\n" +
+	"deleted_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampH\x06R\tdeletedAt\x88\x01\x01\x12)\n" +
+	"\x0evnpay_pay_date\x18\x0f \x01(\tH\aR\fvnpayPayDate\x88\x01\x01\x12=\n" +
+	"\x18vnpay_transaction_status\x18\x10 \x01(\tH\bR\x16vnpayTransactionStatus\x88\x01\x01\x12E\n" +
+	"\x0eurl_expires_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampH\tR\furlExpiresAt\x88\x01\x01B\n" +
 	"\n" +
 	"\b_paid_atB\x11\n" +
 	"\x0f_transaction_noB\f\n" +
@@ -1535,7 +1562,10 @@ const file_order_v1_payment_message_proto_rawDesc = "" +
 	"\n" +
 	"\b_txn_refB\x16\n" +
 	"\x14_vnpay_response_codeB\r\n" +
-	"\v_deleted_at\"t\n" +
+	"\v_deleted_atB\x11\n" +
+	"\x0f_vnpay_pay_dateB\x1b\n" +
+	"\x19_vnpay_transaction_statusB\x11\n" +
+	"\x0f_url_expires_at\"t\n" +
 	"\x11GetPaymentRequest\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\tR\tpaymentId\x12,\n" +
@@ -1591,28 +1621,28 @@ const file_order_v1_payment_message_proto_rawDesc = "" +
 	"payment_id\x18\x01 \x01(\tR\tpaymentId\"E\n" +
 	"\x16RestorePaymentResponse\x12+\n" +
 	"\apayment\x18\x01 \x01(\v2\x11.order.v1.PaymentR\apayment\"k\n" +
-	"\x17CreatePaymentURLRequest\x12\x19\n" +
+	"\x17CreatePaymentUrlRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
 	"\n" +
 	"ip_address\x18\x02 \x01(\tR\tipAddress\x12\x16\n" +
 	"\x06locale\x18\x03 \x01(\tR\x06locale\";\n" +
-	"\x18CreatePaymentURLResponse\x12\x1f\n" +
+	"\x18CreatePaymentUrlResponse\x12\x1f\n" +
 	"\vpayment_url\x18\x01 \x01(\tR\n" +
 	"paymentUrl\"\x8b\x01\n" +
-	"\x0fVNPayIPNRequest\x12=\n" +
-	"\x06params\x18\x01 \x03(\v2%.order.v1.VNPayIPNRequest.ParamsEntryR\x06params\x1a9\n" +
+	"\x0fVnpayIpnRequest\x12=\n" +
+	"\x06params\x18\x01 \x03(\v2%.order.v1.VnpayIpnRequest.ParamsEntryR\x06params\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"G\n" +
-	"\x10VNPayIPNResponse\x12\x19\n" +
+	"\x10VnpayIpnResponse\x12\x19\n" +
 	"\brsp_code\x18\x01 \x01(\tR\arspCode\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"\x91\x01\n" +
-	"\x12VNPayReturnRequest\x12@\n" +
-	"\x06params\x18\x01 \x03(\v2(.order.v1.VNPayReturnRequest.ParamsEntryR\x06params\x1a9\n" +
+	"\x12VnpayReturnRequest\x12@\n" +
+	"\x06params\x18\x01 \x03(\v2(.order.v1.VnpayReturnRequest.ParamsEntryR\x06params\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"z\n" +
-	"\x13VNPayReturnResponse\x12\x16\n" +
+	"\x13VnpayReturnResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12\x16\n" +
 	"\x06amount\x18\x03 \x01(\x03R\x06amount\x12\x18\n" +
@@ -1674,16 +1704,16 @@ var file_order_v1_payment_message_proto_goTypes = []any{
 	(*SoftDeletePaymentResponse)(nil),   // 16: order.v1.SoftDeletePaymentResponse
 	(*RestorePaymentRequest)(nil),       // 17: order.v1.RestorePaymentRequest
 	(*RestorePaymentResponse)(nil),      // 18: order.v1.RestorePaymentResponse
-	(*CreatePaymentURLRequest)(nil),     // 19: order.v1.CreatePaymentURLRequest
-	(*CreatePaymentURLResponse)(nil),    // 20: order.v1.CreatePaymentURLResponse
-	(*VNPayIPNRequest)(nil),             // 21: order.v1.VNPayIPNRequest
-	(*VNPayIPNResponse)(nil),            // 22: order.v1.VNPayIPNResponse
-	(*VNPayReturnRequest)(nil),          // 23: order.v1.VNPayReturnRequest
-	(*VNPayReturnResponse)(nil),         // 24: order.v1.VNPayReturnResponse
+	(*CreatePaymentUrlRequest)(nil),     // 19: order.v1.CreatePaymentUrlRequest
+	(*CreatePaymentUrlResponse)(nil),    // 20: order.v1.CreatePaymentUrlResponse
+	(*VnpayIpnRequest)(nil),             // 21: order.v1.VnpayIpnRequest
+	(*VnpayIpnResponse)(nil),            // 22: order.v1.VnpayIpnResponse
+	(*VnpayReturnRequest)(nil),          // 23: order.v1.VnpayReturnRequest
+	(*VnpayReturnResponse)(nil),         // 24: order.v1.VnpayReturnResponse
 	(*RefundPaymentRequest)(nil),        // 25: order.v1.RefundPaymentRequest
 	(*RefundPaymentResponse)(nil),       // 26: order.v1.RefundPaymentResponse
-	nil,                                 // 27: order.v1.VNPayIPNRequest.ParamsEntry
-	nil,                                 // 28: order.v1.VNPayReturnRequest.ParamsEntry
+	nil,                                 // 27: order.v1.VnpayIpnRequest.ParamsEntry
+	nil,                                 // 28: order.v1.VnpayReturnRequest.ParamsEntry
 	(*timestamppb.Timestamp)(nil),       // 29: google.protobuf.Timestamp
 	(*v1.PaginationRequest)(nil),        // 30: common.v1.PaginationRequest
 	(*v1.PaginationResponse)(nil),       // 31: common.v1.PaginationResponse
@@ -1695,29 +1725,30 @@ var file_order_v1_payment_message_proto_depIdxs = []int32{
 	29, // 3: order.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
 	29, // 4: order.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
 	29, // 5: order.v1.Payment.deleted_at:type_name -> google.protobuf.Timestamp
-	2,  // 6: order.v1.GetPaymentResponse.payment:type_name -> order.v1.Payment
-	2,  // 7: order.v1.GetPaymentByOrderIdResponse.payment:type_name -> order.v1.Payment
-	30, // 8: order.v1.ListPaymentsRequest.pagination_request:type_name -> common.v1.PaginationRequest
-	1,  // 9: order.v1.ListPaymentsRequest.status:type_name -> order.v1.PaymentStatus
-	0,  // 10: order.v1.ListPaymentsRequest.payment_method:type_name -> order.v1.PaymentMethod
-	31, // 11: order.v1.ListPaymentsResponse.pagination_response:type_name -> common.v1.PaginationResponse
-	2,  // 12: order.v1.ListPaymentsResponse.payments:type_name -> order.v1.Payment
-	0,  // 13: order.v1.UpdatePaymentMethodRequest.payment_method:type_name -> order.v1.PaymentMethod
-	2,  // 14: order.v1.UpdatePaymentMethodResponse.payment:type_name -> order.v1.Payment
-	1,  // 15: order.v1.UpdatePaymentStatusRequest.status:type_name -> order.v1.PaymentStatus
-	2,  // 16: order.v1.UpdatePaymentStatusResponse.payment:type_name -> order.v1.Payment
-	0,  // 17: order.v1.RetryPaymentRequest.payment_method:type_name -> order.v1.PaymentMethod
-	2,  // 18: order.v1.RetryPaymentResponse.payment:type_name -> order.v1.Payment
-	2,  // 19: order.v1.SoftDeletePaymentResponse.payment:type_name -> order.v1.Payment
-	2,  // 20: order.v1.RestorePaymentResponse.payment:type_name -> order.v1.Payment
-	27, // 21: order.v1.VNPayIPNRequest.params:type_name -> order.v1.VNPayIPNRequest.ParamsEntry
-	28, // 22: order.v1.VNPayReturnRequest.params:type_name -> order.v1.VNPayReturnRequest.ParamsEntry
-	2,  // 23: order.v1.RefundPaymentResponse.payment:type_name -> order.v1.Payment
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	29, // 6: order.v1.Payment.url_expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 7: order.v1.GetPaymentResponse.payment:type_name -> order.v1.Payment
+	2,  // 8: order.v1.GetPaymentByOrderIdResponse.payment:type_name -> order.v1.Payment
+	30, // 9: order.v1.ListPaymentsRequest.pagination_request:type_name -> common.v1.PaginationRequest
+	1,  // 10: order.v1.ListPaymentsRequest.status:type_name -> order.v1.PaymentStatus
+	0,  // 11: order.v1.ListPaymentsRequest.payment_method:type_name -> order.v1.PaymentMethod
+	31, // 12: order.v1.ListPaymentsResponse.pagination_response:type_name -> common.v1.PaginationResponse
+	2,  // 13: order.v1.ListPaymentsResponse.payments:type_name -> order.v1.Payment
+	0,  // 14: order.v1.UpdatePaymentMethodRequest.payment_method:type_name -> order.v1.PaymentMethod
+	2,  // 15: order.v1.UpdatePaymentMethodResponse.payment:type_name -> order.v1.Payment
+	1,  // 16: order.v1.UpdatePaymentStatusRequest.status:type_name -> order.v1.PaymentStatus
+	2,  // 17: order.v1.UpdatePaymentStatusResponse.payment:type_name -> order.v1.Payment
+	0,  // 18: order.v1.RetryPaymentRequest.payment_method:type_name -> order.v1.PaymentMethod
+	2,  // 19: order.v1.RetryPaymentResponse.payment:type_name -> order.v1.Payment
+	2,  // 20: order.v1.SoftDeletePaymentResponse.payment:type_name -> order.v1.Payment
+	2,  // 21: order.v1.RestorePaymentResponse.payment:type_name -> order.v1.Payment
+	27, // 22: order.v1.VnpayIpnRequest.params:type_name -> order.v1.VnpayIpnRequest.ParamsEntry
+	28, // 23: order.v1.VnpayReturnRequest.params:type_name -> order.v1.VnpayReturnRequest.ParamsEntry
+	2,  // 24: order.v1.RefundPaymentResponse.payment:type_name -> order.v1.Payment
+	25, // [25:25] is the sub-list for method output_type
+	25, // [25:25] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_order_v1_payment_message_proto_init() }

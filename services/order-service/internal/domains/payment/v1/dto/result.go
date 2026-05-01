@@ -53,6 +53,7 @@ type GetPaymentByOrderIdResult struct {
 	CardType          *string
 	TxnRef            *string
 	VnpayResponseCode *string
+	VnpayPayDate      *string
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -143,7 +144,26 @@ type UpdatePaymentStatusByIdResult struct {
 	DeletedAt         *time.Time
 }
 
-type UpdatePaymentVNPayFieldsByOrderIdResult struct {
+type UpdatePaymentVnpayFieldsByOrderIdResult struct {
+	PaymentId              uuid.UUID
+	OrderId                uuid.UUID
+	PaymentMethod          paymentEnumV1.PaymentMethod
+	Status                 paymentEnumV1.PaymentStatus
+	Amount                 int64
+	PaidAt                 *time.Time
+	TransactionNo          *string
+	BankCode               *string
+	CardType               *string
+	TxnRef                 *string
+	VnpayResponseCode      *string
+	VnpayPayDate           *string
+	VnpayTransactionStatus *string
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
+	DeletedAt              *time.Time
+}
+
+type GetPaymentByTxnRefResult struct {
 	PaymentId         uuid.UUID
 	OrderId           uuid.UUID
 	PaymentMethod     paymentEnumV1.PaymentMethod
@@ -155,6 +175,25 @@ type UpdatePaymentVNPayFieldsByOrderIdResult struct {
 	CardType          *string
 	TxnRef            *string
 	VnpayResponseCode *string
+	VnpayPayDate      *string
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+	DeletedAt         *time.Time
+}
+
+type SetPaymentTxnRefAndExpiryResult struct {
+	PaymentId         uuid.UUID
+	OrderId           uuid.UUID
+	PaymentMethod     paymentEnumV1.PaymentMethod
+	Status            paymentEnumV1.PaymentStatus
+	Amount            int64
+	PaidAt            *time.Time
+	TransactionNo     *string
+	BankCode          *string
+	CardType          *string
+	TxnRef            *string
+	VnpayResponseCode *string
+	UrlExpiresAt      *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time

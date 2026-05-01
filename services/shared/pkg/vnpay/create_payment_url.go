@@ -11,8 +11,8 @@ import (
 	"time"
 )
 
-// CreatePaymentURLParams holds parameters for creating a VNPay payment URL.
-type CreatePaymentURLParams struct {
+// CreatePaymentUrlParams holds parameters for creating a Vnpay payment Url.
+type CreatePaymentUrlParams struct {
 	Amount    int64  // Amount in VND (not multiplied)
 	OrderID   string // Order reference for display
 	TxnRef    string // Unique transaction reference
@@ -21,8 +21,8 @@ type CreatePaymentURLParams struct {
 	OrderInfo string // Order description
 }
 
-// CreatePaymentURL generates a VNPay redirect URL with HMAC-SHA512 signature.
-func (c *Client) CreatePaymentURL(params CreatePaymentURLParams) string {
+// CreatePaymentUrl generates a Vnpay redirect Url with HMAC-SHA512 signature.
+func (c *Client) CreatePaymentUrl(params CreatePaymentUrlParams) string {
 	loc, _ := time.LoadLocation("Asia/Ho_Chi_Minh")
 	now := time.Now().In(loc)
 
@@ -30,13 +30,13 @@ func (c *Client) CreatePaymentURL(params CreatePaymentURLParams) string {
 		"vnp_Version":    "2.1.0",
 		"vnp_Command":    "pay",
 		"vnp_TmnCode":    c.cfg.TmnCode,
-		"vnp_Amount":     fmt.Sprintf("%d", params.Amount*100), // VNPay requires amount * 100
+		"vnp_Amount":     fmt.Sprintf("%d", params.Amount*100), // Vnpay requires amount * 100
 		"vnp_CurrCode":   "VND",
 		"vnp_TxnRef":     params.TxnRef,
 		"vnp_OrderInfo":  params.OrderInfo,
 		"vnp_OrderType":  "other",
 		"vnp_Locale":     params.Locale,
-		"vnp_ReturnUrl":  c.cfg.ReturnURL,
+		"vnp_ReturnUrl":  c.cfg.ReturnUrl,
 		"vnp_IpAddr":     params.IPAddr,
 		"vnp_CreateDate": now.Format("20060102150405"),
 		"vnp_ExpireDate": now.Add(15 * time.Minute).Format("20060102150405"),
@@ -59,8 +59,8 @@ func (c *Client) CreatePaymentURL(params CreatePaymentURLParams) string {
 	// Compute HMAC-SHA512
 	hash := computeHMACSHA512(c.cfg.HashSecret, signData)
 
-	// Build final URL
-	return fmt.Sprintf("%s?%s&vnp_SecureHash=%s", c.cfg.PayURL, signData, hash)
+	// Build final Url
+	return fmt.Sprintf("%s?%s&vnp_SecureHash=%s", c.cfg.PayUrl, signData, hash)
 }
 
 func computeHMACSHA512(key, data string) string {

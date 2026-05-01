@@ -633,18 +633,18 @@ func (c *HandlerMapperImpl) enumOrderTypeToEnumOrderType(source enum.OrderType) 
 func (c *HandlerMapperImpl) enumPaymentMethodToEnumPaymentMethod(source enum1.PaymentMethod) enum1.PaymentMethod {
 	var enumPaymentMethod enum1.PaymentMethod
 	switch source {
-	case enum1.PaymentMethod_BANK_TRANSFER:
-		enumPaymentMethod = enum1.PaymentMethod_BANK_TRANSFER
-	case enum1.PaymentMethod_COD:
-		enumPaymentMethod = enum1.PaymentMethod_COD
-	case enum1.PaymentMethod_CREDIT_CARD:
-		enumPaymentMethod = enum1.PaymentMethod_CREDIT_CARD
-	case enum1.PaymentMethod_E_WALLET:
-		enumPaymentMethod = enum1.PaymentMethod_E_WALLET
-	case enum1.PaymentMethod_UNSPECIFIED:
-		enumPaymentMethod = enum1.PaymentMethod_UNSPECIFIED
-	case enum1.PaymentMethod_VNPAY:
-		enumPaymentMethod = enum1.PaymentMethod_VNPAY
+	case enum1.PaymentMethodBANK_TRANSFER:
+		enumPaymentMethod = enum1.PaymentMethodBANK_TRANSFER
+	case enum1.PaymentMethodCOD:
+		enumPaymentMethod = enum1.PaymentMethodCOD
+	case enum1.PaymentMethodCREDIT_CARD:
+		enumPaymentMethod = enum1.PaymentMethodCREDIT_CARD
+	case enum1.PaymentMethodE_WALLET:
+		enumPaymentMethod = enum1.PaymentMethodE_WALLET
+	case enum1.PaymentMethodUNSPECIFIED:
+		enumPaymentMethod = enum1.PaymentMethodUNSPECIFIED
+	case enum1.PaymentMethodVNPAY:
+		enumPaymentMethod = enum1.PaymentMethodVNPAY
 	default: // ignored
 	}
 	return enumPaymentMethod
@@ -652,16 +652,16 @@ func (c *HandlerMapperImpl) enumPaymentMethodToEnumPaymentMethod(source enum1.Pa
 func (c *HandlerMapperImpl) enumPaymentStatusToEnumPaymentStatus(source enum1.PaymentStatus) enum1.PaymentStatus {
 	var enumPaymentStatus enum1.PaymentStatus
 	switch source {
-	case enum1.PaymentStatus_FAILED:
-		enumPaymentStatus = enum1.PaymentStatus_FAILED
-	case enum1.PaymentStatus_PAID:
-		enumPaymentStatus = enum1.PaymentStatus_PAID
-	case enum1.PaymentStatus_PENDING:
-		enumPaymentStatus = enum1.PaymentStatus_PENDING
-	case enum1.PaymentStatus_REFUNDED:
-		enumPaymentStatus = enum1.PaymentStatus_REFUNDED
-	case enum1.PaymentStatus_UNSPECIFIED:
-		enumPaymentStatus = enum1.PaymentStatus_UNSPECIFIED
+	case enum1.PaymentStatusFAILED:
+		enumPaymentStatus = enum1.PaymentStatusFAILED
+	case enum1.PaymentStatusPAID:
+		enumPaymentStatus = enum1.PaymentStatusPAID
+	case enum1.PaymentStatusPENDING:
+		enumPaymentStatus = enum1.PaymentStatusPENDING
+	case enum1.PaymentStatusREFUNDED:
+		enumPaymentStatus = enum1.PaymentStatusREFUNDED
+	case enum1.PaymentStatusUNSPECIFIED:
+		enumPaymentStatus = enum1.PaymentStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumPaymentStatus
@@ -839,8 +839,8 @@ func (c *HandlerMapperImpl) pDtoPaymentResponseToPOrderv1Payment(source *dto.Pay
 	var pOrderv1Payment *v1.Payment
 	if source != nil {
 		var orderv1Payment v1.Payment
-		orderv1Payment.PaymentId = (*source).PaymentId
-		orderv1Payment.OrderId = (*source).OrderId
+		orderv1Payment.PaymentId = converter.UUIDToString((*source).PaymentId)
+		orderv1Payment.OrderId = converter.UUIDToString((*source).OrderId)
 		orderv1Payment.PaymentMethod = dto.EnumToProtoPaymentMethod((*source).PaymentMethod)
 		orderv1Payment.Status = dto.EnumToProtoPaymentStatus((*source).Status)
 		orderv1Payment.Amount = (*source).Amount
@@ -868,6 +868,15 @@ func (c *HandlerMapperImpl) pDtoPaymentResponseToPOrderv1Payment(source *dto.Pay
 			orderv1Payment.VnpayResponseCode = &xstring5
 		}
 		orderv1Payment.DeletedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).DeletedAt)
+		if (*source).VnpayPayDate != nil {
+			xstring6 := *(*source).VnpayPayDate
+			orderv1Payment.VnpayPayDate = &xstring6
+		}
+		if (*source).VnpayTransactionStatus != nil {
+			xstring7 := *(*source).VnpayTransactionStatus
+			orderv1Payment.VnpayTransactionStatus = &xstring7
+		}
+		orderv1Payment.UrlExpiresAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UrlExpiresAt)
 		pOrderv1Payment = &orderv1Payment
 	}
 	return pOrderv1Payment
@@ -1622,18 +1631,18 @@ func (c *RepositoryMapperImpl) enumOrderTypeToEnumOrderType2(source enum.OrderTy
 func (c *RepositoryMapperImpl) enumPaymentMethodToEnumPaymentMethod2(source enum1.PaymentMethod) enum1.PaymentMethod {
 	var enumPaymentMethod enum1.PaymentMethod
 	switch source {
-	case enum1.PaymentMethod_BANK_TRANSFER:
-		enumPaymentMethod = enum1.PaymentMethod_BANK_TRANSFER
-	case enum1.PaymentMethod_COD:
-		enumPaymentMethod = enum1.PaymentMethod_COD
-	case enum1.PaymentMethod_CREDIT_CARD:
-		enumPaymentMethod = enum1.PaymentMethod_CREDIT_CARD
-	case enum1.PaymentMethod_E_WALLET:
-		enumPaymentMethod = enum1.PaymentMethod_E_WALLET
-	case enum1.PaymentMethod_UNSPECIFIED:
-		enumPaymentMethod = enum1.PaymentMethod_UNSPECIFIED
-	case enum1.PaymentMethod_VNPAY:
-		enumPaymentMethod = enum1.PaymentMethod_VNPAY
+	case enum1.PaymentMethodBANK_TRANSFER:
+		enumPaymentMethod = enum1.PaymentMethodBANK_TRANSFER
+	case enum1.PaymentMethodCOD:
+		enumPaymentMethod = enum1.PaymentMethodCOD
+	case enum1.PaymentMethodCREDIT_CARD:
+		enumPaymentMethod = enum1.PaymentMethodCREDIT_CARD
+	case enum1.PaymentMethodE_WALLET:
+		enumPaymentMethod = enum1.PaymentMethodE_WALLET
+	case enum1.PaymentMethodUNSPECIFIED:
+		enumPaymentMethod = enum1.PaymentMethodUNSPECIFIED
+	case enum1.PaymentMethodVNPAY:
+		enumPaymentMethod = enum1.PaymentMethodVNPAY
 	default: // ignored
 	}
 	return enumPaymentMethod
@@ -1641,16 +1650,16 @@ func (c *RepositoryMapperImpl) enumPaymentMethodToEnumPaymentMethod2(source enum
 func (c *RepositoryMapperImpl) enumPaymentStatusToEnumPaymentStatus2(source enum1.PaymentStatus) enum1.PaymentStatus {
 	var enumPaymentStatus enum1.PaymentStatus
 	switch source {
-	case enum1.PaymentStatus_FAILED:
-		enumPaymentStatus = enum1.PaymentStatus_FAILED
-	case enum1.PaymentStatus_PAID:
-		enumPaymentStatus = enum1.PaymentStatus_PAID
-	case enum1.PaymentStatus_PENDING:
-		enumPaymentStatus = enum1.PaymentStatus_PENDING
-	case enum1.PaymentStatus_REFUNDED:
-		enumPaymentStatus = enum1.PaymentStatus_REFUNDED
-	case enum1.PaymentStatus_UNSPECIFIED:
-		enumPaymentStatus = enum1.PaymentStatus_UNSPECIFIED
+	case enum1.PaymentStatusFAILED:
+		enumPaymentStatus = enum1.PaymentStatusFAILED
+	case enum1.PaymentStatusPAID:
+		enumPaymentStatus = enum1.PaymentStatusPAID
+	case enum1.PaymentStatusPENDING:
+		enumPaymentStatus = enum1.PaymentStatusPENDING
+	case enum1.PaymentStatusREFUNDED:
+		enumPaymentStatus = enum1.PaymentStatusREFUNDED
+	case enum1.PaymentStatusUNSPECIFIED:
+		enumPaymentStatus = enum1.PaymentStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumPaymentStatus

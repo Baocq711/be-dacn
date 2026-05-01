@@ -380,7 +380,7 @@ func (s *service) GetGoogleAuthUrl(ctx context.Context, input *dto.GetGoogleAuth
 	}
 
 	return &dto.GetGoogleAuthUrlResponse{
-		AuthUrl: s.googleClient.AuthCodeURL(state),
+		AuthUrl: s.googleClient.AuthCodeUrl(state),
 		State:   state,
 	}, nil
 }

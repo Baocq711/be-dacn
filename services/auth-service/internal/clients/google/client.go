@@ -11,12 +11,12 @@ import (
 	googleoauth "golang.org/x/oauth2/google"
 )
 
-const userInfoURL = "https://openidconnect.googleapis.com/v1/userinfo"
+const userInfoUrl = "https://openidconnect.googleapis.com/v1/userinfo"
 
 type Config struct {
 	ClientId     string
 	ClientSecret string
-	RedirectURL  string
+	RedirectUrl  string
 }
 
 type Client struct {
@@ -39,7 +39,7 @@ func NewClient(cfg Config) *Client {
 		oauthConfig: &oauth2.Config{
 			ClientID:     cfg.ClientId,
 			ClientSecret: cfg.ClientSecret,
-			RedirectURL:  cfg.RedirectURL,
+			RedirectURL:  cfg.RedirectUrl,
 			Scopes: []string{
 				"openid",
 				"email",
@@ -50,8 +50,8 @@ func NewClient(cfg Config) *Client {
 	}
 }
 
-// AuthCodeURL builds Google OAuth2 consent URL.
-func (c *Client) AuthCodeURL(state string) string {
+// AuthCodeUrl builds Google OAuth2 consent Url.
+func (c *Client) AuthCodeUrl(state string) string {
 	return c.oauthConfig.AuthCodeURL(
 		state,
 		oauth2.AccessTypeOffline,
@@ -67,7 +67,7 @@ func (c *Client) Exchange(ctx context.Context, code string) (*oauth2.Token, erro
 // FetchUserInfo retrieves the Google user profile using the given access token.
 func (c *Client) FetchUserInfo(ctx context.Context, token *oauth2.Token) (*UserInfo, error) {
 	httpClient := c.oauthConfig.Client(ctx, token)
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, userInfoURL, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, userInfoUrl, nil)
 	if err != nil {
 		return nil, fmt.Errorf("build userinfo request: %w", err)
 	}

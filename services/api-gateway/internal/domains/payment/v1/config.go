@@ -9,10 +9,12 @@ type ClientTimeoutConfig struct {
 	UpdatePaymentMethod time.Duration
 	UpdatePaymentStatus time.Duration
 	RetryPayment        time.Duration
-	CreatePaymentURL    time.Duration
+	CreatePaymentUrl    time.Duration
 	SoftDeletePayment   time.Duration
 	RestorePayment      time.Duration
 	RefundPayment       time.Duration
+	HandleVnpayIpn      time.Duration
+	HandleVnpayReturn   time.Duration
 }
 
 type ClientTimeWaitConfig struct {
@@ -22,8 +24,10 @@ type ClientTimeWaitConfig struct {
 	UpdatePaymentMethod time.Duration
 	UpdatePaymentStatus time.Duration
 	RetryPayment        time.Duration
-	CreatePaymentURL    time.Duration
+	CreatePaymentUrl    time.Duration
 	SoftDeletePayment   time.Duration
 	RestorePayment      time.Duration
 	RefundPayment       time.Duration
+	HandleVnpayIpn      time.Duration
+	HandleVnpayReturn   time.Duration
 }

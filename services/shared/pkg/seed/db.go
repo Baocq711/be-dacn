@@ -17,7 +17,7 @@ func ConnectDB() *pgxpool.Pool {
 		log.Fatal("Lỗi không thể load file .env")
 	}
 
-	dbURL := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s",
+	dbUrl := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s",
 		os.Getenv("DATABASE_USER"), os.Getenv("DATABASE_PASSWORD"),
 		os.Getenv("DATABASE_HOST"), os.Getenv("DATABASE_PORT"),
 		os.Getenv("DATABASE_NAME"), os.Getenv("DATABASE_SSLMODE"),
@@ -25,7 +25,7 @@ func ConnectDB() *pgxpool.Pool {
 	log.Printf("Connecting to %s", os.Getenv("DATABASE_NAME"))
 
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dbURL)
+	pool, err := pgxpool.New(ctx, dbUrl)
 	if err != nil {
 		log.Fatalf("Cannot connect to database: %v", err)
 	}

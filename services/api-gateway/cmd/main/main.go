@@ -192,7 +192,7 @@ func main() {
 		Address:           env.OrderServiceAddr,
 		Logger:            rootLog.WithComponent("PaymentModule"),
 		Validation:        validation,
-		FrontendReturnURL: env.VNPayFrontendReturnURL,
+		FrontendReturnUrl: env.VnpayFrontendReturnUrl,
 	}
 	paymentHandler, closePaymentModule := modules.InitPaymentModule(paymentModuleDeps)
 	defer closePaymentModule()
@@ -294,6 +294,7 @@ func main() {
 
 		OrderManagementHandler:     orderHandler.ManagementHandler,
 		PaymentManagementHandler:   paymentHandler.ManagementHandler,
+		PaymentInternalHandler:     paymentHandler.InternalHandler,
 		ShipmentManagementHandler:  shipmentHandler.ManagementHandler,
 		InventoryManagementHandler: inventoryHandler.ManagementHandler,
 		LoyaltyManagementHandler:   loyaltyHandler.ManagementHandler,

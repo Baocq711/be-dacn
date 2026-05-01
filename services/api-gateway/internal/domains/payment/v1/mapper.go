@@ -50,7 +50,7 @@ type HandlerMapper interface {
 	ToRetryPaymentInput(*RetryPaymentRequest) *RetryPaymentInput
 	// goverter:autoMap Uri
 	// goverter:autoMap Body
-	ToCreatePaymentURLInput(*CreatePaymentURLRequest) *CreatePaymentURLInput
+	ToCreatePaymentUrlInput(*CreatePaymentUrlRequest) *CreatePaymentUrlInput
 	// goverter:autoMap Uri
 	ToSoftDeletePaymentInput(*SoftDeletePaymentRequest) *SoftDeletePaymentInput
 	// goverter:autoMap Uri
@@ -65,7 +65,7 @@ type HandlerMapper interface {
 	ToUpdatePaymentMethodResponse(*UpdatePaymentMethodResult) *UpdatePaymentMethodResponse
 	ToUpdatePaymentStatusResponse(*UpdatePaymentStatusResult) *UpdatePaymentStatusResponse
 	ToRetryPaymentResponse(*RetryPaymentResult) *RetryPaymentResponse
-	ToCreatePaymentURLResponse(*CreatePaymentURLResult) *CreatePaymentURLResponse
+	ToCreatePaymentUrlResponse(*CreatePaymentUrlResult) *CreatePaymentUrlResponse
 	ToSoftDeletePaymentResponse(*SoftDeletePaymentResult) *SoftDeletePaymentResponse
 	ToRestorePaymentResponse(*RestorePaymentResult) *RestorePaymentResponse
 	ToRefundPaymentResponse(*RefundPaymentResult) *RefundPaymentResponse
@@ -104,7 +104,7 @@ type ClientMapper interface {
 	ToUpdatePaymentMethodRequest(*UpdatePaymentMethodInput) *orderv1.UpdatePaymentMethodRequest
 	ToUpdatePaymentStatusRequest(*UpdatePaymentStatusInput) *orderv1.UpdatePaymentStatusRequest
 	ToRetryPaymentRequest(*RetryPaymentInput) *orderv1.RetryPaymentRequest
-	ToCreatePaymentURLRequest(*CreatePaymentURLInput) *orderv1.CreatePaymentURLRequest
+	ToCreatePaymentUrlRequest(*CreatePaymentUrlInput) *orderv1.CreatePaymentUrlRequest
 	ToSoftDeletePaymentRequest(*SoftDeletePaymentInput) *orderv1.SoftDeletePaymentRequest
 	ToRestorePaymentRequest(*RestorePaymentInput) *orderv1.RestorePaymentRequest
 	ToRefundPaymentRequest(*RefundPaymentInput) *orderv1.RefundPaymentRequest
@@ -115,8 +115,13 @@ type ClientMapper interface {
 	ToUpdatePaymentMethodResult(*orderv1.UpdatePaymentMethodResponse) *UpdatePaymentMethodResult
 	ToUpdatePaymentStatusResult(*orderv1.UpdatePaymentStatusResponse) *UpdatePaymentStatusResult
 	ToRetryPaymentResult(*orderv1.RetryPaymentResponse) *RetryPaymentResult
-	ToCreatePaymentURLResult(*orderv1.CreatePaymentURLResponse) *CreatePaymentURLResult
+	ToCreatePaymentUrlResult(*orderv1.CreatePaymentUrlResponse) *CreatePaymentUrlResult
 	ToSoftDeletePaymentResult(*orderv1.SoftDeletePaymentResponse) *SoftDeletePaymentResult
 	ToRestorePaymentResult(*orderv1.RestorePaymentResponse) *RestorePaymentResult
 	ToRefundPaymentResult(*orderv1.RefundPaymentResponse) *RefundPaymentResult
+
+	ToHandleVnpayIpnRequest(*VnpayIpnInput) *orderv1.VnpayIpnRequest
+	ToHandleVnpayIpnResult(*orderv1.VnpayIpnResponse) *VnpayIpnResult
+	ToHandleVnpayReturnRequest(*VnpayReturnInput) *orderv1.VnpayReturnRequest
+	ToHandleVnpayReturnResult(*orderv1.VnpayReturnResponse) *VnpayReturnResult
 }

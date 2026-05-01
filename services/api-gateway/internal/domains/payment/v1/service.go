@@ -9,10 +9,12 @@ type Service interface {
 	UpdatePaymentMethod(context.Context, *UpdatePaymentMethodInput) (*UpdatePaymentMethodResult, error)
 	UpdatePaymentStatus(context.Context, *UpdatePaymentStatusInput) (*UpdatePaymentStatusResult, error)
 	RetryPayment(context.Context, *RetryPaymentInput) (*RetryPaymentResult, error)
-	CreatePaymentURL(context.Context, *CreatePaymentURLInput) (*CreatePaymentURLResult, error)
+	CreatePaymentUrl(context.Context, *CreatePaymentUrlInput) (*CreatePaymentUrlResult, error)
 	SoftDeletePayment(context.Context, *SoftDeletePaymentInput) (*SoftDeletePaymentResult, error)
 	RestorePayment(context.Context, *RestorePaymentInput) (*RestorePaymentResult, error)
 	RefundPayment(context.Context, *RefundPaymentInput) (*RefundPaymentResult, error)
+	HandleVnpayIpn(context.Context, *VnpayIpnInput) (*VnpayIpnResult, error)
+	HandleVnpayReturn(context.Context, *VnpayReturnInput) (*VnpayReturnResult, error)
 }
 
 type service struct{ client Client }
@@ -37,8 +39,8 @@ func (s *service) UpdatePaymentStatus(ctx context.Context, input *UpdatePaymentS
 func (s *service) RetryPayment(ctx context.Context, input *RetryPaymentInput) (*RetryPaymentResult, error) {
 	return s.client.RetryPayment(ctx, input)
 }
-func (s *service) CreatePaymentURL(ctx context.Context, input *CreatePaymentURLInput) (*CreatePaymentURLResult, error) {
-	return s.client.CreatePaymentURL(ctx, input)
+func (s *service) CreatePaymentUrl(ctx context.Context, input *CreatePaymentUrlInput) (*CreatePaymentUrlResult, error) {
+	return s.client.CreatePaymentUrl(ctx, input)
 }
 func (s *service) SoftDeletePayment(ctx context.Context, input *SoftDeletePaymentInput) (*SoftDeletePaymentResult, error) {
 	return s.client.SoftDeletePayment(ctx, input)
@@ -48,4 +50,10 @@ func (s *service) RestorePayment(ctx context.Context, input *RestorePaymentInput
 }
 func (s *service) RefundPayment(ctx context.Context, input *RefundPaymentInput) (*RefundPaymentResult, error) {
 	return s.client.RefundPayment(ctx, input)
+}
+func (s *service) HandleVnpayIpn(ctx context.Context, input *VnpayIpnInput) (*VnpayIpnResult, error) {
+	return s.client.HandleVnpayIpn(ctx, input)
+}
+func (s *service) HandleVnpayReturn(ctx context.Context, input *VnpayReturnInput) (*VnpayReturnResult, error) {
+	return s.client.HandleVnpayReturn(ctx, input)
 }

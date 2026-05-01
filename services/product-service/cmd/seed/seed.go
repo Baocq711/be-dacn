@@ -364,7 +364,7 @@ func buildProductsAndVariants(rng *rand.Rand, categories []categorySeed, tags []
 			slug:        fmt.Sprintf("%s-ms%03d", category.slug, productIndex+1),
 			description: fmt.Sprintf("%s chất liệu %s cao cấp, thiết kế hiện đại.", category.name, material),
 			basePrice:   basePrice,
-			images:      productImageURLs(productName, productIndex),
+			images:      productImageUrls(productName, productIndex),
 			attributes: mustJSON(map[string]any{
 				"material": material,
 				"brand":    defaultProductBrand,
@@ -409,7 +409,7 @@ func buildVariantsForProduct(
 			sku:       fmt.Sprintf("SKU-%03d-%s-%s", productIndex+1, skuPart(color), skuPart(size)),
 			name:      fmt.Sprintf("Màu %s - Size %s", color, size),
 			price:     product.basePrice + priceDiff,
-			images:    variantImageURLs(product.name, color, size, productIndex, variantIndex),
+			images:    variantImageUrls(product.name, color, size, productIndex, variantIndex),
 			attributes: mustJSON(map[string]any{
 				"color": color,
 				"size":  size,
@@ -964,20 +964,20 @@ func generateBasePrice(rng *rand.Rand) int64 {
 	return int64(priceMultiplier) * productPriceStep
 }
 
-func productImageURLs(productName string, productIndex int) []string {
+func productImageUrls(productName string, productIndex int) []string {
 	return []string{
-		placeholderImageURL("800x1000", "f8fafc", "334155", fmt.Sprintf("%s ảnh %d", productName, 1)),
-		placeholderImageURL("800x1000", "f1f5f9", "0f172a", fmt.Sprintf("%s ảnh %d", productName, 2)),
+		placeholderImageUrl("800x1000", "f8fafc", "334155", fmt.Sprintf("%s ảnh %d", productName, 1)),
+		placeholderImageUrl("800x1000", "f1f5f9", "0f172a", fmt.Sprintf("%s ảnh %d", productName, 2)),
 	}
 }
 
-func variantImageURLs(productName string, color string, size string, productIndex int, variantIndex int) []string {
+func variantImageUrls(productName string, color string, size string, productIndex int, variantIndex int) []string {
 	return []string{
-		placeholderImageURL("800x1000", "f8fafc", "1e293b", fmt.Sprintf("%s %s %s", productName, color, size)),
+		placeholderImageUrl("800x1000", "f8fafc", "1e293b", fmt.Sprintf("%s %s %s", productName, color, size)),
 	}
 }
 
-func placeholderImageURL(size string, backgroundColor string, textColor string, text string) string {
+func placeholderImageUrl(size string, backgroundColor string, textColor string, text string) string {
 	return fmt.Sprintf(
 		"https://placehold.co/%s/%s/%s/png?text=%s&font=roboto",
 		size,

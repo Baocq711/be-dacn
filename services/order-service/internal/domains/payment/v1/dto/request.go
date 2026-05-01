@@ -47,17 +47,17 @@ type RestorePaymentRequest struct {
 	PaymentId string `field:"paymentId"`
 }
 
-type CreatePaymentURLRequest struct {
+type CreatePaymentUrlRequest struct {
 	OrderId   string `field:"orderId"`
 	IpAddress string `field:"ipAddress"`
 	Locale    string `field:"locale"`
 }
 
-type VNPayIPNRequest struct {
+type VnpayIpnRequest struct {
 	Params map[string]string `field:"params"`
 }
 
-type VNPayReturnRequest struct {
+type VnpayReturnRequest struct {
 	Params map[string]string `field:"params"`
 }
 

@@ -1,21 +1,21 @@
 package vnpay
 
-// Config holds VNPay merchant configuration.
+// Config holds Vnpay merchant configuration.
 type Config struct {
 	TmnCode    string // Merchant terminal code
 	HashSecret string // HMAC-SHA512 secret key
-	PayURL     string // VNPay payment gateway URL
-	ReturnURL  string // Return URL after payment
-	IPNURL     string // IPN notification URL
-	APIURL     string // VNPay API URL for refunds
+	PayUrl     string // Vnpay payment gateway Url
+	ReturnUrl  string // Return Url after payment
+	IpnUrl     string // Ipn notification Url
+	APIUrl     string // Vnpay API Url for refunds
 }
 
-// Client is a stateless VNPay client for creating payment URLs and verifying signatures.
+// Client is a stateless Vnpay client for creating payment Urls and verifying signatures.
 type Client struct {
 	cfg Config
 }
 
-// New creates a new VNPay client.
+// New creates a new Vnpay client.
 func New(cfg Config) *Client {
 	return &Client{cfg: cfg}
 }
