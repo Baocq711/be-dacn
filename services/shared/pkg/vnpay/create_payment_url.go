@@ -14,9 +14,9 @@ import (
 // CreatePaymentUrlParams holds parameters for creating a Vnpay payment Url.
 type CreatePaymentUrlParams struct {
 	Amount    int64  // Amount in VND (not multiplied)
-	OrderID   string // Order reference for display
+	OrderId   string // Order reference for display
 	TxnRef    string // Unique transaction reference
-	IPAddr    string // Client IP address
+	IpAddr    string // Client IP address
 	Locale    string // "vn" or "en"
 	OrderInfo string // Order description
 }
@@ -37,7 +37,7 @@ func (c *Client) CreatePaymentUrl(params CreatePaymentUrlParams) string {
 		"vnp_OrderType":  "other",
 		"vnp_Locale":     params.Locale,
 		"vnp_ReturnUrl":  c.cfg.ReturnUrl,
-		"vnp_IpAddr":     params.IPAddr,
+		"vnp_IpAddr":     params.IpAddr,
 		"vnp_CreateDate": now.Format("20060102150405"),
 		"vnp_ExpireDate": now.Add(15 * time.Minute).Format("20060102150405"),
 	}

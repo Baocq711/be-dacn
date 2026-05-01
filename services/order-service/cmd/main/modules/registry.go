@@ -34,12 +34,12 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 
 	productClient := productClientV1.NewClient(deps.ProductConn)
 
-	orderRepo := orderV1.NewRepository(querier, &orderDtoV1.RepositoryMapperImpl{})
-	paymentRepo := paymentV1.NewRepository(querier, &paymentDtoV1.RepositoryMapperImpl{})
-	shipmentRepo := shipmentV1.NewRepository(querier, &shipmentDtoV1.RepositoryMapperImpl{})
+	orderRepository := orderV1.NewRepository(querier, &orderDtoV1.RepositoryMapperImpl{})
+	paymentRepository := paymentV1.NewRepository(querier, &paymentDtoV1.RepositoryMapperImpl{})
+	shipmentRepository := shipmentV1.NewRepository(querier, &shipmentDtoV1.RepositoryMapperImpl{})
 
 	paymentService := paymentV1.NewService(paymentV1.ServiceDeps{
-		Repository: paymentRepo,
+		Repository: paymentRepository,
 		Grpc:       grpcErr,
 		VnpayClient: vnpay.New(vnpay.Config{
 			TmnCode:    deps.Env.VnpayTmnCode,
@@ -47,18 +47,18 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 			PayUrl:     deps.Env.VnpayPayUrl,
 			ReturnUrl:  deps.Env.VnpayReturnUrl,
 			IpnUrl:     deps.Env.VnpayIpnUrl,
-			APIUrl:     deps.Env.VnpayAPIUrl,
+			ApiUrl:     deps.Env.VnpayApiUrl,
 		}),
 		VnpayFrontendReturnUrl: deps.Env.VnpayFrontendReturnUrl,
 	})
 	shipmentService := shipmentV1.NewService(shipmentV1.ServiceDeps{
-		Repository: shipmentRepo,
+		Repository: shipmentRepository,
 		Grpc:       grpcErr,
 	})
 	orderService := orderV1.NewService(orderV1.ServiceDeps{
-		OrderRepository:    orderRepo,
-		PaymentRepository:  paymentRepo,
-		ShipmentRepository: shipmentRepo,
+		OrderRepository:    orderRepository,
+		PaymentRepository:  paymentRepository,
+		ShipmentRepository: shipmentRepository,
 		ProductClient:      productClient,
 		Tx:                 txManager,
 		Grpc:               grpcErr,

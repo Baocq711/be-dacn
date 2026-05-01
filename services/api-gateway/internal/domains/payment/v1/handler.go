@@ -32,45 +32,44 @@ type InternalHandler interface {
 }
 
 type handler struct {
-	service           Service
-	mapper            HandlerMapper
-	validation        *validation.Validation
-	frontendReturnUrl string
+	service    Service
+	mapper     HandlerMapper
+	validation *validation.Validation
 }
 type managementHandler struct {
-	service           Service
-	mapper            HandlerMapper
-	validation        *validation.Validation
-	frontendReturnUrl string
+	service    Service
+	mapper     HandlerMapper
+	validation *validation.Validation
 }
 type internalHandler struct {
 	service           Service
 	frontendReturnUrl string
 }
 type HandlerDeps struct {
+	Service    Service
+	Mapper     HandlerMapper
+	Validation *validation.Validation
+}
+type InternalHandlerDeps struct {
 	Service           Service
-	Mapper            HandlerMapper
-	Validation        *validation.Validation
 	FrontendReturnUrl string
 }
 
 func NewHandler(deps HandlerDeps) Handler {
 	return &handler{
-		service:           deps.Service,
-		mapper:            deps.Mapper,
-		validation:        deps.Validation,
-		frontendReturnUrl: deps.FrontendReturnUrl,
+		service:    deps.Service,
+		mapper:     deps.Mapper,
+		validation: deps.Validation,
 	}
 }
 func NewManagementHandler(deps HandlerDeps) ManagementHandler {
 	return &managementHandler{
-		service:           deps.Service,
-		mapper:            deps.Mapper,
-		validation:        deps.Validation,
-		frontendReturnUrl: deps.FrontendReturnUrl,
+		service:    deps.Service,
+		mapper:     deps.Mapper,
+		validation: deps.Validation,
 	}
 }
-func NewInternalHandler(deps HandlerDeps) InternalHandler {
+func NewInternalHandler(deps InternalHandlerDeps) InternalHandler {
 	return &internalHandler{
 		service:           deps.Service,
 		frontendReturnUrl: deps.FrontendReturnUrl,

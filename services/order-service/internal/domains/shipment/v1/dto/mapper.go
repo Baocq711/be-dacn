@@ -75,22 +75,22 @@ type HandlerMapper interface {
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:BytesToStringSlice
 // goverter:extend github.com/Baocq711/be-dacn/shared/pkg/utils/converter:TimeToTime
 type RepositoryMapper interface {
-	ToCountShipmentsParams(*sqlc.CountShipmentsParams) *CountShipmentsParams
-	ToCreateShipmentParams(*sqlc.CreateShipmentParams) *CreateShipmentParams
-	ToGetShipmentByIdParams(*sqlc.GetShipmentByIdParams) *GetShipmentByIdParams
-	ToGetShipmentByOrderIdParams(*sqlc.GetShipmentByOrderIdParams) *GetShipmentByOrderIdParams
-	ToGetShipmentByTrackingNumberParams(*sqlc.GetShipmentByTrackingNumberParams) *GetShipmentByTrackingNumberParams
-	ToListShipmentsParams(*sqlc.ListShipmentsParams) *ListShipmentsParams
-	ToRestoreShipmentByIdParams(*sqlc.RestoreShipmentByIdParams) *RestoreShipmentByIdParams
-	ToSoftDeleteShipmentByIdParams(*sqlc.SoftDeleteShipmentByIdParams) *SoftDeleteShipmentByIdParams
-	ToUpdateShipmentStatusByIdParams(*sqlc.UpdateShipmentStatusByIdParams) *UpdateShipmentStatusByIdParams
-	ToUpdateTrackingInfoByIdParams(*sqlc.UpdateTrackingInfoByIdParams) *UpdateTrackingInfoByIdParams
+	ToCountShipmentsParams(*CountShipmentsParams) *sqlc.CountShipmentsParams
+	ToCreateShipmentParams(*CreateShipmentParams) *sqlc.CreateShipmentParams
+	ToGetShipmentByIdParams(*GetShipmentByIdParams) *sqlc.GetShipmentByIdParams
+	ToGetShipmentByOrderIdParams(*GetShipmentByOrderIdParams) *sqlc.GetShipmentByOrderIdParams
+	ToGetShipmentByTrackingNumberParams(*GetShipmentByTrackingNumberParams) *sqlc.GetShipmentByTrackingNumberParams
+	ToListShipmentsParams(*ListShipmentsParams) *sqlc.ListShipmentsParams
+	ToRestoreShipmentByIdParams(*RestoreShipmentByIdParams) *sqlc.RestoreShipmentByIdParams
+	ToSoftDeleteShipmentByIdParams(*SoftDeleteShipmentByIdParams) *sqlc.SoftDeleteShipmentByIdParams
+	ToUpdateShipmentStatusByIdParams(*UpdateShipmentStatusByIdParams) *sqlc.UpdateShipmentStatusByIdParams
+	ToUpdateTrackingInfoByIdParams(*UpdateTrackingInfoByIdParams) *sqlc.UpdateTrackingInfoByIdParams
 
 	ToCreateShipmentResult(*sqlc.CreateShipmentRow) *CreateShipmentResult
 	ToGetShipmentByIdResult(*sqlc.GetShipmentByIdRow) *GetShipmentByIdResult
 	ToGetShipmentByOrderIdResult(*sqlc.GetShipmentByOrderIdRow) *GetShipmentByOrderIdResult
 	ToGetShipmentByTrackingNumberResult(*sqlc.GetShipmentByTrackingNumberRow) *GetShipmentByTrackingNumberResult
-	ToListShipmentsResult(*sqlc.ListShipmentsRow) *ListShipmentsResult
+	ToListShipmentsResult([]*sqlc.ListShipmentsRow) []*ListShipmentsResult
 	ToRestoreShipmentByIdResult(*sqlc.RestoreShipmentByIdRow) *RestoreShipmentByIdResult
 	ToSoftDeleteShipmentByIdResult(*sqlc.SoftDeleteShipmentByIdRow) *SoftDeleteShipmentByIdResult
 	ToUpdateShipmentStatusByIdResult(*sqlc.UpdateShipmentStatusByIdRow) *UpdateShipmentStatusByIdResult

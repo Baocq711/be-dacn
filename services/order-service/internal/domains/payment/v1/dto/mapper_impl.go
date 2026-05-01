@@ -829,42 +829,15 @@ func (c *RepositoryMapperImpl) ToListPaymentsParams(source *ListPaymentsParams) 
 	}
 	return pSqlcListPaymentsParams
 }
-func (c *RepositoryMapperImpl) ToListPaymentsResult(source *sqlc.ListPaymentsRow) *ListPaymentsResult {
-	var pDtoListPaymentsResult *ListPaymentsResult
+func (c *RepositoryMapperImpl) ToListPaymentsResult(source []*sqlc.ListPaymentsRow) []*ListPaymentsResult {
+	var pDtoListPaymentsResultList []*ListPaymentsResult
 	if source != nil {
-		var dtoListPaymentsResult ListPaymentsResult
-		dtoListPaymentsResult.PaymentId = c.uuidUUIDToUuidUUID((*source).PaymentId)
-		dtoListPaymentsResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
-		dtoListPaymentsResult.PaymentMethod = c.enumPaymentMethodToEnumPaymentMethod2((*source).PaymentMethod)
-		dtoListPaymentsResult.Status = c.enumPaymentStatusToEnumPaymentStatus2((*source).Status)
-		dtoListPaymentsResult.Amount = (*source).Amount
-		dtoListPaymentsResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
-		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoListPaymentsResult.TransactionNo = &xstring
+		pDtoListPaymentsResultList = make([]*ListPaymentsResult, len(source))
+		for i := 0; i < len(source); i++ {
+			pDtoListPaymentsResultList[i] = c.pSqlcListPaymentsRowToPDtoListPaymentsResult(source[i])
 		}
-		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoListPaymentsResult.BankCode = &xstring2
-		}
-		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoListPaymentsResult.CardType = &xstring3
-		}
-		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoListPaymentsResult.TxnRef = &xstring4
-		}
-		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoListPaymentsResult.VnpayResponseCode = &xstring5
-		}
-		dtoListPaymentsResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
-		dtoListPaymentsResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
-		dtoListPaymentsResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
-		pDtoListPaymentsResult = &dtoListPaymentsResult
 	}
-	return pDtoListPaymentsResult
+	return pDtoListPaymentsResultList
 }
 func (c *RepositoryMapperImpl) ToRestorePaymentByIdParams(source *RestorePaymentByIdParams) *sqlc.RestorePaymentByIdParams {
 	var pSqlcRestorePaymentByIdParams *sqlc.RestorePaymentByIdParams
@@ -1222,6 +1195,43 @@ func (c *RepositoryMapperImpl) enumPaymentStatusToEnumPaymentStatus2(source enum
 	default: // ignored
 	}
 	return enumPaymentStatus
+}
+func (c *RepositoryMapperImpl) pSqlcListPaymentsRowToPDtoListPaymentsResult(source *sqlc.ListPaymentsRow) *ListPaymentsResult {
+	var pDtoListPaymentsResult *ListPaymentsResult
+	if source != nil {
+		var dtoListPaymentsResult ListPaymentsResult
+		dtoListPaymentsResult.PaymentId = c.uuidUUIDToUuidUUID((*source).PaymentId)
+		dtoListPaymentsResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		dtoListPaymentsResult.PaymentMethod = c.enumPaymentMethodToEnumPaymentMethod2((*source).PaymentMethod)
+		dtoListPaymentsResult.Status = c.enumPaymentStatusToEnumPaymentStatus2((*source).Status)
+		dtoListPaymentsResult.Amount = (*source).Amount
+		dtoListPaymentsResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
+		if (*source).TransactionNo != nil {
+			xstring := *(*source).TransactionNo
+			dtoListPaymentsResult.TransactionNo = &xstring
+		}
+		if (*source).BankCode != nil {
+			xstring2 := *(*source).BankCode
+			dtoListPaymentsResult.BankCode = &xstring2
+		}
+		if (*source).CardType != nil {
+			xstring3 := *(*source).CardType
+			dtoListPaymentsResult.CardType = &xstring3
+		}
+		if (*source).TxnRef != nil {
+			xstring4 := *(*source).TxnRef
+			dtoListPaymentsResult.TxnRef = &xstring4
+		}
+		if (*source).VnpayResponseCode != nil {
+			xstring5 := *(*source).VnpayResponseCode
+			dtoListPaymentsResult.VnpayResponseCode = &xstring5
+		}
+		dtoListPaymentsResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoListPaymentsResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
+		dtoListPaymentsResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
+		pDtoListPaymentsResult = &dtoListPaymentsResult
+	}
+	return pDtoListPaymentsResult
 }
 func (c *RepositoryMapperImpl) pTimeTimeToPTimeTime2(source *time.Time) *time.Time {
 	var pTimeTime *time.Time

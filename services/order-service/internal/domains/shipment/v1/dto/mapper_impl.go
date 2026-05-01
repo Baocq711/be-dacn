@@ -384,8 +384,8 @@ func (c *HandlerMapperImpl) pDtoShipmentResponseToPOrderv1Shipment(source *Shipm
 	var pOrderv1Shipment *v1.Shipment
 	if source != nil {
 		var orderv1Shipment v1.Shipment
-		orderv1Shipment.ShipmentId = (*source).ShipmentId
-		orderv1Shipment.OrderId = (*source).OrderId
+		orderv1Shipment.ShipmentId = converter.UUIDToString((*source).ShipmentId)
+		orderv1Shipment.OrderId = converter.UUIDToString((*source).OrderId)
 		if (*source).Carrier != nil {
 			xstring := *(*source).Carrier
 			orderv1Shipment.Carrier = &xstring
@@ -423,33 +423,33 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) 
 
 type RepositoryMapperImpl struct{}
 
-func (c *RepositoryMapperImpl) ToCountShipmentsParams(source *sqlc.CountShipmentsParams) *CountShipmentsParams {
-	var pDtoCountShipmentsParams *CountShipmentsParams
+func (c *RepositoryMapperImpl) ToCountShipmentsParams(source *CountShipmentsParams) *sqlc.CountShipmentsParams {
+	var pSqlcCountShipmentsParams *sqlc.CountShipmentsParams
 	if source != nil {
-		var dtoCountShipmentsParams CountShipmentsParams
-		dtoCountShipmentsParams.IncludeDeleted = (*source).IncludeDeleted
-		dtoCountShipmentsParams.OrderId = c.pUuidUUIDToPUuidUUID((*source).OrderId)
+		var sqlcCountShipmentsParams sqlc.CountShipmentsParams
+		sqlcCountShipmentsParams.IncludeDeleted = (*source).IncludeDeleted
+		sqlcCountShipmentsParams.OrderId = c.pUuidUUIDToPUuidUUID((*source).OrderId)
 		if (*source).Status != nil {
 			enumShipmentStatus := c.enumShipmentStatusToEnumShipmentStatus2(*(*source).Status)
-			dtoCountShipmentsParams.Status = &enumShipmentStatus
+			sqlcCountShipmentsParams.Status = &enumShipmentStatus
 		}
 		if (*source).Carrier != nil {
 			xstring := *(*source).Carrier
-			dtoCountShipmentsParams.Carrier = &xstring
+			sqlcCountShipmentsParams.Carrier = &xstring
 		}
-		pDtoCountShipmentsParams = &dtoCountShipmentsParams
+		pSqlcCountShipmentsParams = &sqlcCountShipmentsParams
 	}
-	return pDtoCountShipmentsParams
+	return pSqlcCountShipmentsParams
 }
-func (c *RepositoryMapperImpl) ToCreateShipmentParams(source *sqlc.CreateShipmentParams) *CreateShipmentParams {
-	var pDtoCreateShipmentParams *CreateShipmentParams
+func (c *RepositoryMapperImpl) ToCreateShipmentParams(source *CreateShipmentParams) *sqlc.CreateShipmentParams {
+	var pSqlcCreateShipmentParams *sqlc.CreateShipmentParams
 	if source != nil {
-		var dtoCreateShipmentParams CreateShipmentParams
-		dtoCreateShipmentParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
-		dtoCreateShipmentParams.Status = c.enumShipmentStatusToEnumShipmentStatus2((*source).Status)
-		pDtoCreateShipmentParams = &dtoCreateShipmentParams
+		var sqlcCreateShipmentParams sqlc.CreateShipmentParams
+		sqlcCreateShipmentParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		sqlcCreateShipmentParams.Status = c.enumShipmentStatusToEnumShipmentStatus2((*source).Status)
+		pSqlcCreateShipmentParams = &sqlcCreateShipmentParams
 	}
-	return pDtoCreateShipmentParams
+	return pSqlcCreateShipmentParams
 }
 func (c *RepositoryMapperImpl) ToCreateShipmentResult(source *sqlc.CreateShipmentRow) *CreateShipmentResult {
 	var pDtoCreateShipmentResult *CreateShipmentResult
@@ -475,15 +475,15 @@ func (c *RepositoryMapperImpl) ToCreateShipmentResult(source *sqlc.CreateShipmen
 	}
 	return pDtoCreateShipmentResult
 }
-func (c *RepositoryMapperImpl) ToGetShipmentByIdParams(source *sqlc.GetShipmentByIdParams) *GetShipmentByIdParams {
-	var pDtoGetShipmentByIdParams *GetShipmentByIdParams
+func (c *RepositoryMapperImpl) ToGetShipmentByIdParams(source *GetShipmentByIdParams) *sqlc.GetShipmentByIdParams {
+	var pSqlcGetShipmentByIdParams *sqlc.GetShipmentByIdParams
 	if source != nil {
-		var dtoGetShipmentByIdParams GetShipmentByIdParams
-		dtoGetShipmentByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
-		dtoGetShipmentByIdParams.IncludeDeleted = (*source).IncludeDeleted
-		pDtoGetShipmentByIdParams = &dtoGetShipmentByIdParams
+		var sqlcGetShipmentByIdParams sqlc.GetShipmentByIdParams
+		sqlcGetShipmentByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
+		sqlcGetShipmentByIdParams.IncludeDeleted = (*source).IncludeDeleted
+		pSqlcGetShipmentByIdParams = &sqlcGetShipmentByIdParams
 	}
-	return pDtoGetShipmentByIdParams
+	return pSqlcGetShipmentByIdParams
 }
 func (c *RepositoryMapperImpl) ToGetShipmentByIdResult(source *sqlc.GetShipmentByIdRow) *GetShipmentByIdResult {
 	var pDtoGetShipmentByIdResult *GetShipmentByIdResult
@@ -509,15 +509,15 @@ func (c *RepositoryMapperImpl) ToGetShipmentByIdResult(source *sqlc.GetShipmentB
 	}
 	return pDtoGetShipmentByIdResult
 }
-func (c *RepositoryMapperImpl) ToGetShipmentByOrderIdParams(source *sqlc.GetShipmentByOrderIdParams) *GetShipmentByOrderIdParams {
-	var pDtoGetShipmentByOrderIdParams *GetShipmentByOrderIdParams
+func (c *RepositoryMapperImpl) ToGetShipmentByOrderIdParams(source *GetShipmentByOrderIdParams) *sqlc.GetShipmentByOrderIdParams {
+	var pSqlcGetShipmentByOrderIdParams *sqlc.GetShipmentByOrderIdParams
 	if source != nil {
-		var dtoGetShipmentByOrderIdParams GetShipmentByOrderIdParams
-		dtoGetShipmentByOrderIdParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
-		dtoGetShipmentByOrderIdParams.IncludeDeleted = (*source).IncludeDeleted
-		pDtoGetShipmentByOrderIdParams = &dtoGetShipmentByOrderIdParams
+		var sqlcGetShipmentByOrderIdParams sqlc.GetShipmentByOrderIdParams
+		sqlcGetShipmentByOrderIdParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		sqlcGetShipmentByOrderIdParams.IncludeDeleted = (*source).IncludeDeleted
+		pSqlcGetShipmentByOrderIdParams = &sqlcGetShipmentByOrderIdParams
 	}
-	return pDtoGetShipmentByOrderIdParams
+	return pSqlcGetShipmentByOrderIdParams
 }
 func (c *RepositoryMapperImpl) ToGetShipmentByOrderIdResult(source *sqlc.GetShipmentByOrderIdRow) *GetShipmentByOrderIdResult {
 	var pDtoGetShipmentByOrderIdResult *GetShipmentByOrderIdResult
@@ -543,18 +543,18 @@ func (c *RepositoryMapperImpl) ToGetShipmentByOrderIdResult(source *sqlc.GetShip
 	}
 	return pDtoGetShipmentByOrderIdResult
 }
-func (c *RepositoryMapperImpl) ToGetShipmentByTrackingNumberParams(source *sqlc.GetShipmentByTrackingNumberParams) *GetShipmentByTrackingNumberParams {
-	var pDtoGetShipmentByTrackingNumberParams *GetShipmentByTrackingNumberParams
+func (c *RepositoryMapperImpl) ToGetShipmentByTrackingNumberParams(source *GetShipmentByTrackingNumberParams) *sqlc.GetShipmentByTrackingNumberParams {
+	var pSqlcGetShipmentByTrackingNumberParams *sqlc.GetShipmentByTrackingNumberParams
 	if source != nil {
-		var dtoGetShipmentByTrackingNumberParams GetShipmentByTrackingNumberParams
+		var sqlcGetShipmentByTrackingNumberParams sqlc.GetShipmentByTrackingNumberParams
 		if (*source).TrackingNumber != nil {
 			xstring := *(*source).TrackingNumber
-			dtoGetShipmentByTrackingNumberParams.TrackingNumber = &xstring
+			sqlcGetShipmentByTrackingNumberParams.TrackingNumber = &xstring
 		}
-		dtoGetShipmentByTrackingNumberParams.IncludeDeleted = (*source).IncludeDeleted
-		pDtoGetShipmentByTrackingNumberParams = &dtoGetShipmentByTrackingNumberParams
+		sqlcGetShipmentByTrackingNumberParams.IncludeDeleted = (*source).IncludeDeleted
+		pSqlcGetShipmentByTrackingNumberParams = &sqlcGetShipmentByTrackingNumberParams
 	}
-	return pDtoGetShipmentByTrackingNumberParams
+	return pSqlcGetShipmentByTrackingNumberParams
 }
 func (c *RepositoryMapperImpl) ToGetShipmentByTrackingNumberResult(source *sqlc.GetShipmentByTrackingNumberRow) *GetShipmentByTrackingNumberResult {
 	var pDtoGetShipmentByTrackingNumberResult *GetShipmentByTrackingNumberResult
@@ -580,60 +580,46 @@ func (c *RepositoryMapperImpl) ToGetShipmentByTrackingNumberResult(source *sqlc.
 	}
 	return pDtoGetShipmentByTrackingNumberResult
 }
-func (c *RepositoryMapperImpl) ToListShipmentsParams(source *sqlc.ListShipmentsParams) *ListShipmentsParams {
-	var pDtoListShipmentsParams *ListShipmentsParams
+func (c *RepositoryMapperImpl) ToListShipmentsParams(source *ListShipmentsParams) *sqlc.ListShipmentsParams {
+	var pSqlcListShipmentsParams *sqlc.ListShipmentsParams
 	if source != nil {
-		var dtoListShipmentsParams ListShipmentsParams
-		dtoListShipmentsParams.IncludeDeleted = (*source).IncludeDeleted
-		dtoListShipmentsParams.OrderId = c.pUuidUUIDToPUuidUUID((*source).OrderId)
+		var sqlcListShipmentsParams sqlc.ListShipmentsParams
+		sqlcListShipmentsParams.IncludeDeleted = (*source).IncludeDeleted
+		sqlcListShipmentsParams.OrderId = c.pUuidUUIDToPUuidUUID((*source).OrderId)
 		if (*source).Status != nil {
 			enumShipmentStatus := c.enumShipmentStatusToEnumShipmentStatus2(*(*source).Status)
-			dtoListShipmentsParams.Status = &enumShipmentStatus
+			sqlcListShipmentsParams.Status = &enumShipmentStatus
 		}
 		if (*source).Carrier != nil {
 			xstring := *(*source).Carrier
-			dtoListShipmentsParams.Carrier = &xstring
+			sqlcListShipmentsParams.Carrier = &xstring
 		}
-		dtoListShipmentsParams.OrderBy = (*source).OrderBy
-		dtoListShipmentsParams.Order = (*source).Order
-		dtoListShipmentsParams.Offset = (*source).Offset
-		dtoListShipmentsParams.Limit = (*source).Limit
-		pDtoListShipmentsParams = &dtoListShipmentsParams
+		sqlcListShipmentsParams.OrderBy = (*source).OrderBy
+		sqlcListShipmentsParams.Order = (*source).Order
+		sqlcListShipmentsParams.Offset = (*source).Offset
+		sqlcListShipmentsParams.Limit = (*source).Limit
+		pSqlcListShipmentsParams = &sqlcListShipmentsParams
 	}
-	return pDtoListShipmentsParams
+	return pSqlcListShipmentsParams
 }
-func (c *RepositoryMapperImpl) ToListShipmentsResult(source *sqlc.ListShipmentsRow) *ListShipmentsResult {
-	var pDtoListShipmentsResult *ListShipmentsResult
+func (c *RepositoryMapperImpl) ToListShipmentsResult(source []*sqlc.ListShipmentsRow) []*ListShipmentsResult {
+	var pDtoListShipmentsResultList []*ListShipmentsResult
 	if source != nil {
-		var dtoListShipmentsResult ListShipmentsResult
-		dtoListShipmentsResult.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
-		dtoListShipmentsResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
-		if (*source).Carrier != nil {
-			xstring := *(*source).Carrier
-			dtoListShipmentsResult.Carrier = &xstring
+		pDtoListShipmentsResultList = make([]*ListShipmentsResult, len(source))
+		for i := 0; i < len(source); i++ {
+			pDtoListShipmentsResultList[i] = c.pSqlcListShipmentsRowToPDtoListShipmentsResult(source[i])
 		}
-		if (*source).TrackingNumber != nil {
-			xstring2 := *(*source).TrackingNumber
-			dtoListShipmentsResult.TrackingNumber = &xstring2
-		}
-		dtoListShipmentsResult.Status = c.enumShipmentStatusToEnumShipmentStatus2((*source).Status)
-		dtoListShipmentsResult.ShippedAt = c.pTimeTimeToPTimeTime2((*source).ShippedAt)
-		dtoListShipmentsResult.DeliveredAt = c.pTimeTimeToPTimeTime2((*source).DeliveredAt)
-		dtoListShipmentsResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
-		dtoListShipmentsResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
-		dtoListShipmentsResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
-		pDtoListShipmentsResult = &dtoListShipmentsResult
 	}
-	return pDtoListShipmentsResult
+	return pDtoListShipmentsResultList
 }
-func (c *RepositoryMapperImpl) ToRestoreShipmentByIdParams(source *sqlc.RestoreShipmentByIdParams) *RestoreShipmentByIdParams {
-	var pDtoRestoreShipmentByIdParams *RestoreShipmentByIdParams
+func (c *RepositoryMapperImpl) ToRestoreShipmentByIdParams(source *RestoreShipmentByIdParams) *sqlc.RestoreShipmentByIdParams {
+	var pSqlcRestoreShipmentByIdParams *sqlc.RestoreShipmentByIdParams
 	if source != nil {
-		var dtoRestoreShipmentByIdParams RestoreShipmentByIdParams
-		dtoRestoreShipmentByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
-		pDtoRestoreShipmentByIdParams = &dtoRestoreShipmentByIdParams
+		var sqlcRestoreShipmentByIdParams sqlc.RestoreShipmentByIdParams
+		sqlcRestoreShipmentByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
+		pSqlcRestoreShipmentByIdParams = &sqlcRestoreShipmentByIdParams
 	}
-	return pDtoRestoreShipmentByIdParams
+	return pSqlcRestoreShipmentByIdParams
 }
 func (c *RepositoryMapperImpl) ToRestoreShipmentByIdResult(source *sqlc.RestoreShipmentByIdRow) *RestoreShipmentByIdResult {
 	var pDtoRestoreShipmentByIdResult *RestoreShipmentByIdResult
@@ -659,14 +645,14 @@ func (c *RepositoryMapperImpl) ToRestoreShipmentByIdResult(source *sqlc.RestoreS
 	}
 	return pDtoRestoreShipmentByIdResult
 }
-func (c *RepositoryMapperImpl) ToSoftDeleteShipmentByIdParams(source *sqlc.SoftDeleteShipmentByIdParams) *SoftDeleteShipmentByIdParams {
-	var pDtoSoftDeleteShipmentByIdParams *SoftDeleteShipmentByIdParams
+func (c *RepositoryMapperImpl) ToSoftDeleteShipmentByIdParams(source *SoftDeleteShipmentByIdParams) *sqlc.SoftDeleteShipmentByIdParams {
+	var pSqlcSoftDeleteShipmentByIdParams *sqlc.SoftDeleteShipmentByIdParams
 	if source != nil {
-		var dtoSoftDeleteShipmentByIdParams SoftDeleteShipmentByIdParams
-		dtoSoftDeleteShipmentByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
-		pDtoSoftDeleteShipmentByIdParams = &dtoSoftDeleteShipmentByIdParams
+		var sqlcSoftDeleteShipmentByIdParams sqlc.SoftDeleteShipmentByIdParams
+		sqlcSoftDeleteShipmentByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
+		pSqlcSoftDeleteShipmentByIdParams = &sqlcSoftDeleteShipmentByIdParams
 	}
-	return pDtoSoftDeleteShipmentByIdParams
+	return pSqlcSoftDeleteShipmentByIdParams
 }
 func (c *RepositoryMapperImpl) ToSoftDeleteShipmentByIdResult(source *sqlc.SoftDeleteShipmentByIdRow) *SoftDeleteShipmentByIdResult {
 	var pDtoSoftDeleteShipmentByIdResult *SoftDeleteShipmentByIdResult
@@ -692,23 +678,23 @@ func (c *RepositoryMapperImpl) ToSoftDeleteShipmentByIdResult(source *sqlc.SoftD
 	}
 	return pDtoSoftDeleteShipmentByIdResult
 }
-func (c *RepositoryMapperImpl) ToUpdateShipmentStatusByIdParams(source *sqlc.UpdateShipmentStatusByIdParams) *UpdateShipmentStatusByIdParams {
-	var pDtoUpdateShipmentStatusByIdParams *UpdateShipmentStatusByIdParams
+func (c *RepositoryMapperImpl) ToUpdateShipmentStatusByIdParams(source *UpdateShipmentStatusByIdParams) *sqlc.UpdateShipmentStatusByIdParams {
+	var pSqlcUpdateShipmentStatusByIdParams *sqlc.UpdateShipmentStatusByIdParams
 	if source != nil {
-		var dtoUpdateShipmentStatusByIdParams UpdateShipmentStatusByIdParams
-		dtoUpdateShipmentStatusByIdParams.Status = c.enumShipmentStatusToEnumShipmentStatus2((*source).Status)
+		var sqlcUpdateShipmentStatusByIdParams sqlc.UpdateShipmentStatusByIdParams
+		sqlcUpdateShipmentStatusByIdParams.Status = c.enumShipmentStatusToEnumShipmentStatus2((*source).Status)
 		if (*source).Carrier != nil {
 			xstring := *(*source).Carrier
-			dtoUpdateShipmentStatusByIdParams.Carrier = &xstring
+			sqlcUpdateShipmentStatusByIdParams.Carrier = &xstring
 		}
 		if (*source).TrackingNumber != nil {
 			xstring2 := *(*source).TrackingNumber
-			dtoUpdateShipmentStatusByIdParams.TrackingNumber = &xstring2
+			sqlcUpdateShipmentStatusByIdParams.TrackingNumber = &xstring2
 		}
-		dtoUpdateShipmentStatusByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
-		pDtoUpdateShipmentStatusByIdParams = &dtoUpdateShipmentStatusByIdParams
+		sqlcUpdateShipmentStatusByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
+		pSqlcUpdateShipmentStatusByIdParams = &sqlcUpdateShipmentStatusByIdParams
 	}
-	return pDtoUpdateShipmentStatusByIdParams
+	return pSqlcUpdateShipmentStatusByIdParams
 }
 func (c *RepositoryMapperImpl) ToUpdateShipmentStatusByIdResult(source *sqlc.UpdateShipmentStatusByIdRow) *UpdateShipmentStatusByIdResult {
 	var pDtoUpdateShipmentStatusByIdResult *UpdateShipmentStatusByIdResult
@@ -734,22 +720,22 @@ func (c *RepositoryMapperImpl) ToUpdateShipmentStatusByIdResult(source *sqlc.Upd
 	}
 	return pDtoUpdateShipmentStatusByIdResult
 }
-func (c *RepositoryMapperImpl) ToUpdateTrackingInfoByIdParams(source *sqlc.UpdateTrackingInfoByIdParams) *UpdateTrackingInfoByIdParams {
-	var pDtoUpdateTrackingInfoByIdParams *UpdateTrackingInfoByIdParams
+func (c *RepositoryMapperImpl) ToUpdateTrackingInfoByIdParams(source *UpdateTrackingInfoByIdParams) *sqlc.UpdateTrackingInfoByIdParams {
+	var pSqlcUpdateTrackingInfoByIdParams *sqlc.UpdateTrackingInfoByIdParams
 	if source != nil {
-		var dtoUpdateTrackingInfoByIdParams UpdateTrackingInfoByIdParams
+		var sqlcUpdateTrackingInfoByIdParams sqlc.UpdateTrackingInfoByIdParams
 		if (*source).Carrier != nil {
 			xstring := *(*source).Carrier
-			dtoUpdateTrackingInfoByIdParams.Carrier = &xstring
+			sqlcUpdateTrackingInfoByIdParams.Carrier = &xstring
 		}
 		if (*source).TrackingNumber != nil {
 			xstring2 := *(*source).TrackingNumber
-			dtoUpdateTrackingInfoByIdParams.TrackingNumber = &xstring2
+			sqlcUpdateTrackingInfoByIdParams.TrackingNumber = &xstring2
 		}
-		dtoUpdateTrackingInfoByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
-		pDtoUpdateTrackingInfoByIdParams = &dtoUpdateTrackingInfoByIdParams
+		sqlcUpdateTrackingInfoByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
+		pSqlcUpdateTrackingInfoByIdParams = &sqlcUpdateTrackingInfoByIdParams
 	}
-	return pDtoUpdateTrackingInfoByIdParams
+	return pSqlcUpdateTrackingInfoByIdParams
 }
 func (c *RepositoryMapperImpl) ToUpdateTrackingInfoByIdResult(source *sqlc.UpdateTrackingInfoByIdRow) *UpdateTrackingInfoByIdResult {
 	var pDtoUpdateTrackingInfoByIdResult *UpdateTrackingInfoByIdResult
@@ -793,6 +779,30 @@ func (c *RepositoryMapperImpl) enumShipmentStatusToEnumShipmentStatus2(source en
 	default: // ignored
 	}
 	return enumShipmentStatus
+}
+func (c *RepositoryMapperImpl) pSqlcListShipmentsRowToPDtoListShipmentsResult(source *sqlc.ListShipmentsRow) *ListShipmentsResult {
+	var pDtoListShipmentsResult *ListShipmentsResult
+	if source != nil {
+		var dtoListShipmentsResult ListShipmentsResult
+		dtoListShipmentsResult.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
+		dtoListShipmentsResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		if (*source).Carrier != nil {
+			xstring := *(*source).Carrier
+			dtoListShipmentsResult.Carrier = &xstring
+		}
+		if (*source).TrackingNumber != nil {
+			xstring2 := *(*source).TrackingNumber
+			dtoListShipmentsResult.TrackingNumber = &xstring2
+		}
+		dtoListShipmentsResult.Status = c.enumShipmentStatusToEnumShipmentStatus2((*source).Status)
+		dtoListShipmentsResult.ShippedAt = c.pTimeTimeToPTimeTime2((*source).ShippedAt)
+		dtoListShipmentsResult.DeliveredAt = c.pTimeTimeToPTimeTime2((*source).DeliveredAt)
+		dtoListShipmentsResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoListShipmentsResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
+		dtoListShipmentsResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
+		pDtoListShipmentsResult = &dtoListShipmentsResult
+	}
+	return pDtoListShipmentsResult
 }
 func (c *RepositoryMapperImpl) pTimeTimeToPTimeTime2(source *time.Time) *time.Time {
 	var pTimeTime *time.Time

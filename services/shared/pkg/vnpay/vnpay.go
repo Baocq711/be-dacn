@@ -7,7 +7,7 @@ type Config struct {
 	PayUrl     string // Vnpay payment gateway Url
 	ReturnUrl  string // Return Url after payment
 	IpnUrl     string // Ipn notification Url
-	APIUrl     string // Vnpay API Url for refunds
+	ApiUrl     string // Vnpay Api Url for refunds
 }
 
 // Client is a stateless Vnpay client for creating payment Urls and verifying signatures.

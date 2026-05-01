@@ -913,8 +913,8 @@ func (c *HandlerMapperImpl) pDtoShipmentResponseToPOrderv1Shipment(source *dto2.
 	var pOrderv1Shipment *v1.Shipment
 	if source != nil {
 		var orderv1Shipment v1.Shipment
-		orderv1Shipment.ShipmentId = (*source).ShipmentId
-		orderv1Shipment.OrderId = (*source).OrderId
+		orderv1Shipment.ShipmentId = converter.UUIDToString((*source).ShipmentId)
+		orderv1Shipment.OrderId = converter.UUIDToString((*source).OrderId)
 		if (*source).Carrier != nil {
 			xstring := *(*source).Carrier
 			orderv1Shipment.Carrier = &xstring

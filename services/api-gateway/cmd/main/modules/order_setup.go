@@ -178,16 +178,19 @@ func InitPaymentModule(deps PaymentModuleDeps) (PaymentModule, func()) {
 	})
 
 	handlerDeps := paymentV1.HandlerDeps{
+		Service:    service,
+		Mapper:     &paymentV1.HandlerMapperImpl{},
+		Validation: deps.Validation,
+	}
+	internalHandlerDeps := paymentV1.InternalHandlerDeps{
 		Service:           service,
-		Mapper:            &paymentV1.HandlerMapperImpl{},
-		Validation:        deps.Validation,
 		FrontendReturnUrl: deps.FrontendReturnUrl,
 	}
 
 	return PaymentModule{
 		Handler:           paymentV1.NewHandler(handlerDeps),
 		ManagementHandler: paymentV1.NewManagementHandler(handlerDeps),
-		InternalHandler:   paymentV1.NewInternalHandler(handlerDeps),
+		InternalHandler:   paymentV1.NewInternalHandler(internalHandlerDeps),
 	}, closeFunc
 }
 

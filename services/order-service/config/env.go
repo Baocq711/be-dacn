@@ -29,11 +29,11 @@ type Env struct {
 
 	VnpayTmnCode           string `env:"VNPAY_TMN_CODE,required"`
 	VnpayHashSecret        string `env:"VNPAY_HASH_SECRET,required"`
-	VnpayPayUrl            string `env:"VNPAY_PAY_Url,required"`
-	VnpayReturnUrl         string `env:"VNPAY_RETURN_Url,required"`
-	VnpayIpnUrl            string `env:"VNPAY_IPN_Url,required"`
-	VnpayAPIUrl            string `env:"VNPAY_API_Url,required"`
-	VnpayFrontendReturnUrl string `env:"VNPAY_FRONTEND_RETURN_Url,required"`
+	VnpayPayUrl            string `env:"VNPAY_PAY_URL,required"`
+	VnpayReturnUrl         string `env:"VNPAY_RETURN_URL,required"`
+	VnpayIpnUrl            string `env:"VNPAY_IPN_URL,required"`
+	VnpayApiUrl            string `env:"VNPAY_API_URL,required"`
+	VnpayFrontendReturnUrl string `env:"VNPAY_FRONTEND_RETURN_URL,required"`
 }
 
 func NewEnv() (*Env, error) {

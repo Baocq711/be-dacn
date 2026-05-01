@@ -15,7 +15,7 @@ type RefundParams struct {
 	TransactionNo string // Vnpay transaction number
 	Amount        int64  // Refund amount in VND
 	OrderInfo     string // Refund description
-	IPAddr        string // Admin IP address
+	IpAddr        string // Admin IP address
 	TransDate     string // Original transaction date (yyyyMMddHHmmss)
 }
 
@@ -46,7 +46,7 @@ func (c *Client) Refund(params RefundParams) (*RefundResponse, error) {
 		"vnp_TransactionDate": params.TransDate,
 		"vnp_CreateDate":      createDate,
 		"vnp_CreateBy":        "system",
-		"vnp_IpAddr":          params.IPAddr,
+		"vnp_IpAddr":          params.IpAddr,
 	}
 
 	// Compute secure hash for request
@@ -74,7 +74,7 @@ func (c *Client) Refund(params RefundParams) (*RefundResponse, error) {
 	}
 
 	httpClient := &http.Client{Timeout: 30 * time.Second}
-	resp, err := httpClient.Post(c.cfg.APIUrl, "application/json", bytes.NewBuffer(jsonData))
+	resp, err := httpClient.Post(c.cfg.ApiUrl, "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
 		return nil, fmt.Errorf("vnpay refund: request error: %w", err)
 	}

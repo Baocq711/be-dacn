@@ -5,6 +5,7 @@ import (
 
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1/enum"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	"github.com/google/uuid"
 )
 
 type GetShipmentResponse struct {
@@ -41,8 +42,8 @@ type RestoreShipmentResponse struct {
 }
 
 type ShipmentResponse struct {
-	ShipmentId     string
-	OrderId        string
+	ShipmentId     uuid.UUID
+	OrderId        uuid.UUID
 	Carrier        *string
 	TrackingNumber *string
 	Status         enum.ShipmentStatus

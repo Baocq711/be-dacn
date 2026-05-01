@@ -109,7 +109,7 @@ type RepositoryMapper interface {
 	ToCreatePaymentResult(*sqlc.CreatePaymentRow) *CreatePaymentResult
 	ToGetPaymentByIdResult(*sqlc.GetPaymentByIdRow) *GetPaymentByIdResult
 	ToGetPaymentByOrderIdResult(*sqlc.GetPaymentByOrderIdRow) *GetPaymentByOrderIdResult
-	ToListPaymentsResult(*sqlc.ListPaymentsRow) *ListPaymentsResult
+	ToListPaymentsResult([]*sqlc.ListPaymentsRow) []*ListPaymentsResult
 	ToRestorePaymentByIdResult(*sqlc.RestorePaymentByIdRow) *RestorePaymentByIdResult
 	ToSoftDeletePaymentByIdResult(*sqlc.SoftDeletePaymentByIdRow) *SoftDeletePaymentByIdResult
 	ToUpdatePaymentMethodByOrderIdResult(*sqlc.UpdatePaymentMethodByOrderIdRow) *UpdatePaymentMethodByOrderIdResult
