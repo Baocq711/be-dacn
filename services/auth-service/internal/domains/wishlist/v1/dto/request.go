@@ -8,9 +8,9 @@ type GetWishlistRequest struct {
 }
 
 type AddToWishlistRequest struct {
-	ProductIds []string `field:"productIds" validate:"required,uuidv7" mod:"trim"`
+	ProductIds []string `field:"productIds" validate:"required,dive,required,uuidv7" mod:"trim"`
 }
 
 type RemoveFromWishlistRequest struct {
-	ProductIds []string `field:"productIds" validate:"required,uuidv7" mod:"trim"`
+	ProductIds []string `field:"productIds" validate:"required,dive,required,uuidv7" mod:"trim"`
 }

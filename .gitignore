@@ -34,3 +34,4 @@ coverage.out
 /vendor/
 
 bin/
+doc/
