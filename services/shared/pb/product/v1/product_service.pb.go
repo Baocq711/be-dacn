@@ -26,11 +26,12 @@ var File_product_v1_product_service_proto protoreflect.FileDescriptor
 const file_product_v1_product_service_proto_rawDesc = "" +
 	"\n" +
 	" product/v1/product_service.proto\x12\n" +
-	"product.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a product/v1/product_message.proto2\x9d\x02\n" +
+	"product.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a product/v1/product_message.proto2\xf0\x02\n" +
 	"\x0eProductService\x12S\n" +
 	"\fListProducts\x12 .product.v1.GetAllProductRequest\x1a!.product.v1.GetAllProductResponse\x12W\n" +
 	"\x0eGetProductById\x12!.product.v1.GetProductByIdRequest\x1a\".product.v1.GetProductByIdResponse\x12]\n" +
-	"\x10GetProductBySlug\x12#.product.v1.GetProductBySlugRequest\x1a$.product.v1.GetProductBySlugResponse2\x91\x02\n" +
+	"\x10GetProductBySlug\x12#.product.v1.GetProductBySlugRequest\x1a$.product.v1.GetProductBySlugResponse\x12Q\n" +
+	"\fVirtualTryOn\x12\x1f.product.v1.VirtualTryOnRequest\x1a .product.v1.VirtualTryOnResponse2\x91\x02\n" +
 	"\x18ProductManagementService\x12T\n" +
 	"\rCreateProduct\x12 .product.v1.CreateProductRequest\x1a!.product.v1.CreateProductResponse\x12T\n" +
 	"\rUpdateProduct\x12 .product.v1.UpdateProductRequest\x1a!.product.v1.UpdateProductResponse\x12I\n" +
@@ -42,35 +43,39 @@ var file_product_v1_product_service_proto_goTypes = []any{
 	(*GetAllProductRequest)(nil),     // 0: product.v1.GetAllProductRequest
 	(*GetProductByIdRequest)(nil),    // 1: product.v1.GetProductByIdRequest
 	(*GetProductBySlugRequest)(nil),  // 2: product.v1.GetProductBySlugRequest
-	(*CreateProductRequest)(nil),     // 3: product.v1.CreateProductRequest
-	(*UpdateProductRequest)(nil),     // 4: product.v1.UpdateProductRequest
-	(*DeleteProductRequest)(nil),     // 5: product.v1.DeleteProductRequest
-	(*GetProductsByIdsRequest)(nil),  // 6: product.v1.GetProductsByIdsRequest
-	(*GetAllProductResponse)(nil),    // 7: product.v1.GetAllProductResponse
-	(*GetProductByIdResponse)(nil),   // 8: product.v1.GetProductByIdResponse
-	(*GetProductBySlugResponse)(nil), // 9: product.v1.GetProductBySlugResponse
-	(*CreateProductResponse)(nil),    // 10: product.v1.CreateProductResponse
-	(*UpdateProductResponse)(nil),    // 11: product.v1.UpdateProductResponse
-	(*emptypb.Empty)(nil),            // 12: google.protobuf.Empty
-	(*GetProductsByIdsResponse)(nil), // 13: product.v1.GetProductsByIdsResponse
+	(*VirtualTryOnRequest)(nil),      // 3: product.v1.VirtualTryOnRequest
+	(*CreateProductRequest)(nil),     // 4: product.v1.CreateProductRequest
+	(*UpdateProductRequest)(nil),     // 5: product.v1.UpdateProductRequest
+	(*DeleteProductRequest)(nil),     // 6: product.v1.DeleteProductRequest
+	(*GetProductsByIdsRequest)(nil),  // 7: product.v1.GetProductsByIdsRequest
+	(*GetAllProductResponse)(nil),    // 8: product.v1.GetAllProductResponse
+	(*GetProductByIdResponse)(nil),   // 9: product.v1.GetProductByIdResponse
+	(*GetProductBySlugResponse)(nil), // 10: product.v1.GetProductBySlugResponse
+	(*VirtualTryOnResponse)(nil),     // 11: product.v1.VirtualTryOnResponse
+	(*CreateProductResponse)(nil),    // 12: product.v1.CreateProductResponse
+	(*UpdateProductResponse)(nil),    // 13: product.v1.UpdateProductResponse
+	(*emptypb.Empty)(nil),            // 14: google.protobuf.Empty
+	(*GetProductsByIdsResponse)(nil), // 15: product.v1.GetProductsByIdsResponse
 }
 var file_product_v1_product_service_proto_depIdxs = []int32{
 	0,  // 0: product.v1.ProductService.ListProducts:input_type -> product.v1.GetAllProductRequest
 	1,  // 1: product.v1.ProductService.GetProductById:input_type -> product.v1.GetProductByIdRequest
 	2,  // 2: product.v1.ProductService.GetProductBySlug:input_type -> product.v1.GetProductBySlugRequest
-	3,  // 3: product.v1.ProductManagementService.CreateProduct:input_type -> product.v1.CreateProductRequest
-	4,  // 4: product.v1.ProductManagementService.UpdateProduct:input_type -> product.v1.UpdateProductRequest
-	5,  // 5: product.v1.ProductManagementService.DeleteProduct:input_type -> product.v1.DeleteProductRequest
-	6,  // 6: product.v1.ProductInternalService.GetProductsByIds:input_type -> product.v1.GetProductsByIdsRequest
-	7,  // 7: product.v1.ProductService.ListProducts:output_type -> product.v1.GetAllProductResponse
-	8,  // 8: product.v1.ProductService.GetProductById:output_type -> product.v1.GetProductByIdResponse
-	9,  // 9: product.v1.ProductService.GetProductBySlug:output_type -> product.v1.GetProductBySlugResponse
-	10, // 10: product.v1.ProductManagementService.CreateProduct:output_type -> product.v1.CreateProductResponse
-	11, // 11: product.v1.ProductManagementService.UpdateProduct:output_type -> product.v1.UpdateProductResponse
-	12, // 12: product.v1.ProductManagementService.DeleteProduct:output_type -> google.protobuf.Empty
-	13, // 13: product.v1.ProductInternalService.GetProductsByIds:output_type -> product.v1.GetProductsByIdsResponse
-	7,  // [7:14] is the sub-list for method output_type
-	0,  // [0:7] is the sub-list for method input_type
+	3,  // 3: product.v1.ProductService.VirtualTryOn:input_type -> product.v1.VirtualTryOnRequest
+	4,  // 4: product.v1.ProductManagementService.CreateProduct:input_type -> product.v1.CreateProductRequest
+	5,  // 5: product.v1.ProductManagementService.UpdateProduct:input_type -> product.v1.UpdateProductRequest
+	6,  // 6: product.v1.ProductManagementService.DeleteProduct:input_type -> product.v1.DeleteProductRequest
+	7,  // 7: product.v1.ProductInternalService.GetProductsByIds:input_type -> product.v1.GetProductsByIdsRequest
+	8,  // 8: product.v1.ProductService.ListProducts:output_type -> product.v1.GetAllProductResponse
+	9,  // 9: product.v1.ProductService.GetProductById:output_type -> product.v1.GetProductByIdResponse
+	10, // 10: product.v1.ProductService.GetProductBySlug:output_type -> product.v1.GetProductBySlugResponse
+	11, // 11: product.v1.ProductService.VirtualTryOn:output_type -> product.v1.VirtualTryOnResponse
+	12, // 12: product.v1.ProductManagementService.CreateProduct:output_type -> product.v1.CreateProductResponse
+	13, // 13: product.v1.ProductManagementService.UpdateProduct:output_type -> product.v1.UpdateProductResponse
+	14, // 14: product.v1.ProductManagementService.DeleteProduct:output_type -> google.protobuf.Empty
+	15, // 15: product.v1.ProductInternalService.GetProductsByIds:output_type -> product.v1.GetProductsByIdsResponse
+	8,  // [8:16] is the sub-list for method output_type
+	0,  // [0:8] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

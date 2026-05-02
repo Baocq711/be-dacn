@@ -35,7 +35,7 @@ type Env struct {
 	PublicKeyHex   string        `env:"PUBLIC_KEY_HEX,required"`
 	TokenIssuer    string        `env:"TOKEN_ISSUER" envDefault:"auth-service"`
 
-	// TryOnBaseUrl string `env:"TRYON_BASE_Url,required"`
+	// TryOnBaseUrl string `env:"TRYON_BASE_URL,required"`
 
 	// Vnpay
 	VnpayFrontendReturnUrl string `env:"VNPAY_FRONTEND_RETURN_URL,required"`

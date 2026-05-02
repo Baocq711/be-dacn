@@ -22,6 +22,7 @@ type Client interface {
 	GetProductBySlug(ctx context.Context, input *GetProductBySlugInput) (*GetProductBySlugResult, error)
 	UpdateProduct(ctx context.Context, input *UpdateProductInput) (*UpdateProductResult, error)
 	DeleteProduct(ctx context.Context, input *DeleteProductInput) error
+	VirtualTryOn(ctx context.Context, input *VirtualTryOnInput) (*VirtualTryOnResult, error)
 }
 
 type ClientDeps struct {
@@ -157,6 +158,26 @@ func (c *client) DeleteProduct(ctx context.Context, input *DeleteProductInput) e
 		_, err := c.management.DeleteProduct(grpcCtx, c.mapper.ToDeleteProductRequest(input))
 		return err
 	})
+}
+
+func (c *client) VirtualTryOn(ctx context.Context, input *VirtualTryOnInput) (*VirtualTryOnResult, error) {
+	var resp *productv1.VirtualTryOnResponse
+
+	err := c.grpcCall(ctx, c.timeout.VirtualTryOn, c.timeWait.VirtualTryOn, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.public.VirtualTryOn(grpcCtx, c.mapper.ToVirtualTryOnRequest(input))
+		return err
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	if resp == nil {
+		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+	}
+
+	return c.mapper.ToVirtualTryOnResult(resp), nil
 }
 
 func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, call func(context.Context) error) error {

@@ -79,3 +79,14 @@ type DeleteProductUri struct {
 type DeleteProductRequest struct {
 	Uri DeleteProductUri
 }
+
+type VirtualTryOnBody struct {
+	PersonImageUrl    string `json:"personImageUrl" validate:"required,url"`
+	ClothImageUrl     string `json:"clothImageUrl" validate:"required,url"`
+	ClothType         string `json:"clothType" validate:"omitempty,oneof=upper overall"`
+	NumInferenceSteps int64  `json:"numInferenceSteps" validate:"omitempty,min=10,max=100"`
+}
+
+type VirtualTryOnRequest struct {
+	Body VirtualTryOnBody
+}

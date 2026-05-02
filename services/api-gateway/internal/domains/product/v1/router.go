@@ -12,5 +12,6 @@ func RegisterRoutes(rg *gin.RouterGroup, h Handler, authMw gin.HandlerFunc, auth
 		products.GET("/slug/:slug", h.GetProductBySlug)
 		products.PATCH("/id/:productId", authMw, authorizationMw, h.UpdateProduct)
 		products.DELETE("/id/:productId", authMw, authorizationMw, h.DeleteProduct)
+		products.POST("/virtual-try-on", authMw, h.VirtualTryOn)
 	}
 }

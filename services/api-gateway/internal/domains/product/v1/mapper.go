@@ -36,12 +36,15 @@ type HandlerMapper interface {
 	ToUpdateProductInput(*UpdateProductRequest) *UpdateProductInput
 	// goverter:autoMap Uri
 	ToDeleteProductInput(*DeleteProductRequest) *DeleteProductInput
+	// goverter:autoMap Body
+	ToVirtualTryOnInput(*VirtualTryOnRequest) *VirtualTryOnInput
 
 	ToListProductsResponse(*ListProductsResult) *ListProductsResponse
 	ToCreateProductResponse(*CreateProductResult) *CreateProductResponse
 	ToGetProductByIdResponse(*GetProductByIdResult) *GetProductByIdResponse
 	ToGetProductBySlugResponse(*GetProductBySlugResult) *GetProductBySlugResponse
 	ToUpdateProductResponse(*UpdateProductResult) *UpdateProductResponse
+	ToVirtualTryOnResponse(*VirtualTryOnResult) *VirtualTryOnResponse
 
 	productVariantBodyToInput(*ProductVariantBody) *ProductVariantInput
 	productToResponse(*Product) *ProductResponse
@@ -75,12 +78,14 @@ type ClientMapper interface {
 	ToGetProductBySlugRequest(*GetProductBySlugInput) *productv1.GetProductBySlugRequest
 	ToUpdateProductRequest(*UpdateProductInput) *productv1.UpdateProductRequest
 	ToDeleteProductRequest(*DeleteProductInput) *productv1.DeleteProductRequest
+	ToVirtualTryOnRequest(*VirtualTryOnInput) *productv1.VirtualTryOnRequest
 
 	ToListProductsResult(*productv1.GetAllProductResponse) *ListProductsResult
 	ToCreateProductResult(*productv1.CreateProductResponse) *CreateProductResult
 	ToGetProductByIdResult(*productv1.GetProductByIdResponse) *GetProductByIdResult
 	ToGetProductBySlugResult(*productv1.GetProductBySlugResponse) *GetProductBySlugResult
 	ToUpdateProductResult(*productv1.UpdateProductResponse) *UpdateProductResult
+	ToVirtualTryOnResult(*productv1.VirtualTryOnResponse) *VirtualTryOnResult
 
 	productVariantInputToCreateRequestVariant(*ProductVariantInput) *productv1.CreateProductRequest_Variant
 	productVariantInputToUpdateRequestVariant(*ProductVariantInput) *productv1.UpdateProductRequest_Variant

@@ -69,7 +69,7 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	// Create optional tryon client
 	var tryOnClient productV1.TryOnClient
 	if deps.TryOnBaseUrl != "" {
-		tryOnRawClient := tryon.NewClient(deps.TryOnBaseUrl)
+		tryOnRawClient := tryon.NewClient(deps.TryOnBaseUrl, deps.Cloudinary)
 		tryOnClient = productV1.NewTryOnAdapter(tryOnRawClient)
 	}
 

@@ -9,6 +9,7 @@ type ClientTimeoutConfig struct {
 	GetProductBySlug time.Duration
 	UpdateProduct    time.Duration
 	DeleteProduct    time.Duration
+	VirtualTryOn     time.Duration
 }
 
 type ClientTimeWaitConfig struct {
@@ -18,4 +19,5 @@ type ClientTimeWaitConfig struct {
 	GetProductBySlug time.Duration
 	UpdateProduct    time.Duration
 	DeleteProduct    time.Duration
+	VirtualTryOn     time.Duration
 }

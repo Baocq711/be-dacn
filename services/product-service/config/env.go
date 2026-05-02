@@ -29,12 +29,12 @@ type Env struct {
 	CloudinaryAPIKey    string `env:"CLOUDINARY_API_KEY,required"`
 	CloudinaryAPISecret string `env:"CLOUDINARY_API_SECRET,required"`
 
-	TryOnBaseUrl string `env:"TRYON_BASE_URL" envDefault:""`
+	TryOnBaseUrl string `env:"TRYON_BASE_URL"`
 
-	RedisHost     string `env:"REDIS_HOST" envDefault:"localhost"`
-	RedisPort     string `env:"REDIS_PORT" envDefault:"6379"`
-	RedisPassword string `env:"REDIS_PASSWORD" envDefault:""`
-	RedisDB       int    `env:"REDIS_DB" envDefault:"0"`
+	RedisHost     string `env:"REDIS_HOST"`
+	RedisPort     string `env:"REDIS_PORT"`
+	RedisPassword string `env:"REDIS_PASSWORD"`
+	RedisDB       int    `env:"REDIS_DB"`
 }
 
 func NewEnv() (*Env, error) {

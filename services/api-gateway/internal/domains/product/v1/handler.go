@@ -14,6 +14,7 @@ type Handler interface {
 	GetProductBySlug(c *gin.Context)
 	UpdateProduct(c *gin.Context)
 	DeleteProduct(c *gin.Context)
+	VirtualTryOn(c *gin.Context)
 }
 
 type handler struct {
@@ -161,4 +162,24 @@ func (h *handler) DeleteProduct(c *gin.Context) {
 	}
 
 	response.NoContent(c)
+}
+
+func (h *handler) VirtualTryOn(c *gin.Context) {
+	body, err := validate.JSON[VirtualTryOnBody](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &VirtualTryOnRequest{
+		Body: *body,
+	}
+
+	res, err := h.service.VirtualTryOn(c.Request.Context(), h.mapper.ToVirtualTryOnInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Ok(c, h.mapper.ToVirtualTryOnResponse(res))
 }

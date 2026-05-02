@@ -78,6 +78,18 @@ type DeleteProductInput struct {
 	ProductId string
 }
 
+type VirtualTryOnInput struct {
+	PersonImageUrl    string
+	ClothImageUrl     string
+	ClothType         string
+	NumInferenceSteps int64
+}
+
+type VirtualTryOnResult struct {
+	ResultImageUrl string
+	ProcessingTime float64
+}
+
 type Product struct {
 	ProductId   string
 	Name        string

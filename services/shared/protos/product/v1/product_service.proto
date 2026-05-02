@@ -11,6 +11,7 @@ service ProductService {
   rpc ListProducts(GetAllProductRequest) returns (GetAllProductResponse);
   rpc GetProductById(GetProductByIdRequest) returns (GetProductByIdResponse);
   rpc GetProductBySlug(GetProductBySlugRequest) returns (GetProductBySlugResponse);
+  rpc VirtualTryOn(VirtualTryOnRequest) returns (VirtualTryOnResponse);
 }
 
 service ProductManagementService {

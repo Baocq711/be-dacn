@@ -239,6 +239,28 @@ func (c *ClientMapperImpl) ToUpdateProductResult(source *v1.UpdateProductRespons
 	}
 	return pV1UpdateProductResult
 }
+func (c *ClientMapperImpl) ToVirtualTryOnRequest(source *VirtualTryOnInput) *v1.VirtualTryOnRequest {
+	var pProductv1VirtualTryOnRequest *v1.VirtualTryOnRequest
+	if source != nil {
+		var productv1VirtualTryOnRequest v1.VirtualTryOnRequest
+		productv1VirtualTryOnRequest.PersonImageUrl = (*source).PersonImageUrl
+		productv1VirtualTryOnRequest.ClothImageUrl = (*source).ClothImageUrl
+		productv1VirtualTryOnRequest.ClothType = (*source).ClothType
+		productv1VirtualTryOnRequest.NumInferenceSteps = (*source).NumInferenceSteps
+		pProductv1VirtualTryOnRequest = &productv1VirtualTryOnRequest
+	}
+	return pProductv1VirtualTryOnRequest
+}
+func (c *ClientMapperImpl) ToVirtualTryOnResult(source *v1.VirtualTryOnResponse) *VirtualTryOnResult {
+	var pV1VirtualTryOnResult *VirtualTryOnResult
+	if source != nil {
+		var v1VirtualTryOnResult VirtualTryOnResult
+		v1VirtualTryOnResult.ResultImageUrl = (*source).ResultImageUrl
+		v1VirtualTryOnResult.ProcessingTime = (*source).ProcessingTime
+		pV1VirtualTryOnResult = &v1VirtualTryOnResult
+	}
+	return pV1VirtualTryOnResult
+}
 func (c *ClientMapperImpl) categoryResponseToResult(source *v1.Category) *Category {
 	var pV1Category *Category
 	if source != nil {
@@ -626,6 +648,28 @@ func (c *HandlerMapperImpl) ToUpdateProductResponse(source *UpdateProductResult)
 		pV1UpdateProductResponse = &v1UpdateProductResponse
 	}
 	return pV1UpdateProductResponse
+}
+func (c *HandlerMapperImpl) ToVirtualTryOnInput(source *VirtualTryOnRequest) *VirtualTryOnInput {
+	var pV1VirtualTryOnInput *VirtualTryOnInput
+	if source != nil {
+		var v1VirtualTryOnInput VirtualTryOnInput
+		v1VirtualTryOnInput.PersonImageUrl = (*source).Body.PersonImageUrl
+		v1VirtualTryOnInput.ClothImageUrl = (*source).Body.ClothImageUrl
+		v1VirtualTryOnInput.ClothType = (*source).Body.ClothType
+		v1VirtualTryOnInput.NumInferenceSteps = (*source).Body.NumInferenceSteps
+		pV1VirtualTryOnInput = &v1VirtualTryOnInput
+	}
+	return pV1VirtualTryOnInput
+}
+func (c *HandlerMapperImpl) ToVirtualTryOnResponse(source *VirtualTryOnResult) *VirtualTryOnResponse {
+	var pV1VirtualTryOnResponse *VirtualTryOnResponse
+	if source != nil {
+		var v1VirtualTryOnResponse VirtualTryOnResponse
+		v1VirtualTryOnResponse.ResultImageUrl = (*source).ResultImageUrl
+		v1VirtualTryOnResponse.ProcessingTime = (*source).ProcessingTime
+		pV1VirtualTryOnResponse = &v1VirtualTryOnResponse
+	}
+	return pV1VirtualTryOnResponse
 }
 func (c *HandlerMapperImpl) categoryToResponse(source *Category) *CategoryResponse {
 	var pV1CategoryResponse *CategoryResponse

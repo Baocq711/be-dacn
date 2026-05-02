@@ -50,6 +50,7 @@ func productTimeoutConfig() productV1.ClientTimeoutConfig {
 		GetProductBySlug: defaultClientTimeout,
 		UpdateProduct:    defaultClientTimeout,
 		DeleteProduct:    defaultClientTimeout,
+		VirtualTryOn:     5 * time.Minute,
 	}
 }
 
@@ -61,6 +62,7 @@ func productTimeWaitConfig() productV1.ClientTimeWaitConfig {
 		GetProductBySlug: defaultClientTimeWait,
 		UpdateProduct:    defaultClientTimeWait,
 		DeleteProduct:    defaultClientTimeWait,
+		VirtualTryOn:     defaultClientTimeWait,
 	}
 }
 

@@ -78,6 +78,11 @@ type CategoryResponse struct {
 	UpdatedAt  *time.Time `json:"updatedAt,omitempty"`
 }
 
+type VirtualTryOnResponse struct {
+	ResultImageUrl string  `json:"resultImageUrl"`
+	ProcessingTime float64 `json:"processingTime"`
+}
+
 type TagResponse struct {
 	TagId       string     `json:"tagId"`
 	Name        string     `json:"name"`

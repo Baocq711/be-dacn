@@ -23,6 +23,7 @@ const (
 	ProductService_ListProducts_FullMethodName     = "/product.v1.ProductService/ListProducts"
 	ProductService_GetProductById_FullMethodName   = "/product.v1.ProductService/GetProductById"
 	ProductService_GetProductBySlug_FullMethodName = "/product.v1.ProductService/GetProductBySlug"
+	ProductService_VirtualTryOn_FullMethodName     = "/product.v1.ProductService/VirtualTryOn"
 )
 
 // ProductServiceClient is the client API for ProductService service.
@@ -32,6 +33,7 @@ type ProductServiceClient interface {
 	ListProducts(ctx context.Context, in *GetAllProductRequest, opts ...grpc.CallOption) (*GetAllProductResponse, error)
 	GetProductById(ctx context.Context, in *GetProductByIdRequest, opts ...grpc.CallOption) (*GetProductByIdResponse, error)
 	GetProductBySlug(ctx context.Context, in *GetProductBySlugRequest, opts ...grpc.CallOption) (*GetProductBySlugResponse, error)
+	VirtualTryOn(ctx context.Context, in *VirtualTryOnRequest, opts ...grpc.CallOption) (*VirtualTryOnResponse, error)
 }
 
 type productServiceClient struct {
@@ -72,6 +74,16 @@ func (c *productServiceClient) GetProductBySlug(ctx context.Context, in *GetProd
 	return out, nil
 }
 
+func (c *productServiceClient) VirtualTryOn(ctx context.Context, in *VirtualTryOnRequest, opts ...grpc.CallOption) (*VirtualTryOnResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VirtualTryOnResponse)
+	err := c.cc.Invoke(ctx, ProductService_VirtualTryOn_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProductServiceServer is the server API for ProductService service.
 // All implementations must embed UnimplementedProductServiceServer
 // for forward compatibility.
@@ -79,6 +91,7 @@ type ProductServiceServer interface {
 	ListProducts(context.Context, *GetAllProductRequest) (*GetAllProductResponse, error)
 	GetProductById(context.Context, *GetProductByIdRequest) (*GetProductByIdResponse, error)
 	GetProductBySlug(context.Context, *GetProductBySlugRequest) (*GetProductBySlugResponse, error)
+	VirtualTryOn(context.Context, *VirtualTryOnRequest) (*VirtualTryOnResponse, error)
 	mustEmbedUnimplementedProductServiceServer()
 }
 
@@ -97,6 +110,9 @@ func (UnimplementedProductServiceServer) GetProductById(context.Context, *GetPro
 }
 func (UnimplementedProductServiceServer) GetProductBySlug(context.Context, *GetProductBySlugRequest) (*GetProductBySlugResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetProductBySlug not implemented")
+}
+func (UnimplementedProductServiceServer) VirtualTryOn(context.Context, *VirtualTryOnRequest) (*VirtualTryOnResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VirtualTryOn not implemented")
 }
 func (UnimplementedProductServiceServer) mustEmbedUnimplementedProductServiceServer() {}
 func (UnimplementedProductServiceServer) testEmbeddedByValue()                        {}
@@ -173,6 +189,24 @@ func _ProductService_GetProductBySlug_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProductService_VirtualTryOn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VirtualTryOnRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProductServiceServer).VirtualTryOn(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProductService_VirtualTryOn_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProductServiceServer).VirtualTryOn(ctx, req.(*VirtualTryOnRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ProductService_ServiceDesc is the grpc.ServiceDesc for ProductService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -191,6 +225,10 @@ var ProductService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetProductBySlug",
 			Handler:    _ProductService_GetProductBySlug_Handler,
+		},
+		{
+			MethodName: "VirtualTryOn",
+			Handler:    _ProductService_VirtualTryOn_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

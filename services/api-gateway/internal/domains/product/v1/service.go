@@ -9,6 +9,7 @@ type Service interface {
 	GetProductBySlug(ctx context.Context, input *GetProductBySlugInput) (*GetProductBySlugResult, error)
 	UpdateProduct(ctx context.Context, input *UpdateProductInput) (*UpdateProductResult, error)
 	DeleteProduct(ctx context.Context, input *DeleteProductInput) error
+	VirtualTryOn(ctx context.Context, input *VirtualTryOnInput) (*VirtualTryOnResult, error)
 }
 
 type ServiceDeps struct {
@@ -47,4 +48,8 @@ func (s *service) UpdateProduct(ctx context.Context, input *UpdateProductInput) 
 
 func (s *service) DeleteProduct(ctx context.Context, input *DeleteProductInput) error {
 	return s.client.DeleteProduct(ctx, input)
+}
+
+func (s *service) VirtualTryOn(ctx context.Context, input *VirtualTryOnInput) (*VirtualTryOnResult, error) {
+	return s.client.VirtualTryOn(ctx, input)
 }
