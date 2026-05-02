@@ -133,3 +133,13 @@ message UpdateAddressResponse {
 message DeleteAddressRequest {
   string address_id = 1;
 }
+
+message CalculateShippingFeeRequest {
+  string province_code          = 1;
+  string district_code          = 2;
+  string ward_code              = 3;
+}
+
+message CalculateShippingFeeResponse {
+  int64 shipping_fee = 1;
+}

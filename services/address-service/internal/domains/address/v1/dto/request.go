@@ -46,3 +46,9 @@ type UpdateAddressRequest struct {
 type DeleteAddressRequest struct {
 	AddressId string `field:"addressId" validate:"required,uuidv7" mod:"trim"`
 }
+
+type CalculateShippingFeeRequest struct {
+	ProvinceCode string `field:"provinceCode" validate:"omitempty" mod:"trim"`
+	DistrictCode string `field:"districtCode" validate:"required" mod:"trim"`
+	WardCode     string `field:"wardCode" validate:"required" mod:"trim"`
+}

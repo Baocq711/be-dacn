@@ -1286,6 +1286,110 @@ func (x *DeleteAddressRequest) GetAddressId() string {
 	return ""
 }
 
+type CalculateShippingFeeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProvinceCode  string                 `protobuf:"bytes,1,opt,name=province_code,json=provinceCode,proto3" json:"province_code,omitempty"`
+	DistrictCode  string                 `protobuf:"bytes,2,opt,name=district_code,json=districtCode,proto3" json:"district_code,omitempty"`
+	WardCode      string                 `protobuf:"bytes,3,opt,name=ward_code,json=wardCode,proto3" json:"ward_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CalculateShippingFeeRequest) Reset() {
+	*x = CalculateShippingFeeRequest{}
+	mi := &file_address_v1_address_message_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CalculateShippingFeeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CalculateShippingFeeRequest) ProtoMessage() {}
+
+func (x *CalculateShippingFeeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_address_v1_address_message_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CalculateShippingFeeRequest.ProtoReflect.Descriptor instead.
+func (*CalculateShippingFeeRequest) Descriptor() ([]byte, []int) {
+	return file_address_v1_address_message_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *CalculateShippingFeeRequest) GetProvinceCode() string {
+	if x != nil {
+		return x.ProvinceCode
+	}
+	return ""
+}
+
+func (x *CalculateShippingFeeRequest) GetDistrictCode() string {
+	if x != nil {
+		return x.DistrictCode
+	}
+	return ""
+}
+
+func (x *CalculateShippingFeeRequest) GetWardCode() string {
+	if x != nil {
+		return x.WardCode
+	}
+	return ""
+}
+
+type CalculateShippingFeeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ShippingFee   int64                  `protobuf:"varint,1,opt,name=shipping_fee,json=shippingFee,proto3" json:"shipping_fee,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CalculateShippingFeeResponse) Reset() {
+	*x = CalculateShippingFeeResponse{}
+	mi := &file_address_v1_address_message_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CalculateShippingFeeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CalculateShippingFeeResponse) ProtoMessage() {}
+
+func (x *CalculateShippingFeeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_address_v1_address_message_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CalculateShippingFeeResponse.ProtoReflect.Descriptor instead.
+func (*CalculateShippingFeeResponse) Descriptor() ([]byte, []int) {
+	return file_address_v1_address_message_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *CalculateShippingFeeResponse) GetShippingFee() int64 {
+	if x != nil {
+		return x.ShippingFee
+	}
+	return 0
+}
+
 var File_address_v1_address_message_proto protoreflect.FileDescriptor
 
 const file_address_v1_address_message_proto_rawDesc = "" +
@@ -1399,7 +1503,13 @@ const file_address_v1_address_message_proto_rawDesc = "" +
 	"\aaddress\x18\x01 \x01(\v2\x13.address.v1.AddressR\aaddress\"5\n" +
 	"\x14DeleteAddressRequest\x12\x1d\n" +
 	"\n" +
-	"address_id\x18\x01 \x01(\tR\taddressIdB<Z:github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1b\x06proto3"
+	"address_id\x18\x01 \x01(\tR\taddressId\"\x84\x01\n" +
+	"\x1bCalculateShippingFeeRequest\x12#\n" +
+	"\rprovince_code\x18\x01 \x01(\tR\fprovinceCode\x12#\n" +
+	"\rdistrict_code\x18\x02 \x01(\tR\fdistrictCode\x12\x1b\n" +
+	"\tward_code\x18\x03 \x01(\tR\bwardCode\"A\n" +
+	"\x1cCalculateShippingFeeResponse\x12!\n" +
+	"\fshipping_fee\x18\x01 \x01(\x03R\vshippingFeeB<Z:github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1b\x06proto3"
 
 var (
 	file_address_v1_address_message_proto_rawDescOnce sync.Once
@@ -1413,7 +1523,7 @@ func file_address_v1_address_message_proto_rawDescGZIP() []byte {
 	return file_address_v1_address_message_proto_rawDescData
 }
 
-var file_address_v1_address_message_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_address_v1_address_message_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_address_v1_address_message_proto_goTypes = []any{
 	(*Province)(nil),                           // 0: address.v1.Province
 	(*District)(nil),                           // 1: address.v1.District
@@ -1435,14 +1545,16 @@ var file_address_v1_address_message_proto_goTypes = []any{
 	(*UpdateAddressRequest)(nil),               // 17: address.v1.UpdateAddressRequest
 	(*UpdateAddressResponse)(nil),              // 18: address.v1.UpdateAddressResponse
 	(*DeleteAddressRequest)(nil),               // 19: address.v1.DeleteAddressRequest
-	(*timestamppb.Timestamp)(nil),              // 20: google.protobuf.Timestamp
+	(*CalculateShippingFeeRequest)(nil),        // 20: address.v1.CalculateShippingFeeRequest
+	(*CalculateShippingFeeResponse)(nil),       // 21: address.v1.CalculateShippingFeeResponse
+	(*timestamppb.Timestamp)(nil),              // 22: google.protobuf.Timestamp
 }
 var file_address_v1_address_message_proto_depIdxs = []int32{
 	0,  // 0: address.v1.GetAllProvincesResponse.provinces:type_name -> address.v1.Province
 	1,  // 1: address.v1.GetDistrictsByProvinceCodeResponse.districts:type_name -> address.v1.District
 	2,  // 2: address.v1.GetWardsByDistrictCodeResponse.wards:type_name -> address.v1.Ward
-	20, // 3: address.v1.Address.created_at:type_name -> google.protobuf.Timestamp
-	20, // 4: address.v1.Address.updated_at:type_name -> google.protobuf.Timestamp
+	22, // 3: address.v1.Address.created_at:type_name -> google.protobuf.Timestamp
+	22, // 4: address.v1.Address.updated_at:type_name -> google.protobuf.Timestamp
 	11, // 5: address.v1.GetAddressesResponse.addresses:type_name -> address.v1.Address
 	11, // 6: address.v1.GetAddressByIdResponse.address:type_name -> address.v1.Address
 	11, // 7: address.v1.CreateAddressResponse.address:type_name -> address.v1.Address
@@ -1468,7 +1580,7 @@ func file_address_v1_address_message_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_address_v1_address_message_proto_rawDesc), len(file_address_v1_address_message_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

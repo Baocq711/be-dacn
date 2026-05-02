@@ -131,3 +131,14 @@ func (h *handler) DeleteAddress(ctx context.Context, msg *addressv1.DeleteAddres
 
 	return &emptypb.Empty{}, nil
 }
+
+func (h *handler) CalculateShippingFee(ctx context.Context, msg *addressv1.CalculateShippingFeeRequest) (*addressv1.CalculateShippingFeeResponse, error) {
+	req := h.mapper.ToCalculateShippingFeeRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+
+	res, err := h.addressService.CalculateShippingFee(ctx, h.mapper.ToCalculateShippingFeeInput(req))
+	return h.mapper.ToCalculateShippingFeeResponse(res), err
+}

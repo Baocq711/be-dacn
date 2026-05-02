@@ -12,6 +12,7 @@ type ClientTimeoutConfig struct {
 	GetAddressById             time.Duration
 	UpdateAddress              time.Duration
 	DeleteAddress              time.Duration
+	CalculateShippingFee       time.Duration
 }
 
 type ClientTimeWaitConfig struct {
@@ -24,4 +25,5 @@ type ClientTimeWaitConfig struct {
 	GetAddressById             time.Duration
 	UpdateAddress              time.Duration
 	DeleteAddress              time.Duration
+	CalculateShippingFee       time.Duration
 }

@@ -75,3 +75,7 @@ type CreateAddressResponse struct {
 type UpdateAddressResponse struct {
 	Address *AddressResponse `json:"address"`
 }
+
+type CalculateShippingFeeResponse struct {
+	ShippingFee int64
+}

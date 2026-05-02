@@ -26,6 +26,7 @@ type Client interface {
 	GetAddressById(context.Context, *GetAddressByIdInput) (*GetAddressByIdResult, error)
 	UpdateAddress(context.Context, *UpdateAddressInput) (*UpdateAddressResult, error)
 	DeleteAddress(context.Context, *DeleteAddressInput) error
+	CalculateShippingFee(context.Context, *CalculateShippingFeeInput) (*CalculateShippingFeeResult, error)
 }
 
 type ClientDeps struct {
@@ -187,6 +188,22 @@ func (c *client) DeleteAddress(ctx context.Context, input *DeleteAddressInput) e
 		_, err := c.client.DeleteAddress(grpcCtx, c.mapper.ToDeleteAddressRequest(input))
 		return err
 	})
+}
+
+func (c *client) CalculateShippingFee(ctx context.Context, input *CalculateShippingFeeInput) (*CalculateShippingFeeResult, error) {
+	var resp *addressv1.CalculateShippingFeeResponse
+	err := c.grpcCall(ctx, c.timeout.CalculateShippingFee, c.timeWait.CalculateShippingFee, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.client.CalculateShippingFee(grpcCtx, c.mapper.ToCalculateShippingFeeRequest(input))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil {
+		return nil, c.nilResponseError()
+	}
+	return c.mapper.ToCalculateShippingFeeResult(resp), nil
 }
 
 func (c *client) nilResponseError() error {

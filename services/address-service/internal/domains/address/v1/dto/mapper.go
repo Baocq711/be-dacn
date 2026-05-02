@@ -25,6 +25,7 @@ type HandlerMapper interface {
 	ToCreateAddressRequest(*addressv1.CreateAddressRequest) *CreateAddressRequest
 	ToUpdateAddressRequest(*addressv1.UpdateAddressRequest) *UpdateAddressRequest
 	ToDeleteAddressRequest(*addressv1.DeleteAddressRequest) *DeleteAddressRequest
+	ToCalculateShippingFeeRequest(*addressv1.CalculateShippingFeeRequest) *CalculateShippingFeeRequest
 
 	ToGetDistrictsByProvinceCodeInput(*GetDistrictsByProvinceCodeRequest) *GetDistrictsByProvinceCodeInput
 	ToGetWardsByDistrictCodeInput(*GetWardsByDistrictCodeRequest) *GetWardsByDistrictCodeInput
@@ -33,6 +34,7 @@ type HandlerMapper interface {
 	ToCreateAddressInput(*CreateAddressRequest) *CreateAddressInput
 	ToUpdateAddressInput(*UpdateAddressRequest) *UpdateAddressInput
 	ToDeleteAddressInput(*DeleteAddressRequest) *DeleteAddressInput
+	ToCalculateShippingFeeInput(*CalculateShippingFeeRequest) *CalculateShippingFeeInput
 
 	ToGetAllProvincesResponse(*GetAllProvincesResponse) *addressv1.GetAllProvincesResponse
 	ToGetDistrictsByProvinceCodeResponse(*GetDistrictsByProvinceCodeResponse) *addressv1.GetDistrictsByProvinceCodeResponse
@@ -42,6 +44,7 @@ type HandlerMapper interface {
 	ToGetAddressByIdResponse(*GetAddressByIdResponse) *addressv1.GetAddressByIdResponse
 	ToCreateAddressResponse(*CreateAddressResponse) *addressv1.CreateAddressResponse
 	ToUpdateAddressResponse(*UpdateAddressResponse) *addressv1.UpdateAddressResponse
+	ToCalculateShippingFeeResponse(*CalculateShippingFeeResponse) *addressv1.CalculateShippingFeeResponse
 }
 
 // goverter:converter

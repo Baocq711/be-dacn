@@ -13,6 +13,37 @@ import (
 
 type HandlerMapperImpl struct{}
 
+func (c *HandlerMapperImpl) ToCalculateShippingFeeInput(source *CalculateShippingFeeRequest) *CalculateShippingFeeInput {
+	var pDtoCalculateShippingFeeInput *CalculateShippingFeeInput
+	if source != nil {
+		var dtoCalculateShippingFeeInput CalculateShippingFeeInput
+		dtoCalculateShippingFeeInput.ProvinceCode = (*source).ProvinceCode
+		dtoCalculateShippingFeeInput.DistrictCode = (*source).DistrictCode
+		dtoCalculateShippingFeeInput.WardCode = (*source).WardCode
+		pDtoCalculateShippingFeeInput = &dtoCalculateShippingFeeInput
+	}
+	return pDtoCalculateShippingFeeInput
+}
+func (c *HandlerMapperImpl) ToCalculateShippingFeeRequest(source *v1.CalculateShippingFeeRequest) *CalculateShippingFeeRequest {
+	var pDtoCalculateShippingFeeRequest *CalculateShippingFeeRequest
+	if source != nil {
+		var dtoCalculateShippingFeeRequest CalculateShippingFeeRequest
+		dtoCalculateShippingFeeRequest.ProvinceCode = (*source).ProvinceCode
+		dtoCalculateShippingFeeRequest.DistrictCode = (*source).DistrictCode
+		dtoCalculateShippingFeeRequest.WardCode = (*source).WardCode
+		pDtoCalculateShippingFeeRequest = &dtoCalculateShippingFeeRequest
+	}
+	return pDtoCalculateShippingFeeRequest
+}
+func (c *HandlerMapperImpl) ToCalculateShippingFeeResponse(source *CalculateShippingFeeResponse) *v1.CalculateShippingFeeResponse {
+	var pAddressv1CalculateShippingFeeResponse *v1.CalculateShippingFeeResponse
+	if source != nil {
+		var addressv1CalculateShippingFeeResponse v1.CalculateShippingFeeResponse
+		addressv1CalculateShippingFeeResponse.ShippingFee = (*source).ShippingFee
+		pAddressv1CalculateShippingFeeResponse = &addressv1CalculateShippingFeeResponse
+	}
+	return pAddressv1CalculateShippingFeeResponse
+}
 func (c *HandlerMapperImpl) ToCreateAddressInput(source *CreateAddressRequest) *CreateAddressInput {
 	var pDtoCreateAddressInput *CreateAddressInput
 	if source != nil {

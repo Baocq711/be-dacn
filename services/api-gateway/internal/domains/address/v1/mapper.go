@@ -38,6 +38,8 @@ type HandlerMapper interface {
 	ToUpdateAddressInput(*UpdateAddressRequest) *UpdateAddressInput
 	// goverter:autoMap Uri
 	ToDeleteAddressInput(*DeleteAddressRequest) *DeleteAddressInput
+	// goverter:autoMap Body
+	ToCalculateShippingFeeInput(*CalculateShippingFeeRequest) *CalculateShippingFeeInput
 
 	ToGetAllProvincesResponse(*GetAllProvincesResult) *GetAllProvincesResponse
 	ToGetDistrictsByProvinceCodeResponse(*GetDistrictsByProvinceCodeResult) *GetDistrictsByProvinceCodeResponse
@@ -47,6 +49,7 @@ type HandlerMapper interface {
 	ToGetAddressByIdResponse(*GetAddressByIdResult) *GetAddressByIdResponse
 	ToCreateAddressResponse(*CreateAddressResult) *CreateAddressResponse
 	ToUpdateAddressResponse(*UpdateAddressResult) *UpdateAddressResponse
+	ToCalculateShippingFeeResponse(*CalculateShippingFeeResult) *CalculateShippingFeeResponse
 }
 
 // goverter:converter
@@ -75,6 +78,7 @@ type ClientMapper interface {
 	ToCreateAddressRequest(*CreateAddressInput) *addressv1.CreateAddressRequest
 	ToUpdateAddressRequest(*UpdateAddressInput) *addressv1.UpdateAddressRequest
 	ToDeleteAddressRequest(*DeleteAddressInput) *addressv1.DeleteAddressRequest
+	ToCalculateShippingFeeRequest(*CalculateShippingFeeInput) *addressv1.CalculateShippingFeeRequest
 
 	ToGetAllProvincesResult(*addressv1.GetAllProvincesResponse) *GetAllProvincesResult
 	ToGetDistrictsByProvinceCodeResult(*addressv1.GetDistrictsByProvinceCodeResponse) *GetDistrictsByProvinceCodeResult
@@ -84,4 +88,5 @@ type ClientMapper interface {
 	ToGetAddressByIdResult(*addressv1.GetAddressByIdResponse) *GetAddressByIdResult
 	ToCreateAddressResult(*addressv1.CreateAddressResponse) *CreateAddressResult
 	ToUpdateAddressResult(*addressv1.UpdateAddressResponse) *UpdateAddressResult
+	ToCalculateShippingFeeResult(*addressv1.CalculateShippingFeeResponse) *CalculateShippingFeeResult
 }

@@ -48,3 +48,9 @@ type UpdateAddressInput struct {
 type DeleteAddressInput struct {
 	AddressId uuid.UUID
 }
+
+type CalculateShippingFeeInput struct {
+	ProvinceCode string
+	DistrictCode string
+	WardCode     string
+}

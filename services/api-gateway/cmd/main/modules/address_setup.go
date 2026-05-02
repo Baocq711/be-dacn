@@ -23,6 +23,7 @@ func addressTimeoutConfig() addressV1.ClientTimeoutConfig {
 		GetAddressById:             defaultClientTimeout,
 		UpdateAddress:              defaultClientTimeout,
 		DeleteAddress:              defaultClientTimeout,
+		CalculateShippingFee:       defaultClientTimeout,
 	}
 }
 
@@ -37,6 +38,7 @@ func addressTimeWaitConfig() addressV1.ClientTimeWaitConfig {
 		GetAddressById:             defaultClientTimeWait,
 		UpdateAddress:              defaultClientTimeWait,
 		DeleteAddress:              defaultClientTimeWait,
+		CalculateShippingFee:       defaultClientTimeWait,
 	}
 }
 

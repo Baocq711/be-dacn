@@ -26,7 +26,7 @@ var File_address_v1_address_service_proto protoreflect.FileDescriptor
 const file_address_v1_address_service_proto_rawDesc = "" +
 	"\n" +
 	" address/v1/address_service.proto\x12\n" +
-	"address.v1\x1a address/v1/address_message.proto\x1a\x1bgoogle/protobuf/empty.proto2\xdc\x06\n" +
+	"address.v1\x1a address/v1/address_message.proto\x1a\x1bgoogle/protobuf/empty.proto2\xc7\a\n" +
 	"\x0eAddressService\x12N\n" +
 	"\x0fGetAllProvinces\x12\x16.google.protobuf.Empty\x1a#.address.v1.GetAllProvincesResponse\x12{\n" +
 	"\x1aGetDistrictsByProvinceCode\x12-.address.v1.GetDistrictsByProvinceCodeRequest\x1a..address.v1.GetDistrictsByProvinceCodeResponse\x12o\n" +
@@ -36,7 +36,8 @@ const file_address_v1_address_service_proto_rawDesc = "" +
 	"\fGetAddresses\x12\x16.google.protobuf.Empty\x1a .address.v1.GetAddressesResponse\x12W\n" +
 	"\x0eGetAddressById\x12!.address.v1.GetAddressByIdRequest\x1a\".address.v1.GetAddressByIdResponse\x12T\n" +
 	"\rUpdateAddress\x12 .address.v1.UpdateAddressRequest\x1a!.address.v1.UpdateAddressResponse\x12I\n" +
-	"\rDeleteAddress\x12 .address.v1.DeleteAddressRequest\x1a\x16.google.protobuf.EmptyB<Z:github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1b\x06proto3"
+	"\rDeleteAddress\x12 .address.v1.DeleteAddressRequest\x1a\x16.google.protobuf.Empty\x12i\n" +
+	"\x14CalculateShippingFee\x12'.address.v1.CalculateShippingFeeRequest\x1a(.address.v1.CalculateShippingFeeResponseB<Z:github.com/Baocq711/be-dacn/shared/pb/address/v1;addressv1b\x06proto3"
 
 var file_address_v1_address_service_proto_goTypes = []any{
 	(*emptypb.Empty)(nil),                      // 0: google.protobuf.Empty
@@ -47,14 +48,16 @@ var file_address_v1_address_service_proto_goTypes = []any{
 	(*GetAddressByIdRequest)(nil),              // 5: address.v1.GetAddressByIdRequest
 	(*UpdateAddressRequest)(nil),               // 6: address.v1.UpdateAddressRequest
 	(*DeleteAddressRequest)(nil),               // 7: address.v1.DeleteAddressRequest
-	(*GetAllProvincesResponse)(nil),            // 8: address.v1.GetAllProvincesResponse
-	(*GetDistrictsByProvinceCodeResponse)(nil), // 9: address.v1.GetDistrictsByProvinceCodeResponse
-	(*GetWardsByDistrictCodeResponse)(nil),     // 10: address.v1.GetWardsByDistrictCodeResponse
-	(*GetProviderLocationCodeResponse)(nil),    // 11: address.v1.GetProviderLocationCodeResponse
-	(*CreateAddressResponse)(nil),              // 12: address.v1.CreateAddressResponse
-	(*GetAddressesResponse)(nil),               // 13: address.v1.GetAddressesResponse
-	(*GetAddressByIdResponse)(nil),             // 14: address.v1.GetAddressByIdResponse
-	(*UpdateAddressResponse)(nil),              // 15: address.v1.UpdateAddressResponse
+	(*CalculateShippingFeeRequest)(nil),        // 8: address.v1.CalculateShippingFeeRequest
+	(*GetAllProvincesResponse)(nil),            // 9: address.v1.GetAllProvincesResponse
+	(*GetDistrictsByProvinceCodeResponse)(nil), // 10: address.v1.GetDistrictsByProvinceCodeResponse
+	(*GetWardsByDistrictCodeResponse)(nil),     // 11: address.v1.GetWardsByDistrictCodeResponse
+	(*GetProviderLocationCodeResponse)(nil),    // 12: address.v1.GetProviderLocationCodeResponse
+	(*CreateAddressResponse)(nil),              // 13: address.v1.CreateAddressResponse
+	(*GetAddressesResponse)(nil),               // 14: address.v1.GetAddressesResponse
+	(*GetAddressByIdResponse)(nil),             // 15: address.v1.GetAddressByIdResponse
+	(*UpdateAddressResponse)(nil),              // 16: address.v1.UpdateAddressResponse
+	(*CalculateShippingFeeResponse)(nil),       // 17: address.v1.CalculateShippingFeeResponse
 }
 var file_address_v1_address_service_proto_depIdxs = []int32{
 	0,  // 0: address.v1.AddressService.GetAllProvinces:input_type -> google.protobuf.Empty
@@ -66,17 +69,19 @@ var file_address_v1_address_service_proto_depIdxs = []int32{
 	5,  // 6: address.v1.AddressService.GetAddressById:input_type -> address.v1.GetAddressByIdRequest
 	6,  // 7: address.v1.AddressService.UpdateAddress:input_type -> address.v1.UpdateAddressRequest
 	7,  // 8: address.v1.AddressService.DeleteAddress:input_type -> address.v1.DeleteAddressRequest
-	8,  // 9: address.v1.AddressService.GetAllProvinces:output_type -> address.v1.GetAllProvincesResponse
-	9,  // 10: address.v1.AddressService.GetDistrictsByProvinceCode:output_type -> address.v1.GetDistrictsByProvinceCodeResponse
-	10, // 11: address.v1.AddressService.GetWardsByDistrictCode:output_type -> address.v1.GetWardsByDistrictCodeResponse
-	11, // 12: address.v1.AddressService.GetProviderLocationCode:output_type -> address.v1.GetProviderLocationCodeResponse
-	12, // 13: address.v1.AddressService.CreateAddress:output_type -> address.v1.CreateAddressResponse
-	13, // 14: address.v1.AddressService.GetAddresses:output_type -> address.v1.GetAddressesResponse
-	14, // 15: address.v1.AddressService.GetAddressById:output_type -> address.v1.GetAddressByIdResponse
-	15, // 16: address.v1.AddressService.UpdateAddress:output_type -> address.v1.UpdateAddressResponse
-	0,  // 17: address.v1.AddressService.DeleteAddress:output_type -> google.protobuf.Empty
-	9,  // [9:18] is the sub-list for method output_type
-	0,  // [0:9] is the sub-list for method input_type
+	8,  // 9: address.v1.AddressService.CalculateShippingFee:input_type -> address.v1.CalculateShippingFeeRequest
+	9,  // 10: address.v1.AddressService.GetAllProvinces:output_type -> address.v1.GetAllProvincesResponse
+	10, // 11: address.v1.AddressService.GetDistrictsByProvinceCode:output_type -> address.v1.GetDistrictsByProvinceCodeResponse
+	11, // 12: address.v1.AddressService.GetWardsByDistrictCode:output_type -> address.v1.GetWardsByDistrictCodeResponse
+	12, // 13: address.v1.AddressService.GetProviderLocationCode:output_type -> address.v1.GetProviderLocationCodeResponse
+	13, // 14: address.v1.AddressService.CreateAddress:output_type -> address.v1.CreateAddressResponse
+	14, // 15: address.v1.AddressService.GetAddresses:output_type -> address.v1.GetAddressesResponse
+	15, // 16: address.v1.AddressService.GetAddressById:output_type -> address.v1.GetAddressByIdResponse
+	16, // 17: address.v1.AddressService.UpdateAddress:output_type -> address.v1.UpdateAddressResponse
+	0,  // 18: address.v1.AddressService.DeleteAddress:output_type -> google.protobuf.Empty
+	17, // 19: address.v1.AddressService.CalculateShippingFee:output_type -> address.v1.CalculateShippingFeeResponse
+	10, // [10:20] is the sub-list for method output_type
+	0,  // [0:10] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

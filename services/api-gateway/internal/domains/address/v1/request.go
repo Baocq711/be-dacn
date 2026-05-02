@@ -78,3 +78,13 @@ type DeleteAddressUri struct {
 type DeleteAddressRequest struct {
 	Uri DeleteAddressUri
 }
+
+type CalculateShippingFeeBody struct {
+	ProvinceCode string `json:"provinceCode" validate:"omitempty" mod:"trim"`
+	DistrictCode string `json:"districtCode" validate:"required" mod:"trim"`
+	WardCode     string `json:"wardCode" validate:"required" mod:"trim"`
+}
+
+type CalculateShippingFeeRequest struct {
+	Body CalculateShippingFeeBody
+}

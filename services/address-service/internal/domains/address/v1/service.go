@@ -3,13 +3,14 @@ package v1
 import (
 	"context"
 	"errors"
+	"strconv"
 
 	"github.com/Baocq711/be-dacn/address-service/generated/sqlc"
+	ghnV2 "github.com/Baocq711/be-dacn/address-service/internal/clients/ghn/v2"
 	"github.com/Baocq711/be-dacn/address-service/internal/domains/address/v1/dto"
 	"github.com/Baocq711/be-dacn/address-service/internal/platform/db"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
-	"github.com/google/uuid"
 )
 
 type ServiceDeps struct {
@@ -17,6 +18,7 @@ type ServiceDeps struct {
 	RepositoryMapper dto.RepositoryMapper
 	Tx               db.TxManager
 	Grpc             *grpc.Error
+	GhnClient        ghnV2.Client
 }
 
 type Service interface {
@@ -29,6 +31,8 @@ type Service interface {
 	CreateAddress(context.Context, *dto.CreateAddressInput, metadata.RequestMetadata) (*dto.CreateAddressResponse, error)
 	UpdateAddress(context.Context, *dto.UpdateAddressInput, metadata.RequestMetadata) (*dto.UpdateAddressResponse, error)
 	DeleteAddress(context.Context, *dto.DeleteAddressInput, metadata.RequestMetadata) error
+
+	CalculateShippingFee(context.Context, *dto.CalculateShippingFeeInput) (*dto.CalculateShippingFeeResponse, error)
 }
 
 type service struct {
@@ -36,6 +40,7 @@ type service struct {
 	repositoryMapper dto.RepositoryMapper
 	tx               db.TxManager
 	grpc             *grpc.Error
+	ghnClient        ghnV2.Client
 }
 
 func NewService(deps ServiceDeps) Service {
@@ -44,17 +49,18 @@ func NewService(deps ServiceDeps) Service {
 		repositoryMapper: deps.RepositoryMapper,
 		tx:               deps.Tx,
 		grpc:             deps.Grpc,
+		ghnClient:        deps.GhnClient,
 	}
 }
 
 func (s *service) GetAllProvinces(ctx context.Context) (*dto.GetAllProvincesResponse, error) {
-	results, err := s.repository.GetAllProvinces(ctx)
+	getAllProvincesResults, err := s.repository.GetAllProvinces(ctx)
 	if err != nil {
 		return nil, s.mapError(err, "Lỗi khi lấy danh sách tỉnh/thành")
 	}
 
-	provinces := make([]*dto.Province, len(results))
-	for i, result := range results {
+	provinces := make([]*dto.Province, len(getAllProvincesResults))
+	for i, result := range getAllProvincesResults {
 		provinces[i] = &dto.Province{
 			Code:     result.Code,
 			Name:     result.Name,
@@ -68,15 +74,15 @@ func (s *service) GetAllProvinces(ctx context.Context) (*dto.GetAllProvincesResp
 }
 
 func (s *service) GetDistrictsByProvinceCode(ctx context.Context, input *dto.GetDistrictsByProvinceCodeInput) (*dto.GetDistrictsByProvinceCodeResponse, error) {
-	results, err := s.repository.GetDistrictsByProvinceCode(ctx, &dto.GetDistrictsByProvinceCodeParams{
+	getDistrictsByProvinceCodeResults, err := s.repository.GetDistrictsByProvinceCode(ctx, &dto.GetDistrictsByProvinceCodeParams{
 		ProvinceCode: input.ProvinceCode,
 	})
 	if err != nil {
 		return nil, s.mapError(err, "Lỗi khi lấy danh sách quận/huyện")
 	}
 
-	districts := make([]*dto.District, len(results))
-	for i, result := range results {
+	districts := make([]*dto.District, len(getDistrictsByProvinceCodeResults))
+	for i, result := range getDistrictsByProvinceCodeResults {
 		districts[i] = &dto.District{
 			Code:         result.Code,
 			ProvinceCode: result.ProvinceCode,
@@ -91,15 +97,15 @@ func (s *service) GetDistrictsByProvinceCode(ctx context.Context, input *dto.Get
 }
 
 func (s *service) GetWardsByDistrictCode(ctx context.Context, input *dto.GetWardsByDistrictCodeInput) (*dto.GetWardsByDistrictCodeResponse, error) {
-	results, err := s.repository.GetWardsByDistrictCode(ctx, &dto.GetWardsByDistrictCodeParams{
+	getWardsByDistrictCodeResults, err := s.repository.GetWardsByDistrictCode(ctx, &dto.GetWardsByDistrictCodeParams{
 		DistrictCode: input.DistrictCode,
 	})
 	if err != nil {
 		return nil, s.mapError(err, "Lỗi khi lấy danh sách phường/xã")
 	}
 
-	wards := make([]*dto.Ward, len(results))
-	for i, result := range results {
+	wards := make([]*dto.Ward, len(getWardsByDistrictCodeResults))
+	for i, result := range getWardsByDistrictCodeResults {
 		wards[i] = &dto.Ward{
 			Code:         result.Code,
 			DistrictCode: result.DistrictCode,
@@ -123,35 +129,45 @@ func (s *service) GetProviderLocationCode(ctx context.Context, input *dto.GetPro
 		return nil, s.mapError(err, "Lỗi khi lấy mã địa điểm của nhà vận chuyển")
 	}
 
-	return &dto.GetProviderLocationCodeResponse{ProviderLocationCode: providerLocationCode}, nil
+	return &dto.GetProviderLocationCodeResponse{
+		ProviderLocationCode: providerLocationCode,
+	}, nil
 }
 
 func (s *service) GetAddresses(ctx context.Context, md metadata.RequestMetadata) (*dto.GetAddressesResponse, error) {
-	if err := s.requireUser(md); err != nil {
-		return nil, s.mapError(err, "Thiếu thông tin người dùng")
-	}
-
-	results, err := s.repository.ListAddressesByUserId(ctx, &dto.ListAddressesByUserIdParams{
+	listAddressesByUserIdResults, err := s.repository.ListAddressesByUserId(ctx, &dto.ListAddressesByUserIdParams{
 		UserId: md.UserId,
 	})
 	if err != nil {
 		return nil, s.mapError(err, "Lỗi khi lấy danh sách địa chỉ")
 	}
 
-	addresses := make([]*dto.Address, len(results))
-	for i, result := range results {
-		addresses[i] = toAddress((*dto.GetAddressResult)(result))
+	addresses := make([]*dto.Address, len(listAddressesByUserIdResults))
+	for i, address := range listAddressesByUserIdResults {
+		addresses[i] = &dto.Address{
+			AddressId:         address.AddressId,
+			UserId:            address.UserId,
+			Label:             address.Label,
+			Name:              address.Name,
+			Phone:             address.Phone,
+			ProvinceCode:      address.ProvinceCode,
+			DistrictCode:      address.DistrictCode,
+			WardCode:          address.WardCode,
+			Detail:            address.Detail,
+			IsDefaultShipping: address.IsDefaultShipping,
+			IsDefaultBilling:  address.IsDefaultBilling,
+			CreatedAt:         &address.CreatedAt,
+			UpdatedAt:         &address.UpdatedAt,
+		}
 	}
 
-	return &dto.GetAddressesResponse{Addresses: addresses}, nil
+	return &dto.GetAddressesResponse{
+		Addresses: addresses,
+	}, nil
 }
 
 func (s *service) GetAddressById(ctx context.Context, input *dto.GetAddressByIdInput, md metadata.RequestMetadata) (*dto.GetAddressByIdResponse, error) {
-	if err := s.requireUser(md); err != nil {
-		return nil, s.mapError(err, "Thiếu thông tin người dùng")
-	}
-
-	result, err := s.repository.GetAddressByIdAndUserId(ctx, &dto.GetAddressByIdAndUserIdParams{
+	address, err := s.repository.GetAddressByIdAndUserId(ctx, &dto.GetAddressByIdAndUserIdParams{
 		AddressId: input.AddressId,
 		UserId:    md.UserId,
 	})
@@ -159,14 +175,26 @@ func (s *service) GetAddressById(ctx context.Context, input *dto.GetAddressByIdI
 		return nil, s.mapError(err, "Lỗi khi lấy địa chỉ")
 	}
 
-	return &dto.GetAddressByIdResponse{Address: toAddress(result)}, nil
+	return &dto.GetAddressByIdResponse{
+		Address: &dto.Address{
+			AddressId:         address.AddressId,
+			UserId:            address.UserId,
+			Label:             address.Label,
+			Name:              address.Name,
+			Phone:             address.Phone,
+			ProvinceCode:      address.ProvinceCode,
+			DistrictCode:      address.DistrictCode,
+			WardCode:          address.WardCode,
+			Detail:            address.Detail,
+			IsDefaultShipping: address.IsDefaultShipping,
+			IsDefaultBilling:  address.IsDefaultBilling,
+			CreatedAt:         &address.CreatedAt,
+			UpdatedAt:         &address.UpdatedAt,
+		},
+	}, nil
 }
 
 func (s *service) CreateAddress(ctx context.Context, input *dto.CreateAddressInput, md metadata.RequestMetadata) (*dto.CreateAddressResponse, error) {
-	if err := s.requireUser(md); err != nil {
-		return nil, s.mapError(err, "Thiếu thông tin người dùng")
-	}
-
 	params := &dto.CreateAddressParams{
 		UserId:            md.UserId,
 		Label:             input.Label,
@@ -180,7 +208,7 @@ func (s *service) CreateAddress(ctx context.Context, input *dto.CreateAddressInp
 		IsDefaultBilling:  input.IsDefaultBilling,
 	}
 
-	var result *dto.CreateAddressResult
+	var address *dto.CreateAddressResult
 	err := s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
 		txRepository := NewRepository(q, s.repositoryMapper)
 
@@ -199,20 +227,33 @@ func (s *service) CreateAddress(ctx context.Context, input *dto.CreateAddressInp
 		if err != nil {
 			return err
 		}
-		result = created
+		address = created
 		return nil
 	})
 	if err != nil {
 		return nil, s.mapError(err, "Lỗi khi tạo địa chỉ")
 	}
 
-	return &dto.CreateAddressResponse{Address: toAddress((*dto.GetAddressResult)(result))}, nil
+	return &dto.CreateAddressResponse{
+		Address: &dto.Address{
+			AddressId:         address.AddressId,
+			UserId:            address.UserId,
+			Label:             address.Label,
+			Name:              address.Name,
+			Phone:             address.Phone,
+			ProvinceCode:      address.ProvinceCode,
+			DistrictCode:      address.DistrictCode,
+			WardCode:          address.WardCode,
+			Detail:            address.Detail,
+			IsDefaultShipping: address.IsDefaultShipping,
+			IsDefaultBilling:  address.IsDefaultBilling,
+			CreatedAt:         &address.CreatedAt,
+			UpdatedAt:         &address.UpdatedAt,
+		},
+	}, nil
 }
 
 func (s *service) UpdateAddress(ctx context.Context, input *dto.UpdateAddressInput, md metadata.RequestMetadata) (*dto.UpdateAddressResponse, error) {
-	if err := s.requireUser(md); err != nil {
-		return nil, s.mapError(err, "Thiếu thông tin người dùng")
-	}
 	if !hasUpdateField(input) {
 		return nil, s.mapError(ErrNoFieldsToUpdate, "Không có trường cập nhật địa chỉ")
 	}
@@ -231,7 +272,7 @@ func (s *service) UpdateAddress(ctx context.Context, input *dto.UpdateAddressInp
 		IsDefaultBilling:  input.IsDefaultBilling,
 	}
 
-	var result *dto.UpdateAddressResult
+	var address *dto.UpdateAddressResult
 	err := s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
 		txRepository := NewRepository(q, s.repositoryMapper)
 
@@ -250,21 +291,33 @@ func (s *service) UpdateAddress(ctx context.Context, input *dto.UpdateAddressInp
 		if err != nil {
 			return err
 		}
-		result = updated
+		address = updated
 		return nil
 	})
 	if err != nil {
 		return nil, s.mapError(err, "Lỗi khi cập nhật địa chỉ")
 	}
 
-	return &dto.UpdateAddressResponse{Address: toAddress((*dto.GetAddressResult)(result))}, nil
+	return &dto.UpdateAddressResponse{
+		Address: &dto.Address{
+			AddressId:         address.AddressId,
+			UserId:            address.UserId,
+			Label:             address.Label,
+			Name:              address.Name,
+			Phone:             address.Phone,
+			ProvinceCode:      address.ProvinceCode,
+			DistrictCode:      address.DistrictCode,
+			WardCode:          address.WardCode,
+			Detail:            address.Detail,
+			IsDefaultShipping: address.IsDefaultShipping,
+			IsDefaultBilling:  address.IsDefaultBilling,
+			CreatedAt:         &address.CreatedAt,
+			UpdatedAt:         &address.UpdatedAt,
+		},
+	}, nil
 }
 
 func (s *service) DeleteAddress(ctx context.Context, input *dto.DeleteAddressInput, md metadata.RequestMetadata) error {
-	if err := s.requireUser(md); err != nil {
-		return s.mapError(err, "Thiếu thông tin người dùng")
-	}
-
 	err := s.repository.DeleteAddress(ctx, &dto.DeleteAddressParams{
 		AddressId: input.AddressId,
 		UserId:    md.UserId,
@@ -276,11 +329,45 @@ func (s *service) DeleteAddress(ctx context.Context, input *dto.DeleteAddressInp
 	return nil
 }
 
-func (s *service) requireUser(md metadata.RequestMetadata) error {
-	if md.UserId == uuid.Nil {
-		return ErrUnauthenticatedRequestMetadata
+func (s *service) CalculateShippingFee(ctx context.Context, input *dto.CalculateShippingFeeInput) (*dto.CalculateShippingFeeResponse, error) {
+	districtCodeGhn, err := s.repository.GetProviderLocationCode(ctx, &dto.GetProviderLocationCodeParams{
+		ShippingProviderCode: "GHN",
+		Level:                "district",
+		InternalCode:         input.DistrictCode,
+	})
+
+	if err != nil {
+		return nil, s.mapError(err, "Lỗi khi lấy mã địa điểm của nhà vận chuyển")
 	}
-	return nil
+
+	districtCode, err := strconv.Atoi(districtCodeGhn)
+	if err != nil || districtCode <= 0 {
+		return nil, s.mapError(ErrInvalidAddressLocation, "Mã quận/huyện không hợp lệ")
+	}
+
+	wardCodeGhn, err := s.repository.GetProviderLocationCode(ctx, &dto.GetProviderLocationCodeParams{
+		ShippingProviderCode: "GHN",
+		Level:                "ward",
+		InternalCode:         input.WardCode,
+	})
+
+	if err != nil {
+		return nil, s.mapError(err, "Lỗi khi lấy mã địa điểm của nhà vận chuyển")
+	}
+
+	a := ghnV2.CalculateShippingFeeRequest{
+		DistrictCode: districtCode,
+		WardCode:     wardCodeGhn,
+	}
+
+	fee, err := s.ghnClient.CalculateShippingFee(ctx, &a)
+	if err != nil {
+		return nil, s.mapError(err, "Lỗi khi tính phí vận chuyển")
+	}
+
+	return &dto.CalculateShippingFeeResponse{
+		ShippingFee: fee,
+	}, nil
 }
 
 func hasUpdateField(input *dto.UpdateAddressInput) bool {
@@ -293,31 +380,6 @@ func hasUpdateField(input *dto.UpdateAddressInput) bool {
 		input.Detail != nil ||
 		input.IsDefaultShipping != nil ||
 		input.IsDefaultBilling != nil
-}
-
-func toAddress(result *dto.GetAddressResult) *dto.Address {
-	if result == nil {
-		return nil
-	}
-
-	createdAt := result.CreatedAt
-	updatedAt := result.UpdatedAt
-
-	return &dto.Address{
-		AddressId:         result.AddressId,
-		UserId:            result.UserId,
-		Label:             result.Label,
-		Name:              result.Name,
-		Phone:             result.Phone,
-		ProvinceCode:      result.ProvinceCode,
-		DistrictCode:      result.DistrictCode,
-		WardCode:          result.WardCode,
-		Detail:            result.Detail,
-		IsDefaultShipping: result.IsDefaultShipping,
-		IsDefaultBilling:  result.IsDefaultBilling,
-		CreatedAt:         &createdAt,
-		UpdatedAt:         &updatedAt,
-	}
 }
 
 func (s *service) mapError(err error, loggerMessage string) error {

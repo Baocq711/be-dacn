@@ -22,5 +22,11 @@ func RegisterRoutes(rg *gin.RouterGroup, h Handler, authMw gin.HandlerFunc) {
 			addressGroup.PATCH("/:addressId", h.UpdateAddress)
 			addressGroup.DELETE("/:addressId", h.DeleteAddress)
 		}
+
+		shippingGroup := v1Group.Group("/shipment")
+		shippingGroup.Use(authMw)
+		{
+			shippingGroup.GET("/fee", h.CalculateShippingFee)
+		}
 	}
 }

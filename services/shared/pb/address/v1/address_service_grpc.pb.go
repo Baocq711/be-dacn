@@ -29,6 +29,7 @@ const (
 	AddressService_GetAddressById_FullMethodName             = "/address.v1.AddressService/GetAddressById"
 	AddressService_UpdateAddress_FullMethodName              = "/address.v1.AddressService/UpdateAddress"
 	AddressService_DeleteAddress_FullMethodName              = "/address.v1.AddressService/DeleteAddress"
+	AddressService_CalculateShippingFee_FullMethodName       = "/address.v1.AddressService/CalculateShippingFee"
 )
 
 // AddressServiceClient is the client API for AddressService service.
@@ -44,6 +45,7 @@ type AddressServiceClient interface {
 	GetAddressById(ctx context.Context, in *GetAddressByIdRequest, opts ...grpc.CallOption) (*GetAddressByIdResponse, error)
 	UpdateAddress(ctx context.Context, in *UpdateAddressRequest, opts ...grpc.CallOption) (*UpdateAddressResponse, error)
 	DeleteAddress(ctx context.Context, in *DeleteAddressRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	CalculateShippingFee(ctx context.Context, in *CalculateShippingFeeRequest, opts ...grpc.CallOption) (*CalculateShippingFeeResponse, error)
 }
 
 type addressServiceClient struct {
@@ -144,6 +146,16 @@ func (c *addressServiceClient) DeleteAddress(ctx context.Context, in *DeleteAddr
 	return out, nil
 }
 
+func (c *addressServiceClient) CalculateShippingFee(ctx context.Context, in *CalculateShippingFeeRequest, opts ...grpc.CallOption) (*CalculateShippingFeeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CalculateShippingFeeResponse)
+	err := c.cc.Invoke(ctx, AddressService_CalculateShippingFee_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AddressServiceServer is the server API for AddressService service.
 // All implementations must embed UnimplementedAddressServiceServer
 // for forward compatibility.
@@ -157,6 +169,7 @@ type AddressServiceServer interface {
 	GetAddressById(context.Context, *GetAddressByIdRequest) (*GetAddressByIdResponse, error)
 	UpdateAddress(context.Context, *UpdateAddressRequest) (*UpdateAddressResponse, error)
 	DeleteAddress(context.Context, *DeleteAddressRequest) (*emptypb.Empty, error)
+	CalculateShippingFee(context.Context, *CalculateShippingFeeRequest) (*CalculateShippingFeeResponse, error)
 	mustEmbedUnimplementedAddressServiceServer()
 }
 
@@ -193,6 +206,9 @@ func (UnimplementedAddressServiceServer) UpdateAddress(context.Context, *UpdateA
 }
 func (UnimplementedAddressServiceServer) DeleteAddress(context.Context, *DeleteAddressRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteAddress not implemented")
+}
+func (UnimplementedAddressServiceServer) CalculateShippingFee(context.Context, *CalculateShippingFeeRequest) (*CalculateShippingFeeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CalculateShippingFee not implemented")
 }
 func (UnimplementedAddressServiceServer) mustEmbedUnimplementedAddressServiceServer() {}
 func (UnimplementedAddressServiceServer) testEmbeddedByValue()                        {}
@@ -377,6 +393,24 @@ func _AddressService_DeleteAddress_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AddressService_CalculateShippingFee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CalculateShippingFeeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AddressServiceServer).CalculateShippingFee(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AddressService_CalculateShippingFee_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AddressServiceServer).CalculateShippingFee(ctx, req.(*CalculateShippingFeeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AddressService_ServiceDesc is the grpc.ServiceDesc for AddressService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -419,6 +453,10 @@ var AddressService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteAddress",
 			Handler:    _AddressService_DeleteAddress_Handler,
+		},
+		{
+			MethodName: "CalculateShippingFee",
+			Handler:    _AddressService_CalculateShippingFee_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

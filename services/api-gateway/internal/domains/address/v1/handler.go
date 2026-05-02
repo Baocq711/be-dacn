@@ -17,6 +17,7 @@ type Handler interface {
 	GetAddressById(*gin.Context)
 	UpdateAddress(*gin.Context)
 	DeleteAddress(*gin.Context)
+	CalculateShippingFee(*gin.Context)
 }
 
 type handler struct {
@@ -160,4 +161,19 @@ func (h *handler) DeleteAddress(c *gin.Context) {
 		return
 	}
 	response.NoContent(c)
+}
+
+func (h *handler) CalculateShippingFee(c *gin.Context) {
+	body, err := validate.JSON[CalculateShippingFeeBody](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	req := &CalculateShippingFeeRequest{Body: *body}
+	res, err := h.service.CalculateShippingFee(c.Request.Context(), h.mapper.ToCalculateShippingFeeInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	response.Ok(c, h.mapper.ToCalculateShippingFeeResponse(res))
 }

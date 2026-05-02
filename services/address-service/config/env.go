@@ -24,6 +24,10 @@ type Env struct {
 	DatabaseName     string `env:"DATABASE_NAME,required"`
 	DatabaseSSLMode  string `env:"DATABASE_SSLMODE,required"`
 	TimeZone         string `env:"TIMEZONE,required"`
+
+	GhnToken          string `env:"GHN_TOKEN,required"`
+	GhnShippingFeeUrl string `env:"GHN_SHIPPING_FEE_URL,required"`
+	GhnShopId         string `env:"GHN_SHOP_ID,required"`
 }
 
 func NewEnv() (*Env, error) {

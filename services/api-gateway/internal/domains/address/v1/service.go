@@ -12,6 +12,7 @@ type Service interface {
 	GetAddressById(context.Context, *GetAddressByIdInput) (*GetAddressByIdResult, error)
 	UpdateAddress(context.Context, *UpdateAddressInput) (*UpdateAddressResult, error)
 	DeleteAddress(context.Context, *DeleteAddressInput) error
+	CalculateShippingFee(context.Context, *CalculateShippingFeeInput) (*CalculateShippingFeeResult, error)
 }
 
 type service struct {
@@ -60,4 +61,8 @@ func (s *service) UpdateAddress(ctx context.Context, input *UpdateAddressInput) 
 
 func (s *service) DeleteAddress(ctx context.Context, input *DeleteAddressInput) error {
 	return s.client.DeleteAddress(ctx, input)
+}
+
+func (s *service) CalculateShippingFee(ctx context.Context, input *CalculateShippingFeeInput) (*CalculateShippingFeeResult, error) {
+	return s.client.CalculateShippingFee(ctx, input)
 }

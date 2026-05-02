@@ -29,7 +29,7 @@ type Env struct {
 	CloudinaryAPIKey    string `env:"CLOUDINARY_API_KEY,required"`
 	CloudinaryAPISecret string `env:"CLOUDINARY_API_SECRET,required"`
 
-	TryOnBaseUrl string `env:"TRYON_BASE_Url" envDefault:""`
+	TryOnBaseUrl string `env:"TRYON_BASE_URL" envDefault:""`
 
 	RedisHost     string `env:"REDIS_HOST" envDefault:"localhost"`
 	RedisPort     string `env:"REDIS_PORT" envDefault:"6379"`

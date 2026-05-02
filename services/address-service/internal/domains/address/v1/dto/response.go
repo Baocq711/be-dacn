@@ -79,3 +79,7 @@ type CreateAddressResponse struct {
 type UpdateAddressResponse struct {
 	Address *Address
 }
+
+type CalculateShippingFeeResponse struct {
+	ShippingFee int64
+}

@@ -13,33 +13,6 @@ type Client interface {
 	GetVariantsByIds(ctx context.Context, variantIds []uuid.UUID) (*GetVariantsByIdsResponse, error)
 }
 
-type Product struct {
-	ProductId uuid.UUID
-	Name      string
-}
-
-type Variant struct {
-	VariantId uuid.UUID
-	ProductId uuid.UUID
-	Name      string
-	Sku       string
-	Price     int64
-	Images    []string
-}
-
-type ProductWithVariants struct {
-	Product  *Product
-	Variants []*Variant
-}
-
-type GetProductsByIdsResponse struct {
-	Products []*ProductWithVariants
-}
-
-type GetVariantsByIdsResponse struct {
-	Variants []*Variant
-}
-
 type client struct {
 	product productv1.ProductInternalServiceClient
 	variant productv1.VariantInternalServiceClient

@@ -13,6 +13,7 @@ func getPublicMethods() []string {
 		"/address.v1.AddressService/GetDistrictsByProvinceCode",
 		"/address.v1.AddressService/GetWardsByDistrictCode",
 		"/address.v1.AddressService/GetProviderLocationCode",
+		"/address.v1.AddressService/CalculateShippingFee",
 	}
 }
 

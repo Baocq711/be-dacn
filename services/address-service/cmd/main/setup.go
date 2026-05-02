@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/address-service/config"
+	v2 "github.com/Baocq711/be-dacn/address-service/internal/clients/ghn/v2"
 	"github.com/Baocq711/be-dacn/address-service/internal/platform/db"
 	interceptorsV1 "github.com/Baocq711/be-dacn/address-service/internal/transport/grpc/interceptors/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/logger"
@@ -71,4 +72,12 @@ func newDBPool(ctx context.Context, rootLog *logger.Logger, env *config.Env) (*p
 
 func newListener(env *config.Env) (net.Listener, error) {
 	return net.Listen("tcp", fmt.Sprint(":", env.ServerPort))
+}
+
+func newGhnClient(env *config.Env) v2.Client {
+	return v2.NewClient(v2.ClientDeps{
+		Url:    env.GhnShippingFeeUrl,
+		Token:  env.GhnToken,
+		ShopId: env.GhnShopId,
+	})
 }

@@ -49,6 +49,12 @@ type DeleteAddressInput struct {
 	AddressId string
 }
 
+type CalculateShippingFeeInput struct {
+	ProvinceCode string
+	DistrictCode string
+	WardCode     string
+}
+
 type Province struct {
 	Code     string
 	Name     string
@@ -121,4 +127,8 @@ type CreateAddressResult struct {
 
 type UpdateAddressResult struct {
 	Address *Address
+}
+
+type CalculateShippingFeeResult struct {
+	ShippingFee int64
 }

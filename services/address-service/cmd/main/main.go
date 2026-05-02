@@ -40,6 +40,9 @@ func main() {
 		return
 	}
 
+	ghnClient := newGhnClient(env)
+	log.Info("Khởi tạo thành công GHN client")
+
 	v := validation.New()
 	validation.RegisterFieldTagName(v.Validator)
 	s := newGRPCServer(rootLog, v)
@@ -58,6 +61,7 @@ func main() {
 		Server:     s,
 		Pool:       pool,
 		Validation: v,
+		GhnClient:  ghnClient,
 	})
 
 	log.Info("gRPC server started on port " + env.ServerPort)

@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	productV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
@@ -77,25 +76,38 @@ func NewService(deps ServiceDeps) Service {
 }
 
 func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, md metadata.RequestMetadata) (*dto.CreateOrderResponse, error) {
-	orderItems, err := parseCreateOrderItems(input.OrderItems)
-	if err != nil {
-		return nil, s.grpc.InvalidArgument("Danh sách sản phẩm trong đơn hàng không hợp lệ")
+	var shipmentAddress []byte
+	if input.ShipmentAddress != nil {
+		shipmentAddress, _ = json.Marshal(input.ShipmentAddress)
 	}
 
-	shipmentAddress, err := encodeShipmentAddress(input.ShipmentAddress)
-	if err != nil {
-		return nil, s.grpc.InvalidArgument("Địa chỉ giao hàng không hợp lệ")
+	variantIdSet := map[uuid.UUID]struct{}{}
+	for _, item := range input.OrderItems {
+		if item != nil {
+			variantIdSet[item.VariantId] = struct{}{}
+		}
+	}
+	variantIds := make([]uuid.UUID, 0, len(variantIdSet))
+	for id := range variantIdSet {
+		variantIds = append(variantIds, id)
 	}
 
-	variantIds := uniqueVariantIds(input.OrderItems)
 	variantResp, err := s.productClient.GetVariantsByIds(ctx, variantIds)
 	if err != nil {
 		return nil, err
 	}
-	variantMap := buildVariantMap(variantResp)
+
+	variantMap := map[uuid.UUID]*productV1.Variant{}
+	if variantResp != nil {
+		for _, v := range variantResp.Variants {
+			if v != nil {
+				variantMap[v.VariantId] = v
+			}
+		}
+	}
 
 	var totalProductsPrice int64
-	for _, item := range orderItems {
+	for _, item := range input.OrderItems {
 		variant, ok := variantMap[item.VariantId]
 		if !ok {
 			return nil, s.grpc.NotFound("Biến thể sản phẩm không tồn tại")
@@ -105,7 +117,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 
 	finalAmount := totalProductsPrice
 	var orderResult *dto.CreateOrderResult
-	orderItemResults := make([]*dto.CreateOrderItemResult, 0, len(orderItems))
+	orderItemResults := make([]*dto.CreateOrderItemResult, 0, len(input.OrderItems))
 
 	err = s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
 		orderRepository := NewRepository(q, &dto.RepositoryMapperImpl{})
@@ -128,13 +140,13 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			return err
 		}
 
-		for _, item := range orderItems {
+		for _, item := range input.OrderItems {
 			variant := variantMap[item.VariantId]
 			createdItem, err := orderRepository.CreateOrderItem(ctx, &dto.CreateOrderItemParams{
 				OrderId:         orderResult.OrderId,
 				ProductId:       variant.ProductId,
 				VariantId:       variant.VariantId,
-				ProductName:     variant.ProductName,
+				ProductName:     variant.Name,
 				Sku:             variant.Sku,
 				Images:          variant.Images,
 				OriginalPrice:   variant.Price,
@@ -170,6 +182,14 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo đơn hàng")
 	}
 
+	var orderShipmentAddr *dto.ShipmentAddressRequest
+	if len(orderResult.ShipmentAddress) > 0 {
+		var addr dto.ShipmentAddressRequest
+		if err := json.Unmarshal(orderResult.ShipmentAddress, &addr); err == nil {
+			orderShipmentAddr = &addr
+		}
+	}
+
 	order := &dto.OrderResponse{
 		OrderId:            orderResult.OrderId,
 		UserId:             orderResult.UserId,
@@ -180,12 +200,12 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		VoucherDiscount:    orderResult.VoucherDiscount,
 		PointDiscount:      orderResult.PointDiscount,
 		FinalAmount:        orderResult.FinalAmount,
-		ShipmentAddress:    decodeShipmentAddress(orderResult.ShipmentAddress),
+		ShipmentAddress:    orderShipmentAddr,
 		PaymentMethod:      orderResult.PaymentMethod,
 		Note:               orderResult.Note,
 		Reason:             orderResult.Reason,
-		CreatedAt:          timePtr(orderResult.CreatedAt),
-		UpdatedAt:          timePtr(orderResult.UpdatedAt),
+		CreatedAt:          &orderResult.CreatedAt,
+		UpdatedAt:          &orderResult.UpdatedAt,
 		DeletedAt:          orderResult.DeletedAt,
 	}
 	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderResult.OrderId})
@@ -198,10 +218,33 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy vận chuyển của đơn hàng")
 	}
 
+	orderItemResps := make([]*dto.OrderItemResponse, 0, len(orderItemResults))
+	for _, result := range orderItemResults {
+		if result == nil {
+			continue
+		}
+		orderItemResps = append(orderItemResps, &dto.OrderItemResponse{
+			OrderItemId:     result.OrderItemId,
+			OrderId:         result.OrderId,
+			ProductId:       result.ProductId,
+			VariantId:       result.VariantId,
+			ProductName:     result.ProductName,
+			Sku:             result.Sku,
+			Images:          result.Images,
+			OriginalPrice:   result.OriginalPrice,
+			AppliedDiscount: result.AppliedDiscount,
+			FinalPrice:      result.FinalPrice,
+			Quantity:        result.Quantity,
+			ItemType:        result.ItemType,
+			LinkedItemId:    result.LinkedItemId,
+			CreatedAt:       &result.CreatedAt,
+		})
+	}
+
 	return &dto.CreateOrderResponse{
 		OrderDetail: &dto.OrderDetailResponse{
 			Order:      order,
-			OrderItems: orderItemResponsesFromCreateOrderItemResults(orderItemResults),
+			OrderItems: orderItemResps,
 			Relations:  []*dto.OrderRelationResponse{},
 			Payment: &paymentDtoV1.PaymentResponse{
 				PaymentId:         payment.PaymentId,
@@ -260,6 +303,13 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		if err != nil {
 			return nil, s.mapOrderError(err)
 		}
+		var shipmentAddr *dto.ShipmentAddressRequest
+		if len(result.ShipmentAddress) > 0 {
+			var addr dto.ShipmentAddressRequest
+			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+				shipmentAddr = &addr
+			}
+		}
 		order = &dto.OrderResponse{
 			OrderId:            result.OrderId,
 			UserId:             result.UserId,
@@ -270,12 +320,12 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 			VoucherDiscount:    result.VoucherDiscount,
 			PointDiscount:      result.PointDiscount,
 			FinalAmount:        result.FinalAmount,
-			ShipmentAddress:    decodeShipmentAddress(result.ShipmentAddress),
+			ShipmentAddress:    shipmentAddr,
 			PaymentMethod:      result.PaymentMethod,
 			Note:               result.Note,
 			Reason:             result.Reason,
-			CreatedAt:          timePtr(result.CreatedAt),
-			UpdatedAt:          timePtr(result.UpdatedAt),
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
 			DeletedAt:          result.DeletedAt,
 		}
 	} else {
@@ -287,6 +337,13 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		if err != nil {
 			return nil, s.mapOrderError(err)
 		}
+		var shipmentAddr *dto.ShipmentAddressRequest
+		if len(result.ShipmentAddress) > 0 {
+			var addr dto.ShipmentAddressRequest
+			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+				shipmentAddr = &addr
+			}
+		}
 		order = &dto.OrderResponse{
 			OrderId:            result.OrderId,
 			UserId:             result.UserId,
@@ -297,22 +354,82 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 			VoucherDiscount:    result.VoucherDiscount,
 			PointDiscount:      result.PointDiscount,
 			FinalAmount:        result.FinalAmount,
-			ShipmentAddress:    decodeShipmentAddress(result.ShipmentAddress),
+			ShipmentAddress:    shipmentAddr,
 			PaymentMethod:      result.PaymentMethod,
 			Note:               result.Note,
 			Reason:             result.Reason,
-			CreatedAt:          timePtr(result.CreatedAt),
-			UpdatedAt:          timePtr(result.UpdatedAt),
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
 			DeletedAt:          result.DeletedAt,
 		}
 	}
 
-	detail, err := s.buildOrderDetail(ctx, order, orderId)
+	items, err := s.orderRepository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: orderId})
 	if err != nil {
-		return nil, err
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong đơn hàng")
 	}
 
-	return &dto.GetOrderResponse{OrderDetail: detail}, nil
+	payment, _ := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
+	shipment, _ := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
+
+	orderItemResps := make([]*dto.OrderItemResponse, 0, len(items))
+	for _, result := range items {
+		if result == nil {
+			continue
+		}
+		orderItemResps = append(orderItemResps, &dto.OrderItemResponse{
+			OrderItemId:     result.OrderItemId,
+			OrderId:         result.OrderId,
+			ProductId:       result.ProductId,
+			VariantId:       result.VariantId,
+			ProductName:     result.ProductName,
+			Sku:             result.Sku,
+			Images:          result.Images,
+			OriginalPrice:   result.OriginalPrice,
+			AppliedDiscount: result.AppliedDiscount,
+			FinalPrice:      result.FinalPrice,
+			Quantity:        result.Quantity,
+			ItemType:        result.ItemType,
+			LinkedItemId:    result.LinkedItemId,
+			CreatedAt:       &result.CreatedAt,
+		})
+	}
+
+	return &dto.GetOrderResponse{
+		OrderDetail: &dto.OrderDetailResponse{
+			Order:      order,
+			OrderItems: orderItemResps,
+			Relations:  []*dto.OrderRelationResponse{},
+			Payment: &paymentDtoV1.PaymentResponse{
+				PaymentId:         payment.PaymentId,
+				OrderId:           payment.OrderId,
+				Amount:            payment.Amount,
+				Status:            payment.Status,
+				PaymentMethod:     payment.PaymentMethod,
+				TransactionNo:     payment.TransactionNo,
+				BankCode:          payment.BankCode,
+				CardType:          payment.CardType,
+				TxnRef:            payment.TxnRef,
+				VnpayResponseCode: payment.VnpayResponseCode,
+				CreatedAt:         &payment.CreatedAt,
+				UpdatedAt:         &payment.UpdatedAt,
+				DeletedAt:         payment.DeletedAt,
+				PaidAt:            payment.PaidAt,
+			},
+			Shipment: &shipmentDtoV1.ShipmentResponse{
+				ShipmentId:     shipment.ShipmentId,
+				OrderId:        shipment.OrderId,
+				Status:         shipment.Status,
+				Carrier:        shipment.Carrier,
+				TrackingNumber: shipment.TrackingNumber,
+				ShippedAt:      shipment.ShippedAt,
+				DeliveredAt:    shipment.DeliveredAt,
+				CreatedAt:      &shipment.CreatedAt,
+				UpdatedAt:      &shipment.UpdatedAt,
+				DeletedAt:      shipment.DeletedAt,
+			},
+		},
+	}, nil
 }
 
 func (s *service) GetOrderRelationsByOrderId(ctx context.Context, input *dto.GetOrderRelationsByOrderIdInput, md metadata.RequestMetadata) (*dto.GetOrderRelationsByOrderIdResponse, error) {
@@ -356,12 +473,26 @@ func (s *service) GetOrderRelationsByOrderId(ctx context.Context, input *dto.Get
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm quan hệ đơn hàng")
 	}
 
+	relationResps := make([]*dto.OrderRelationResponse, 0, len(relations))
+	for _, result := range relations {
+		if result == nil {
+			continue
+		}
+		relationResps = append(relationResps, &dto.OrderRelationResponse{
+			RelationId:    result.RelationId,
+			SourceOrderId: result.SourceOrderId,
+			TargetOrderId: result.TargetOrderId,
+			Type:          result.Type,
+			CreatedAt:     &result.CreatedAt,
+		})
+	}
+
 	var totalPages int64
 	if limit > 0 {
 		totalPages = (total + limit - 1) / limit
 	}
 	return &dto.GetOrderRelationsByOrderIdResponse{
-		Relations: orderRelationResponsesFromGetOrderRelationsByOrderIdResults(relations),
+		Relations: relationResps,
 		PaginationResponse: &grpcDto.PaginationResponse{
 			CurrentPage: page,
 			PageSize:    limit,
@@ -428,6 +559,13 @@ func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput
 		if result == nil {
 			continue
 		}
+		var shipmentAddr *dto.ShipmentAddressRequest
+		if len(result.ShipmentAddress) > 0 {
+			var addr dto.ShipmentAddressRequest
+			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+				shipmentAddr = &addr
+			}
+		}
 		orderResponses = append(orderResponses, &dto.OrderResponse{
 			OrderId:            result.OrderId,
 			UserId:             result.UserId,
@@ -438,12 +576,12 @@ func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput
 			VoucherDiscount:    result.VoucherDiscount,
 			PointDiscount:      result.PointDiscount,
 			FinalAmount:        result.FinalAmount,
-			ShipmentAddress:    decodeShipmentAddress(result.ShipmentAddress),
+			ShipmentAddress:    shipmentAddr,
 			PaymentMethod:      result.PaymentMethod,
 			Note:               result.Note,
 			Reason:             result.Reason,
-			CreatedAt:          timePtr(result.CreatedAt),
-			UpdatedAt:          timePtr(result.UpdatedAt),
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
 			DeletedAt:          result.DeletedAt,
 		})
 	}
@@ -493,24 +631,34 @@ func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, 
 		return nil, s.mapOrderError(err)
 	}
 
-	return &dto.CancelOrderResponse{Order: &dto.OrderResponse{
-		OrderId:            updatedOrder.OrderId,
-		UserId:             updatedOrder.UserId,
-		Status:             updatedOrder.Status,
-		OrderType:          updatedOrder.OrderType,
-		TotalProductsPrice: updatedOrder.TotalProductsPrice,
-		ShipmentFee:        updatedOrder.ShipmentFee,
-		VoucherDiscount:    updatedOrder.VoucherDiscount,
-		PointDiscount:      updatedOrder.PointDiscount,
-		FinalAmount:        updatedOrder.FinalAmount,
-		ShipmentAddress:    decodeShipmentAddress(updatedOrder.ShipmentAddress),
-		PaymentMethod:      updatedOrder.PaymentMethod,
-		Note:               updatedOrder.Note,
-		Reason:             updatedOrder.Reason,
-		CreatedAt:          timePtr(updatedOrder.CreatedAt),
-		UpdatedAt:          timePtr(updatedOrder.UpdatedAt),
-		DeletedAt:          updatedOrder.DeletedAt,
-	}}, nil
+	var cancelShipmentAddr *dto.ShipmentAddressRequest
+	if len(updatedOrder.ShipmentAddress) > 0 {
+		var addr dto.ShipmentAddressRequest
+		if err := json.Unmarshal(updatedOrder.ShipmentAddress, &addr); err == nil {
+			cancelShipmentAddr = &addr
+		}
+	}
+
+	return &dto.CancelOrderResponse{
+		Order: &dto.OrderResponse{
+			OrderId:            updatedOrder.OrderId,
+			UserId:             updatedOrder.UserId,
+			Status:             updatedOrder.Status,
+			OrderType:          updatedOrder.OrderType,
+			TotalProductsPrice: updatedOrder.TotalProductsPrice,
+			ShipmentFee:        updatedOrder.ShipmentFee,
+			VoucherDiscount:    updatedOrder.VoucherDiscount,
+			PointDiscount:      updatedOrder.PointDiscount,
+			FinalAmount:        updatedOrder.FinalAmount,
+			ShipmentAddress:    cancelShipmentAddr,
+			PaymentMethod:      updatedOrder.PaymentMethod,
+			Note:               updatedOrder.Note,
+			Reason:             updatedOrder.Reason,
+			CreatedAt:          &updatedOrder.CreatedAt,
+			UpdatedAt:          &updatedOrder.UpdatedAt,
+			DeletedAt:          updatedOrder.DeletedAt,
+		},
+	}, nil
 }
 
 func (s *service) ListOrders(ctx context.Context, input *dto.ListOrdersInput, md metadata.RequestMetadata) (*dto.ListOrdersResponse, error) {
@@ -573,6 +721,13 @@ func (s *service) ListOrders(ctx context.Context, input *dto.ListOrdersInput, md
 		if result == nil {
 			continue
 		}
+		var shipmentAddr *dto.ShipmentAddressRequest
+		if len(result.ShipmentAddress) > 0 {
+			var addr dto.ShipmentAddressRequest
+			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+				shipmentAddr = &addr
+			}
+		}
 		orderResponses = append(orderResponses, &dto.OrderResponse{
 			OrderId:            result.OrderId,
 			UserId:             result.UserId,
@@ -583,12 +738,12 @@ func (s *service) ListOrders(ctx context.Context, input *dto.ListOrdersInput, md
 			VoucherDiscount:    result.VoucherDiscount,
 			PointDiscount:      result.PointDiscount,
 			FinalAmount:        result.FinalAmount,
-			ShipmentAddress:    decodeShipmentAddress(result.ShipmentAddress),
+			ShipmentAddress:    shipmentAddr,
 			PaymentMethod:      result.PaymentMethod,
 			Note:               result.Note,
 			Reason:             result.Reason,
-			CreatedAt:          timePtr(result.CreatedAt),
-			UpdatedAt:          timePtr(result.UpdatedAt),
+			CreatedAt:          &result.CreatedAt,
+			UpdatedAt:          &result.UpdatedAt,
 			DeletedAt:          result.DeletedAt,
 		})
 	}
@@ -626,6 +781,14 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 		return nil, s.mapOrderError(err)
 	}
 
+	var updateShipmentAddr *dto.ShipmentAddressRequest
+	if len(updatedOrder.ShipmentAddress) > 0 {
+		var addr dto.ShipmentAddressRequest
+		if err := json.Unmarshal(updatedOrder.ShipmentAddress, &addr); err == nil {
+			updateShipmentAddr = &addr
+		}
+	}
+
 	return &dto.UpdateOrderStatusResponse{Order: &dto.OrderResponse{
 		OrderId:            updatedOrder.OrderId,
 		UserId:             updatedOrder.UserId,
@@ -636,12 +799,12 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 		VoucherDiscount:    updatedOrder.VoucherDiscount,
 		PointDiscount:      updatedOrder.PointDiscount,
 		FinalAmount:        updatedOrder.FinalAmount,
-		ShipmentAddress:    decodeShipmentAddress(updatedOrder.ShipmentAddress),
+		ShipmentAddress:    updateShipmentAddr,
 		PaymentMethod:      updatedOrder.PaymentMethod,
 		Note:               updatedOrder.Note,
 		Reason:             updatedOrder.Reason,
-		CreatedAt:          timePtr(updatedOrder.CreatedAt),
-		UpdatedAt:          timePtr(updatedOrder.UpdatedAt),
+		CreatedAt:          &updatedOrder.CreatedAt,
+		UpdatedAt:          &updatedOrder.UpdatedAt,
 		DeletedAt:          updatedOrder.DeletedAt,
 	}}, nil
 }
@@ -657,6 +820,14 @@ func (s *service) SoftDeleteOrder(ctx context.Context, input *dto.SoftDeleteOrde
 		return nil, s.mapOrderError(err)
 	}
 
+	var deleteShipmentAddr *dto.ShipmentAddressRequest
+	if len(deletedOrder.ShipmentAddress) > 0 {
+		var addr dto.ShipmentAddressRequest
+		if err := json.Unmarshal(deletedOrder.ShipmentAddress, &addr); err == nil {
+			deleteShipmentAddr = &addr
+		}
+	}
+
 	return &dto.SoftDeleteOrderResponse{Order: &dto.OrderResponse{
 		OrderId:            deletedOrder.OrderId,
 		UserId:             deletedOrder.UserId,
@@ -667,12 +838,12 @@ func (s *service) SoftDeleteOrder(ctx context.Context, input *dto.SoftDeleteOrde
 		VoucherDiscount:    deletedOrder.VoucherDiscount,
 		PointDiscount:      deletedOrder.PointDiscount,
 		FinalAmount:        deletedOrder.FinalAmount,
-		ShipmentAddress:    decodeShipmentAddress(deletedOrder.ShipmentAddress),
+		ShipmentAddress:    deleteShipmentAddr,
 		PaymentMethod:      deletedOrder.PaymentMethod,
 		Note:               deletedOrder.Note,
 		Reason:             deletedOrder.Reason,
-		CreatedAt:          timePtr(deletedOrder.CreatedAt),
-		UpdatedAt:          timePtr(deletedOrder.UpdatedAt),
+		CreatedAt:          &deletedOrder.CreatedAt,
+		UpdatedAt:          &deletedOrder.UpdatedAt,
 		DeletedAt:          deletedOrder.DeletedAt,
 	}}, nil
 }
@@ -688,6 +859,14 @@ func (s *service) RestoreOrder(ctx context.Context, input *dto.RestoreOrderInput
 		return nil, s.mapOrderError(err)
 	}
 
+	var restoreShipmentAddr *dto.ShipmentAddressRequest
+	if len(restoredOrder.ShipmentAddress) > 0 {
+		var addr dto.ShipmentAddressRequest
+		if err := json.Unmarshal(restoredOrder.ShipmentAddress, &addr); err == nil {
+			restoreShipmentAddr = &addr
+		}
+	}
+
 	return &dto.RestoreOrderResponse{Order: &dto.OrderResponse{
 		OrderId:            restoredOrder.OrderId,
 		UserId:             restoredOrder.UserId,
@@ -698,58 +877,14 @@ func (s *service) RestoreOrder(ctx context.Context, input *dto.RestoreOrderInput
 		VoucherDiscount:    restoredOrder.VoucherDiscount,
 		PointDiscount:      restoredOrder.PointDiscount,
 		FinalAmount:        restoredOrder.FinalAmount,
-		ShipmentAddress:    decodeShipmentAddress(restoredOrder.ShipmentAddress),
+		ShipmentAddress:    restoreShipmentAddr,
 		PaymentMethod:      restoredOrder.PaymentMethod,
 		Note:               restoredOrder.Note,
 		Reason:             restoredOrder.Reason,
-		CreatedAt:          timePtr(restoredOrder.CreatedAt),
-		UpdatedAt:          timePtr(restoredOrder.UpdatedAt),
+		CreatedAt:          &restoredOrder.CreatedAt,
+		UpdatedAt:          &restoredOrder.UpdatedAt,
 		DeletedAt:          restoredOrder.DeletedAt,
 	}}, nil
-}
-
-func (s *service) buildOrderDetail(ctx context.Context, order *dto.OrderResponse, orderId uuid.UUID) (*dto.OrderDetailResponse, error) {
-	items, err := s.orderRepository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: orderId})
-	if err != nil {
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong đơn hàng")
-	}
-
-	payment, _ := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
-	shipment, _ := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
-
-	return &dto.OrderDetailResponse{
-		Order:      order,
-		OrderItems: orderItemResponsesFromGetOrderItemsByOrderIdResults(items),
-		Relations:  []*dto.OrderRelationResponse{},
-		Payment: &paymentDtoV1.PaymentResponse{
-			PaymentId:         payment.PaymentId,
-			OrderId:           payment.OrderId,
-			Amount:            payment.Amount,
-			Status:            payment.Status,
-			PaymentMethod:     payment.PaymentMethod,
-			TransactionNo:     payment.TransactionNo,
-			BankCode:          payment.BankCode,
-			CardType:          payment.CardType,
-			TxnRef:            payment.TxnRef,
-			VnpayResponseCode: payment.VnpayResponseCode,
-			CreatedAt:         &payment.CreatedAt,
-			UpdatedAt:         &payment.UpdatedAt,
-			DeletedAt:         payment.DeletedAt,
-			PaidAt:            payment.PaidAt,
-		},
-		Shipment: &shipmentDtoV1.ShipmentResponse{
-			ShipmentId:     shipment.ShipmentId,
-			OrderId:        shipment.OrderId,
-			Status:         shipment.Status,
-			Carrier:        shipment.Carrier,
-			TrackingNumber: shipment.TrackingNumber,
-			ShippedAt:      shipment.ShippedAt,
-			DeliveredAt:    shipment.DeliveredAt,
-			CreatedAt:      &shipment.CreatedAt,
-			UpdatedAt:      &shipment.UpdatedAt,
-			DeletedAt:      shipment.DeletedAt,
-		},
-	}, nil
 }
 
 func (s *service) mapOrderError(err error) error {
@@ -757,179 +892,4 @@ func (s *service) mapOrderError(err error) error {
 		return s.grpc.NotFound("Đơn hàng không tồn tại")
 	}
 	return s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
-}
-
-type createOrderItemInput struct {
-	ProductId uuid.UUID
-	VariantId uuid.UUID
-	Quantity  int64
-}
-
-type variantInfo struct {
-	VariantId   uuid.UUID
-	ProductId   uuid.UUID
-	ProductName string
-	Sku         string
-	Price       int64
-	Images      []string
-}
-
-func parseCreateOrderItems(items []*dto.CreateOrderInput_CreateOrderItem) ([]*createOrderItemInput, error) {
-	results := make([]*createOrderItemInput, 0, len(items))
-	for _, item := range items {
-		if item == nil || item.VariantId == uuid.Nil || item.Quantity <= 0 {
-			return nil, errors.New("invalid order item")
-		}
-
-		results = append(results, &createOrderItemInput{
-			VariantId: item.VariantId,
-			Quantity:  item.Quantity,
-		})
-	}
-	return results, nil
-}
-
-func uniqueVariantIds(items []*dto.CreateOrderInput_CreateOrderItem) []uuid.UUID {
-	m := map[uuid.UUID]struct{}{}
-
-	for _, item := range items {
-		if item == nil || item.VariantId == uuid.Nil {
-			continue
-		}
-
-		m[item.VariantId] = struct{}{}
-	}
-
-	out := make([]uuid.UUID, 0, len(m))
-	for id := range m {
-		out = append(out, id)
-	}
-
-	return out
-}
-
-func buildVariantMap(res *productV1.GetVariantsByIdsResponse) map[uuid.UUID]*variantInfo {
-	out := map[uuid.UUID]*variantInfo{}
-
-	if res == nil {
-		return out
-	}
-
-	for _, v := range res.Variants {
-		if v == nil {
-			continue
-		}
-
-		out[v.VariantId] = &variantInfo{
-			VariantId:   v.VariantId,
-			ProductId:   v.ProductId,
-			ProductName: v.Name,
-			Sku:         v.Sku,
-			Price:       v.Price,
-			Images:      v.Images,
-		}
-	}
-
-	return out
-}
-
-func timePtr(value time.Time) *time.Time {
-	v := value
-	return &v
-}
-
-func uuidPtr(value *uuid.UUID) *uuid.UUID {
-	if value == nil {
-		return nil
-	}
-	result := *value
-	return &result
-}
-
-func encodeShipmentAddress(address *dto.ShipmentAddressInput) ([]byte, error) {
-	if address == nil {
-		return nil, nil
-	}
-	return json.Marshal(address)
-}
-
-func decodeShipmentAddress(data []byte) *dto.ShipmentAddressRequest {
-	if len(data) == 0 {
-		return nil
-	}
-
-	var address dto.ShipmentAddressRequest
-	if err := json.Unmarshal(data, &address); err != nil {
-		return nil
-	}
-	return &address
-}
-
-func orderItemResponsesFromCreateOrderItemResults(results []*dto.CreateOrderItemResult) []*dto.OrderItemResponse {
-	items := make([]*dto.OrderItemResponse, 0, len(results))
-	for _, result := range results {
-		if result == nil {
-			continue
-		}
-		items = append(items, &dto.OrderItemResponse{
-			OrderItemId:     result.OrderItemId,
-			OrderId:         result.OrderId,
-			ProductId:       result.ProductId,
-			VariantId:       result.VariantId,
-			ProductName:     result.ProductName,
-			Sku:             result.Sku,
-			Images:          result.Images,
-			OriginalPrice:   result.OriginalPrice,
-			AppliedDiscount: result.AppliedDiscount,
-			FinalPrice:      result.FinalPrice,
-			Quantity:        result.Quantity,
-			ItemType:        result.ItemType,
-			LinkedItemId:    uuidPtr(result.LinkedItemId),
-			CreatedAt:       timePtr(result.CreatedAt),
-		})
-	}
-	return items
-}
-
-func orderItemResponsesFromGetOrderItemsByOrderIdResults(results []*dto.GetOrderItemsByOrderIdResult) []*dto.OrderItemResponse {
-	items := make([]*dto.OrderItemResponse, 0, len(results))
-	for _, result := range results {
-		if result == nil {
-			continue
-		}
-		items = append(items, &dto.OrderItemResponse{
-			OrderItemId:     result.OrderItemId,
-			OrderId:         result.OrderId,
-			ProductId:       result.ProductId,
-			VariantId:       result.VariantId,
-			ProductName:     result.ProductName,
-			Sku:             result.Sku,
-			Images:          result.Images,
-			OriginalPrice:   result.OriginalPrice,
-			AppliedDiscount: result.AppliedDiscount,
-			FinalPrice:      result.FinalPrice,
-			Quantity:        result.Quantity,
-			ItemType:        result.ItemType,
-			LinkedItemId:    uuidPtr(result.LinkedItemId),
-			CreatedAt:       timePtr(result.CreatedAt),
-		})
-	}
-	return items
-}
-
-func orderRelationResponsesFromGetOrderRelationsByOrderIdResults(results []*dto.GetOrderRelationsByOrderIdResult) []*dto.OrderRelationResponse {
-	relations := make([]*dto.OrderRelationResponse, 0, len(results))
-	for _, result := range results {
-		if result == nil {
-			continue
-		}
-		relations = append(relations, &dto.OrderRelationResponse{
-			RelationId:    result.RelationId,
-			SourceOrderId: result.SourceOrderId,
-			TargetOrderId: result.TargetOrderId,
-			Type:          result.Type,
-			CreatedAt:     timePtr(result.CreatedAt),
-		})
-	}
-	return relations
 }

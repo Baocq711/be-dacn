@@ -38,10 +38,10 @@ type Env struct {
 	// TryOnBaseUrl string `env:"TRYON_BASE_Url,required"`
 
 	// Vnpay
-	VnpayFrontendReturnUrl string `env:"VNPAY_FRONTEND_RETURN_Url,required"`
+	VnpayFrontendReturnUrl string `env:"VNPAY_FRONTEND_RETURN_URL,required"`
 
 	// OAuth
-	FrontendUrl string `env:"FRONTEND_Url,required"`
+	FrontendUrl string `env:"FRONTEND_URL,required"`
 
 	// Redis
 	RedisHost     string `env:"REDIS_HOST"`

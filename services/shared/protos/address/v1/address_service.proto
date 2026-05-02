@@ -18,4 +18,6 @@ service AddressService {
   rpc GetAddressById(GetAddressByIdRequest) returns (GetAddressByIdResponse);
   rpc UpdateAddress(UpdateAddressRequest) returns (UpdateAddressResponse);
   rpc DeleteAddress(DeleteAddressRequest) returns (google.protobuf.Empty);
+
+  rpc CalculateShippingFee(CalculateShippingFeeRequest) returns (CalculateShippingFeeResponse);
 }
