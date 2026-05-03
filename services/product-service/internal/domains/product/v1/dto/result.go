@@ -86,3 +86,15 @@ type UpdateProductResult struct {
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }
+
+type CreateVirtualTryOnResult struct {
+	VirtualTryOnId    uuid.UUID
+	UserId            uuid.UUID
+	PersonImageUrl    string
+	ClothImageUrl     string
+	ResultImageUrl    string
+	ClothType         string
+	NumInferenceSteps int64
+	ProcessingTime    float64
+	CreatedAt         time.Time
+}

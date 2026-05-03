@@ -46,8 +46,12 @@ type GetProductsByIdsResponse struct {
 }
 
 type VirtualTryOnResponse struct {
+	VirtualTryOnId uuid.UUID
+	PersonImageUrl string
+	ClothImageUrl  string
 	ResultImageUrl string
 	ProcessingTime float64
+	CreatedAt      time.Time
 }
 
 type Product struct {

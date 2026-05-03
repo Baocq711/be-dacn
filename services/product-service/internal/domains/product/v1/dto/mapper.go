@@ -82,6 +82,7 @@ type RepositoryMapper interface {
 	ToGetProductBySlugParams(*GetProductBySlugParams) *sqlc.GetProductBySlugParams
 	ToGetProductsByIdsParams(*GetProductsByIdsParams) *sqlc.GetProductsByIdsParams
 	ToUpdateProductParams(*UpdateProductParams) *sqlc.UpdateProductParams
+	ToCreateVirtualTryOnParams(*CreateVirtualTryOnParams) *sqlc.CreateVirtualTryOnParams
 
 	ToCreateProductResult(*sqlc.CreateProductRow) *CreateProductResult
 	ToGetAllProductsResult([]*sqlc.GetAllProductsRow) []*GetAllProductsResult
@@ -89,4 +90,5 @@ type RepositoryMapper interface {
 	ToGetProductBySlugResult(*sqlc.GetProductBySlugRow) *GetProductBySlugResult
 	ToGetProductsByIdsResult([]*sqlc.GetProductsByIdsRow) []*GetProductsByIdsResult
 	ToUpdateProductResult(*sqlc.UpdateProductRow) *UpdateProductResult
+	ToCreateVirtualTryOn(*sqlc.CreateVirtualTryOnRow) *CreateVirtualTryOnResult
 }

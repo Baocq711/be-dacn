@@ -86,8 +86,12 @@ type VirtualTryOnInput struct {
 }
 
 type VirtualTryOnResult struct {
+	VirtualTryOnId string
+	PersonImageUrl string
+	ClothImageUrl  string
 	ResultImageUrl string
 	ProcessingTime float64
+	CreatedAt      time.Time
 }
 
 type Product struct {

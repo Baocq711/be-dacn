@@ -446,8 +446,12 @@ func (c *HandlerMapperImpl) ToVirtualTryOnResponse(source *VirtualTryOnResponse)
 	var pProductv1VirtualTryOnResponse *v1.VirtualTryOnResponse
 	if source != nil {
 		var productv1VirtualTryOnResponse v1.VirtualTryOnResponse
+		productv1VirtualTryOnResponse.VirtualTryOnId = converter.UUIDToString((*source).VirtualTryOnId)
 		productv1VirtualTryOnResponse.ResultImageUrl = (*source).ResultImageUrl
 		productv1VirtualTryOnResponse.ProcessingTime = (*source).ProcessingTime
+		productv1VirtualTryOnResponse.PersonImageUrl = (*source).PersonImageUrl
+		productv1VirtualTryOnResponse.ClothImageUrl = (*source).ClothImageUrl
+		productv1VirtualTryOnResponse.CreatedAt = c.timeTimeToPTimestamppbTimestamp((*source).CreatedAt)
 		pProductv1VirtualTryOnResponse = &productv1VirtualTryOnResponse
 	}
 	return pProductv1VirtualTryOnResponse
@@ -825,6 +829,38 @@ func (c *RepositoryMapperImpl) ToCreateProductResult(source *sqlc.CreateProductR
 		pDtoCreateProductResult = &dtoCreateProductResult
 	}
 	return pDtoCreateProductResult
+}
+func (c *RepositoryMapperImpl) ToCreateVirtualTryOn(source *sqlc.CreateVirtualTryOnRow) *CreateVirtualTryOnResult {
+	var pDtoCreateVirtualTryOnResult *CreateVirtualTryOnResult
+	if source != nil {
+		var dtoCreateVirtualTryOnResult CreateVirtualTryOnResult
+		dtoCreateVirtualTryOnResult.VirtualTryOnId = c.uuidUUIDToUuidUUID((*source).VirtualTryOnId)
+		dtoCreateVirtualTryOnResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoCreateVirtualTryOnResult.PersonImageUrl = (*source).PersonImageUrl
+		dtoCreateVirtualTryOnResult.ClothImageUrl = (*source).ClothImageUrl
+		dtoCreateVirtualTryOnResult.ResultImageUrl = (*source).ResultImageUrl
+		dtoCreateVirtualTryOnResult.ClothType = (*source).ClothType
+		dtoCreateVirtualTryOnResult.NumInferenceSteps = (*source).NumInferenceSteps
+		dtoCreateVirtualTryOnResult.ProcessingTime = (*source).ProcessingTime
+		dtoCreateVirtualTryOnResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		pDtoCreateVirtualTryOnResult = &dtoCreateVirtualTryOnResult
+	}
+	return pDtoCreateVirtualTryOnResult
+}
+func (c *RepositoryMapperImpl) ToCreateVirtualTryOnParams(source *CreateVirtualTryOnParams) *sqlc.CreateVirtualTryOnParams {
+	var pSqlcCreateVirtualTryOnParams *sqlc.CreateVirtualTryOnParams
+	if source != nil {
+		var sqlcCreateVirtualTryOnParams sqlc.CreateVirtualTryOnParams
+		sqlcCreateVirtualTryOnParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		sqlcCreateVirtualTryOnParams.PersonImageUrl = (*source).PersonImageUrl
+		sqlcCreateVirtualTryOnParams.ClothImageUrl = (*source).ClothImageUrl
+		sqlcCreateVirtualTryOnParams.ResultImageUrl = (*source).ResultImageUrl
+		sqlcCreateVirtualTryOnParams.ClothType = (*source).ClothType
+		sqlcCreateVirtualTryOnParams.NumInferenceSteps = (*source).NumInferenceSteps
+		sqlcCreateVirtualTryOnParams.ProcessingTime = (*source).ProcessingTime
+		pSqlcCreateVirtualTryOnParams = &sqlcCreateVirtualTryOnParams
+	}
+	return pSqlcCreateVirtualTryOnParams
 }
 func (c *RepositoryMapperImpl) ToDeleteProductParams(source *DeleteProductParams) *sqlc.DeleteProductParams {
 	var pSqlcDeleteProductParams *sqlc.DeleteProductParams

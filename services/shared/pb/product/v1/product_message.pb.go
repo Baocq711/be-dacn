@@ -1013,8 +1013,12 @@ func (x *VirtualTryOnRequest) GetNumInferenceSteps() int64 {
 
 type VirtualTryOnResponse struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	ResultImageUrl string                 `protobuf:"bytes,1,opt,name=result_image_url,json=resultImageUrl,proto3" json:"result_image_url,omitempty"`
-	ProcessingTime float64                `protobuf:"fixed64,2,opt,name=processing_time,json=processingTime,proto3" json:"processing_time,omitempty"`
+	VirtualTryOnId string                 `protobuf:"bytes,1,opt,name=virtual_try_on_id,json=virtualTryOnId,proto3" json:"virtual_try_on_id,omitempty"`
+	ResultImageUrl string                 `protobuf:"bytes,2,opt,name=result_image_url,json=resultImageUrl,proto3" json:"result_image_url,omitempty"`
+	ProcessingTime float64                `protobuf:"fixed64,3,opt,name=processing_time,json=processingTime,proto3" json:"processing_time,omitempty"`
+	PersonImageUrl string                 `protobuf:"bytes,4,opt,name=person_image_url,json=personImageUrl,proto3" json:"person_image_url,omitempty"`
+	ClothImageUrl  string                 `protobuf:"bytes,5,opt,name=cloth_image_url,json=clothImageUrl,proto3" json:"cloth_image_url,omitempty"`
+	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1049,6 +1053,13 @@ func (*VirtualTryOnResponse) Descriptor() ([]byte, []int) {
 	return file_product_v1_product_message_proto_rawDescGZIP(), []int{15}
 }
 
+func (x *VirtualTryOnResponse) GetVirtualTryOnId() string {
+	if x != nil {
+		return x.VirtualTryOnId
+	}
+	return ""
+}
+
 func (x *VirtualTryOnResponse) GetResultImageUrl() string {
 	if x != nil {
 		return x.ResultImageUrl
@@ -1061,6 +1072,27 @@ func (x *VirtualTryOnResponse) GetProcessingTime() float64 {
 		return x.ProcessingTime
 	}
 	return 0
+}
+
+func (x *VirtualTryOnResponse) GetPersonImageUrl() string {
+	if x != nil {
+		return x.PersonImageUrl
+	}
+	return ""
+}
+
+func (x *VirtualTryOnResponse) GetClothImageUrl() string {
+	if x != nil {
+		return x.ClothImageUrl
+	}
+	return ""
+}
+
+func (x *VirtualTryOnResponse) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
 }
 
 type CreateProductRequest_Variant struct {
@@ -1426,10 +1458,15 @@ const file_product_v1_product_message_proto_rawDesc = "" +
 	"\x0fcloth_image_url\x18\x02 \x01(\tR\rclothImageUrl\x12\x1d\n" +
 	"\n" +
 	"cloth_type\x18\x03 \x01(\tR\tclothType\x12.\n" +
-	"\x13num_inference_steps\x18\x04 \x01(\x03R\x11numInferenceSteps\"i\n" +
-	"\x14VirtualTryOnResponse\x12(\n" +
-	"\x10result_image_url\x18\x01 \x01(\tR\x0eresultImageUrl\x12'\n" +
-	"\x0fprocessing_time\x18\x02 \x01(\x01R\x0eprocessingTimeB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
+	"\x13num_inference_steps\x18\x04 \x01(\x03R\x11numInferenceSteps\"\xa1\x02\n" +
+	"\x14VirtualTryOnResponse\x12)\n" +
+	"\x11virtual_try_on_id\x18\x01 \x01(\tR\x0evirtualTryOnId\x12(\n" +
+	"\x10result_image_url\x18\x02 \x01(\tR\x0eresultImageUrl\x12'\n" +
+	"\x0fprocessing_time\x18\x03 \x01(\x01R\x0eprocessingTime\x12(\n" +
+	"\x10person_image_url\x18\x04 \x01(\tR\x0epersonImageUrl\x12&\n" +
+	"\x0fcloth_image_url\x18\x05 \x01(\tR\rclothImageUrl\x129\n" +
+	"\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var (
 	file_product_v1_product_message_proto_rawDescOnce sync.Once
@@ -1502,15 +1539,16 @@ var file_product_v1_product_message_proto_depIdxs = []int32{
 	28, // 22: product.v1.UpdateProductResponse.category:type_name -> product.v1.Category
 	29, // 23: product.v1.UpdateProductResponse.tags:type_name -> product.v1.Tag
 	23, // 24: product.v1.GetProductsByIdsResponse.products:type_name -> product.v1.GetProductsByIdsResponse.ProductWithVariants
-	19, // 25: product.v1.CreateProductRequest.Variant.attributes:type_name -> product.v1.CreateProductRequest.Variant.AttributesEntry
-	22, // 26: product.v1.UpdateProductRequest.Variant.attributes:type_name -> product.v1.UpdateProductRequest.Variant.AttributesEntry
-	0,  // 27: product.v1.GetProductsByIdsResponse.ProductWithVariants.product:type_name -> product.v1.Product
-	25, // 28: product.v1.GetProductsByIdsResponse.ProductWithVariants.variants:type_name -> product.v1.Variant
-	29, // [29:29] is the sub-list for method output_type
-	29, // [29:29] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	24, // 25: product.v1.VirtualTryOnResponse.created_at:type_name -> google.protobuf.Timestamp
+	19, // 26: product.v1.CreateProductRequest.Variant.attributes:type_name -> product.v1.CreateProductRequest.Variant.AttributesEntry
+	22, // 27: product.v1.UpdateProductRequest.Variant.attributes:type_name -> product.v1.UpdateProductRequest.Variant.AttributesEntry
+	0,  // 28: product.v1.GetProductsByIdsResponse.ProductWithVariants.product:type_name -> product.v1.Product
+	25, // 29: product.v1.GetProductsByIdsResponse.ProductWithVariants.variants:type_name -> product.v1.Variant
+	30, // [30:30] is the sub-list for method output_type
+	30, // [30:30] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_product_v1_product_message_proto_init() }

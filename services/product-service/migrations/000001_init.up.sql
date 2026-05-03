@@ -363,6 +363,24 @@ WHERE
   deleted_at IS NULL
   AND category_id IS NOT NULL;
 
+CREATE TABLE IF NOT EXISTS virtual_try_on (
+  id UUID DEFAULT uuidv7 (),
+  user_id UUID NOT NULL,
+  person_image_url TEXT NOT NULL,
+  cloth_image_url TEXT NOT NULL,
+  result_image_url TEXT NOT NULL,
+  cloth_type TEXT NOT NULL,
+  num_inference_steps BIGINT NOT NULL,
+  processing_time DOUBLE PRECISION NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  deleted_at TIMESTAMPTZ,
+  CONSTRAINT pk_virtual_try_on PRIMARY KEY (id)
+);
+
+CREATE INDEX idx_virtual_try_on_user ON virtual_try_on (user_id);
+
+CREATE INDEX idx_virtual_try_on_deleted_at ON virtual_try_on (deleted_at);
+
 CREATE TRIGGER update_categories_modtime BEFORE
 UPDATE ON categories FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();

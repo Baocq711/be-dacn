@@ -65,3 +65,13 @@ type UpdateProductParams struct {
 	IsActive    *bool
 	ProductId   uuid.UUID
 }
+
+type CreateVirtualTryOnParams struct {
+	UserId            uuid.UUID
+	PersonImageUrl    string
+	ClothImageUrl     string
+	ResultImageUrl    string
+	ClothType         string
+	NumInferenceSteps int64
+	ProcessingTime    float64
+}

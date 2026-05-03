@@ -131,6 +131,10 @@ message VirtualTryOnRequest {
 }
 
 message VirtualTryOnResponse {
-  string result_image_url = 1;
-  double processing_time  = 2;
+  string                    virtual_try_on_id = 1;
+  string                    result_image_url  = 2;
+  double                    processing_time   = 3;
+  string                    person_image_url  = 4;
+  string                    cloth_image_url   = 5;
+  google.protobuf.Timestamp created_at        = 6;
 }

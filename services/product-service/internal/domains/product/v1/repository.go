@@ -21,6 +21,7 @@ type Repository interface {
 	GetProductBySlug(context.Context, *dto.GetProductBySlugParams) (*dto.GetProductBySlugResult, error)
 	GetProductsByIds(context.Context, *dto.GetProductsByIdsParams) ([]*dto.GetProductsByIdsResult, error)
 	UpdateProduct(context.Context, *dto.UpdateProductParams) (*dto.UpdateProductResult, error)
+	CreateVirtualTryOn(context.Context, *dto.CreateVirtualTryOnParams) (*dto.CreateVirtualTryOnResult, error)
 }
 
 type repository struct {
@@ -158,4 +159,13 @@ func (r *repository) UpdateProduct(ctx context.Context, params *dto.UpdateProduc
 	}
 
 	return r.mapper.ToUpdateProductResult(res), nil
+}
+
+func (r *repository) CreateVirtualTryOn(ctx context.Context, params *dto.CreateVirtualTryOnParams) (*dto.CreateVirtualTryOnResult, error) {
+	res, err := r.q.CreateVirtualTryOn(ctx, r.mapper.ToCreateVirtualTryOnParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	return r.mapper.ToCreateVirtualTryOn(res), nil
 }

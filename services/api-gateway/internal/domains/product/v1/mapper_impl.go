@@ -255,8 +255,12 @@ func (c *ClientMapperImpl) ToVirtualTryOnResult(source *v1.VirtualTryOnResponse)
 	var pV1VirtualTryOnResult *VirtualTryOnResult
 	if source != nil {
 		var v1VirtualTryOnResult VirtualTryOnResult
+		v1VirtualTryOnResult.VirtualTryOnId = (*source).VirtualTryOnId
+		v1VirtualTryOnResult.PersonImageUrl = (*source).PersonImageUrl
+		v1VirtualTryOnResult.ClothImageUrl = (*source).ClothImageUrl
 		v1VirtualTryOnResult.ResultImageUrl = (*source).ResultImageUrl
 		v1VirtualTryOnResult.ProcessingTime = (*source).ProcessingTime
+		v1VirtualTryOnResult.CreatedAt = converter.TimestampToTime((*source).CreatedAt)
 		pV1VirtualTryOnResult = &v1VirtualTryOnResult
 	}
 	return pV1VirtualTryOnResult
@@ -665,8 +669,12 @@ func (c *HandlerMapperImpl) ToVirtualTryOnResponse(source *VirtualTryOnResult) *
 	var pV1VirtualTryOnResponse *VirtualTryOnResponse
 	if source != nil {
 		var v1VirtualTryOnResponse VirtualTryOnResponse
+		v1VirtualTryOnResponse.VirtualTryOnId = (*source).VirtualTryOnId
+		v1VirtualTryOnResponse.PersonImageUrl = (*source).PersonImageUrl
+		v1VirtualTryOnResponse.ClothImageUrl = (*source).ClothImageUrl
 		v1VirtualTryOnResponse.ResultImageUrl = (*source).ResultImageUrl
 		v1VirtualTryOnResponse.ProcessingTime = (*source).ProcessingTime
+		v1VirtualTryOnResponse.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		pV1VirtualTryOnResponse = &v1VirtualTryOnResponse
 	}
 	return pV1VirtualTryOnResponse

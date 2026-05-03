@@ -77,6 +77,8 @@ type TryOnRequest struct {
 }
 
 type TryOnResponse struct {
+	PersonImageUrl  string
+	ClothImageUrl   string
 	ResultImagePath string
 	ProcessingTime  float64
 }
@@ -996,9 +998,30 @@ func (s *service) VirtualTryOn(ctx context.Context, input *dto.VirtualTryOnInput
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi gọi dịch vụ virtual try-on")
 	}
 
+	if md.UserId == uuid.Nil {
+		return nil, s.grpc.Unauthenticated("Bạn chưa đăng nhập")
+	}
+
+	record, err := s.repository.CreateVirtualTryOn(ctx, &dto.CreateVirtualTryOnParams{
+		UserId:            md.UserId,
+		PersonImageUrl:    resp.PersonImageUrl,
+		ClothImageUrl:     resp.ClothImageUrl,
+		ResultImageUrl:    resp.ResultImagePath,
+		ClothType:         input.ClothType,
+		NumInferenceSteps: input.NumInferenceSteps,
+		ProcessingTime:    resp.ProcessingTime,
+	})
+	if err != nil {
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lưu kết quả virtual try-on")
+	}
+
 	return &dto.VirtualTryOnResponse{
-		ResultImageUrl: resp.ResultImagePath,
-		ProcessingTime: resp.ProcessingTime,
+		VirtualTryOnId: record.VirtualTryOnId,
+		PersonImageUrl: record.PersonImageUrl,
+		ClothImageUrl:  record.ClothImageUrl,
+		ResultImageUrl: record.ResultImageUrl,
+		ProcessingTime: record.ProcessingTime,
+		CreatedAt:      record.CreatedAt,
 	}, nil
 }
 

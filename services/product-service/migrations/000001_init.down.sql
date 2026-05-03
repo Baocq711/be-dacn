@@ -12,6 +12,8 @@ DROP TRIGGER IF EXISTS update_tags_modtime ON tags;
 
 DROP TRIGGER IF EXISTS update_categories_modtime ON categories;
 
+DROP TABLE IF EXISTS virtual_try_on;
+
 DROP TABLE IF EXISTS bulk_discount_tiers;
 
 DROP TABLE IF EXISTS flash_sale_items;

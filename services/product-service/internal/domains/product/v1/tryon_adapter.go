@@ -28,6 +28,8 @@ func (a *tryOnAdapter) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResp
 	}
 
 	return &TryOnResponse{
+		PersonImageUrl:  tryonResp.PersonImageUrl,
+		ClothImageUrl:   tryonResp.ClothImageUrl,
 		ResultImagePath: tryonResp.ResultImagePath,
 		ProcessingTime:  tryonResp.ProcessingTime,
 	}, nil

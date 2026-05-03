@@ -18,6 +18,7 @@ import (
 
 const (
 	maxResultBytes    = 50 << 20 // 50 MiB
+	maxImageBytes     = 10 << 20 // 10 MiB
 	submitTimeout     = 30 * time.Second
 	streamTimeout     = 5 * time.Minute
 	cloudinaryTimeout = 60 * time.Second
@@ -43,6 +44,8 @@ type TryOnRequest struct {
 }
 
 type TryOnResponse struct {
+	PersonImageUrl  string
+	ClothImageUrl   string
 	ResultImagePath string
 	ProcessingTime  float64
 	RawOutput       string
@@ -77,11 +80,37 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 
 	startedAt := time.Now()
 
+	// ---- download + upload person image to Cloudinary ----
+	imgDownloadClient := &http.Client{Timeout: 30 * time.Second}
+
+	personBytes, err := downloadImage(ctx, imgDownloadClient, req.PersonImageUrl)
+	if err != nil {
+		return nil, fmt.Errorf("download person image failed: %w", err)
+	}
+	personUploadCtx, personCancel := context.WithTimeout(ctx, cloudinaryTimeout)
+	defer personCancel()
+	personCloudURL, err := c.Cloudinary.Upload(personUploadCtx, personBytes, "vton-inputs", uuid.NewString())
+	if err != nil {
+		return nil, fmt.Errorf("upload person image to cloudinary failed: %w", err)
+	}
+
+	// ---- download + upload cloth image to Cloudinary ----
+	clothBytes, err := downloadImage(ctx, imgDownloadClient, req.ClothImageUrl)
+	if err != nil {
+		return nil, fmt.Errorf("download cloth image failed: %w", err)
+	}
+	clothUploadCtx, clothCancel := context.WithTimeout(ctx, cloudinaryTimeout)
+	defer clothCancel()
+	clothCloudURL, err := c.Cloudinary.Upload(clothUploadCtx, clothBytes, "vton-inputs", uuid.NewString())
+	if err != nil {
+		return nil, fmt.Errorf("upload cloth image to cloudinary failed: %w", err)
+	}
+
 	// ---- submit phase ----
 	submitPayload := map[string]any{
 		"data": []any{
-			map[string]string{"path": req.PersonImageUrl},
-			map[string]string{"path": req.ClothImageUrl},
+			map[string]string{"path": personCloudURL},
+			map[string]string{"path": clothCloudURL},
 			req.ClothType,
 			req.NumInferenceSteps,
 		},
@@ -148,19 +177,17 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 			currentEvent = ""
 			continue
 		}
-		if strings.HasPrefix(line, "event:") {
-			currentEvent = strings.TrimSpace(strings.TrimPrefix(line, "event:"))
+		if after, ok := strings.CutPrefix(line, "event:"); ok {
+			currentEvent = strings.TrimSpace(after)
 			continue
 		}
-		if strings.HasPrefix(line, "data:") {
-			data := strings.TrimSpace(strings.TrimPrefix(line, "data:"))
+		if after, ok := strings.CutPrefix(line, "data:"); ok {
+			data := strings.TrimSpace(after)
 			switch currentEvent {
 			case "complete":
 				completeData = data
 				done = true
-			case "error":
-				streamErrData = data
-				done = true
+			case "heartbeat":
 			}
 			if done {
 				break
@@ -238,8 +265,40 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 	}
 
 	return &TryOnResponse{
+		PersonImageUrl:  personCloudURL,
+		ClothImageUrl:   clothCloudURL,
 		ResultImagePath: publicURL,
 		ProcessingTime:  time.Since(startedAt).Seconds(),
 		RawOutput:       completeData,
 	}, nil
+}
+
+// downloadImage fetches a remote image and returns its bytes.
+// Returns an error if the response is not 2xx, content-type is not image/*,
+// or the body exceeds maxImageBytes.
+func downloadImage(ctx context.Context, client *http.Client, rawURL string) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("build request: %w", err)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("request failed: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("status %d", resp.StatusCode)
+	}
+	ct := resp.Header.Get("Content-Type")
+	if !strings.HasPrefix(ct, "image/") {
+		return nil, fmt.Errorf("expected image content-type, got %q", ct)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, int64(maxImageBytes+1)))
+	if err != nil {
+		return nil, fmt.Errorf("read body: %w", err)
+	}
+	if len(data) > maxImageBytes {
+		return nil, fmt.Errorf("image exceeds %d bytes", maxImageBytes)
+	}
+	return data, nil
 }

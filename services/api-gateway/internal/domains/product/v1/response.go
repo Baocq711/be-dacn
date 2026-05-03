@@ -79,8 +79,12 @@ type CategoryResponse struct {
 }
 
 type VirtualTryOnResponse struct {
-	ResultImageUrl string  `json:"resultImageUrl"`
-	ProcessingTime float64 `json:"processingTime"`
+	VirtualTryOnId string    `json:"virtualTryOnId"`
+	PersonImageUrl string    `json:"personImageUrl"`
+	ClothImageUrl  string    `json:"clothImageUrl"`
+	ResultImageUrl string    `json:"resultImageUrl"`
+	ProcessingTime float64   `json:"processingTime"`
+	CreatedAt      time.Time `json:"createdAt"`
 }
 
 type TagResponse struct {
