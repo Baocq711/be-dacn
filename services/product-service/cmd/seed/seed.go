@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log"
 	"math/rand"
-	"net/url"
 	"strings"
 	"time"
 
@@ -16,28 +15,32 @@ import (
 )
 
 const (
-	serviceName = "PRODUCT-SERVICE"
+	serviceName      = "PRODUCT-SERVICE"
+	seedRandomSource = int64(20260503)
 
-	defaultProductBrand  = "Local Studio"
-	defaultProductGender = "Unisex"
+	defaultProductBrand = "Local Studio"
 
-	totalProducts = 100
-	totalVariants = 1000
+	cloudinaryProductImageBaseURL = "https://res.cloudinary.com/drvlnmnze/image/upload/v1777733314/products"
 
-	minVariantPerProduct = 1
-	maxVariantPerProduct = 24
+	totalProducts = 120
+	totalVariants = 1200
 
-	childCategoryLevel = 2
+	minVariantPerProduct = 4
+	maxVariantPerProduct = 18
 
-	minProductPriceMultiplier   = 2
-	productPriceMultiplierRange = 15
-	productPriceStep            = int64(50_000)
+	leafCategoryLevel = 3
+
+	shirtMinPriceMultiplier   = 3
+	shirtPriceMultiplierRange = 14
+	pantsMinPriceMultiplier   = 5
+	pantsPriceMultiplierRange = 18
+	productPriceStep          = int64(50_000)
 
 	variantPriceDiffRange = 5
 	variantPriceStep      = int64(10_000)
 
 	minProductTagCount = 2
-	productTagRange    = 3
+	productTagRange    = 4
 
 	minStockQuantity     = 10
 	stockQuantityRange   = 150
@@ -58,10 +61,17 @@ const (
 	stockMovementTypeRestock = "restock"
 	initialStockNote         = "Seed tồn kho ban đầu"
 
-	categorySlugMenTShirt    = "ao-thun-nam"
-	categorySlugMenPants     = "quan-jeans-nam"
-	categorySlugWomenBlouses = "ao-kieu-nu"
-	categorySlugWomenPants   = "quan-tay-nu"
+	productTypeShirt = "shirt"
+	productTypePants = "pants"
+
+	genderMen    = "Nam"
+	genderWomen  = "Nữ"
+	genderUnisex = "Unisex"
+
+	categorySlugMenTShirtBasic    = "ao-thun-basic-nam"
+	categorySlugMenJeansSlim      = "quan-jeans-slim-nam"
+	categorySlugWomenOfficeBlouse = "ao-kieu-cong-so-nu"
+	categorySlugWomenOfficePants  = "quan-tay-cong-so-nu"
 
 	promotionProductIndexA = 16
 	promotionProductIndexB = 36
@@ -90,6 +100,7 @@ const (
 )
 
 var truncateTableNames = []string{
+	"virtual_try_on",
 	"promotion_usages",
 	"promotion_products",
 	"promotion_categories",
@@ -120,6 +131,7 @@ var summaryTableNames = []string{
 	"flash_sales",
 	"flash_sale_items",
 	"bulk_discount_tiers",
+	"virtual_try_on",
 }
 
 var colors = []string{
@@ -127,23 +139,29 @@ var colors = []string{
 	"Trắng",
 	"Xanh Navy",
 	"Beige",
+	"Kem",
 	"Nâu",
 	"Đỏ",
 	"Xám",
 	"Hồng",
 	"Xanh Rêu",
+	"Xanh Pastel",
+	"Ghi",
 }
 
 var colorSkuCodes = map[string]string{
-	"Đen":       "DEN",
-	"Trắng":     "TRANG",
-	"Xanh Navy": "NAVY",
-	"Beige":     "BEIGE",
-	"Nâu":       "NAU",
-	"Đỏ":        "DO",
-	"Xám":       "XAM",
-	"Hồng":      "HONG",
-	"Xanh Rêu":  "REU",
+	"Đen":         "DEN",
+	"Trắng":       "TRANG",
+	"Xanh Navy":   "NAVY",
+	"Beige":       "BEIGE",
+	"Kem":         "KEM",
+	"Nâu":         "NAU",
+	"Đỏ":          "DO",
+	"Xám":         "XAM",
+	"Hồng":        "HONG",
+	"Xanh Rêu":    "REU",
+	"Xanh Pastel": "PASTEL",
+	"Ghi":         "GHI",
 }
 
 var sizes = []string{
@@ -155,25 +173,59 @@ var sizes = []string{
 	"XXL",
 }
 
-var materials = []string{
+var shirtMaterials = []string{
 	"100% Cotton",
 	"Cotton Compact",
+	"Cotton USA",
 	"Linen",
-	"Denim",
-	"Kaki",
-	"Polyester",
 	"Kate",
 	"Lụa",
-	"Len",
+	"Nỉ Cotton",
+	"Len Mềm",
+	"Polyester Cao Cấp",
+}
+
+var pantsMaterials = []string{
+	"Denim",
+	"Kaki",
+	"Twill",
+	"Linen",
+	"Cotton Spandex",
+	"Nỉ Cotton",
+	"Polyester Cao Cấp",
+}
+
+var shirtStyles = []string{
+	"Daily",
+	"Premium",
+	"Minimal",
+	"Regular Fit",
+	"Oversize",
+	"Relaxed Fit",
+	"Smart Casual",
+	"Vintage",
+}
+
+var pantsStyles = []string{
+	"Ống Đứng",
+	"Ống Rộng",
+	"Slim Fit",
+	"Regular Fit",
+	"Relaxed Fit",
+	"Lưng Cao",
+	"Smart Casual",
+	"Utility",
 }
 
 type categorySeed struct {
-	id       uuid.UUID
-	name     string
-	slug     string
-	path     string
-	level    int
-	isActive bool
+	id          uuid.UUID
+	name        string
+	slug        string
+	path        string
+	level       int
+	isActive    bool
+	productType string
+	gender      string
 }
 
 type tagSeed struct {
@@ -214,6 +266,7 @@ type variantSeed struct {
 }
 
 type reviewSeed struct {
+	id        uuid.UUID
 	productID uuid.UUID
 	userID    uuid.UUID
 	orderID   uuid.UUID
@@ -242,6 +295,18 @@ type promotionSeed struct {
 	productIDs        []uuid.UUID
 }
 
+type stockMovementSeed struct {
+	id                  uuid.UUID
+	variantID           uuid.UUID
+	movementType        string
+	delta               int64
+	stockBefore         int64
+	stockAfter          int64
+	reservedStockBefore int64
+	reservedStockAfter  int64
+	note                string
+}
+
 type flashSaleSeed struct {
 	id          uuid.UUID
 	name        string
@@ -254,6 +319,7 @@ type flashSaleSeed struct {
 }
 
 type flashSaleItemSeed struct {
+	id            uuid.UUID
 	variantID     uuid.UUID
 	flashPrice    int64
 	originalPrice int64
@@ -261,6 +327,7 @@ type flashSaleItemSeed struct {
 }
 
 type bulkDiscountTierSeed struct {
+	id            uuid.UUID
 	productID     *uuid.UUID
 	categoryID    *uuid.UUID
 	minQuantity   int64
@@ -276,6 +343,7 @@ type seedData struct {
 	variants          []variantSeed
 	reviews           []reviewSeed
 	promotions        []promotionSeed
+	stockMovements    []stockMovementSeed
 	flashSales        []flashSaleSeed
 	bulkDiscountTiers []bulkDiscountTierSeed
 }
@@ -286,30 +354,81 @@ type variantCombo struct {
 }
 
 var fashionCategories = []categorySeed{
-	{id: uuidV7(), name: "Thời trang Nam", slug: "thoi-trang-nam", path: "thoi_trang_nam", level: 1, isActive: true},
-	{id: uuidV7(), name: "Áo thun nam", slug: "ao-thun-nam", path: "thoi_trang_nam.ao_thun", level: 2, isActive: true},
-	{id: uuidV7(), name: "Áo sơ mi nam", slug: "ao-so-mi-nam", path: "thoi_trang_nam.ao_so_mi", level: 2, isActive: true},
-	{id: uuidV7(), name: "Áo khoác nam", slug: "ao-khoac-nam", path: "thoi_trang_nam.ao_khoac", level: 2, isActive: true},
-	{id: uuidV7(), name: "Quần Jeans nam", slug: "quan-jeans-nam", path: "thoi_trang_nam.quan_jeans", level: 2, isActive: true},
-	{id: uuidV7(), name: "Quần Kaki nam", slug: "quan-kaki-nam", path: "thoi_trang_nam.quan_kaki", level: 2, isActive: true},
-	{id: uuidV7(), name: "Thời trang Nữ", slug: "thoi-trang-nu", path: "thoi_trang_nu", level: 1, isActive: true},
-	{id: uuidV7(), name: "Áo kiểu nữ", slug: "ao-kieu-nu", path: "thoi_trang_nu.ao_kieu", level: 2, isActive: true},
-	{id: uuidV7(), name: "Áo sơ mi nữ", slug: "ao-so-mi-nu", path: "thoi_trang_nu.ao_so_mi", level: 2, isActive: true},
-	{id: uuidV7(), name: "Áo khoác nữ", slug: "ao-khoac-nu", path: "thoi_trang_nu.ao_khoac", level: 2, isActive: true},
-	{id: uuidV7(), name: "Quần tây nữ", slug: "quan-tay-nu", path: "thoi_trang_nu.quan_tay", level: 2, isActive: true},
-	{id: uuidV7(), name: "Quần Jeans nữ", slug: "quan-jeans-nu", path: "thoi_trang_nu.quan_jeans", level: 2, isActive: true},
+	{id: seed.CategoryIDs[0], name: "Thời trang Nam", slug: "thoi-trang-nam", path: "thoi_trang_nam", level: 1, isActive: true, gender: genderMen},
+	{id: seed.CategoryIDs[1], name: "Áo nam", slug: "ao-nam", path: "thoi_trang_nam.ao_nam", level: 2, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[2], name: "Áo thun basic nam", slug: "ao-thun-basic-nam", path: "thoi_trang_nam.ao_nam.ao_thun_basic", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[3], name: "Áo thun oversize nam", slug: "ao-thun-oversize-nam", path: "thoi_trang_nam.ao_nam.ao_thun_oversize", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[4], name: "Áo polo nam", slug: "ao-polo-nam", path: "thoi_trang_nam.ao_nam.ao_polo", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[5], name: "Áo sơ mi công sở nam", slug: "ao-so-mi-cong-so-nam", path: "thoi_trang_nam.ao_nam.ao_so_mi_cong_so", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[6], name: "Áo sơ mi casual nam", slug: "ao-so-mi-casual-nam", path: "thoi_trang_nam.ao_nam.ao_so_mi_casual", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[7], name: "Áo hoodie nam", slug: "ao-hoodie-nam", path: "thoi_trang_nam.ao_nam.ao_hoodie", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[8], name: "Áo sweater nam", slug: "ao-sweater-nam", path: "thoi_trang_nam.ao_nam.ao_sweater", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[9], name: "Áo khoác bomber nam", slug: "ao-khoac-bomber-nam", path: "thoi_trang_nam.ao_nam.ao_khoac_bomber", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[10], name: "Áo khoác denim nam", slug: "ao-khoac-denim-nam", path: "thoi_trang_nam.ao_nam.ao_khoac_denim", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[11], name: "Áo blazer nam", slug: "ao-blazer-nam", path: "thoi_trang_nam.ao_nam.ao_blazer", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[12], name: "Áo tanktop nam", slug: "ao-tanktop-nam", path: "thoi_trang_nam.ao_nam.ao_tanktop", level: 3, isActive: true, productType: productTypeShirt, gender: genderMen},
+	{id: seed.CategoryIDs[13], name: "Quần nam", slug: "quan-nam", path: "thoi_trang_nam.quan_nam", level: 2, isActive: true, productType: productTypePants, gender: genderMen},
+	{id: seed.CategoryIDs[14], name: "Quần jeans slim nam", slug: "quan-jeans-slim-nam", path: "thoi_trang_nam.quan_nam.quan_jeans_slim", level: 3, isActive: true, productType: productTypePants, gender: genderMen},
+	{id: seed.CategoryIDs[15], name: "Quần jeans straight nam", slug: "quan-jeans-straight-nam", path: "thoi_trang_nam.quan_nam.quan_jeans_straight", level: 3, isActive: true, productType: productTypePants, gender: genderMen},
+	{id: seed.CategoryIDs[16], name: "Quần kaki nam", slug: "quan-kaki-nam", path: "thoi_trang_nam.quan_nam.quan_kaki", level: 3, isActive: true, productType: productTypePants, gender: genderMen},
+	{id: seed.CategoryIDs[17], name: "Quần tây nam", slug: "quan-tay-nam", path: "thoi_trang_nam.quan_nam.quan_tay", level: 3, isActive: true, productType: productTypePants, gender: genderMen},
+	{id: seed.CategoryIDs[18], name: "Quần short nam", slug: "quan-short-nam", path: "thoi_trang_nam.quan_nam.quan_short", level: 3, isActive: true, productType: productTypePants, gender: genderMen},
+	{id: seed.CategoryIDs[19], name: "Quần jogger nam", slug: "quan-jogger-nam", path: "thoi_trang_nam.quan_nam.quan_jogger", level: 3, isActive: true, productType: productTypePants, gender: genderMen},
+	{id: seed.CategoryIDs[20], name: "Quần cargo nam", slug: "quan-cargo-nam", path: "thoi_trang_nam.quan_nam.quan_cargo", level: 3, isActive: true, productType: productTypePants, gender: genderMen},
+	{id: seed.CategoryIDs[21], name: "Quần linen nam", slug: "quan-linen-nam", path: "thoi_trang_nam.quan_nam.quan_linen", level: 3, isActive: true, productType: productTypePants, gender: genderMen},
+
+	{id: seed.CategoryIDs[22], name: "Thời trang Nữ", slug: "thoi-trang-nu", path: "thoi_trang_nu", level: 1, isActive: true, gender: genderWomen},
+	{id: seed.CategoryIDs[23], name: "Áo nữ", slug: "ao-nu", path: "thoi_trang_nu.ao_nu", level: 2, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[24], name: "Áo thun basic nữ", slug: "ao-thun-basic-nu", path: "thoi_trang_nu.ao_nu.ao_thun_basic", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[25], name: "Áo croptop nữ", slug: "ao-croptop-nu", path: "thoi_trang_nu.ao_nu.ao_croptop", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[26], name: "Áo kiểu công sở nữ", slug: "ao-kieu-cong-so-nu", path: "thoi_trang_nu.ao_nu.ao_kieu_cong_so", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[27], name: "Áo sơ mi nữ", slug: "ao-so-mi-nu", path: "thoi_trang_nu.ao_nu.ao_so_mi", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[28], name: "Áo blouse nữ", slug: "ao-blouse-nu", path: "thoi_trang_nu.ao_nu.ao_blouse", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[29], name: "Áo cardigan nữ", slug: "ao-cardigan-nu", path: "thoi_trang_nu.ao_nu.ao_cardigan", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[30], name: "Áo hoodie nữ", slug: "ao-hoodie-nu", path: "thoi_trang_nu.ao_nu.ao_hoodie", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[31], name: "Áo khoác bomber nữ", slug: "ao-khoac-bomber-nu", path: "thoi_trang_nu.ao_nu.ao_khoac_bomber", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[32], name: "Áo blazer nữ", slug: "ao-blazer-nu", path: "thoi_trang_nu.ao_nu.ao_blazer", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[33], name: "Áo hai dây nữ", slug: "ao-hai-day-nu", path: "thoi_trang_nu.ao_nu.ao_hai_day", level: 3, isActive: true, productType: productTypeShirt, gender: genderWomen},
+	{id: seed.CategoryIDs[34], name: "Quần nữ", slug: "quan-nu", path: "thoi_trang_nu.quan_nu", level: 2, isActive: true, productType: productTypePants, gender: genderWomen},
+	{id: seed.CategoryIDs[35], name: "Quần jeans skinny nữ", slug: "quan-jeans-skinny-nu", path: "thoi_trang_nu.quan_nu.quan_jeans_skinny", level: 3, isActive: true, productType: productTypePants, gender: genderWomen},
+	{id: seed.CategoryIDs[36], name: "Quần jeans wide leg nữ", slug: "quan-jeans-wide-leg-nu", path: "thoi_trang_nu.quan_nu.quan_jeans_wide_leg", level: 3, isActive: true, productType: productTypePants, gender: genderWomen},
+	{id: seed.CategoryIDs[37], name: "Quần tây công sở nữ", slug: "quan-tay-cong-so-nu", path: "thoi_trang_nu.quan_nu.quan_tay_cong_so", level: 3, isActive: true, productType: productTypePants, gender: genderWomen},
+	{id: seed.CategoryIDs[38], name: "Quần culottes nữ", slug: "quan-culottes-nu", path: "thoi_trang_nu.quan_nu.quan_culottes", level: 3, isActive: true, productType: productTypePants, gender: genderWomen},
+	{id: seed.CategoryIDs[39], name: "Quần short nữ", slug: "quan-short-nu", path: "thoi_trang_nu.quan_nu.quan_short", level: 3, isActive: true, productType: productTypePants, gender: genderWomen},
+	{id: seed.CategoryIDs[40], name: "Quần jogger nữ", slug: "quan-jogger-nu", path: "thoi_trang_nu.quan_nu.quan_jogger", level: 3, isActive: true, productType: productTypePants, gender: genderWomen},
+	{id: seed.CategoryIDs[41], name: "Quần cargo nữ", slug: "quan-cargo-nu", path: "thoi_trang_nu.quan_nu.quan_cargo", level: 3, isActive: true, productType: productTypePants, gender: genderWomen},
+	{id: seed.CategoryIDs[42], name: "Quần legging nữ", slug: "quan-legging-nu", path: "thoi_trang_nu.quan_nu.quan_legging", level: 3, isActive: true, productType: productTypePants, gender: genderWomen},
+
+	{id: seed.CategoryIDs[43], name: "Thời trang Unisex", slug: "thoi-trang-unisex", path: "thoi_trang_unisex", level: 1, isActive: true, gender: genderUnisex},
+	{id: seed.CategoryIDs[44], name: "Áo unisex", slug: "ao-unisex", path: "thoi_trang_unisex.ao_unisex", level: 2, isActive: true, productType: productTypeShirt, gender: genderUnisex},
+	{id: seed.CategoryIDs[45], name: "Áo thun basic unisex", slug: "ao-thun-basic-unisex", path: "thoi_trang_unisex.ao_unisex.ao_thun_basic", level: 3, isActive: true, productType: productTypeShirt, gender: genderUnisex},
+	{id: seed.CategoryIDs[46], name: "Áo thun oversize unisex", slug: "ao-thun-oversize-unisex", path: "thoi_trang_unisex.ao_unisex.ao_thun_oversize", level: 3, isActive: true, productType: productTypeShirt, gender: genderUnisex},
+	{id: seed.CategoryIDs[47], name: "Áo hoodie unisex", slug: "ao-hoodie-unisex", path: "thoi_trang_unisex.ao_unisex.ao_hoodie", level: 3, isActive: true, productType: productTypeShirt, gender: genderUnisex},
+	{id: seed.CategoryIDs[48], name: "Áo sweater unisex", slug: "ao-sweater-unisex", path: "thoi_trang_unisex.ao_unisex.ao_sweater", level: 3, isActive: true, productType: productTypeShirt, gender: genderUnisex},
+	{id: seed.CategoryIDs[49], name: "Áo khoác unisex", slug: "ao-khoac-unisex", path: "thoi_trang_unisex.ao_unisex.ao_khoac", level: 3, isActive: true, productType: productTypeShirt, gender: genderUnisex},
+	{id: seed.CategoryIDs[50], name: "Quần unisex", slug: "quan-unisex", path: "thoi_trang_unisex.quan_unisex", level: 2, isActive: true, productType: productTypePants, gender: genderUnisex},
+	{id: seed.CategoryIDs[51], name: "Quần jogger unisex", slug: "quan-jogger-unisex", path: "thoi_trang_unisex.quan_unisex.quan_jogger", level: 3, isActive: true, productType: productTypePants, gender: genderUnisex},
+	{id: seed.CategoryIDs[52], name: "Quần cargo unisex", slug: "quan-cargo-unisex", path: "thoi_trang_unisex.quan_unisex.quan_cargo", level: 3, isActive: true, productType: productTypePants, gender: genderUnisex},
+	{id: seed.CategoryIDs[53], name: "Quần short unisex", slug: "quan-short-unisex", path: "thoi_trang_unisex.quan_unisex.quan_short", level: 3, isActive: true, productType: productTypePants, gender: genderUnisex},
+	{id: seed.CategoryIDs[54], name: "Quần jeans unisex", slug: "quan-jeans-unisex", path: "thoi_trang_unisex.quan_unisex.quan_jeans", level: 3, isActive: true, productType: productTypePants, gender: genderUnisex},
+	{id: seed.CategoryIDs[55], name: "Quần nỉ unisex", slug: "quan-ni-unisex", path: "thoi_trang_unisex.quan_unisex.quan_ni", level: 3, isActive: true, productType: productTypePants, gender: genderUnisex},
 }
 var fashionTags = []tagSeed{
-	{id: uuidV7(), name: "Bộ sưu tập Hè", slug: "bst-he", description: "Trang phục mùa hè", icon: "sun", color: "#fbbf24", isActive: true},
-	{id: uuidV7(), name: "Bộ sưu tập Đông", slug: "bst-dong", description: "Trang phục mùa đông", icon: "snowflake", color: "#38bdf8", isActive: true},
-	{id: uuidV7(), name: "Hàng Mới Về", slug: "new-arrival", description: "Sản phẩm vừa lên kệ", icon: "sparkles", color: "#0ea5e9", isActive: true},
-	{id: uuidV7(), name: "Best Seller", slug: "best-seller", description: "Bán chạy nhất", icon: "flame", color: "#f97316", isActive: true},
-	{id: uuidV7(), name: "Oversize", slug: "oversize", description: "Form rộng thoải mái", icon: "maximize", color: "#a855f7", isActive: true},
-	{id: uuidV7(), name: "Slim Fit", slug: "slim-fit", description: "Form ôm tôn dáng", icon: "minimize", color: "#10b981", isActive: true},
-	{id: uuidV7(), name: "Unisex", slug: "unisex", description: "Mọi giới tính", icon: "users", color: "#64748b", isActive: true},
-	{id: uuidV7(), name: "Local Brand", slug: "local-brand", description: "Thương hiệu trong nước", icon: "award", color: "#ef4444", isActive: true},
-	{id: uuidV7(), name: "Eco Friendly", slug: "eco-friendly", description: "Thân thiện môi trường", icon: "leaf", color: "#22c55e", isActive: true},
-	{id: uuidV7(), name: "Clearance", slug: "clearance", description: "Xả kho giảm giá", icon: "tag", color: "#e11d48", isActive: true},
+	{id: seed.TagIDs[0], name: "Bộ sưu tập Hè", slug: "bst-he", description: "Trang phục mùa hè", icon: "sun", color: "#fbbf24", isActive: true},
+	{id: seed.TagIDs[1], name: "Bộ sưu tập Đông", slug: "bst-dong", description: "Trang phục mùa đông", icon: "snowflake", color: "#38bdf8", isActive: true},
+	{id: seed.TagIDs[2], name: "Hàng Mới Về", slug: "new-arrival", description: "Sản phẩm vừa lên kệ", icon: "sparkles", color: "#0ea5e9", isActive: true},
+	{id: seed.TagIDs[3], name: "Best Seller", slug: "best-seller", description: "Bán chạy nhất", icon: "flame", color: "#f97316", isActive: true},
+	{id: seed.TagIDs[4], name: "Oversize", slug: "oversize", description: "Form rộng thoải mái", icon: "maximize", color: "#a855f7", isActive: true},
+	{id: seed.TagIDs[5], name: "Slim Fit", slug: "slim-fit", description: "Form ôm gọn", icon: "minimize", color: "#10b981", isActive: true},
+	{id: seed.TagIDs[6], name: "Regular Fit", slug: "regular-fit", description: "Form tiêu chuẩn dễ mặc", icon: "shirt", color: "#64748b", isActive: true},
+	{id: seed.TagIDs[7], name: "Unisex", slug: "unisex", description: "Mọi giới tính", icon: "users", color: "#64748b", isActive: true},
+	{id: seed.TagIDs[8], name: "Local Brand", slug: "local-brand", description: "Thương hiệu trong nước", icon: "award", color: "#ef4444", isActive: true},
+	{id: seed.TagIDs[9], name: "Eco Friendly", slug: "eco-friendly", description: "Thân thiện môi trường", icon: "leaf", color: "#22c55e", isActive: true},
+	{id: seed.TagIDs[10], name: "Công Sở", slug: "cong-so", description: "Phù hợp đi làm", icon: "briefcase", color: "#334155", isActive: true},
+	{id: seed.TagIDs[11], name: "Dạo Phố", slug: "dao-pho", description: "Phong cách đi chơi hằng ngày", icon: "map", color: "#14b8a6", isActive: true},
+	{id: seed.TagIDs[12], name: "Basic", slug: "basic", description: "Dễ phối đồ", icon: "circle", color: "#6b7280", isActive: true},
+	{id: seed.TagIDs[13], name: "Premium", slug: "premium", description: "Chất liệu và hoàn thiện cao cấp", icon: "gem", color: "#8b5cf6", isActive: true},
+	{id: seed.TagIDs[14], name: "Clearance", slug: "clearance", description: "Xả kho giảm giá", icon: "tag", color: "#e11d48", isActive: true},
 }
 
 func uuidV7() uuid.UUID {
@@ -323,7 +442,7 @@ func uuidV7() uuid.UUID {
 
 func GetSeedData() seedData {
 	now := time.Now().UTC()
-	rng := rand.New(rand.NewSource(now.UnixNano()))
+	rng := rand.New(rand.NewSource(seedRandomSource))
 
 	categories := fashionCategories
 	tags := fashionTags
@@ -337,6 +456,7 @@ func GetSeedData() seedData {
 		variants:          variants,
 		reviews:           buildReviews(products),
 		promotions:        buildPromotions(now, categories, products),
+		stockMovements:    buildStockMovements(variants),
 		flashSales:        buildFlashSales(now, variants),
 		bulkDiscountTiers: buildBulkDiscountTiers(categories, products),
 	}
@@ -346,37 +466,48 @@ func buildProductsAndVariants(rng *rand.Rand, categories []categorySeed, tags []
 	var products []productSeed
 	var variants []variantSeed
 
-	childCategories := filterCategoriesByLevel(categories, childCategoryLevel)
+	leafCategories := filterCategoriesByLevel(categories, leafCategoryLevel)
 	variantCounts := distributeVariantCounts(rng)
 	allCombos := buildVariantCombos(colors, sizes)
 
+	if totalProducts > len(seed.ProductIDs) {
+		log.Fatalf("totalProducts must be <= seed.ProductIDs length")
+	}
+
+	if totalVariants > len(seed.VariantIDs) {
+		log.Fatalf("totalVariants must be <= seed.VariantIDs length")
+	}
+
 	for productIndex := 0; productIndex < totalProducts; productIndex++ {
-		productID := uuidV7()
-		category := childCategories[rng.Intn(len(childCategories))]
-		material := materials[rng.Intn(len(materials))]
-		basePrice := generateBasePrice(rng)
-		productName := fmt.Sprintf("%s %s MS%03d", category.name, material, productIndex+1)
+		productID := seed.ProductIDs[productIndex]
+		category := pickProductCategory(rng, leafCategories, productIndex)
+		material := randomMaterial(rng, category.productType)
+		style := randomStyle(rng, category.productType)
+		basePrice := generateBasePrice(rng, category.productType)
+		productName := fmt.Sprintf("%s %s MS%03d", category.name, style, productIndex+1)
 
 		product := productSeed{
 			id:          productID,
 			categoryID:  category.id,
 			name:        productName,
 			slug:        fmt.Sprintf("%s-ms%03d", category.slug, productIndex+1),
-			description: fmt.Sprintf("%s chất liệu %s cao cấp, thiết kế hiện đại.", category.name, material),
+			description: buildProductDescription(category, material, style),
 			basePrice:   basePrice,
-			images:      productImageUrls(productName, productIndex),
 			attributes: mustJSON(map[string]any{
-				"material": material,
-				"brand":    defaultProductBrand,
-				"gender":   defaultProductGender,
+				"material":    material,
+				"brand":       defaultProductBrand,
+				"gender":      category.gender,
+				"productType": productTypeLabel(category.productType),
+				"style":       style,
 			}),
 			isActive: true,
 			tagIDs:   randomUniqueTagIDs(rng, tags),
 		}
 
-		products = append(products, product)
+		productVariants := buildVariantsForProduct(rng, product, productIndex, len(variants), variantCounts[productIndex], allCombos)
+		product.images = productImageUrls(productVariants)
 
-		productVariants := buildVariantsForProduct(rng, product, productIndex, variantCounts[productIndex], allCombos)
+		products = append(products, product)
 		variants = append(variants, productVariants...)
 	}
 
@@ -387,6 +518,7 @@ func buildVariantsForProduct(
 	rng *rand.Rand,
 	product productSeed,
 	productIndex int,
+	variantStartIndex int,
 	variantCount int,
 	allCombos []variantCombo,
 ) []variantSeed {
@@ -403,13 +535,16 @@ func buildVariantsForProduct(
 		size := shuffledCombos[variantIndex].size
 		priceDiff := int64(rng.Intn(variantPriceDiffRange)) * variantPriceStep
 
+		variantID := seed.VariantIDs[variantStartIndex+variantIndex]
+		sku := fmt.Sprintf("SKU-%03d-%s-%s", productIndex+1, skuPart(color), skuPart(size))
+
 		variants = append(variants, variantSeed{
-			id:        uuidV7(),
+			id:        variantID,
 			productID: product.id,
-			sku:       fmt.Sprintf("SKU-%03d-%s-%s", productIndex+1, skuPart(color), skuPart(size)),
+			sku:       sku,
 			name:      fmt.Sprintf("Màu %s - Size %s", color, size),
 			price:     product.basePrice + priceDiff,
-			images:    variantImageUrls(product.name, color, size, productIndex, variantIndex),
+			images:    variantImageUrls(variantID, sku),
 			attributes: mustJSON(map[string]any{
 				"color": color,
 				"size":  size,
@@ -427,6 +562,7 @@ func buildVariantsForProduct(
 func buildReviews(products []productSeed) []reviewSeed {
 	return []reviewSeed{
 		{
+			id:        uuidV7(),
 			productID: pickProduct(products, reviewProductIndexA).id,
 			userID:    seed.UserNormalID,
 			orderID:   seed.OrderIDs[0],
@@ -436,15 +572,17 @@ func buildReviews(products []productSeed) []reviewSeed {
 			approved:  true,
 		},
 		{
+			id:        uuidV7(),
 			productID: pickProduct(products, reviewProductIndexB).id,
 			userID:    seed.UserNormalID,
 			orderID:   seed.OrderIDs[1],
 			rating:    4,
-			comment:   "Form áo đẹp, giao hàng nhanh, đóng gói cẩn thận.",
+			comment:   "Form đẹp, giao hàng nhanh, đóng gói cẩn thận.",
 			images:    []string{},
 			approved:  true,
 		},
 		{
+			id:        uuidV7(),
 			productID: pickProduct(products, reviewProductIndexC).id,
 			userID:    seed.UserModeratorID,
 			orderID:   seed.OrderIDs[2],
@@ -457,14 +595,14 @@ func buildReviews(products []productSeed) []reviewSeed {
 }
 
 func buildPromotions(now time.Time, categories []categorySeed, products []productSeed) []promotionSeed {
-	menTShirtCategoryID := mustCategoryID(categories, categorySlugMenTShirt)
-	blouseCategoryID := mustCategoryID(categories, categorySlugWomenBlouses)
+	menTShirtCategoryID := mustCategoryID(categories, categorySlugMenTShirtBasic)
+	womenBlouseCategoryID := mustCategoryID(categories, categorySlugWomenOfficeBlouse)
 
 	return []promotionSeed{
 		{
 			id:                uuidV7(),
 			name:              "Giảm 10% áo thun nam",
-			description:       "Ưu đãi cho nhóm áo thun nam",
+			description:       "Ưu đãi cho nhóm áo thun basic nam",
 			discountType:      discountTypePercentage,
 			discountValue:     10,
 			targetType:        promotionTargetCategory,
@@ -508,13 +646,50 @@ func buildPromotions(now time.Time, categories []categorySeed, products []produc
 			startDate:         now.Add(-3 * dayDuration),
 			endDate:           now.Add(20 * dayDuration),
 			isActive:          true,
-			categoryIDs:       []uuid.UUID{blouseCategoryID},
 			productIDs: []uuid.UUID{
+				pickProduct(products, promotionProductIndexA).id,
 				pickProduct(products, promotionProductIndexB).id,
 				pickProduct(products, promotionProductIndexC).id,
 			},
 		},
+		{
+			id:                uuidV7(),
+			name:              "Giảm 12% áo kiểu nữ",
+			description:       "Ưu đãi cho nhóm áo kiểu công sở nữ",
+			discountType:      discountTypePercentage,
+			discountValue:     12,
+			targetType:        promotionTargetCategory,
+			couponCode:        "AOKIEU12",
+			minOrderAmount:    300_000,
+			maxDiscountAmount: int64Ptr(250_000),
+			usageLimit:        800,
+			perUserLimit:      1,
+			startDate:         now.Add(-2 * dayDuration),
+			endDate:           now.Add(25 * dayDuration),
+			isActive:          true,
+			categoryIDs:       []uuid.UUID{womenBlouseCategoryID},
+		},
 	}
+}
+
+func buildStockMovements(variants []variantSeed) []stockMovementSeed {
+	stockMovements := make([]stockMovementSeed, 0, len(variants))
+
+	for _, variant := range variants {
+		stockMovements = append(stockMovements, stockMovementSeed{
+			id:                  uuidV7(),
+			variantID:           variant.id,
+			movementType:        stockMovementTypeRestock,
+			delta:               variant.stock,
+			stockBefore:         0,
+			stockAfter:          variant.stock,
+			reservedStockBefore: 0,
+			reservedStockAfter:  0,
+			note:                initialStockNote,
+		})
+	}
+
+	return stockMovements
 }
 
 func buildFlashSales(now time.Time, variants []variantSeed) []flashSaleSeed {
@@ -553,11 +728,12 @@ func buildFlashSales(now time.Time, variants []variantSeed) []flashSaleSeed {
 
 func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) []bulkDiscountTierSeed {
 	productID := pickProduct(products, bulkDiscountProductIndex).id
-	menPantsCategoryID := mustCategoryID(categories, categorySlugMenPants)
-	womenPantsCategoryID := mustCategoryID(categories, categorySlugWomenPants)
+	menJeansCategoryID := mustCategoryID(categories, categorySlugMenJeansSlim)
+	womenOfficePantsCategoryID := mustCategoryID(categories, categorySlugWomenOfficePants)
 
 	return []bulkDiscountTierSeed{
 		{
+			id:            uuidV7(),
 			productID:     uuidPtr(productID),
 			minQuantity:   3,
 			discountType:  discountTypePercentage,
@@ -565,6 +741,7 @@ func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) [
 			isActive:      true,
 		},
 		{
+			id:            uuidV7(),
 			productID:     uuidPtr(productID),
 			minQuantity:   5,
 			discountType:  discountTypePercentage,
@@ -572,14 +749,16 @@ func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) [
 			isActive:      true,
 		},
 		{
-			categoryID:    uuidPtr(menPantsCategoryID),
+			id:            uuidV7(),
+			categoryID:    uuidPtr(menJeansCategoryID),
 			minQuantity:   2,
 			discountType:  discountTypeFixedAmount,
 			discountValue: 50_000,
 			isActive:      true,
 		},
 		{
-			categoryID:    uuidPtr(womenPantsCategoryID),
+			id:            uuidV7(),
+			categoryID:    uuidPtr(womenOfficePantsCategoryID),
 			minQuantity:   3,
 			discountType:  discountTypePercentage,
 			discountValue: 7,
@@ -606,7 +785,7 @@ func main() {
 	seedProductTags(ctx, pool, data.products)
 	seedReviews(ctx, pool, data.reviews)
 	seedPromotions(ctx, pool, data.promotions)
-	seedStockMovements(ctx, pool, data.variants)
+	seedStockMovements(ctx, pool, data.stockMovements)
 	seedFlashSales(ctx, pool, data.flashSales)
 	seedBulkDiscountTiers(ctx, pool, data.bulkDiscountTiers)
 
@@ -710,8 +889,9 @@ func seedReviews(ctx context.Context, pool *pgxpool.Pool, reviews []reviewSeed) 
 
 	for _, review := range reviews {
 		mustExec(ctx, pool, `
-			INSERT INTO reviews (product_id, user_id, order_id, rating, comment, images, is_approved)
-			VALUES ($1, $2, $3, $4, $5, $6::TEXT[], $7)`,
+			INSERT INTO reviews (id, product_id, user_id, order_id, rating, comment, images, is_approved)
+			VALUES ($1, $2, $3, $4, $5, $6, $7::TEXT[], $8)`,
+			review.id,
 			review.productID,
 			review.userID,
 			review.orderID,
@@ -781,12 +961,13 @@ func seedPromotions(ctx context.Context, pool *pgxpool.Pool, promotions []promot
 	}
 }
 
-func seedStockMovements(ctx context.Context, pool *pgxpool.Pool, variants []variantSeed) {
+func seedStockMovements(ctx context.Context, pool *pgxpool.Pool, stockMovements []stockMovementSeed) {
 	log.Println("Seeding stock movements...")
 
-	for _, variant := range variants {
+	for _, stockMovement := range stockMovements {
 		mustExec(ctx, pool, `
 			INSERT INTO stock_movements (
+				id,
 				variant_id,
 				type,
 				delta,
@@ -796,11 +977,16 @@ func seedStockMovements(ctx context.Context, pool *pgxpool.Pool, variants []vari
 				reserved_stock_after,
 				note
 			)
-			VALUES ($1, $2, $3, 0, $3, 0, 0, $4)`,
-			variant.id,
-			stockMovementTypeRestock,
-			variant.stock,
-			initialStockNote,
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+			stockMovement.id,
+			stockMovement.variantID,
+			stockMovement.movementType,
+			stockMovement.delta,
+			stockMovement.stockBefore,
+			stockMovement.stockAfter,
+			stockMovement.reservedStockBefore,
+			stockMovement.reservedStockAfter,
+			stockMovement.note,
 		)
 	}
 }
@@ -823,8 +1009,9 @@ func seedFlashSales(ctx context.Context, pool *pgxpool.Pool, flashSales []flashS
 
 		for _, item := range flashSale.items {
 			mustExec(ctx, pool, `
-				INSERT INTO flash_sale_items (flash_sale_id, variant_id, flash_price, original_price, stock_limit)
-				VALUES ($1, $2, $3, $4, $5)`,
+				INSERT INTO flash_sale_items (id, flash_sale_id, variant_id, flash_price, original_price, stock_limit)
+				VALUES ($1, $2, $3, $4, $5, $6)`,
+				item.id,
 				flashSale.id,
 				item.variantID,
 				item.flashPrice,
@@ -841,6 +1028,7 @@ func seedBulkDiscountTiers(ctx context.Context, pool *pgxpool.Pool, tiers []bulk
 	for _, tier := range tiers {
 		mustExec(ctx, pool, `
 			INSERT INTO bulk_discount_tiers (
+				id,
 				product_id,
 				category_id,
 				min_quantity,
@@ -848,7 +1036,8 @@ func seedBulkDiscountTiers(ctx context.Context, pool *pgxpool.Pool, tiers []bulk
 				discount_value,
 				is_active
 			)
-			VALUES ($1, $2, $3, $4, $5, $6)`,
+			VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+			tier.id,
 			nullableUUID(tier.productID),
 			nullableUUID(tier.categoryID),
 			tier.minQuantity,
@@ -941,6 +1130,14 @@ func filterCategoriesByLevel(categories []categorySeed, level int) []categorySee
 	return filteredCategories
 }
 
+func pickProductCategory(rng *rand.Rand, categories []categorySeed, productIndex int) categorySeed {
+	if productIndex < len(categories) {
+		return categories[productIndex]
+	}
+
+	return categories[rng.Intn(len(categories))]
+}
+
 func randomUniqueTagIDs(rng *rand.Rand, tags []tagSeed) []uuid.UUID {
 	tagCount := rng.Intn(productTagRange) + minProductTagCount
 	tagIDs := make([]uuid.UUID, 0, tagCount)
@@ -959,32 +1156,78 @@ func randomUniqueTagIDs(rng *rand.Rand, tags []tagSeed) []uuid.UUID {
 	return tagIDs
 }
 
-func generateBasePrice(rng *rand.Rand) int64 {
-	priceMultiplier := rng.Intn(productPriceMultiplierRange) + minProductPriceMultiplier
+func randomMaterial(rng *rand.Rand, productType string) string {
+	materials := shirtMaterials
+	if productType == productTypePants {
+		materials = pantsMaterials
+	}
+
+	return materials[rng.Intn(len(materials))]
+}
+
+func randomStyle(rng *rand.Rand, productType string) string {
+	styles := shirtStyles
+	if productType == productTypePants {
+		styles = pantsStyles
+	}
+
+	return styles[rng.Intn(len(styles))]
+}
+
+func generateBasePrice(rng *rand.Rand, productType string) int64 {
+	if productType == productTypePants {
+		priceMultiplier := rng.Intn(pantsPriceMultiplierRange) + pantsMinPriceMultiplier
+		return int64(priceMultiplier) * productPriceStep
+	}
+
+	priceMultiplier := rng.Intn(shirtPriceMultiplierRange) + shirtMinPriceMultiplier
 	return int64(priceMultiplier) * productPriceStep
 }
 
-func productImageUrls(productName string, productIndex int) []string {
-	return []string{
-		placeholderImageUrl("800x1000", "f8fafc", "334155", fmt.Sprintf("%s ảnh %d", productName, 1)),
-		placeholderImageUrl("800x1000", "f1f5f9", "0f172a", fmt.Sprintf("%s ảnh %d", productName, 2)),
-	}
-}
-
-func variantImageUrls(productName string, color string, size string, productIndex int, variantIndex int) []string {
-	return []string{
-		placeholderImageUrl("800x1000", "f8fafc", "1e293b", fmt.Sprintf("%s %s %s", productName, color, size)),
-	}
-}
-
-func placeholderImageUrl(size string, backgroundColor string, textColor string, text string) string {
+func buildProductDescription(category categorySeed, material string, style string) string {
 	return fmt.Sprintf(
-		"https://placehold.co/%s/%s/%s/png?text=%s&font=roboto",
-		size,
-		backgroundColor,
-		textColor,
-		url.QueryEscape(text),
+		"%s phong cách %s, chất liệu %s cao cấp, dễ phối đồ và phù hợp sử dụng hằng ngày.",
+		category.name,
+		style,
+		material,
 	)
+}
+
+func productTypeLabel(productType string) string {
+	if productType == productTypePants {
+		return "Quần"
+	}
+
+	return "Áo"
+}
+
+func productImageUrls(variants []variantSeed) []string {
+	if len(variants) == 0 {
+		return []string{}
+	}
+
+	imageLimit := 2
+	if len(variants) < imageLimit {
+		imageLimit = len(variants)
+	}
+
+	images := make([]string, 0, imageLimit)
+	for index := 0; index < imageLimit; index++ {
+		variant := variants[index]
+		images = append(images, cloudinaryProductImageURL(variant.id, variant.sku))
+	}
+
+	return images
+}
+
+func variantImageUrls(variantID uuid.UUID, sku string) []string {
+	return []string{
+		cloudinaryProductImageURL(variantID, sku),
+	}
+}
+
+func cloudinaryProductImageURL(variantID uuid.UUID, sku string) string {
+	return fmt.Sprintf("%s/%s-%s", cloudinaryProductImageBaseURL, variantID.String(), sku)
 }
 
 func skuPart(value string) string {
@@ -1033,6 +1276,7 @@ func pickVariant(variants []variantSeed, index int) variantSeed {
 
 func buildFlashSaleItem(variant variantSeed, discountPercent int64, stockLimit int64) flashSaleItemSeed {
 	return flashSaleItemSeed{
+		id:            uuidV7(),
 		variantID:     variant.id,
 		flashPrice:    discountPrice(variant.price, discountPercent),
 		originalPrice: variant.price,
@@ -1045,14 +1289,12 @@ func discountPrice(originalPrice int64, discountPercent int64) int64 {
 	return discountedPrice / 1000 * 1000
 }
 
-//go:fix inline
 func int64Ptr(value int64) *int64 {
-	return new(value)
+	return &value
 }
 
-//go:fix inline
 func uuidPtr(value uuid.UUID) *uuid.UUID {
-	return new(value)
+	return &value
 }
 
 func nullableInt64(value *int64) any {

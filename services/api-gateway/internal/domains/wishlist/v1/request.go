@@ -12,7 +12,7 @@ type GetWishlistRequest struct {
 }
 
 type AddToWishlistBody struct {
-	ProductIds []string `json:"productIds" validate:"required,min=1,dive,uuidv7"`
+	ProductIds []string `json:"productIds" validate:"required,min=1,dive,uuidv7" mod:"dive,trim"`
 }
 
 type AddToWishlistRequest struct {
