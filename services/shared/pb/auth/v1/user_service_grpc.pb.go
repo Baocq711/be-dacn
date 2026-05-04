@@ -20,9 +20,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserService_GetMe_FullMethodName        = "/auth.v1.UserService/GetMe"
-	UserService_UpdateMe_FullMethodName     = "/auth.v1.UserService/UpdateMe"
-	UserService_UploadAvatar_FullMethodName = "/auth.v1.UserService/UploadAvatar"
+	UserService_GetMe_FullMethodName            = "/auth.v1.UserService/GetMe"
+	UserService_GetMyPermissions_FullMethodName = "/auth.v1.UserService/GetMyPermissions"
+	UserService_UpdateMe_FullMethodName         = "/auth.v1.UserService/UpdateMe"
+	UserService_UploadAvatar_FullMethodName     = "/auth.v1.UserService/UploadAvatar"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -30,6 +31,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type UserServiceClient interface {
 	GetMe(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetMeResponse, error)
+	GetMyPermissions(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetMyPermissionsResponse, error)
 	UpdateMe(ctx context.Context, in *UpdateMeRequest, opts ...grpc.CallOption) (*UpdateMeResponse, error)
 	UploadAvatar(ctx context.Context, in *UploadAvatarRequest, opts ...grpc.CallOption) (*UploadAvatarResponse, error)
 }
@@ -46,6 +48,16 @@ func (c *userServiceClient) GetMe(ctx context.Context, in *emptypb.Empty, opts .
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetMeResponse)
 	err := c.cc.Invoke(ctx, UserService_GetMe_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) GetMyPermissions(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetMyPermissionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetMyPermissionsResponse)
+	err := c.cc.Invoke(ctx, UserService_GetMyPermissions_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -77,6 +89,7 @@ func (c *userServiceClient) UploadAvatar(ctx context.Context, in *UploadAvatarRe
 // for forward compatibility.
 type UserServiceServer interface {
 	GetMe(context.Context, *emptypb.Empty) (*GetMeResponse, error)
+	GetMyPermissions(context.Context, *emptypb.Empty) (*GetMyPermissionsResponse, error)
 	UpdateMe(context.Context, *UpdateMeRequest) (*UpdateMeResponse, error)
 	UploadAvatar(context.Context, *UploadAvatarRequest) (*UploadAvatarResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
@@ -91,6 +104,9 @@ type UnimplementedUserServiceServer struct{}
 
 func (UnimplementedUserServiceServer) GetMe(context.Context, *emptypb.Empty) (*GetMeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMe not implemented")
+}
+func (UnimplementedUserServiceServer) GetMyPermissions(context.Context, *emptypb.Empty) (*GetMyPermissionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMyPermissions not implemented")
 }
 func (UnimplementedUserServiceServer) UpdateMe(context.Context, *UpdateMeRequest) (*UpdateMeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateMe not implemented")
@@ -133,6 +149,24 @@ func _UserService_GetMe_Handler(srv interface{}, ctx context.Context, dec func(i
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(UserServiceServer).GetMe(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_GetMyPermissions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetMyPermissions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetMyPermissions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetMyPermissions(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -183,6 +217,10 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetMe",
 			Handler:    _UserService_GetMe_Handler,
+		},
+		{
+			MethodName: "GetMyPermissions",
+			Handler:    _UserService_GetMyPermissions_Handler,
 		},
 		{
 			MethodName: "UpdateMe",

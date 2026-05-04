@@ -50,3 +50,7 @@ message UploadAvatarRequest {
 message UploadAvatarResponse {
   string avatar_url = 1;
 }
+
+message GetMyPermissionsResponse {
+  repeated string permissions = 1;
+}

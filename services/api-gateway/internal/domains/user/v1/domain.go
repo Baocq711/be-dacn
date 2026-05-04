@@ -10,6 +10,10 @@ type GetMeResult struct {
 	User *User
 }
 
+type GetMyPermissionsResult struct {
+	Permissions []string
+}
+
 type UpdateMeInput struct {
 	Name        *string
 	Phone       *string

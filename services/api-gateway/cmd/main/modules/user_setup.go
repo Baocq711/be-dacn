@@ -28,14 +28,16 @@ func InitUserModule(deps UserModuleDeps) (userV1.Handler, func()) {
 		Cc:     grpcConn,
 		Mapper: &userV1.ClientMapperImpl{},
 		Timeout: userV1.ClientTimeoutConfig{
-			GetMe:        300 * time.Second,
-			UpdateMe:     300 * time.Second,
-			UploadAvatar: 300 * time.Second,
+			GetMe:            300 * time.Second,
+			GetMyPermissions: 300 * time.Second,
+			UpdateMe:         300 * time.Second,
+			UploadAvatar:     300 * time.Second,
 		},
 		TimeWait: userV1.ClientTimeWaitConfig{
-			GetMe:        200 * time.Millisecond,
-			UpdateMe:     200 * time.Millisecond,
-			UploadAvatar: 200 * time.Millisecond,
+			GetMe:            200 * time.Millisecond,
+			GetMyPermissions: 200 * time.Millisecond,
+			UpdateMe:         200 * time.Millisecond,
+			UploadAvatar:     200 * time.Millisecond,
 		},
 		Logger: deps.Logger,
 	}

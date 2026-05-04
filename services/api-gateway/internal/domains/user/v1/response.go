@@ -6,6 +6,10 @@ type GetMeResponse struct {
 	User *UserResponse `json:"user"`
 }
 
+type GetMyPermissionsResponse struct {
+	Permissions []string `json:"permissions"`
+}
+
 type UpdateMeResponse struct {
 	User *UserResponse `json:"user"`
 }

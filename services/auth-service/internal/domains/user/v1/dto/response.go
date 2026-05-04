@@ -19,6 +19,10 @@ type UploadAvatarResponse struct {
 	AvatarUrl string
 }
 
+type GetMyPermissionsResponse struct {
+	Permissions []string
+}
+
 type UserResponse struct {
 	UserId        uuid.UUID
 	Email         string

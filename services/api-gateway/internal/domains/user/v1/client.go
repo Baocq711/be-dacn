@@ -18,6 +18,7 @@ import (
 
 type Client interface {
 	GetMe(ctx context.Context) (*GetMeResult, error)
+	GetMyPermissions(ctx context.Context) (*GetMyPermissionsResult, error)
 	UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error)
 	UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*UploadAvatarResult, error)
 }
@@ -68,6 +69,28 @@ func (c *client) GetMe(ctx context.Context) (*GetMeResult, error) {
 	}
 
 	return c.mapper.ToGetMeResult(resp), nil
+}
+
+func (c *client) GetMyPermissions(ctx context.Context) (*GetMyPermissionsResult, error) {
+	var resp *authv1.GetMyPermissionsResponse
+
+	err := c.grpcCall(ctx, c.timeout.GetMyPermissions, c.timeWait.GetMyPermissions, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.client.GetMyPermissions(grpcCtx, &emptypb.Empty{})
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if resp == nil {
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
+	}
+
+	return &GetMyPermissionsResult{Permissions: resp.Permissions}, nil
 }
 
 func (c *client) UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error) {

@@ -9,6 +9,7 @@ import "google/protobuf/empty.proto";
 
 service UserService {
   rpc GetMe(google.protobuf.Empty) returns (GetMeResponse);
+  rpc GetMyPermissions(google.protobuf.Empty) returns (GetMyPermissionsResponse);
   rpc UpdateMe(UpdateMeRequest) returns (UpdateMeResponse);
   rpc UploadAvatar(UploadAvatarRequest) returns (UploadAvatarResponse);
 }

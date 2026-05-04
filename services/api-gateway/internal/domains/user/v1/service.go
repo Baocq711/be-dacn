@@ -4,6 +4,7 @@ import "context"
 
 type Service interface {
 	GetMe(ctx context.Context) (*GetMeResult, error)
+	GetMyPermissions(ctx context.Context) (*GetMyPermissionsResult, error)
 	UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error)
 	UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*UploadAvatarResult, error)
 }
@@ -24,6 +25,10 @@ func NewService(deps ServiceDeps) Service {
 
 func (s *service) GetMe(ctx context.Context) (*GetMeResult, error) {
 	return s.client.GetMe(ctx)
+}
+
+func (s *service) GetMyPermissions(ctx context.Context) (*GetMyPermissionsResult, error) {
+	return s.client.GetMyPermissions(ctx)
 }
 
 func (s *service) UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error) {

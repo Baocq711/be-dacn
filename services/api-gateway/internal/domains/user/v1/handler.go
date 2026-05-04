@@ -15,6 +15,7 @@ const maxAvatarSize = 5 << 20 // 5MB
 
 type Handler interface {
 	GetMe(c *gin.Context)
+	GetMyPermissions(c *gin.Context)
 	UpdateMe(c *gin.Context)
 	UploadAvatar(c *gin.Context)
 }
@@ -47,6 +48,15 @@ func (h *handler) GetMe(c *gin.Context) {
 	}
 
 	response.Ok(c, h.mapper.ToGetMeResponse(res))
+}
+
+func (h *handler) GetMyPermissions(c *gin.Context) {
+	res, err := h.service.GetMyPermissions(c.Request.Context())
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	response.Ok(c, &GetMyPermissionsResponse{Permissions: res.Permissions})
 }
 
 func (h *handler) UpdateMe(c *gin.Context) {

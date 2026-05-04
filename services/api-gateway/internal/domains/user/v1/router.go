@@ -9,6 +9,7 @@ func RegisterRoutes(rg *gin.RouterGroup, h Handler, authMw gin.HandlerFunc) {
 		userGroup.Use(authMw)
 		{
 			userGroup.GET("/me", h.GetMe)
+			userGroup.GET("/me/permissions", h.GetMyPermissions)
 			userGroup.PATCH("/me", h.UpdateMe)
 			userGroup.PUT("/avatar", h.UploadAvatar)
 		}

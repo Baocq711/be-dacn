@@ -25,29 +25,33 @@ var File_auth_v1_user_service_proto protoreflect.FileDescriptor
 
 const file_auth_v1_user_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1aauth/v1/user_service.proto\x12\aauth.v1\x1a\x1aauth/v1/user_message.proto\x1a\x1bgoogle/protobuf/empty.proto2\xd4\x01\n" +
+	"\x1aauth/v1/user_service.proto\x12\aauth.v1\x1a\x1aauth/v1/user_message.proto\x1a\x1bgoogle/protobuf/empty.proto2\xa3\x02\n" +
 	"\vUserService\x127\n" +
-	"\x05GetMe\x12\x16.google.protobuf.Empty\x1a\x16.auth.v1.GetMeResponse\x12?\n" +
+	"\x05GetMe\x12\x16.google.protobuf.Empty\x1a\x16.auth.v1.GetMeResponse\x12M\n" +
+	"\x10GetMyPermissions\x12\x16.google.protobuf.Empty\x1a!.auth.v1.GetMyPermissionsResponse\x12?\n" +
 	"\bUpdateMe\x12\x18.auth.v1.UpdateMeRequest\x1a\x19.auth.v1.UpdateMeResponse\x12K\n" +
 	"\fUploadAvatar\x12\x1c.auth.v1.UploadAvatarRequest\x1a\x1d.auth.v1.UploadAvatarResponseB6Z4github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1b\x06proto3"
 
 var file_auth_v1_user_service_proto_goTypes = []any{
-	(*emptypb.Empty)(nil),        // 0: google.protobuf.Empty
-	(*UpdateMeRequest)(nil),      // 1: auth.v1.UpdateMeRequest
-	(*UploadAvatarRequest)(nil),  // 2: auth.v1.UploadAvatarRequest
-	(*GetMeResponse)(nil),        // 3: auth.v1.GetMeResponse
-	(*UpdateMeResponse)(nil),     // 4: auth.v1.UpdateMeResponse
-	(*UploadAvatarResponse)(nil), // 5: auth.v1.UploadAvatarResponse
+	(*emptypb.Empty)(nil),            // 0: google.protobuf.Empty
+	(*UpdateMeRequest)(nil),          // 1: auth.v1.UpdateMeRequest
+	(*UploadAvatarRequest)(nil),      // 2: auth.v1.UploadAvatarRequest
+	(*GetMeResponse)(nil),            // 3: auth.v1.GetMeResponse
+	(*GetMyPermissionsResponse)(nil), // 4: auth.v1.GetMyPermissionsResponse
+	(*UpdateMeResponse)(nil),         // 5: auth.v1.UpdateMeResponse
+	(*UploadAvatarResponse)(nil),     // 6: auth.v1.UploadAvatarResponse
 }
 var file_auth_v1_user_service_proto_depIdxs = []int32{
 	0, // 0: auth.v1.UserService.GetMe:input_type -> google.protobuf.Empty
-	1, // 1: auth.v1.UserService.UpdateMe:input_type -> auth.v1.UpdateMeRequest
-	2, // 2: auth.v1.UserService.UploadAvatar:input_type -> auth.v1.UploadAvatarRequest
-	3, // 3: auth.v1.UserService.GetMe:output_type -> auth.v1.GetMeResponse
-	4, // 4: auth.v1.UserService.UpdateMe:output_type -> auth.v1.UpdateMeResponse
-	5, // 5: auth.v1.UserService.UploadAvatar:output_type -> auth.v1.UploadAvatarResponse
-	3, // [3:6] is the sub-list for method output_type
-	0, // [0:3] is the sub-list for method input_type
+	0, // 1: auth.v1.UserService.GetMyPermissions:input_type -> google.protobuf.Empty
+	1, // 2: auth.v1.UserService.UpdateMe:input_type -> auth.v1.UpdateMeRequest
+	2, // 3: auth.v1.UserService.UploadAvatar:input_type -> auth.v1.UploadAvatarRequest
+	3, // 4: auth.v1.UserService.GetMe:output_type -> auth.v1.GetMeResponse
+	4, // 5: auth.v1.UserService.GetMyPermissions:output_type -> auth.v1.GetMyPermissionsResponse
+	5, // 6: auth.v1.UserService.UpdateMe:output_type -> auth.v1.UpdateMeResponse
+	6, // 7: auth.v1.UserService.UploadAvatar:output_type -> auth.v1.UploadAvatarResponse
+	4, // [4:8] is the sub-list for method output_type
+	0, // [0:4] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

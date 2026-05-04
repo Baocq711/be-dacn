@@ -18,6 +18,7 @@ type ServiceDeps struct {
 
 type Service interface {
 	GetMe(context.Context, metadata.RequestMetadata) (*dto.GetMeResponse, error)
+	GetMyPermissions(context.Context, metadata.RequestMetadata) (*dto.GetMyPermissionsResponse, error)
 	UpdateMe(context.Context, *dto.UpdateMeInput, metadata.RequestMetadata) (*dto.UpdateMeResponse, error)
 	UploadAvatar(context.Context, *dto.UploadAvatarInput, metadata.RequestMetadata) (*dto.UploadAvatarResponse, error)
 }
@@ -121,4 +122,18 @@ func (s *service) UploadAvatar(ctx context.Context, input *dto.UploadAvatarInput
 	return &dto.UploadAvatarResponse{
 		AvatarUrl: avatarUrl,
 	}, nil
+}
+
+func (s *service) GetMyPermissions(ctx context.Context, md metadata.RequestMetadata) (*dto.GetMyPermissionsResponse, error) {
+	codes, err := s.userRepository.ListPermissionCodesByRoleId(ctx, md.RoleId)
+	if err != nil {
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi truy vấn quyền")
+	}
+	permissions := make([]string, 0, len(codes))
+	for _, c := range codes {
+		if c != nil {
+			permissions = append(permissions, *c)
+		}
+	}
+	return &dto.GetMyPermissionsResponse{Permissions: permissions}, nil
 }

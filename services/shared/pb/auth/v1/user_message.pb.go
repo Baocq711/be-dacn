@@ -450,6 +450,50 @@ func (x *UploadAvatarResponse) GetAvatarUrl() string {
 	return ""
 }
 
+type GetMyPermissionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Permissions   []string               `protobuf:"bytes,1,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMyPermissionsResponse) Reset() {
+	*x = GetMyPermissionsResponse{}
+	mi := &file_auth_v1_user_message_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMyPermissionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMyPermissionsResponse) ProtoMessage() {}
+
+func (x *GetMyPermissionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_user_message_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMyPermissionsResponse.ProtoReflect.Descriptor instead.
+func (*GetMyPermissionsResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_user_message_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetMyPermissionsResponse) GetPermissions() []string {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
 var File_auth_v1_user_message_proto protoreflect.FileDescriptor
 
 const file_auth_v1_user_message_proto_rawDesc = "" +
@@ -493,7 +537,9 @@ const file_auth_v1_user_message_proto_rawDesc = "" +
 	"\tfile_name\x18\x02 \x01(\tR\bfileName\"5\n" +
 	"\x14UploadAvatarResponse\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\x01 \x01(\tR\tavatarUrl*V\n" +
+	"avatar_url\x18\x01 \x01(\tR\tavatarUrl\"<\n" +
+	"\x18GetMyPermissionsResponse\x12 \n" +
+	"\vpermissions\x18\x01 \x03(\tR\vpermissions*V\n" +
 	"\x06Gender\x12\x16\n" +
 	"\x12GENDER_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vGENDER_MALE\x10\x01\x12\x11\n" +
@@ -513,24 +559,25 @@ func file_auth_v1_user_message_proto_rawDescGZIP() []byte {
 }
 
 var file_auth_v1_user_message_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_auth_v1_user_message_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_auth_v1_user_message_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_auth_v1_user_message_proto_goTypes = []any{
-	(Gender)(0),                   // 0: auth.v1.Gender
-	(*User)(nil),                  // 1: auth.v1.User
-	(*GetMeResponse)(nil),         // 2: auth.v1.GetMeResponse
-	(*UpdateMeRequest)(nil),       // 3: auth.v1.UpdateMeRequest
-	(*UpdateMeResponse)(nil),      // 4: auth.v1.UpdateMeResponse
-	(*UploadAvatarRequest)(nil),   // 5: auth.v1.UploadAvatarRequest
-	(*UploadAvatarResponse)(nil),  // 6: auth.v1.UploadAvatarResponse
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(Gender)(0),                      // 0: auth.v1.Gender
+	(*User)(nil),                     // 1: auth.v1.User
+	(*GetMeResponse)(nil),            // 2: auth.v1.GetMeResponse
+	(*UpdateMeRequest)(nil),          // 3: auth.v1.UpdateMeRequest
+	(*UpdateMeResponse)(nil),         // 4: auth.v1.UpdateMeResponse
+	(*UploadAvatarRequest)(nil),      // 5: auth.v1.UploadAvatarRequest
+	(*UploadAvatarResponse)(nil),     // 6: auth.v1.UploadAvatarResponse
+	(*GetMyPermissionsResponse)(nil), // 7: auth.v1.GetMyPermissionsResponse
+	(*timestamppb.Timestamp)(nil),    // 8: google.protobuf.Timestamp
 }
 var file_auth_v1_user_message_proto_depIdxs = []int32{
-	7, // 0: auth.v1.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	8, // 0: auth.v1.User.date_of_birth:type_name -> google.protobuf.Timestamp
 	0, // 1: auth.v1.User.gender:type_name -> auth.v1.Gender
-	7, // 2: auth.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	7, // 3: auth.v1.User.updated_at:type_name -> google.protobuf.Timestamp
+	8, // 2: auth.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	8, // 3: auth.v1.User.updated_at:type_name -> google.protobuf.Timestamp
 	1, // 4: auth.v1.GetMeResponse.user:type_name -> auth.v1.User
-	7, // 5: auth.v1.UpdateMeRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	8, // 5: auth.v1.UpdateMeRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	0, // 6: auth.v1.UpdateMeRequest.gender:type_name -> auth.v1.Gender
 	1, // 7: auth.v1.UpdateMeResponse.user:type_name -> auth.v1.User
 	8, // [8:8] is the sub-list for method output_type
@@ -553,7 +600,7 @@ func file_auth_v1_user_message_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_v1_user_message_proto_rawDesc), len(file_auth_v1_user_message_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -7,12 +7,14 @@ import (
 	"github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/db"
+	"github.com/google/uuid"
 )
 
 type Repository interface {
 	CheckUserExistsByEmail(context.Context, *dto.CheckUserExistsByEmailParams) (bool, error)
 	CreateUser(context.Context, *dto.CreateUserParams) (*dto.CreateUserResult, error)
 	GetUserById(context.Context, *dto.GetUserByIdParams) (*dto.GetUserByIdResult, error)
+	ListPermissionCodesByRoleId(context.Context, uuid.UUID) ([]*string, error)
 	UpdateUserAvatar(context.Context, *dto.UpdateUserAvatarParams) (*string, error)
 	UpdateUserById(context.Context, *dto.UpdateUserByIdParams) (*dto.UpdateUserByIdResult, error)
 }
@@ -83,4 +85,9 @@ func (r *repository) UpdateUserById(ctx context.Context, params *dto.UpdateUserB
 		return nil, dbError
 	}
 	return r.mapper.ToUpdateUserByIdResult(res), nil
+}
+
+func (r *repository) ListPermissionCodesByRoleId(ctx context.Context, roleId uuid.UUID) ([]*string, error) {
+	codes, err := r.q.ListPermissionCodesByRoleId(ctx, &sqlc.ListPermissionCodesByRoleIdParams{RoleId: roleId})
+	return codes, db.HandleDBError(err)
 }

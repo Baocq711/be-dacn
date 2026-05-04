@@ -42,6 +42,15 @@ func (h *handler) GetMe(ctx context.Context, msg *emptypb.Empty) (*authv1.GetMeR
 	return h.mapper.ToGetMeResponse(res), err
 }
 
+func (h *handler) GetMyPermissions(ctx context.Context, msg *emptypb.Empty) (*authv1.GetMyPermissionsResponse, error) {
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.userService.GetMyPermissions(ctx, md)
+	if err != nil {
+		return nil, err
+	}
+	return &authv1.GetMyPermissionsResponse{Permissions: res.Permissions}, nil
+}
+
 func (h *handler) UpdateMe(ctx context.Context, msg *authv1.UpdateMeRequest) (*authv1.UpdateMeResponse, error) {
 	req := h.mapper.ToUpdateMeRequest(msg)
 	err := h.validation.Parse(ctx, req)
