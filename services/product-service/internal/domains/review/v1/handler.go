@@ -76,7 +76,8 @@ func (h *handler) GetReviewById(ctx context.Context, msg *productv1.ReviewServic
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetReviewById(ctx, h.mapper.ToGetReviewByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetReviewById(ctx, h.mapper.ToGetReviewByIdInput(req), md)
 	return h.mapper.ToReviewServiceGetReviewByIdResponse(res), err
 }
 
@@ -87,7 +88,8 @@ func (h *handler) ListReviewsByProductId(ctx context.Context, msg *productv1.Lis
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListReviewsByProductId(ctx, h.mapper.ToListReviewsByProductIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListReviewsByProductId(ctx, h.mapper.ToListReviewsByProductIdInput(req), md)
 	return h.mapper.ToListReviewsByProductIdResponse(res), err
 }
 
@@ -98,7 +100,8 @@ func (h *handler) GetProductRatingStats(ctx context.Context, msg *productv1.GetP
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetProductRatingStats(ctx, h.mapper.ToGetProductRatingStatsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetProductRatingStats(ctx, h.mapper.ToGetProductRatingStatsInput(req), md)
 	return h.mapper.ToGetProductRatingStatsResponse(res), err
 }
 
@@ -109,7 +112,8 @@ func (h *handler) DeleteMyReview(ctx context.Context, msg *productv1.DeleteRevie
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.DeleteReview(ctx, h.mapper.ToDeleteReviewInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.DeleteReview(ctx, h.mapper.ToDeleteReviewInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -124,7 +128,8 @@ func (h *managementHandler) GetReviewById(ctx context.Context, msg *productv1.Re
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetReviewById(ctx, h.mapper.ToGetReviewByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetReviewById(ctx, h.mapper.ToGetReviewByIdInput(req), md)
 	return h.mapper.ToReviewManagementServiceGetReviewByIdResponse(res), err
 }
 
@@ -135,7 +140,8 @@ func (h *managementHandler) ListReviews(ctx context.Context, msg *productv1.List
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListReviews(ctx, h.mapper.ToListReviewsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListReviews(ctx, h.mapper.ToListReviewsInput(req), md)
 	return h.mapper.ToListReviewsResponse(res), err
 }
 
@@ -146,7 +152,8 @@ func (h *managementHandler) ModerateReview(ctx context.Context, msg *productv1.M
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ModerateReview(ctx, h.mapper.ToModerateReviewInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ModerateReview(ctx, h.mapper.ToModerateReviewInput(req), md)
 	return h.mapper.ToModerateReviewResponse(res), err
 }
 
@@ -157,7 +164,8 @@ func (h *managementHandler) DeleteReview(ctx context.Context, msg *productv1.Del
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.DeleteReview(ctx, h.mapper.ToDeleteReviewInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.DeleteReview(ctx, h.mapper.ToDeleteReviewInput(req), md)
 	if err != nil {
 		return nil, err
 	}

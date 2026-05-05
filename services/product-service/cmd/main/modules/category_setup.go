@@ -25,10 +25,11 @@ type CategoryModuleResult struct {
 
 func InitCategoryModule(deps CategoryModuleDeps) CategoryModuleResult {
 	service := categoryV1.NewService(categoryV1.ServiceDeps{
-		Repository: deps.CategoryRepository,
-		Cache:      deps.Cache,
-		Tx:         deps.Tx,
-		Grpc:       deps.Grpc,
+		Repository:       deps.CategoryRepository,
+		RepositoryMapper: &categoryDto.RepositoryMapperImpl{},
+		Cache:            deps.Cache,
+		Tx:               deps.Tx,
+		Grpc:             deps.Grpc,
 	})
 
 	handlerDeps := categoryV1.HandlerDeps{

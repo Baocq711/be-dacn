@@ -8,6 +8,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/image/v1/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/cloudinary"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/google/uuid"
 )
 
@@ -17,8 +18,8 @@ type ServiceDeps struct {
 }
 
 type Service interface {
-	UploadImages(context.Context, *dto.UploadImagesInput) (*dto.UploadImagesResponse, error)
-	DeleteImages(context.Context, *dto.DeleteImagesInput) error
+	UploadImages(context.Context, *dto.UploadImagesInput, metadata.RequestMetadata) (*dto.UploadImagesResponse, error)
+	DeleteImages(context.Context, *dto.DeleteImagesInput, metadata.RequestMetadata) error
 }
 
 type service struct {
@@ -33,11 +34,17 @@ func NewService(deps ServiceDeps) Service {
 	}
 }
 
-func (s *service) UploadImages(ctx context.Context, input *dto.UploadImagesInput) (*dto.UploadImagesResponse, error) {
+func (s *service) UploadImages(ctx context.Context, input *dto.UploadImagesInput, md metadata.RequestMetadata) (*dto.UploadImagesResponse, error) {
 	images := make([]*dto.Image, 0, len(input.Files))
 
 	for _, file := range input.Files {
-		uniqueName := fmt.Sprintf("%s_%s", uuid.New().String(), sanitizeFileName(file.FileName))
+		fileName := strings.TrimSpace(file.FileName)
+		fileName = strings.ReplaceAll(fileName, " ", "_")
+		if dotIdx := strings.LastIndex(fileName, "."); dotIdx != -1 {
+			fileName = fileName[:dotIdx]
+		}
+
+		uniqueName := fmt.Sprintf("%s_%s", uuid.New().String(), fileName)
 
 		url, objectKey, err := s.cloudinary.UploadWithObjectKey(ctx, file.Data, input.Folder, uniqueName)
 		if err != nil {
@@ -55,7 +62,7 @@ func (s *service) UploadImages(ctx context.Context, input *dto.UploadImagesInput
 	}, nil
 }
 
-func (s *service) DeleteImages(ctx context.Context, input *dto.DeleteImagesInput) error {
+func (s *service) DeleteImages(ctx context.Context, input *dto.DeleteImagesInput, md metadata.RequestMetadata) error {
 	for _, objectKey := range input.ObjectKeys {
 		if err := s.cloudinary.DeleteByObjectKey(ctx, objectKey); err != nil {
 			return s.grpc.WithLoggerMessage("Lỗi khi xoá ảnh").WithErr(err).Internal()
@@ -63,15 +70,4 @@ func (s *service) DeleteImages(ctx context.Context, input *dto.DeleteImagesInput
 	}
 
 	return nil
-}
-
-func sanitizeFileName(name string) string {
-	name = strings.TrimSpace(name)
-	name = strings.ReplaceAll(name, " ", "_")
-
-	if dotIdx := strings.LastIndex(name, "."); dotIdx != -1 {
-		name = name[:dotIdx]
-	}
-
-	return name
 }

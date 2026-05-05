@@ -6,6 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/promotion/v1/dto"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -42,7 +43,8 @@ func (h *handler) GetActivePromotions(ctx context.Context, msg *productv1.GetAct
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetActivePromotions(ctx, h.mapper.ToGetActivePromotionsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetActivePromotions(ctx, h.mapper.ToGetActivePromotionsInput(req), md)
 	return h.mapper.ToGetActivePromotionsResponse(res), err
 }
 
@@ -53,7 +55,8 @@ func (h *handler) ValidatePromotion(ctx context.Context, msg *productv1.Validate
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ValidatePromotion(ctx, h.mapper.ToValidatePromotionInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ValidatePromotion(ctx, h.mapper.ToValidatePromotionInput(req), md)
 	return h.mapper.ToValidatePromotionResponse(res), err
 }
 
@@ -82,7 +85,8 @@ func (h *internalHandler) RecordPromotionUsage(ctx context.Context, msg *product
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.RecordPromotionUsage(ctx, h.mapper.ToRecordPromotionUsageInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.RecordPromotionUsage(ctx, h.mapper.ToRecordPromotionUsageInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -115,7 +119,8 @@ func (h *managementHandler) CreatePromotion(ctx context.Context, msg *productv1.
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.CreatePromotion(ctx, h.mapper.ToCreatePromotionInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.CreatePromotion(ctx, h.mapper.ToCreatePromotionInput(req), md)
 	return h.mapper.ToCreatePromotionResponse(res), err
 }
 
@@ -126,7 +131,8 @@ func (h *managementHandler) UpdatePromotion(ctx context.Context, msg *productv1.
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.UpdatePromotion(ctx, h.mapper.ToUpdatePromotionInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.UpdatePromotion(ctx, h.mapper.ToUpdatePromotionInput(req), md)
 	return h.mapper.ToUpdatePromotionResponse(res), err
 }
 
@@ -137,7 +143,8 @@ func (h *managementHandler) GetPromotionById(ctx context.Context, msg *productv1
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetPromotionById(ctx, h.mapper.ToGetPromotionByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPromotionById(ctx, h.mapper.ToGetPromotionByIdInput(req), md)
 	return h.mapper.ToGetPromotionByIdResponse(res), err
 }
 
@@ -148,7 +155,8 @@ func (h *managementHandler) ListPromotions(ctx context.Context, msg *productv1.L
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListPromotions(ctx, h.mapper.ToListPromotionsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListPromotions(ctx, h.mapper.ToListPromotionsInput(req), md)
 	return h.mapper.ToListPromotionsResponse(res), err
 }
 
@@ -159,7 +167,8 @@ func (h *managementHandler) DeletePromotion(ctx context.Context, msg *productv1.
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.DeletePromotion(ctx, h.mapper.ToDeletePromotionInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.DeletePromotion(ctx, h.mapper.ToDeletePromotionInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -174,6 +183,7 @@ func (h *managementHandler) GetPromotionUsageStats(ctx context.Context, msg *pro
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetPromotionUsageStats(ctx, h.mapper.ToGetPromotionUsageStatsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPromotionUsageStats(ctx, h.mapper.ToGetPromotionUsageStatsInput(req), md)
 	return h.mapper.ToGetPromotionUsageStatsResponse(res), err
 }

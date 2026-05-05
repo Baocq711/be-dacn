@@ -6,6 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/category/v1/dto"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -42,7 +43,8 @@ func (h *handler) GetCategoryById(ctx context.Context, msg *productv1.CategorySe
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetCategoryById(ctx, h.mapper.ToGetCategoryByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetCategoryById(ctx, h.mapper.ToGetCategoryByIdInput(req), md)
 	return h.mapper.ToCategoryServiceGetCategoryByIdResponse(res), err
 }
 
@@ -53,7 +55,8 @@ func (h *handler) GetCategoryBySlug(ctx context.Context, msg *productv1.Category
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetCategoryBySlug(ctx, h.mapper.ToGetCategoryBySlugInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetCategoryBySlug(ctx, h.mapper.ToGetCategoryBySlugInput(req), md)
 	return h.mapper.ToCategoryServiceGetCategoryBySlugResponse(res), err
 }
 
@@ -64,7 +67,8 @@ func (h *handler) ListCategories(ctx context.Context, msg *productv1.CategorySer
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListCategories(ctx, h.mapper.ToListCategoriesInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListCategories(ctx, h.mapper.ToListCategoriesInput(req), md)
 	return h.mapper.ToCategoryServiceListCategoriesResponse(res), err
 }
 
@@ -93,7 +97,8 @@ func (h *managementHandler) CreateCategory(ctx context.Context, msg *productv1.C
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.CreateCategory(ctx, h.mapper.ToCreateCategoryInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.CreateCategory(ctx, h.mapper.ToCreateCategoryInput(req), md)
 	return h.mapper.ToCreateCategoryResponse(res), err
 }
 
@@ -104,7 +109,8 @@ func (h *managementHandler) GetCategoryById(ctx context.Context, msg *productv1.
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetCategoryById(ctx, h.mapper.ToGetCategoryByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetCategoryById(ctx, h.mapper.ToGetCategoryByIdInput(req), md)
 	return h.mapper.ToCategoryManagementServiceGetCategoryByIdResponse(res), err
 }
 
@@ -115,7 +121,8 @@ func (h *managementHandler) GetCategoryBySlug(ctx context.Context, msg *productv
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetCategoryBySlug(ctx, h.mapper.ToGetCategoryBySlugInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetCategoryBySlug(ctx, h.mapper.ToGetCategoryBySlugInput(req), md)
 	return h.mapper.ToCategoryManagementServiceGetCategoryBySlugResponse(res), err
 }
 
@@ -126,7 +133,8 @@ func (h *managementHandler) ListCategories(ctx context.Context, msg *productv1.C
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListCategories(ctx, h.mapper.ToListCategoriesInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListCategories(ctx, h.mapper.ToListCategoriesInput(req), md)
 	return h.mapper.ToCategoryManagementServiceListCategoriesResponse(res), err
 }
 
@@ -137,7 +145,8 @@ func (h *managementHandler) UpdateCategory(ctx context.Context, msg *productv1.U
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.UpdateCategory(ctx, h.mapper.ToUpdateCategoryInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.UpdateCategory(ctx, h.mapper.ToUpdateCategoryInput(req), md)
 	return h.mapper.ToUpdateCategoryResponse(res), err
 }
 
@@ -148,7 +157,8 @@ func (h *managementHandler) DeleteCategory(ctx context.Context, msg *productv1.D
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.DeleteCategory(ctx, h.mapper.ToDeleteCategoryInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.DeleteCategory(ctx, h.mapper.ToDeleteCategoryInput(req), md)
 	if err != nil {
 		return nil, err
 	}

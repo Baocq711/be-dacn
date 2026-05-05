@@ -6,6 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/tag/v1/dto"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -60,7 +61,8 @@ func (h *handler) GetTagById(ctx context.Context, msg *productv1.GetTagByIdReque
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetTagById(ctx, h.mapper.ToGetTagByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetTagById(ctx, h.mapper.ToGetTagByIdInput(req), md)
 	return h.mapper.ToGetTagByIdResponse(res), err
 }
 
@@ -71,7 +73,8 @@ func (h *handler) GetTagBySlug(ctx context.Context, msg *productv1.GetTagBySlugR
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetTagBySlug(ctx, h.mapper.ToGetTagBySlugInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetTagBySlug(ctx, h.mapper.ToGetTagBySlugInput(req), md)
 	return h.mapper.ToGetTagBySlugResponse(res), err
 }
 
@@ -82,7 +85,8 @@ func (h *handler) ListTags(ctx context.Context, msg *productv1.ListTagsRequest) 
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListTags(ctx, h.mapper.ToListTagsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListTags(ctx, h.mapper.ToListTagsInput(req), md)
 	return h.mapper.ToListTagsResponse(res), err
 }
 
@@ -93,7 +97,8 @@ func (h *handler) ListTagsByProductId(ctx context.Context, msg *productv1.ListTa
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListTagsByProductId(ctx, h.mapper.ToListTagsByProductIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListTagsByProductId(ctx, h.mapper.ToListTagsByProductIdInput(req), md)
 	return h.mapper.ToListTagsByProductIdResponse(res), err
 }
 
@@ -104,7 +109,8 @@ func (h *managementHandler) CreateTag(ctx context.Context, msg *productv1.Create
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.CreateTag(ctx, h.mapper.ToCreateTagInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.CreateTag(ctx, h.mapper.ToCreateTagInput(req), md)
 	return h.mapper.ToCreateTagResponse(res), err
 }
 
@@ -115,7 +121,8 @@ func (h *managementHandler) GetTagById(ctx context.Context, msg *productv1.GetTa
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetTagById(ctx, h.mapper.ToGetTagByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetTagById(ctx, h.mapper.ToGetTagByIdInput(req), md)
 	return h.mapper.ToGetTagByIdResponse(res), err
 }
 
@@ -126,7 +133,8 @@ func (h *managementHandler) GetTagBySlug(ctx context.Context, msg *productv1.Get
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetTagBySlug(ctx, h.mapper.ToGetTagBySlugInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetTagBySlug(ctx, h.mapper.ToGetTagBySlugInput(req), md)
 	return h.mapper.ToGetTagBySlugResponse(res), err
 }
 
@@ -137,7 +145,8 @@ func (h *managementHandler) ListTags(ctx context.Context, msg *productv1.ListTag
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListTags(ctx, h.mapper.ToListTagsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListTags(ctx, h.mapper.ToListTagsInput(req), md)
 	return h.mapper.ToListTagsResponse(res), err
 }
 
@@ -148,7 +157,8 @@ func (h *managementHandler) UpdateTag(ctx context.Context, msg *productv1.Update
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.UpdateTag(ctx, h.mapper.ToUpdateTagInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.UpdateTag(ctx, h.mapper.ToUpdateTagInput(req), md)
 	return h.mapper.ToUpdateTagResponse(res), err
 }
 
@@ -159,7 +169,8 @@ func (h *managementHandler) DeleteTag(ctx context.Context, msg *productv1.Delete
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.DeleteTag(ctx, h.mapper.ToDeleteTagInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.DeleteTag(ctx, h.mapper.ToDeleteTagInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +185,8 @@ func (h *managementHandler) AddProductTag(ctx context.Context, msg *productv1.Ad
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.AddProductTag(ctx, h.mapper.ToAddProductTagInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.AddProductTag(ctx, h.mapper.ToAddProductTagInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -189,7 +201,8 @@ func (h *managementHandler) RemoveProductTag(ctx context.Context, msg *productv1
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.RemoveProductTag(ctx, h.mapper.ToRemoveProductTagInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.RemoveProductTag(ctx, h.mapper.ToRemoveProductTagInput(req), md)
 	if err != nil {
 		return nil, err
 	}

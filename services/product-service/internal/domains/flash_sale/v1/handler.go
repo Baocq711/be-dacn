@@ -6,6 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/flash_sale/v1/dto"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -36,7 +37,8 @@ func NewHandler(deps HandlerDeps) productv1.FlashSaleServiceServer {
 }
 
 func (h *handler) GetActiveFlashSales(ctx context.Context, _ *emptypb.Empty) (*productv1.GetActiveFlashSalesResponse, error) {
-	res, err := h.service.GetActiveFlashSales(ctx)
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetActiveFlashSales(ctx, md)
 	return h.mapper.ToGetActiveFlashSalesResponse(res), err
 }
 
@@ -65,7 +67,8 @@ func (h *internalHandler) GetFlashSalePrices(ctx context.Context, msg *productv1
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetFlashSalePrices(ctx, h.mapper.ToGetFlashSalePricesInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetFlashSalePrices(ctx, h.mapper.ToGetFlashSalePricesInput(req), md)
 	return h.mapper.ToGetFlashSalePricesResponse(res), err
 }
 
@@ -76,7 +79,8 @@ func (h *internalHandler) IncrementFlashSaleItemSoldCount(ctx context.Context, m
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.IncrementFlashSaleItemSoldCount(ctx, h.mapper.ToIncrementFlashSaleItemSoldCountInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.IncrementFlashSaleItemSoldCount(ctx, h.mapper.ToIncrementFlashSaleItemSoldCountInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +113,8 @@ func (h *managementHandler) CreateFlashSale(ctx context.Context, msg *productv1.
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.CreateFlashSale(ctx, h.mapper.ToCreateFlashSaleInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.CreateFlashSale(ctx, h.mapper.ToCreateFlashSaleInput(req), md)
 	return h.mapper.ToCreateFlashSaleResponse(res), err
 }
 
@@ -120,7 +125,8 @@ func (h *managementHandler) UpdateFlashSale(ctx context.Context, msg *productv1.
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.UpdateFlashSale(ctx, h.mapper.ToUpdateFlashSaleInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.UpdateFlashSale(ctx, h.mapper.ToUpdateFlashSaleInput(req), md)
 	return h.mapper.ToUpdateFlashSaleResponse(res), err
 }
 
@@ -131,7 +137,8 @@ func (h *managementHandler) GetFlashSaleById(ctx context.Context, msg *productv1
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetFlashSaleById(ctx, h.mapper.ToGetFlashSaleByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetFlashSaleById(ctx, h.mapper.ToGetFlashSaleByIdInput(req), md)
 	return h.mapper.ToGetFlashSaleByIdResponse(res), err
 }
 
@@ -142,7 +149,8 @@ func (h *managementHandler) ListFlashSales(ctx context.Context, msg *productv1.L
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListFlashSales(ctx, h.mapper.ToListFlashSalesInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListFlashSales(ctx, h.mapper.ToListFlashSalesInput(req), md)
 	return h.mapper.ToListFlashSalesResponse(res), err
 }
 
@@ -153,7 +161,8 @@ func (h *managementHandler) DeleteFlashSale(ctx context.Context, msg *productv1.
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.DeleteFlashSale(ctx, h.mapper.ToDeleteFlashSaleInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.DeleteFlashSale(ctx, h.mapper.ToDeleteFlashSaleInput(req), md)
 	if err != nil {
 		return nil, err
 	}

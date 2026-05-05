@@ -6,6 +6,7 @@ import (
 	productDto "github.com/Baocq711/be-dacn/product-service/internal/domains/product/v1/dto"
 	tagV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/tag/v1"
 	variantV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/variant/v1"
+	variantDto "github.com/Baocq711/be-dacn/product-service/internal/domains/variant/v1/dto"
 	"github.com/Baocq711/be-dacn/product-service/internal/platform/cache"
 	"github.com/Baocq711/be-dacn/product-service/internal/platform/db"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
@@ -33,14 +34,16 @@ type ProductModuleResult struct {
 
 func InitProductModule(deps ProductModuleDeps) ProductModuleResult {
 	service := productV1.NewService(productV1.ServiceDeps{
-		Repository:         deps.ProductRepository,
-		CategoryRepository: deps.CategoryRepository,
-		VariantRepository:  deps.VariantRepository,
-		TagRepository:      deps.TagRepository,
-		Cache:              deps.Cache,
-		TryOnClient:        deps.TryOnClient,
-		Tx:                 deps.Tx,
-		Grpc:               deps.Grpc,
+		Repository:              deps.ProductRepository,
+		RepositoryMapper:        &productDto.RepositoryMapperImpl{},
+		CategoryRepository:      deps.CategoryRepository,
+		VariantRepository:       deps.VariantRepository,
+		VariantRepositoryMapper: &variantDto.RepositoryMapperImpl{},
+		TagRepository:           deps.TagRepository,
+		Cache:                   deps.Cache,
+		TryOnClient:             deps.TryOnClient,
+		Tx:                      deps.Tx,
+		Grpc:                    deps.Grpc,
 	})
 
 	handlerDeps := productV1.HandlerDeps{

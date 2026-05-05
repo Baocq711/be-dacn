@@ -24,9 +24,10 @@ type PromotionModuleResult struct {
 
 func InitPromotionModule(deps PromotionModuleDeps) PromotionModuleResult {
 	service := promotionV1.NewService(promotionV1.ServiceDeps{
-		Repository: deps.PromotionRepository,
-		Tx:         deps.Tx,
-		Grpc:       deps.Grpc,
+		Repository:       deps.PromotionRepository,
+		RepositoryMapper: &promotionDtoV1.RepositoryMapperImpl{},
+		Tx:               deps.Tx,
+		Grpc:             deps.Grpc,
 	})
 
 	handlerDeps := promotionV1.HandlerDeps{

@@ -11,9 +11,8 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/platform/db"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/utils/converter"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 const (
@@ -30,14 +29,14 @@ type ServiceDeps struct {
 }
 
 type Service interface {
-	CreateFlashSale(context.Context, *dto.CreateFlashSaleInput) (*dto.CreateFlashSaleResponse, error)
-	UpdateFlashSale(context.Context, *dto.UpdateFlashSaleInput) (*dto.UpdateFlashSaleResponse, error)
-	GetFlashSaleById(context.Context, *dto.GetFlashSaleByIdInput) (*dto.GetFlashSaleByIdResponse, error)
-	ListFlashSales(context.Context, *dto.ListFlashSalesInput) (*dto.ListFlashSalesResponse, error)
-	DeleteFlashSale(context.Context, *dto.DeleteFlashSaleInput) error
-	GetActiveFlashSales(context.Context) (*dto.GetActiveFlashSalesResponse, error)
-	GetFlashSalePrices(context.Context, *dto.GetFlashSalePricesInput) (*dto.GetFlashSalePricesResponse, error)
-	IncrementFlashSaleItemSoldCount(context.Context, *dto.IncrementFlashSaleItemSoldCountInput) error
+	CreateFlashSale(context.Context, *dto.CreateFlashSaleInput, metadata.RequestMetadata) (*dto.CreateFlashSaleResponse, error)
+	UpdateFlashSale(context.Context, *dto.UpdateFlashSaleInput, metadata.RequestMetadata) (*dto.UpdateFlashSaleResponse, error)
+	GetFlashSaleById(context.Context, *dto.GetFlashSaleByIdInput, metadata.RequestMetadata) (*dto.GetFlashSaleByIdResponse, error)
+	ListFlashSales(context.Context, *dto.ListFlashSalesInput, metadata.RequestMetadata) (*dto.ListFlashSalesResponse, error)
+	DeleteFlashSale(context.Context, *dto.DeleteFlashSaleInput, metadata.RequestMetadata) error
+	GetActiveFlashSales(context.Context, metadata.RequestMetadata) (*dto.GetActiveFlashSalesResponse, error)
+	GetFlashSalePrices(context.Context, *dto.GetFlashSalePricesInput, metadata.RequestMetadata) (*dto.GetFlashSalePricesResponse, error)
+	IncrementFlashSaleItemSoldCount(context.Context, *dto.IncrementFlashSaleItemSoldCountInput, metadata.RequestMetadata) error
 }
 
 type service struct {
@@ -56,9 +55,9 @@ func NewService(deps ServiceDeps) Service {
 	}
 }
 
-func (s *service) CreateFlashSale(ctx context.Context, input *dto.CreateFlashSaleInput) (*dto.CreateFlashSaleResponse, error) {
+func (s *service) CreateFlashSale(ctx context.Context, input *dto.CreateFlashSaleInput, md metadata.RequestMetadata) (*dto.CreateFlashSaleResponse, error) {
 	if !input.EndTime.After(input.StartTime) {
-		return nil, status.Error(codes.InvalidArgument, "Thời gian kết thúc phải sau thời gian bắt đầu")
+		return nil, s.grpc.InvalidArgument("Thời gian kết thúc phải sau thời gian bắt đầu")
 	}
 
 	statusValue := flashSaleEnumV1.FlashSaleStatus_SCHEDULED
@@ -112,7 +111,13 @@ func (s *service) CreateFlashSale(ctx context.Context, input *dto.CreateFlashSal
 		return nil
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi tạo flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi tạo flash sale")
 	}
 
 	return &dto.CreateFlashSaleResponse{
@@ -131,16 +136,22 @@ func (s *service) CreateFlashSale(ctx context.Context, input *dto.CreateFlashSal
 	}, nil
 }
 
-func (s *service) UpdateFlashSale(ctx context.Context, input *dto.UpdateFlashSaleInput) (*dto.UpdateFlashSaleResponse, error) {
+func (s *service) UpdateFlashSale(ctx context.Context, input *dto.UpdateFlashSaleInput, md metadata.RequestMetadata) (*dto.UpdateFlashSaleResponse, error) {
 	if input.Name == nil && input.Description == nil && input.StartTime == nil && input.EndTime == nil && input.IsActive == nil && input.Items == nil {
-		return nil, status.Error(codes.InvalidArgument, "Cần cung cấp ít nhất một trường để cập nhật flash sale")
+		return nil, s.grpc.InvalidArgument("Cần cung cấp ít nhất một trường để cập nhật flash sale")
 	}
 
 	_, err := s.repository.GetFlashSaleById(ctx, &dto.GetFlashSaleByIdParams{
 		FlashSaleId: input.FlashSaleId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy flash sale để cập nhật")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy flash sale để cập nhật")
 	}
 
 	var startTime *time.Time
@@ -155,7 +166,7 @@ func (s *service) UpdateFlashSale(ctx context.Context, input *dto.UpdateFlashSal
 		endTime = &value
 	}
 	if startTime != nil && endTime != nil && !endTime.After(*startTime) {
-		return nil, status.Error(codes.InvalidArgument, "Thời gian kết thúc phải sau thời gian bắt đầu")
+		return nil, s.grpc.InvalidArgument("Thời gian kết thúc phải sau thời gian bắt đầu")
 	}
 
 	var result *dto.UpdateFlashSaleResult
@@ -198,14 +209,26 @@ func (s *service) UpdateFlashSale(ctx context.Context, input *dto.UpdateFlashSal
 		return nil
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi cập nhật flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi cập nhật flash sale")
 	}
 
 	itemResults, err := s.repository.ListFlashSaleItemsByFlashSaleId(ctx, &dto.ListFlashSaleItemsByFlashSaleIdParams{
 		FlashSaleId: input.FlashSaleId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi lấy danh sách items của flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách items của flash sale")
 	}
 
 	items := make([]*dto.FlashSaleItem, len(itemResults))
@@ -236,19 +259,31 @@ func (s *service) UpdateFlashSale(ctx context.Context, input *dto.UpdateFlashSal
 	}, nil
 }
 
-func (s *service) GetFlashSaleById(ctx context.Context, input *dto.GetFlashSaleByIdInput) (*dto.GetFlashSaleByIdResponse, error) {
+func (s *service) GetFlashSaleById(ctx context.Context, input *dto.GetFlashSaleByIdInput, md metadata.RequestMetadata) (*dto.GetFlashSaleByIdResponse, error) {
 	result, err := s.repository.GetFlashSaleById(ctx, &dto.GetFlashSaleByIdParams{
 		FlashSaleId: input.FlashSaleId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi lấy flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy flash sale")
 	}
 
 	itemResults, err := s.repository.ListFlashSaleItemsByFlashSaleId(ctx, &dto.ListFlashSaleItemsByFlashSaleIdParams{
 		FlashSaleId: input.FlashSaleId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi lấy danh sách items của flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách items của flash sale")
 	}
 
 	items := make([]*dto.FlashSaleItem, len(itemResults))
@@ -279,7 +314,7 @@ func (s *service) GetFlashSaleById(ctx context.Context, input *dto.GetFlashSaleB
 	}, nil
 }
 
-func (s *service) ListFlashSales(ctx context.Context, input *dto.ListFlashSalesInput) (*dto.ListFlashSalesResponse, error) {
+func (s *service) ListFlashSales(ctx context.Context, input *dto.ListFlashSalesInput, md metadata.RequestMetadata) (*dto.ListFlashSalesResponse, error) {
 	page := defaultPage
 	limit := defaultLimit
 
@@ -304,14 +339,26 @@ func (s *service) ListFlashSales(ctx context.Context, input *dto.ListFlashSalesI
 		Limit:  limit,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi lấy danh sách flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách flash sale")
 	}
 
 	totalItems, err := s.repository.CountFlashSales(ctx, &dto.CountFlashSalesParams{
 		Status: input.Status,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi đếm flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi đếm flash sale")
 	}
 
 	flashSales := make([]*dto.FlashSale, len(results))
@@ -320,7 +367,13 @@ func (s *service) ListFlashSales(ctx context.Context, input *dto.ListFlashSalesI
 			FlashSaleId: result.FlashSaleId,
 		})
 		if err != nil {
-			return nil, s.mapError(err, "Lỗi lấy danh sách items của flash sale")
+			if errors.Is(err, ErrFlashSaleNotFound) {
+				return nil, s.grpc.NotFound("Flash sale không tồn tại")
+			}
+			if errors.Is(err, ErrStockLimitReached) {
+				return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách items của flash sale")
 		}
 
 		items := make([]*dto.FlashSaleItem, len(itemResults))
@@ -360,21 +413,33 @@ func (s *service) ListFlashSales(ctx context.Context, input *dto.ListFlashSalesI
 	}, nil
 }
 
-func (s *service) DeleteFlashSale(ctx context.Context, input *dto.DeleteFlashSaleInput) error {
+func (s *service) DeleteFlashSale(ctx context.Context, input *dto.DeleteFlashSaleInput, md metadata.RequestMetadata) error {
 	err := s.repository.DeleteFlashSale(ctx, &dto.DeleteFlashSaleParams{
 		FlashSaleId: input.FlashSaleId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi xoá flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi xoá flash sale")
 	}
 
 	return nil
 }
 
-func (s *service) GetActiveFlashSales(ctx context.Context) (*dto.GetActiveFlashSalesResponse, error) {
+func (s *service) GetActiveFlashSales(ctx context.Context, md metadata.RequestMetadata) (*dto.GetActiveFlashSalesResponse, error) {
 	results, err := s.repository.GetActiveFlashSales(ctx)
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi lấy danh sách flash sale đang hoạt động")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách flash sale đang hoạt động")
 	}
 
 	flashSales := make([]*dto.FlashSale, len(results))
@@ -383,7 +448,13 @@ func (s *service) GetActiveFlashSales(ctx context.Context) (*dto.GetActiveFlashS
 			FlashSaleId: result.FlashSaleId,
 		})
 		if err != nil {
-			return nil, s.mapError(err, "Lỗi lấy danh sách items của flash sale")
+			if errors.Is(err, ErrFlashSaleNotFound) {
+				return nil, s.grpc.NotFound("Flash sale không tồn tại")
+			}
+			if errors.Is(err, ErrStockLimitReached) {
+				return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách items của flash sale")
 		}
 
 		items := make([]*dto.FlashSaleItem, len(itemResults))
@@ -417,10 +488,16 @@ func (s *service) GetActiveFlashSales(ctx context.Context) (*dto.GetActiveFlashS
 	}, nil
 }
 
-func (s *service) GetFlashSalePrices(ctx context.Context, input *dto.GetFlashSalePricesInput) (*dto.GetFlashSalePricesResponse, error) {
+func (s *service) GetFlashSalePrices(ctx context.Context, input *dto.GetFlashSalePricesInput, md metadata.RequestMetadata) (*dto.GetFlashSalePricesResponse, error) {
 	results, err := s.repository.GetFlashSalePricesByVariantIds(ctx, input.VariantIds)
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi lấy giá flash sale")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return nil, s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return nil, s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy giá flash sale")
 	}
 
 	prices := make([]*dto.FlashSalePriceItem, len(results))
@@ -438,14 +515,20 @@ func (s *service) GetFlashSalePrices(ctx context.Context, input *dto.GetFlashSal
 	}, nil
 }
 
-func (s *service) IncrementFlashSaleItemSoldCount(ctx context.Context, input *dto.IncrementFlashSaleItemSoldCountInput) error {
+func (s *service) IncrementFlashSaleItemSoldCount(ctx context.Context, input *dto.IncrementFlashSaleItemSoldCountInput, md metadata.RequestMetadata) error {
 	rowsAffected, err := s.repository.IncrementFlashSaleItemSoldCount(ctx, &dto.IncrementFlashSaleItemSoldCountParams{
 		FlashSaleId: input.FlashSaleId,
 		VariantId:   input.VariantId,
 		Quantity:    input.Quantity,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi cập nhật số lượng đã bán")
+		if errors.Is(err, ErrFlashSaleNotFound) {
+			return s.grpc.NotFound("Flash sale không tồn tại")
+		}
+		if errors.Is(err, ErrStockLimitReached) {
+			return s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi cập nhật số lượng đã bán")
 	}
 
 	if rowsAffected == 0 {
@@ -453,15 +536,4 @@ func (s *service) IncrementFlashSaleItemSoldCount(ctx context.Context, input *dt
 	}
 
 	return nil
-}
-
-func (s *service) mapError(err error, loggerMessage string) error {
-	if errors.Is(err, ErrFlashSaleNotFound) {
-		return s.grpc.NotFound("Flash sale không tồn tại")
-	}
-	if errors.Is(err, ErrStockLimitReached) {
-		return s.grpc.FailedPrecondition("Sản phẩm flash sale đã hết hàng")
-	}
-
-	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }

@@ -48,15 +48,15 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	grpc := grpcError.New().WithComponent("Service")
 
 	// Phase 1: Create all repositories
-	productRepo := productV1.NewRepository(querier, &productDtoV1.RepositoryMapperImpl{})
-	categoryRepo := categoryV1.NewRepository(querier, &categoryDtoV1.RepositoryMapperImpl{})
-	variantRepo := variantV1.NewRepository(querier, &variantDtoV1.RepositoryMapperImpl{})
-	tagRepo := tagV1.NewRepository(querier, &tagDtoV1.RepositoryMapperImpl{})
-	reviewRepo := reviewV1.NewRepository(querier, &reviewDtoV1.RepositoryMapperImpl{})
-	promotionRepo := promotionV1.NewRepository(querier, &promotionDtoV1.RepositoryMapperImpl{})
-	inventoryRepo := inventoryV1.NewRepository(querier, &inventoryDtoV1.RepositoryMapperImpl{})
-	flashSaleRepo := flashSaleV1.NewRepository(querier, &flashSaleDtoV1.RepositoryMapperImpl{})
-	bulkDiscountRepo := bulkDiscountV1.NewRepository(querier, &bulkDiscountDtoV1.RepositoryMapperImpl{})
+	productRepository := productV1.NewRepository(querier, &productDtoV1.RepositoryMapperImpl{})
+	categoryRepository := categoryV1.NewRepository(querier, &categoryDtoV1.RepositoryMapperImpl{})
+	variantRepository := variantV1.NewRepository(querier, &variantDtoV1.RepositoryMapperImpl{})
+	tagRepository := tagV1.NewRepository(querier, &tagDtoV1.RepositoryMapperImpl{})
+	reviewRepository := reviewV1.NewRepository(querier, &reviewDtoV1.RepositoryMapperImpl{})
+	promotionRepository := promotionV1.NewRepository(querier, &promotionDtoV1.RepositoryMapperImpl{})
+	inventoryRepository := inventoryV1.NewRepository(querier, &inventoryDtoV1.RepositoryMapperImpl{})
+	flashSaleRepository := flashSaleV1.NewRepository(querier, &flashSaleDtoV1.RepositoryMapperImpl{})
+	bulkDiscountRepository := bulkDiscountV1.NewRepository(querier, &bulkDiscountDtoV1.RepositoryMapperImpl{})
 
 	// Create cache layers
 	var productCache *cache.ProductCache
@@ -75,10 +75,10 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 
 	// Phase 2: Init modules with cross-domain repos
 	productModule := InitProductModule(ProductModuleDeps{
-		ProductRepository:  productRepo,
-		CategoryRepository: categoryRepo,
-		VariantRepository:  variantRepo,
-		TagRepository:      tagRepo,
+		ProductRepository:  productRepository,
+		CategoryRepository: categoryRepository,
+		VariantRepository:  variantRepository,
+		TagRepository:      tagRepository,
 		Cache:              productCache,
 		TryOnClient:        tryOnClient,
 		Tx:                 txManager,
@@ -87,7 +87,7 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	})
 
 	categoryModule := InitCategoryModule(CategoryModuleDeps{
-		CategoryRepository: categoryRepo,
+		CategoryRepository: categoryRepository,
 		Cache:              categoryCache,
 		Tx:                 txManager,
 		Grpc:               grpc,
@@ -95,48 +95,48 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	})
 
 	tagModule := InitTagModule(TagModuleDeps{
-		TagRepository:     tagRepo,
-		ProductRepository: productRepo,
+		TagRepository:     tagRepository,
+		ProductRepository: productRepository,
 		Grpc:              grpc,
 		Validation:        deps.Validation,
 	})
 
 	variantModule := InitVariantModule(VariantModuleDeps{
-		VariantRepository: variantRepo,
-		ProductRepository: productRepo,
+		VariantRepository: variantRepository,
+		ProductRepository: productRepository,
 		Grpc:              grpc,
 		Validation:        deps.Validation,
 	})
 
 	reviewModule := InitReviewModule(ReviewModuleDeps{
-		ReviewRepository:  reviewRepo,
-		ProductRepository: productRepo,
+		ReviewRepository:  reviewRepository,
+		ProductRepository: productRepository,
 		Grpc:              grpc,
 		Validation:        deps.Validation,
 	})
 
 	promotionModule := InitPromotionModule(PromotionModuleDeps{
-		PromotionRepository: promotionRepo,
+		PromotionRepository: promotionRepository,
 		Tx:                  txManager,
 		Grpc:                grpc,
 		Validation:          deps.Validation,
 	})
 
 	inventoryModule := InitInventoryModule(InventoryModuleDeps{
-		InventoryRepository: inventoryRepo,
+		InventoryRepository: inventoryRepository,
 		Grpc:                grpc,
 		Validation:          deps.Validation,
 	})
 
 	flashSaleModule := InitFlashSaleModule(FlashSaleModuleDeps{
-		FlashSaleRepository: flashSaleRepo,
+		FlashSaleRepository: flashSaleRepository,
 		Tx:                  txManager,
 		Grpc:                grpc,
 		Validation:          deps.Validation,
 	})
 
 	bulkDiscountModule := InitBulkDiscountModule(BulkDiscountModuleDeps{
-		Repository: bulkDiscountRepo,
+		Repository: bulkDiscountRepository,
 		Grpc:       grpc,
 		Validation: deps.Validation,
 	})

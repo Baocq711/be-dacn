@@ -113,14 +113,14 @@ type service struct {
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		repository:         deps.Repository,
-		repositoryMapper:   deps.RepositoryMapper,
-		categoryRepository: deps.CategoryRepository,
-		variantRepository:  deps.VariantRepository,
-		// variantRepositoryMapper: dep, s.VariantRepositoryMapper,
-		tagRepository: deps.TagRepository,
-		cache:         deps.Cache,
-		tryOnClient:   deps.TryOnClient,
+		repository:              deps.Repository,
+		repositoryMapper:        deps.RepositoryMapper,
+		categoryRepository:      deps.CategoryRepository,
+		variantRepository:       deps.VariantRepository,
+		variantRepositoryMapper: deps.VariantRepositoryMapper,
+		tagRepository:           deps.TagRepository,
+		cache:                   deps.Cache,
+		tryOnClient:             deps.TryOnClient,
 
 		tx:   deps.Tx,
 		grpc: deps.Grpc,
@@ -133,7 +133,13 @@ func (s *service) CreateProduct(ctx context.Context, input *dto.CreateProductInp
 			CategoryId: *input.CategoryId,
 		})
 		if err != nil {
-			return nil, s.mapError(err, "Lỗi khi kiểm tra danh mục tồn tại")
+			if errors.Is(err, ErrProductNotFound) {
+				return nil, s.grpc.NotFound("Sản phẩm không tồn tại")
+			}
+			if errors.Is(err, ErrProductSlugAlreadyExists) {
+				return nil, s.grpc.AlreadyExists("Slug sản phẩm đã tồn tại")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra danh mục tồn tại")
 		}
 		if !exists {
 			return nil, s.grpc.NotFound("Danh mục không tồn tại")
@@ -162,14 +168,26 @@ func (s *service) CreateProduct(ctx context.Context, input *dto.CreateProductInp
 		createProductResult, err := productRepository.CreateProduct(ctx, createProductParams)
 		if err != nil {
 			if !errors.Is(err, ErrProductSlugAlreadyExists) {
-				return s.mapError(err, "Lỗi khi tạo sản phẩm")
+				if errors.Is(err, ErrProductNotFound) {
+					return s.grpc.NotFound("Sản phẩm không tồn tại")
+				}
+				if errors.Is(err, ErrProductSlugAlreadyExists) {
+					return s.grpc.AlreadyExists("Slug sản phẩm đã tồn tại")
+				}
+				return s.grpc.MapDBToGRPC(err, "Lỗi khi tạo sản phẩm")
 			}
 
 			uuidV7, _ := uuid.NewV7()
 			createProductParams.Slug = strings.Join([]string{productSlug, uuidV7.String()[24:]}, "-i.")
 			createProductResult, err = productRepository.CreateProduct(ctx, createProductParams)
 			if err != nil {
-				return s.mapError(err, "Lỗi khi tạo sản phẩm sau khi đổi slug")
+				if errors.Is(err, ErrProductNotFound) {
+					return s.grpc.NotFound("Sản phẩm không tồn tại")
+				}
+				if errors.Is(err, ErrProductSlugAlreadyExists) {
+					return s.grpc.AlreadyExists("Slug sản phẩm đã tồn tại")
+				}
+				return s.grpc.MapDBToGRPC(err, "Lỗi khi tạo sản phẩm sau khi đổi slug")
 			}
 		}
 
@@ -193,7 +211,13 @@ func (s *service) CreateProduct(ctx context.Context, input *dto.CreateProductInp
 				if errors.Is(err, variantV1.ErrVariantSkuAlreadyExists) {
 					return s.grpc.AlreadyExists("Sku biến thể bị trùng")
 				}
-				return s.mapError(err, "Lỗi khi tạo biến thể hàng loạt")
+				if errors.Is(err, ErrProductNotFound) {
+					return s.grpc.NotFound("Sản phẩm không tồn tại")
+				}
+				if errors.Is(err, ErrProductSlugAlreadyExists) {
+					return s.grpc.AlreadyExists("Slug sản phẩm đã tồn tại")
+				}
+				return s.grpc.MapDBToGRPC(err, "Lỗi khi tạo biến thể hàng loạt")
 			}
 
 			variantsResult = createVariantsWithBatchResult
@@ -1023,15 +1047,4 @@ func (s *service) VirtualTryOn(ctx context.Context, input *dto.VirtualTryOnInput
 		ProcessingTime: record.ProcessingTime,
 		CreatedAt:      record.CreatedAt,
 	}, nil
-}
-
-func (s *service) mapError(err error, loggerMessage string) error {
-	if errors.Is(err, ErrProductNotFound) {
-		return s.grpc.NotFound("Sản phẩm không tồn tại")
-	}
-	if errors.Is(err, ErrProductSlugAlreadyExists) {
-		return s.grpc.AlreadyExists("Slug sản phẩm đã tồn tại")
-	}
-
-	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }

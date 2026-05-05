@@ -6,6 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/image/v1/dto"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -42,7 +43,8 @@ func (h *handler) UploadImages(ctx context.Context, msg *productv1.UploadImagesR
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.UploadImages(ctx, h.mapper.ToUploadImagesInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.UploadImages(ctx, h.mapper.ToUploadImagesInput(req), md)
 	return h.mapper.ToUploadImagesResponse(res), err
 }
 
@@ -53,7 +55,8 @@ func (h *handler) DeleteImages(ctx context.Context, msg *productv1.DeleteImagesR
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.DeleteImages(ctx, h.mapper.ToDeleteImagesInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.DeleteImages(ctx, h.mapper.ToDeleteImagesInput(req), md)
 	if err != nil {
 		return nil, err
 	}

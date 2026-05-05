@@ -28,13 +28,13 @@ type ServiceDeps struct {
 
 type Service interface {
 	CreateReview(context.Context, *dto.CreateReviewInput, metadata.RequestMetadata) (*dto.CreateReviewResponse, error)
-	GetReviewById(context.Context, *dto.GetReviewByIdInput) (*dto.GetReviewResponse, error)
-	ListReviewsByProductId(context.Context, *dto.ListReviewsByProductIdInput) (*dto.ListReviewsResponse, error)
-	ListReviews(context.Context, *dto.ListReviewsInput) (*dto.ListReviewsResponse, error)
-	GetProductRatingStats(context.Context, *dto.GetProductRatingStatsInput) (*dto.GetProductRatingStatsResponse, error)
-	ApproveReview(context.Context, *dto.ApproveReviewInput) (*dto.ApproveReviewResponse, error)
-	ModerateReview(context.Context, *dto.ModerateReviewInput) (*dto.ModerateReviewResponse, error)
-	DeleteReview(context.Context, *dto.DeleteReviewInput) error
+	GetReviewById(context.Context, *dto.GetReviewByIdInput, metadata.RequestMetadata) (*dto.GetReviewResponse, error)
+	ListReviewsByProductId(context.Context, *dto.ListReviewsByProductIdInput, metadata.RequestMetadata) (*dto.ListReviewsResponse, error)
+	ListReviews(context.Context, *dto.ListReviewsInput, metadata.RequestMetadata) (*dto.ListReviewsResponse, error)
+	GetProductRatingStats(context.Context, *dto.GetProductRatingStatsInput, metadata.RequestMetadata) (*dto.GetProductRatingStatsResponse, error)
+	ApproveReview(context.Context, *dto.ApproveReviewInput, metadata.RequestMetadata) (*dto.ApproveReviewResponse, error)
+	ModerateReview(context.Context, *dto.ModerateReviewInput, metadata.RequestMetadata) (*dto.ModerateReviewResponse, error)
+	DeleteReview(context.Context, *dto.DeleteReviewInput, metadata.RequestMetadata) error
 }
 
 type service struct {
@@ -56,7 +56,10 @@ func (s *service) CreateReview(ctx context.Context, input *dto.CreateReviewInput
 		ProductId: input.ProductId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi kiểm tra sản phẩm tồn tại")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra sản phẩm tồn tại")
 	}
 	if !exists {
 		return nil, s.grpc.NotFound("Sản phẩm không tồn tại")
@@ -67,7 +70,10 @@ func (s *service) CreateReview(ctx context.Context, input *dto.CreateReviewInput
 		OrderId: input.OrderId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi kiểm tra đã đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra đã đánh giá")
 	}
 	if alreadyReviewed {
 		return nil, s.grpc.AlreadyExists("Bạn đã đánh giá đơn hàng này rồi")
@@ -82,7 +88,10 @@ func (s *service) CreateReview(ctx context.Context, input *dto.CreateReviewInput
 		Images:    input.Images,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi tạo đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi tạo đánh giá")
 	}
 
 	return &dto.CreateReviewResponse{
@@ -101,12 +110,15 @@ func (s *service) CreateReview(ctx context.Context, input *dto.CreateReviewInput
 	}, nil
 }
 
-func (s *service) GetReviewById(ctx context.Context, input *dto.GetReviewByIdInput) (*dto.GetReviewResponse, error) {
+func (s *service) GetReviewById(ctx context.Context, input *dto.GetReviewByIdInput, md metadata.RequestMetadata) (*dto.GetReviewResponse, error) {
 	result, err := s.repository.GetReviewById(ctx, &dto.GetReviewByIdParams{
 		ReviewId: input.ReviewId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy đánh giá theo Id")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy đánh giá theo Id")
 	}
 
 	return &dto.GetReviewResponse{
@@ -125,7 +137,7 @@ func (s *service) GetReviewById(ctx context.Context, input *dto.GetReviewByIdInp
 	}, nil
 }
 
-func (s *service) ListReviewsByProductId(ctx context.Context, input *dto.ListReviewsByProductIdInput) (*dto.ListReviewsResponse, error) {
+func (s *service) ListReviewsByProductId(ctx context.Context, input *dto.ListReviewsByProductIdInput, md metadata.RequestMetadata) (*dto.ListReviewsResponse, error) {
 	page := defaultPage
 	limit := defaultLimit
 	var order *string
@@ -157,14 +169,20 @@ func (s *service) ListReviewsByProductId(ctx context.Context, input *dto.ListRev
 		Limit:     limit,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy danh sách đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách đánh giá")
 	}
 
 	totalItems, err := s.repository.CountApprovedReviewsByProductId(ctx, &dto.CountApprovedReviewsByProductIdParams{
 		ProductId: input.ProductId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi đếm đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm đánh giá")
 	}
 
 	reviews := make([]*dto.Review, len(results))
@@ -194,7 +212,7 @@ func (s *service) ListReviewsByProductId(ctx context.Context, input *dto.ListRev
 	}, nil
 }
 
-func (s *service) ListReviews(ctx context.Context, input *dto.ListReviewsInput) (*dto.ListReviewsResponse, error) {
+func (s *service) ListReviews(ctx context.Context, input *dto.ListReviewsInput, md metadata.RequestMetadata) (*dto.ListReviewsResponse, error) {
 	page := defaultPage
 	limit := defaultLimit
 	var order *string
@@ -229,7 +247,10 @@ func (s *service) ListReviews(ctx context.Context, input *dto.ListReviewsInput) 
 		Limit:      limit,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy danh sách đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách đánh giá")
 	}
 
 	totalItems, err := s.repository.CountReviews(ctx, &dto.CountReviewsParams{
@@ -239,7 +260,10 @@ func (s *service) ListReviews(ctx context.Context, input *dto.ListReviewsInput) 
 		Rating:     input.Rating,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi đếm đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm đánh giá")
 	}
 
 	reviews := make([]*dto.Review, len(results))
@@ -269,12 +293,15 @@ func (s *service) ListReviews(ctx context.Context, input *dto.ListReviewsInput) 
 	}, nil
 }
 
-func (s *service) GetProductRatingStats(ctx context.Context, input *dto.GetProductRatingStatsInput) (*dto.GetProductRatingStatsResponse, error) {
+func (s *service) GetProductRatingStats(ctx context.Context, input *dto.GetProductRatingStatsInput, md metadata.RequestMetadata) (*dto.GetProductRatingStatsResponse, error) {
 	result, err := s.repository.GetProductRatingStats(ctx, &dto.GetProductRatingStatsParams{
 		ProductId: input.ProductId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy thống kê đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy thống kê đánh giá")
 	}
 
 	return &dto.GetProductRatingStatsResponse{
@@ -283,12 +310,15 @@ func (s *service) GetProductRatingStats(ctx context.Context, input *dto.GetProdu
 	}, nil
 }
 
-func (s *service) ApproveReview(ctx context.Context, input *dto.ApproveReviewInput) (*dto.ApproveReviewResponse, error) {
+func (s *service) ApproveReview(ctx context.Context, input *dto.ApproveReviewInput, md metadata.RequestMetadata) (*dto.ApproveReviewResponse, error) {
 	result, err := s.repository.ApproveReview(ctx, &dto.ApproveReviewParams{
 		ReviewId: input.ReviewId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi duyệt đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi duyệt đánh giá")
 	}
 
 	return &dto.ApproveReviewResponse{
@@ -307,13 +337,16 @@ func (s *service) ApproveReview(ctx context.Context, input *dto.ApproveReviewInp
 	}, nil
 }
 
-func (s *service) ModerateReview(ctx context.Context, input *dto.ModerateReviewInput) (*dto.ModerateReviewResponse, error) {
+func (s *service) ModerateReview(ctx context.Context, input *dto.ModerateReviewInput, md metadata.RequestMetadata) (*dto.ModerateReviewResponse, error) {
 	result, err := s.repository.ModerateReview(ctx, &dto.ModerateReviewParams{
 		ReviewId: input.ReviewId,
 		Approved: input.Approved,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi kiểm duyệt đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return nil, s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi kiểm duyệt đánh giá")
 	}
 
 	return &dto.ModerateReviewResponse{
@@ -332,21 +365,16 @@ func (s *service) ModerateReview(ctx context.Context, input *dto.ModerateReviewI
 	}, nil
 }
 
-func (s *service) DeleteReview(ctx context.Context, input *dto.DeleteReviewInput) error {
+func (s *service) DeleteReview(ctx context.Context, input *dto.DeleteReviewInput, md metadata.RequestMetadata) error {
 	err := s.repository.DeleteReview(ctx, &dto.DeleteReviewParams{
 		ReviewId: input.ReviewId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi xoá đánh giá")
+		if errors.Is(err, ErrReviewNotFound) {
+			return s.grpc.NotFound("Đánh giá không tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi xoá đánh giá")
 	}
 
 	return nil
-}
-
-func (s *service) mapError(err error, loggerMessage string) error {
-	if errors.Is(err, ErrReviewNotFound) {
-		return s.grpc.NotFound("Đánh giá không tồn tại")
-	}
-
-	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }

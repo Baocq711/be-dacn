@@ -10,6 +10,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/pkg/utils"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	sharedDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 )
 
 const (
@@ -28,13 +29,13 @@ type ServiceDeps struct {
 }
 
 type Service interface {
-	CreateVariant(context.Context, *dto.CreateVariantInput) (*dto.CreateVariantResponse, error)
-	GetVariantById(context.Context, *dto.GetVariantByIdInput) (*dto.GetVariantResponse, error)
-	GetVariantBySku(context.Context, *dto.GetVariantBySkuInput) (*dto.GetVariantResponse, error)
-	ListVariantsByProductId(context.Context, *dto.ListVariantsByProductIdInput) (*dto.ListVariantsResponse, error)
-	UpdateVariant(context.Context, *dto.UpdateVariantInput) (*dto.UpdateVariantResponse, error)
-	DeleteVariant(context.Context, *dto.DeleteVariantInput) error
-	GetVariantsByIds(context.Context, *dto.GetVariantsByIdsInput) (*dto.GetVariantsByIdsResponse, error)
+	CreateVariant(context.Context, *dto.CreateVariantInput, metadata.RequestMetadata) (*dto.CreateVariantResponse, error)
+	GetVariantById(context.Context, *dto.GetVariantByIdInput, metadata.RequestMetadata) (*dto.GetVariantResponse, error)
+	GetVariantBySku(context.Context, *dto.GetVariantBySkuInput, metadata.RequestMetadata) (*dto.GetVariantResponse, error)
+	ListVariantsByProductId(context.Context, *dto.ListVariantsByProductIdInput, metadata.RequestMetadata) (*dto.ListVariantsResponse, error)
+	UpdateVariant(context.Context, *dto.UpdateVariantInput, metadata.RequestMetadata) (*dto.UpdateVariantResponse, error)
+	DeleteVariant(context.Context, *dto.DeleteVariantInput, metadata.RequestMetadata) error
+	GetVariantsByIds(context.Context, *dto.GetVariantsByIdsInput, metadata.RequestMetadata) (*dto.GetVariantsByIdsResponse, error)
 }
 
 type service struct {
@@ -51,12 +52,18 @@ func NewService(deps ServiceDeps) Service {
 	}
 }
 
-func (s *service) CreateVariant(ctx context.Context, input *dto.CreateVariantInput) (*dto.CreateVariantResponse, error) {
+func (s *service) CreateVariant(ctx context.Context, input *dto.CreateVariantInput, md metadata.RequestMetadata) (*dto.CreateVariantResponse, error) {
 	exists, err := s.productRepository.CheckProductExists(ctx, &productDtoV1.CheckProductExistsParams{
 		ProductId: input.ProductId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi kiểm tra sản phẩm tồn tại")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra sản phẩm tồn tại")
 	}
 	if !exists {
 		return nil, s.grpc.NotFound("Sản phẩm không tồn tại")
@@ -68,7 +75,13 @@ func (s *service) CreateVariant(ctx context.Context, input *dto.CreateVariantInp
 		Sku: sku,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi kiểm tra Sku tồn tại")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra Sku tồn tại")
 	}
 	if skuExists {
 		return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
@@ -86,7 +99,13 @@ func (s *service) CreateVariant(ctx context.Context, input *dto.CreateVariantInp
 		AllowPreOrder:     input.AllowPreOrder,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi tạo biến thể")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi tạo biến thể")
 	}
 
 	return &dto.CreateVariantResponse{
@@ -108,12 +127,18 @@ func (s *service) CreateVariant(ctx context.Context, input *dto.CreateVariantInp
 	}, nil
 }
 
-func (s *service) GetVariantById(ctx context.Context, input *dto.GetVariantByIdInput) (*dto.GetVariantResponse, error) {
+func (s *service) GetVariantById(ctx context.Context, input *dto.GetVariantByIdInput, md metadata.RequestMetadata) (*dto.GetVariantResponse, error) {
 	result, err := s.repository.GetVariantById(ctx, &dto.GetVariantByIdParams{
 		VariantId: input.VariantId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy biến thể theo Id")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy biến thể theo Id")
 	}
 
 	return &dto.GetVariantResponse{
@@ -135,12 +160,18 @@ func (s *service) GetVariantById(ctx context.Context, input *dto.GetVariantByIdI
 	}, nil
 }
 
-func (s *service) GetVariantBySku(ctx context.Context, input *dto.GetVariantBySkuInput) (*dto.GetVariantResponse, error) {
+func (s *service) GetVariantBySku(ctx context.Context, input *dto.GetVariantBySkuInput, md metadata.RequestMetadata) (*dto.GetVariantResponse, error) {
 	result, err := s.repository.GetVariantBySku(ctx, &dto.GetVariantBySkuParams{
 		Sku: utils.NormalizeSku(input.Sku),
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy biến thể theo Sku")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy biến thể theo Sku")
 	}
 
 	return &dto.GetVariantResponse{
@@ -162,7 +193,7 @@ func (s *service) GetVariantBySku(ctx context.Context, input *dto.GetVariantBySk
 	}, nil
 }
 
-func (s *service) ListVariantsByProductId(ctx context.Context, input *dto.ListVariantsByProductIdInput) (*dto.ListVariantsResponse, error) {
+func (s *service) ListVariantsByProductId(ctx context.Context, input *dto.ListVariantsByProductIdInput, md metadata.RequestMetadata) (*dto.ListVariantsResponse, error) {
 	page := defaultPage
 	limit := defaultLimit
 	var order *string
@@ -194,14 +225,26 @@ func (s *service) ListVariantsByProductId(ctx context.Context, input *dto.ListVa
 		Limit:     limit,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy danh sách biến thể")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách biến thể")
 	}
 
 	totalItems, err := s.repository.CountVariantsByProductId(ctx, &dto.CountVariantsByProductIdParams{
 		ProductId: input.ProductId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi đếm biến thể")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm biến thể")
 	}
 
 	variants := make([]*dto.Variant, len(results))
@@ -234,7 +277,7 @@ func (s *service) ListVariantsByProductId(ctx context.Context, input *dto.ListVa
 	}, nil
 }
 
-func (s *service) UpdateVariant(ctx context.Context, input *dto.UpdateVariantInput) (*dto.UpdateVariantResponse, error) {
+func (s *service) UpdateVariant(ctx context.Context, input *dto.UpdateVariantInput, md metadata.RequestMetadata) (*dto.UpdateVariantResponse, error) {
 	if input.Sku == nil &&
 		input.Name == nil &&
 		input.Price == nil &&
@@ -254,7 +297,13 @@ func (s *service) UpdateVariant(ctx context.Context, input *dto.UpdateVariantInp
 			ExcludeVariantId: input.VariantId,
 		})
 		if err != nil {
-			return nil, s.mapError(err, "Lỗi khi kiểm tra Sku tồn tại")
+			if errors.Is(err, ErrVariantNotFound) {
+				return nil, s.grpc.NotFound("Biến thể không tồn tại")
+			}
+			if errors.Is(err, ErrVariantSkuAlreadyExists) {
+				return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra Sku tồn tại")
 		}
 		if skuExists {
 			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
@@ -274,7 +323,13 @@ func (s *service) UpdateVariant(ctx context.Context, input *dto.UpdateVariantInp
 		AllowPreOrder:     input.AllowPreOrder,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi cập nhật biến thể")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi cập nhật biến thể")
 	}
 
 	return &dto.UpdateVariantResponse{
@@ -296,23 +351,35 @@ func (s *service) UpdateVariant(ctx context.Context, input *dto.UpdateVariantInp
 	}, nil
 }
 
-func (s *service) DeleteVariant(ctx context.Context, input *dto.DeleteVariantInput) error {
+func (s *service) DeleteVariant(ctx context.Context, input *dto.DeleteVariantInput, md metadata.RequestMetadata) error {
 	err := s.repository.DeleteVariant(ctx, &dto.DeleteVariantParams{
 		VariantId: input.VariantId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi xoá biến thể")
+		if errors.Is(err, ErrVariantNotFound) {
+			return s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi xoá biến thể")
 	}
 
 	return nil
 }
 
-func (s *service) GetVariantsByIds(ctx context.Context, input *dto.GetVariantsByIdsInput) (*dto.GetVariantsByIdsResponse, error) {
+func (s *service) GetVariantsByIds(ctx context.Context, input *dto.GetVariantsByIdsInput, md metadata.RequestMetadata) (*dto.GetVariantsByIdsResponse, error) {
 	results, err := s.repository.GetVariantsByIds(ctx, &dto.GetVariantsByIdsParams{
 		VariantIds: input.VariantIds,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi lấy danh sách biến thể")
+		if errors.Is(err, ErrVariantNotFound) {
+			return nil, s.grpc.NotFound("Biến thể không tồn tại")
+		}
+		if errors.Is(err, ErrVariantSkuAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Sku đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách biến thể")
 	}
 
 	variants := make([]*dto.Variant, len(results))
@@ -337,15 +404,4 @@ func (s *service) GetVariantsByIds(ctx context.Context, input *dto.GetVariantsBy
 	return &dto.GetVariantsByIdsResponse{
 		Variants: variants,
 	}, nil
-}
-
-func (s *service) mapError(err error, loggerMessage string) error {
-	if errors.Is(err, ErrVariantNotFound) {
-		return s.grpc.NotFound("Biến thể không tồn tại")
-	}
-	if errors.Is(err, ErrVariantSkuAlreadyExists) {
-		return s.grpc.AlreadyExists("Sku đã tồn tại")
-	}
-
-	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }

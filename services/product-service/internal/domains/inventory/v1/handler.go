@@ -6,6 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1/dto"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -42,7 +43,8 @@ func (h *handler) CheckStock(ctx context.Context, msg *productv1.CheckStockReque
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.CheckStock(ctx, h.mapper.ToCheckStockInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.CheckStock(ctx, h.mapper.ToCheckStockInput(req), md)
 	return h.mapper.ToCheckStockProtoResponse(res), err
 }
 
@@ -53,7 +55,8 @@ func (h *handler) GetStockInfo(ctx context.Context, msg *productv1.GetStockInfoR
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetStockInfo(ctx, h.mapper.ToGetStockInfoInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetStockInfo(ctx, h.mapper.ToGetStockInfoInput(req), md)
 	return h.mapper.ToGetStockInfoProtoResponse(res), err
 }
 
@@ -82,7 +85,8 @@ func (h *internalHandler) ReserveStock(ctx context.Context, msg *productv1.Reser
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.ReserveStock(ctx, h.mapper.ToReserveStockInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.ReserveStock(ctx, h.mapper.ToReserveStockInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +101,8 @@ func (h *internalHandler) ReleaseStock(ctx context.Context, msg *productv1.Relea
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.ReleaseStock(ctx, h.mapper.ToReleaseStockInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.ReleaseStock(ctx, h.mapper.ToReleaseStockInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -112,7 +117,8 @@ func (h *internalHandler) DeductStock(ctx context.Context, msg *productv1.Deduct
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.DeductStock(ctx, h.mapper.ToDeductStockInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.DeductStock(ctx, h.mapper.ToDeductStockInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +133,8 @@ func (h *internalHandler) ReturnStock(ctx context.Context, msg *productv1.Return
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.ReturnStock(ctx, h.mapper.ToReturnStockInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.ReturnStock(ctx, h.mapper.ToReturnStockInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +167,8 @@ func (h *managementHandler) UpdateStock(ctx context.Context, msg *productv1.Upda
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.UpdateStock(ctx, h.mapper.ToUpdateStockInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.UpdateStock(ctx, h.mapper.ToUpdateStockInput(req), md)
 	return h.mapper.ToUpdateStockProtoResponse(res), err
 }
 
@@ -171,7 +179,8 @@ func (h *managementHandler) SetLowStockThreshold(ctx context.Context, msg *produ
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.SetLowStockThreshold(ctx, h.mapper.ToSetLowStockThresholdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.SetLowStockThreshold(ctx, h.mapper.ToSetLowStockThresholdInput(req), md)
 	return h.mapper.ToSetLowStockThresholdProtoResponse(res), err
 }
 
@@ -182,7 +191,8 @@ func (h *managementHandler) SetAllowPreOrder(ctx context.Context, msg *productv1
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.SetAllowPreOrder(ctx, h.mapper.ToSetAllowPreOrderInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.SetAllowPreOrder(ctx, h.mapper.ToSetAllowPreOrderInput(req), md)
 	return h.mapper.ToSetAllowPreOrderProtoResponse(res), err
 }
 
@@ -193,7 +203,8 @@ func (h *managementHandler) ListLowStockVariants(ctx context.Context, msg *produ
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListLowStockVariants(ctx, h.mapper.ToListLowStockVariantsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListLowStockVariants(ctx, h.mapper.ToListLowStockVariantsInput(req), md)
 	return h.mapper.ToListLowStockVariantsProtoResponse(res), err
 }
 
@@ -204,6 +215,7 @@ func (h *managementHandler) GetStockMovements(ctx context.Context, msg *productv
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetStockMovements(ctx, h.mapper.ToGetStockMovementsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetStockMovements(ctx, h.mapper.ToGetStockMovementsInput(req), md)
 	return h.mapper.ToGetStockMovementsProtoResponse(res), err
 }

@@ -24,9 +24,10 @@ type FlashSaleModuleResult struct {
 
 func InitFlashSaleModule(deps FlashSaleModuleDeps) FlashSaleModuleResult {
 	service := flashSaleV1.NewService(flashSaleV1.ServiceDeps{
-		Repository: deps.FlashSaleRepository,
-		Tx:         deps.Tx,
-		Grpc:       deps.Grpc,
+		Repository:       deps.FlashSaleRepository,
+		RepositoryMapper: &flashSaleDto.RepositoryMapperImpl{},
+		Tx:               deps.Tx,
+		Grpc:             deps.Grpc,
 	})
 
 	handlerDeps := flashSaleV1.HandlerDeps{

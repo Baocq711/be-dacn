@@ -9,6 +9,7 @@ import (
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/tag/v1/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	sharedDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/google/uuid"
 	"github.com/gosimple/slug"
 )
@@ -30,15 +31,15 @@ type ServiceDeps struct {
 }
 
 type Service interface {
-	CreateTag(context.Context, *dto.CreateTagInput) (*dto.CreateTagResponse, error)
-	GetTagById(context.Context, *dto.GetTagByIdInput) (*dto.GetTagResponse, error)
-	GetTagBySlug(context.Context, *dto.GetTagBySlugInput) (*dto.GetTagResponse, error)
-	ListTags(context.Context, *dto.ListTagsInput) (*dto.ListTagsResponse, error)
-	UpdateTag(context.Context, *dto.UpdateTagInput) (*dto.UpdateTagResponse, error)
-	DeleteTag(context.Context, *dto.DeleteTagInput) error
-	AddProductTag(context.Context, *dto.AddProductTagInput) error
-	RemoveProductTag(context.Context, *dto.RemoveProductTagInput) error
-	ListTagsByProductId(context.Context, *dto.ListTagsByProductIdInput) (*dto.ListTagsByProductIdResponse, error)
+	CreateTag(context.Context, *dto.CreateTagInput, metadata.RequestMetadata) (*dto.CreateTagResponse, error)
+	GetTagById(context.Context, *dto.GetTagByIdInput, metadata.RequestMetadata) (*dto.GetTagResponse, error)
+	GetTagBySlug(context.Context, *dto.GetTagBySlugInput, metadata.RequestMetadata) (*dto.GetTagResponse, error)
+	ListTags(context.Context, *dto.ListTagsInput, metadata.RequestMetadata) (*dto.ListTagsResponse, error)
+	UpdateTag(context.Context, *dto.UpdateTagInput, metadata.RequestMetadata) (*dto.UpdateTagResponse, error)
+	DeleteTag(context.Context, *dto.DeleteTagInput, metadata.RequestMetadata) error
+	AddProductTag(context.Context, *dto.AddProductTagInput, metadata.RequestMetadata) error
+	RemoveProductTag(context.Context, *dto.RemoveProductTagInput, metadata.RequestMetadata) error
+	ListTagsByProductId(context.Context, *dto.ListTagsByProductIdInput, metadata.RequestMetadata) (*dto.ListTagsByProductIdResponse, error)
 }
 
 type service struct {
@@ -55,14 +56,20 @@ func NewService(deps ServiceDeps) Service {
 	}
 }
 
-func (s *service) CreateTag(ctx context.Context, input *dto.CreateTagInput) (*dto.CreateTagResponse, error) {
+func (s *service) CreateTag(ctx context.Context, input *dto.CreateTagInput, md metadata.RequestMetadata) (*dto.CreateTagResponse, error) {
 	tagSlug := slug.Make(input.Name)
 
 	slugExists, err := s.repository.CheckTagSlugExists(ctx, &dto.CheckTagSlugExistsParams{
 		Slug: tagSlug,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi kiểm tra tag slug tồn tại")
+		if errors.Is(err, ErrTagNotFound) {
+			return nil, s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra tag slug tồn tại")
 	}
 	if slugExists {
 		tagSlug = fmt.Sprintf("%s-%s", tagSlug, uuid.New().String()[:8])
@@ -76,7 +83,13 @@ func (s *service) CreateTag(ctx context.Context, input *dto.CreateTagInput) (*dt
 		Color:       input.Color,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi tạo tag")
+		if errors.Is(err, ErrTagNotFound) {
+			return nil, s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi tạo tag")
 	}
 
 	return &dto.CreateTagResponse{
@@ -94,12 +107,18 @@ func (s *service) CreateTag(ctx context.Context, input *dto.CreateTagInput) (*dt
 	}, nil
 }
 
-func (s *service) GetTagById(ctx context.Context, input *dto.GetTagByIdInput) (*dto.GetTagResponse, error) {
+func (s *service) GetTagById(ctx context.Context, input *dto.GetTagByIdInput, md metadata.RequestMetadata) (*dto.GetTagResponse, error) {
 	result, err := s.repository.GetTagById(ctx, &dto.GetTagByIdParams{
 		TagId: input.TagId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy tag theo Id")
+		if errors.Is(err, ErrTagNotFound) {
+			return nil, s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy tag theo Id")
 	}
 
 	return &dto.GetTagResponse{
@@ -117,12 +136,18 @@ func (s *service) GetTagById(ctx context.Context, input *dto.GetTagByIdInput) (*
 	}, nil
 }
 
-func (s *service) GetTagBySlug(ctx context.Context, input *dto.GetTagBySlugInput) (*dto.GetTagResponse, error) {
+func (s *service) GetTagBySlug(ctx context.Context, input *dto.GetTagBySlugInput, md metadata.RequestMetadata) (*dto.GetTagResponse, error) {
 	result, err := s.repository.GetTagBySlug(ctx, &dto.GetTagBySlugParams{
 		Slug: input.Slug,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy tag theo slug")
+		if errors.Is(err, ErrTagNotFound) {
+			return nil, s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy tag theo slug")
 	}
 
 	return &dto.GetTagResponse{
@@ -140,7 +165,7 @@ func (s *service) GetTagBySlug(ctx context.Context, input *dto.GetTagBySlugInput
 	}, nil
 }
 
-func (s *service) ListTags(ctx context.Context, input *dto.ListTagsInput) (*dto.ListTagsResponse, error) {
+func (s *service) ListTags(ctx context.Context, input *dto.ListTagsInput, md metadata.RequestMetadata) (*dto.ListTagsResponse, error) {
 	page := defaultPage
 	limit := defaultLimit
 	var search *string
@@ -174,14 +199,26 @@ func (s *service) ListTags(ctx context.Context, input *dto.ListTagsInput) (*dto.
 		Limit:   limit,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy danh sách tags")
+		if errors.Is(err, ErrTagNotFound) {
+			return nil, s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách tags")
 	}
 
 	totalItems, err := s.repository.CountTags(ctx, &dto.CountTagsParams{
 		Search: search,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi đếm tags")
+		if errors.Is(err, ErrTagNotFound) {
+			return nil, s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm tags")
 	}
 
 	tags := make([]*dto.Tag, len(results))
@@ -210,7 +247,7 @@ func (s *service) ListTags(ctx context.Context, input *dto.ListTagsInput) (*dto.
 	}, nil
 }
 
-func (s *service) UpdateTag(ctx context.Context, input *dto.UpdateTagInput) (*dto.UpdateTagResponse, error) {
+func (s *service) UpdateTag(ctx context.Context, input *dto.UpdateTagInput, md metadata.RequestMetadata) (*dto.UpdateTagResponse, error) {
 	if input.Name == nil &&
 		input.Description == nil &&
 		input.Icon == nil &&
@@ -234,7 +271,13 @@ func (s *service) UpdateTag(ctx context.Context, input *dto.UpdateTagInput) (*dt
 			Slug: tagSlug,
 		})
 		if err != nil {
-			return nil, s.mapError(err, "Lỗi khi kiểm tra tag slug tồn tại")
+			if errors.Is(err, ErrTagNotFound) {
+				return nil, s.grpc.NotFound("Tag không tồn tại")
+			}
+			if errors.Is(err, ErrTagSlugAlreadyExists) {
+				return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra tag slug tồn tại")
 		}
 		if slugExists {
 			tagSlug = fmt.Sprintf("%s-%s", tagSlug, uuid.New().String()[:8])
@@ -245,7 +288,13 @@ func (s *service) UpdateTag(ctx context.Context, input *dto.UpdateTagInput) (*dt
 
 	result, err := s.repository.UpdateTag(ctx, params)
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi cập nhật tag")
+		if errors.Is(err, ErrTagNotFound) {
+			return nil, s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi cập nhật tag")
 	}
 
 	return &dto.UpdateTagResponse{
@@ -263,23 +312,35 @@ func (s *service) UpdateTag(ctx context.Context, input *dto.UpdateTagInput) (*dt
 	}, nil
 }
 
-func (s *service) DeleteTag(ctx context.Context, input *dto.DeleteTagInput) error {
+func (s *service) DeleteTag(ctx context.Context, input *dto.DeleteTagInput, md metadata.RequestMetadata) error {
 	err := s.repository.DeleteTag(ctx, &dto.DeleteTagParams{
 		TagId: input.TagId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi xoá tag")
+		if errors.Is(err, ErrTagNotFound) {
+			return s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi xoá tag")
 	}
 
 	return nil
 }
 
-func (s *service) AddProductTag(ctx context.Context, input *dto.AddProductTagInput) error {
+func (s *service) AddProductTag(ctx context.Context, input *dto.AddProductTagInput, md metadata.RequestMetadata) error {
 	productExists, err := s.productRepository.CheckProductExists(ctx, &productDtoV1.CheckProductExistsParams{
 		ProductId: input.ProductId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi khi kiểm tra sản phẩm tồn tại")
+		if errors.Is(err, ErrTagNotFound) {
+			return s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra sản phẩm tồn tại")
 	}
 	if !productExists {
 		return s.grpc.NotFound("Sản phẩm không tồn tại")
@@ -289,7 +350,13 @@ func (s *service) AddProductTag(ctx context.Context, input *dto.AddProductTagInp
 		TagId: input.TagId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi khi kiểm tra tag tồn tại")
+		if errors.Is(err, ErrTagNotFound) {
+			return s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra tag tồn tại")
 	}
 
 	err = s.repository.AddProductTag(ctx, &dto.AddProductTagParams{
@@ -297,19 +364,31 @@ func (s *service) AddProductTag(ctx context.Context, input *dto.AddProductTagInp
 		TagId:     input.TagId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi gắn tag cho sản phẩm")
+		if errors.Is(err, ErrTagNotFound) {
+			return s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi gắn tag cho sản phẩm")
 	}
 
 	return nil
 }
 
-func (s *service) RemoveProductTag(ctx context.Context, input *dto.RemoveProductTagInput) error {
+func (s *service) RemoveProductTag(ctx context.Context, input *dto.RemoveProductTagInput, md metadata.RequestMetadata) error {
 	exists, err := s.repository.CheckProductTagExists(ctx, &dto.CheckProductTagExistsParams{
 		ProductId: input.ProductId,
 		TagId:     input.TagId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi khi kiểm tra sản phẩm đã gắn tag tồn tại")
+		if errors.Is(err, ErrTagNotFound) {
+			return s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra sản phẩm đã gắn tag tồn tại")
 	}
 	if !exists {
 		return s.grpc.NotFound("Sản phẩm chưa được gắn tag này")
@@ -320,18 +399,30 @@ func (s *service) RemoveProductTag(ctx context.Context, input *dto.RemoveProduct
 		TagId:     input.TagId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi gỡ tag khỏi sản phẩm")
+		if errors.Is(err, ErrTagNotFound) {
+			return s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi gỡ tag khỏi sản phẩm")
 	}
 
 	return nil
 }
 
-func (s *service) ListTagsByProductId(ctx context.Context, input *dto.ListTagsByProductIdInput) (*dto.ListTagsByProductIdResponse, error) {
+func (s *service) ListTagsByProductId(ctx context.Context, input *dto.ListTagsByProductIdInput, md metadata.RequestMetadata) (*dto.ListTagsByProductIdResponse, error) {
 	results, err := s.repository.ListTagsByProductId(ctx, &dto.ListTagsByProductIdParams{
 		ProductId: input.ProductId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi lấy danh sách tags")
+		if errors.Is(err, ErrTagNotFound) {
+			return nil, s.grpc.NotFound("Tag không tồn tại")
+		}
+		if errors.Is(err, ErrTagSlugAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Slug tag đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách tags")
 	}
 
 	tags := make([]*dto.Tag, len(results))
@@ -352,15 +443,4 @@ func (s *service) ListTagsByProductId(ctx context.Context, input *dto.ListTagsBy
 	return &dto.ListTagsByProductIdResponse{
 		Tags: tags,
 	}, nil
-}
-
-func (s *service) mapError(err error, loggerMessage string) error {
-	if errors.Is(err, ErrTagNotFound) {
-		return s.grpc.NotFound("Tag không tồn tại")
-	}
-	if errors.Is(err, ErrTagSlugAlreadyExists) {
-		return s.grpc.AlreadyExists("Slug tag đã tồn tại")
-	}
-
-	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }
