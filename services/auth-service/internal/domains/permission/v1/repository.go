@@ -7,6 +7,7 @@ import (
 	"github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/permission/v1/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/db"
+	"github.com/google/uuid"
 )
 
 type Repository interface {
@@ -15,6 +16,7 @@ type Repository interface {
 	GetPermissionById(context.Context, *dto.GetPermissionByIdParams) (*dto.GetPermissionByIdResult, error)
 	GetPermissionsByCodes(context.Context, *dto.GetPermissionsByCodesParams) ([]*dto.GetPermissionsByCodesResult, error)
 	ListPermissions(context.Context, *dto.ListPermissionsParams) ([]*dto.ListPermissionsResult, error)
+	ListRoleIdsByPermissionId(context.Context, *dto.ListRoleIdsByPermissionIdParams) ([]uuid.UUID, error)
 	RestorePermission(context.Context, *dto.RestorePermissionParams) (*dto.RestorePermissionResult, error)
 	SoftDeletePermission(context.Context, *dto.SoftDeletePermissionParams) (int64, error)
 	UpdatePermission(context.Context, *dto.UpdatePermissionParams) (*dto.UpdatePermissionResult, error)
@@ -129,4 +131,17 @@ func (r *repository) UpdatePermission(ctx context.Context, params *dto.UpdatePer
 	}
 
 	return r.mapper.ToUpdatePermissionResult(row), nil
+}
+
+func (r *repository) ListRoleIdsByPermissionId(ctx context.Context, params *dto.ListRoleIdsByPermissionIdParams) ([]uuid.UUID, error) {
+	rows, err := r.q.ListRoleIdsByPermissionId(ctx, &sqlc.ListRoleIdsByPermissionIdParams{
+		PermissionId: params.PermissionId,
+	})
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+	if rows == nil {
+		return []uuid.UUID{}, nil
+	}
+	return rows, nil
 }

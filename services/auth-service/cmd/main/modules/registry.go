@@ -38,8 +38,10 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	grpc := grpcError.New().WithComponent("Service")
 
 	var refreshTokenCache *cache.RefreshTokenCache
+	var rolePermissionCache *cache.RolePermissionCache
 	if deps.Redis != nil {
 		refreshTokenCache = cache.NewRefreshTokenCache(deps.Redis)
+		rolePermissionCache = cache.NewRolePermissionCache(deps.Redis)
 	}
 
 	googleClient := google.NewClient(google.Config{
@@ -88,12 +90,16 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 		Tx:         txManager,
 		Grpc:       grpc,
 		Validation: deps.Validation,
+		Cache:      rolePermissionCache,
+		Logger:     deps.Logger,
 	})
 
 	permissionModule := InitPermissionModule(PermissionModuleDeps{
 		Querier:    querier,
 		Grpc:       grpc,
 		Validation: deps.Validation,
+		Cache:      rolePermissionCache,
+		Logger:     deps.Logger,
 	})
 
 	authv1.RegisterAuthServiceServer(deps.Server, authHandler)

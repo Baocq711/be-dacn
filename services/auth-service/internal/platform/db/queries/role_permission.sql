@@ -74,3 +74,11 @@ WHERE
 DELETE FROM role_permissions
 WHERE
   permission_id = sqlc.arg (permission_id);
+
+-- name: ListRoleIdsByPermissionId :many
+SELECT
+  rp.role_id
+FROM
+  role_permissions rp
+WHERE
+  rp.permission_id = sqlc.arg (permission_id);

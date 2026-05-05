@@ -8,11 +8,13 @@ import (
 
 	"github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/role/v1/dto"
+	"github.com/Baocq711/be-dacn/auth-service/internal/platform/cache"
 	platformDb "github.com/Baocq711/be-dacn/auth-service/internal/platform/db"
 	dbErr "github.com/Baocq711/be-dacn/shared/pkg/errors/db"
 	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	sharedDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
+	"github.com/Baocq711/be-dacn/shared/pkg/logger"
 	"github.com/google/uuid"
 )
 
@@ -21,8 +23,9 @@ const superAdminRoleCode = "SUPER_ADMIN"
 type ServiceDeps struct {
 	RoleRepository Repository
 	Tx             platformDb.TxManager
-
-	Grpc *grpcError.Error
+	Grpc           *grpcError.Error
+	Cache          *cache.RolePermissionCache
+	Logger         *logger.Logger
 }
 
 type Service interface {
@@ -44,13 +47,21 @@ type service struct {
 	roleRepository Repository
 	tx             platformDb.TxManager
 	grpc           *grpcError.Error
+	cache          *cache.RolePermissionCache
+	logger         *logger.Logger
 }
 
 func NewService(deps ServiceDeps) Service {
+	var log *logger.Logger
+	if deps.Logger != nil {
+		log = deps.Logger.WithComponent("RoleService")
+	}
 	return &service{
 		roleRepository: deps.RoleRepository,
 		tx:             deps.Tx,
 		grpc:           deps.Grpc,
+		cache:          deps.Cache,
+		logger:         log,
 	}
 }
 
@@ -210,6 +221,7 @@ func (s *service) UpdateRole(ctx context.Context, input *dto.UpdateRoleInput, md
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi cập nhật role")
 	}
 
+	s.invalidateRoleCache(ctx, input.RoleId)
 	return &dto.UpdateRoleResponse{Role: roleFromUpdateResult(res)}, nil
 }
 
@@ -259,6 +271,7 @@ func (s *service) SoftDeleteRole(ctx context.Context, input *dto.SoftDeleteRoleI
 		return s.grpc.MapDBToGRPC(err, "Lỗi khi xóa role")
 	}
 
+	s.invalidateRoleCache(ctx, input.RoleId)
 	return nil
 }
 
@@ -279,6 +292,7 @@ func (s *service) RestoreRole(ctx context.Context, input *dto.RestoreRoleInput, 
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi khôi phục role")
 	}
 
+	s.invalidateRoleCache(ctx, input.RoleId)
 	return &dto.RestoreRoleResponse{Role: roleFromRestoreResult(res)}, nil
 }
 
@@ -345,6 +359,7 @@ func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.Replace
 		}
 	}
 
+	s.invalidateRoleCache(ctx, input.RoleId)
 	return &dto.ReplaceRolePermissionsResponse{RoleDetail: roleDetail}, nil
 }
 
@@ -604,6 +619,20 @@ func stringPointersToStrings(values []*string) []string {
 	}
 
 	return result
+}
+
+// invalidateRoleCache deletes the role permission cache for a given role.
+// Redis errors are only logged as warnings and do not fail the request.
+func (s *service) invalidateRoleCache(ctx context.Context, roleId uuid.UUID) {
+	if s.cache == nil {
+		return
+	}
+	if err := s.cache.InvalidateByRoleId(ctx, roleId); err != nil && s.logger != nil {
+		s.logger.WarnContext(ctx, "failed to invalidate role permission cache",
+			logger.Attr("role_id", roleId.String()),
+			logger.Attr("error", err),
+		)
+	}
 }
 
 func roleFromCreateResult(source *dto.CreateRoleResult) *dto.Role {

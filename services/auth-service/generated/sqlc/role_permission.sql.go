@@ -268,3 +268,44 @@ func (q *Queries) ListPermissionsByRoleId(ctx context.Context, arg *ListPermissi
 	}
 	return items, nil
 }
+
+const listRoleIdsByPermissionId = `-- name: ListRoleIdsByPermissionId :many
+SELECT
+  rp.role_id
+FROM
+  role_permissions rp
+WHERE
+  rp.permission_id = $1
+`
+
+type ListRoleIdsByPermissionIdParams struct {
+	PermissionId uuid.UUID `db:"permission_id"`
+}
+
+// ListRoleIdsByPermissionId
+//
+//	SELECT
+//	  rp.role_id
+//	FROM
+//	  role_permissions rp
+//	WHERE
+//	  rp.permission_id = $1
+func (q *Queries) ListRoleIdsByPermissionId(ctx context.Context, arg *ListRoleIdsByPermissionIdParams) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listRoleIdsByPermissionId, arg.PermissionId)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var role_id uuid.UUID
+		if err := rows.Scan(&role_id); err != nil {
+			return nil, err
+		}
+		items = append(items, role_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

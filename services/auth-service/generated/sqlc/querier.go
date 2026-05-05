@@ -752,6 +752,15 @@ type Querier interface {
 	//  OFFSET
 	//    $2
 	ListPointTransactions(ctx context.Context, arg *ListPointTransactionsParams) ([]*ListPointTransactionsRow, error)
+	//ListRoleIdsByPermissionId
+	//
+	//  SELECT
+	//    rp.role_id
+	//  FROM
+	//    role_permissions rp
+	//  WHERE
+	//    rp.permission_id = $1
+	ListRoleIdsByPermissionId(ctx context.Context, arg *ListRoleIdsByPermissionIdParams) ([]uuid.UUID, error)
 	//ListRoles
 	//
 	//  SELECT

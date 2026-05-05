@@ -60,3 +60,7 @@ type UpdatePermissionParams struct {
 	UpdatedBy    *uuid.UUID
 	PermissionId uuid.UUID
 }
+
+type ListRoleIdsByPermissionIdParams struct {
+	PermissionId uuid.UUID
+}

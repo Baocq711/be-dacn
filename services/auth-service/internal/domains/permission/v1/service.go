@@ -7,16 +7,19 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/permission/v1/dto"
+	"github.com/Baocq711/be-dacn/auth-service/internal/platform/cache"
 	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	sharedDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
+	"github.com/Baocq711/be-dacn/shared/pkg/logger"
 	"github.com/google/uuid"
 )
 
 type ServiceDeps struct {
 	PermissionRepository Repository
-
-	Grpc *grpcError.Error
+	Grpc                 *grpcError.Error
+	Cache                *cache.RolePermissionCache
+	Logger               *logger.Logger
 }
 
 type Service interface {
@@ -32,12 +35,20 @@ type Service interface {
 type service struct {
 	permissionRepository Repository
 	grpc                 *grpcError.Error
+	cache                *cache.RolePermissionCache
+	logger               *logger.Logger
 }
 
 func NewService(deps ServiceDeps) Service {
+	var log *logger.Logger
+	if deps.Logger != nil {
+		log = deps.Logger.WithComponent("PermissionService")
+	}
 	return &service{
 		permissionRepository: deps.PermissionRepository,
 		grpc:                 deps.Grpc,
+		cache:                deps.Cache,
+		logger:               log,
 	}
 }
 
@@ -157,6 +168,7 @@ func (s *service) UpdatePermission(ctx context.Context, input *dto.UpdatePermiss
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi cập nhật quyền")
 	}
 
+	s.invalidatePermissionCache(ctx, input.PermissionId)
 	return &dto.UpdatePermissionResponse{
 		Permission: permissionFromUpdateResult(res),
 	}, nil
@@ -192,6 +204,7 @@ func (s *service) SoftDeletePermission(ctx context.Context, input *dto.SoftDelet
 		return s.grpc.MapDBToGRPC(err, "Lỗi khi xóa quyền")
 	}
 
+	s.invalidatePermissionCache(ctx, input.PermissionId)
 	return nil
 }
 
@@ -212,6 +225,7 @@ func (s *service) RestorePermission(ctx context.Context, input *dto.RestorePermi
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi khôi phục quyền")
 	}
 
+	s.invalidatePermissionCache(ctx, input.PermissionId)
 	return &dto.RestorePermissionResponse{
 		Permission: permissionFromRestoreResult(res),
 	}, nil
@@ -436,4 +450,30 @@ func permissionsFromGetByCodesResults(sources []*dto.GetPermissionsByCodesResult
 	}
 
 	return permissions
+}
+
+// invalidatePermissionCache fetches all role IDs that have the given permission
+// and deletes their cached permission sets. Redis errors are only logged as warnings.
+func (s *service) invalidatePermissionCache(ctx context.Context, permissionId uuid.UUID) {
+	if s.cache == nil {
+		return
+	}
+	roleIds, err := s.permissionRepository.ListRoleIdsByPermissionId(ctx, &dto.ListRoleIdsByPermissionIdParams{
+		PermissionId: permissionId,
+	})
+	if err != nil {
+		if s.logger != nil {
+			s.logger.WarnContext(ctx, "failed to list role ids for cache invalidation",
+				logger.Attr("permission_id", permissionId.String()),
+				logger.Attr("error", err),
+			)
+		}
+		return
+	}
+	if err := s.cache.InvalidateByRoleIds(ctx, roleIds); err != nil && s.logger != nil {
+		s.logger.WarnContext(ctx, "failed to invalidate role permission cache",
+			logger.Attr("permission_id", permissionId.String()),
+			logger.Attr("error", err),
+		)
+	}
 }
