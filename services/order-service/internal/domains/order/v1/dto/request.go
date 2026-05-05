@@ -4,7 +4,7 @@ import (
 	orderEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/enum"
 	paymentEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
 	shipmentEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 )
 
 type CreateOrderRequest struct {
@@ -55,31 +55,31 @@ type GetOrderRequest struct {
 }
 
 type GetOrderRelationsByOrderIdRequest struct {
-	OrderId           string                 `field:"orderId" validate:"required,uuidv7" mod:"trim"`
-	PaginationRequest *dto.PaginationRequest `field:"paginationRequest"`
-	OrderBy           *string                `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	*grpcDto.PaginationRequest `field:"paginationRequest"`
+	OrderId                    string  `field:"orderId" validate:"required,uuidv7" mod:"trim"`
+	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=created_at" mod:"trim"`
 }
 
 type ListMyOrdersRequest struct {
-	PaginationRequest *dto.PaginationRequest         `field:"paginationRequest"`
-	OrderBy           *string                        `field:"orderBy" validate:"omitempty,oneof=created_at updated_at final_amount" mod:"trim"`
-	Status            *orderEnumV1.OrderStatus       `field:"status" validate:"omitempty,gt=0"`
-	OrderType         *orderEnumV1.OrderType         `field:"orderType" validate:"omitempty,gt=0"`
-	PaymentMethod     *paymentEnumV1.PaymentMethod   `field:"paymentMethod" validate:"omitempty,gt=0"`
-	PaymentStatus     *paymentEnumV1.PaymentStatus   `field:"paymentStatus" validate:"omitempty,gt=0"`
-	ShipmentStatus    *shipmentEnumV1.ShipmentStatus `field:"shipmentStatus" validate:"omitempty,gt=0"`
+	*grpcDto.PaginationRequest `field:"paginationRequest"`
+	OrderBy                    *string                        `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	Status                     *orderEnumV1.OrderStatus       `field:"status" validate:"omitempty"`
+	OrderType                  *orderEnumV1.OrderType         `field:"orderType" validate:"omitempty"`
+	PaymentMethod              *paymentEnumV1.PaymentMethod   `field:"paymentMethod" validate:"omitempty"`
+	PaymentStatus              *paymentEnumV1.PaymentStatus   `field:"paymentStatus" validate:"omitempty"`
+	ShipmentStatus             *shipmentEnumV1.ShipmentStatus `field:"shipmentStatus" validate:"omitempty"`
 }
 
 type ListOrdersRequest struct {
-	PaginationRequest *dto.PaginationRequest         `field:"paginationRequest"`
-	OrderBy           *string                        `field:"orderBy" validate:"omitempty,oneof=created_at updated_at final_amount" mod:"trim"`
-	Status            *orderEnumV1.OrderStatus       `field:"status" validate:"omitempty,gt=0"`
-	OrderType         *orderEnumV1.OrderType         `field:"orderType" validate:"omitempty,gt=0"`
-	PaymentMethod     *paymentEnumV1.PaymentMethod   `field:"paymentMethod" validate:"omitempty,gt=0"`
-	PaymentStatus     *paymentEnumV1.PaymentStatus   `field:"paymentStatus" validate:"omitempty,gt=0"`
-	ShipmentStatus    *shipmentEnumV1.ShipmentStatus `field:"shipmentStatus" validate:"omitempty,gt=0"`
-	UserId            *string                        `field:"userId" validate:"omitempty,uuidv7" mod:"trim"`
-	IncludeDeleted    *bool                          `field:"includeDeleted" validate:"omitempty"`
+	*grpcDto.PaginationRequest `field:"paginationRequest"`
+	OrderBy                    *string                        `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	Status                     *orderEnumV1.OrderStatus       `field:"status" validate:"omitempty"`
+	OrderType                  *orderEnumV1.OrderType         `field:"orderType" validate:"omitempty"`
+	PaymentMethod              *paymentEnumV1.PaymentMethod   `field:"paymentMethod" validate:"omitempty"`
+	PaymentStatus              *paymentEnumV1.PaymentStatus   `field:"paymentStatus" validate:"omitempty"`
+	ShipmentStatus             *shipmentEnumV1.ShipmentStatus `field:"shipmentStatus" validate:"omitempty"`
+	UserId                     *string                        `field:"userId" validate:"omitempty,uuidv7" mod:"trim"`
+	IncludeDeleted             *bool                          `field:"includeDeleted" validate:"omitempty"`
 }
 
 type UpdateOrderStatusRequest struct {
@@ -102,10 +102,10 @@ type RestoreOrderRequest struct {
 }
 
 type ShipmentAddressRequest struct {
-	Name         string `field:"name" validate:"required,min=1,max=255" mod:"trim"`
+	Name         string `field:"name" validate:"required,min=1,max=100" mod:"trim"`
 	Phone        string `field:"phone" validate:"required,min=8,max=20" mod:"trim"`
-	ProvinceCode string `field:"provinceCode" validate:"required,max=32" mod:"trim"`
-	DistrictCode string `field:"districtCode" validate:"required,max=32" mod:"trim"`
-	WardCode     string `field:"wardCode" validate:"required,max=32" mod:"trim"`
+	ProvinceCode string `field:"provinceCode" validate:"required" mod:"trim"`
+	DistrictCode string `field:"districtCode" validate:"required" mod:"trim"`
+	WardCode     string `field:"wardCode" validate:"required" mod:"trim"`
 	Detail       string `field:"detail" validate:"required,min=1,max=500" mod:"trim"`
 }

@@ -40,7 +40,10 @@ func (s *service) GetShipment(ctx context.Context, input *dto.GetShipmentInput) 
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
 	})
 	if err != nil {
-		return nil, s.mapShipmentError(err)
+		if errors.Is(err, ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 	}
 
 	return &dto.GetShipmentResponse{
@@ -65,7 +68,10 @@ func (s *service) GetShipmentByOrderId(ctx context.Context, input *dto.GetShipme
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
 	})
 	if err != nil {
-		return nil, s.mapShipmentError(err)
+		if errors.Is(err, ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 	}
 
 	return &dto.GetShipmentByOrderIdResponse{
@@ -90,7 +96,10 @@ func (s *service) GetShipmentByTrackingNumber(ctx context.Context, input *dto.Ge
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
 	})
 	if err != nil {
-		return nil, s.mapShipmentError(err)
+		if errors.Is(err, ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 	}
 
 	return &dto.GetShipmentByTrackingNumberResponse{
@@ -196,7 +205,10 @@ func (s *service) UpdateShipmentStatus(ctx context.Context, input *dto.UpdateShi
 		TrackingNumber: input.TrackingNumber,
 	})
 	if err != nil {
-		return nil, s.mapShipmentError(err)
+		if errors.Is(err, ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 	}
 
 	return &dto.UpdateShipmentStatusResponse{
@@ -222,7 +234,10 @@ func (s *service) UpdateTrackingInfo(ctx context.Context, input *dto.UpdateTrack
 		TrackingNumber: &input.TrackingNumber,
 	})
 	if err != nil {
-		return nil, s.mapShipmentError(err)
+		if errors.Is(err, ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 	}
 
 	return &dto.UpdateTrackingInfoResponse{
@@ -244,7 +259,10 @@ func (s *service) UpdateTrackingInfo(ctx context.Context, input *dto.UpdateTrack
 func (s *service) SoftDeleteShipment(ctx context.Context, input *dto.SoftDeleteShipmentInput) (*dto.SoftDeleteShipmentResponse, error) {
 	shipment, err := s.repository.SoftDeleteShipmentById(ctx, &dto.SoftDeleteShipmentByIdParams{ShipmentId: input.ShipmentId})
 	if err != nil {
-		return nil, s.mapShipmentError(err)
+		if errors.Is(err, ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 	}
 
 	return &dto.SoftDeleteShipmentResponse{
@@ -266,7 +284,10 @@ func (s *service) SoftDeleteShipment(ctx context.Context, input *dto.SoftDeleteS
 func (s *service) RestoreShipment(ctx context.Context, input *dto.RestoreShipmentInput) (*dto.RestoreShipmentResponse, error) {
 	shipment, err := s.repository.RestoreShipmentById(ctx, &dto.RestoreShipmentByIdParams{ShipmentId: input.ShipmentId})
 	if err != nil {
-		return nil, s.mapShipmentError(err)
+		if errors.Is(err, ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 	}
 
 	return &dto.RestoreShipmentResponse{
@@ -283,11 +304,4 @@ func (s *service) RestoreShipment(ctx context.Context, input *dto.RestoreShipmen
 			DeletedAt:      shipment.DeletedAt,
 		},
 	}, nil
-}
-
-func (s *service) mapShipmentError(err error) error {
-	if errors.Is(err, ErrShipmentNotFound) {
-		return s.grpc.NotFound("Thông tin vận chuyển không tồn tại")
-	}
-	return s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 }

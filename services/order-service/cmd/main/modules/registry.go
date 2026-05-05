@@ -11,7 +11,6 @@ import (
 	shipmentV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1"
 	shipmentDtoV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1/dto"
 	"github.com/Baocq711/be-dacn/order-service/internal/platform/db"
-	orderv1 "github.com/Baocq711/be-dacn/shared/pb/order/v1"
 	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"github.com/Baocq711/be-dacn/shared/pkg/vnpay"
@@ -27,64 +26,79 @@ type RegisterAllServicesDeps struct {
 	Env         *config.Env
 }
 
+type repositories struct {
+	OrderRepository    orderV1.Repository
+	PaymentRepository  paymentV1.Repository
+	ShipmentRepository shipmentV1.Repository
+}
+
+type services struct {
+	OrderService    orderV1.Service
+	PaymentService  paymentV1.Service
+	ShipmentService shipmentV1.Service
+}
+
 func RegisterAllServices(deps RegisterAllServicesDeps) {
 	querier := sqlc.New(deps.Pool)
-	txManager := db.NewRepository(db.RepositoryDeps{Pool: deps.Pool})
-	grpcErr := grpcError.New().WithComponent("Service")
+	repositories := newRepositories(querier)
+	services := newServices(deps, repositories)
 
+	RegisterOrderService(RegisterOrderServiceDeps{
+		Server:     deps.Server,
+		Service:    services.OrderService,
+		Validation: deps.Validation,
+	})
+	RegisterPaymentService(RegisterPaymentServiceDeps{
+		Server:     deps.Server,
+		Service:    services.PaymentService,
+		Validation: deps.Validation,
+	})
+	RegisterShipmentService(RegisterShipmentServiceDeps{
+		Server:     deps.Server,
+		Service:    services.ShipmentService,
+		Validation: deps.Validation,
+	})
+}
+
+func newRepositories(querier sqlc.Querier) repositories {
+	return repositories{
+		OrderRepository:    orderV1.NewRepository(querier, &orderDtoV1.RepositoryMapperImpl{}),
+		PaymentRepository:  paymentV1.NewRepository(querier, &paymentDtoV1.RepositoryMapperImpl{}),
+		ShipmentRepository: shipmentV1.NewRepository(querier, &shipmentDtoV1.RepositoryMapperImpl{}),
+	}
+}
+
+func newServices(deps RegisterAllServicesDeps, repositories repositories) services {
+	transactionManager := db.NewRepository(db.RepositoryDeps{Pool: deps.Pool})
+	grpc := grpcError.New().WithComponent("Service")
 	productClient := productClientV1.NewClient(deps.ProductConn)
+	vnpayClient := vnpay.New(vnpay.Config{
+		TmnCode:    deps.Env.VnpayTmnCode,
+		HashSecret: deps.Env.VnpayHashSecret,
+		PayUrl:     deps.Env.VnpayPayUrl,
+		ReturnUrl:  deps.Env.VnpayReturnUrl,
+		IpnUrl:     deps.Env.VnpayIpnUrl,
+		ApiUrl:     deps.Env.VnpayApiUrl,
+	})
 
-	orderRepository := orderV1.NewRepository(querier, &orderDtoV1.RepositoryMapperImpl{})
-	paymentRepository := paymentV1.NewRepository(querier, &paymentDtoV1.RepositoryMapperImpl{})
-	shipmentRepository := shipmentV1.NewRepository(querier, &shipmentDtoV1.RepositoryMapperImpl{})
-
-	paymentService := paymentV1.NewService(paymentV1.ServiceDeps{
-		Repository: paymentRepository,
-		Grpc:       grpcErr,
-		VnpayClient: vnpay.New(vnpay.Config{
-			TmnCode:    deps.Env.VnpayTmnCode,
-			HashSecret: deps.Env.VnpayHashSecret,
-			PayUrl:     deps.Env.VnpayPayUrl,
-			ReturnUrl:  deps.Env.VnpayReturnUrl,
-			IpnUrl:     deps.Env.VnpayIpnUrl,
-			ApiUrl:     deps.Env.VnpayApiUrl,
+	return services{
+		OrderService: orderV1.NewService(orderV1.ServiceDeps{
+			OrderRepository:    repositories.OrderRepository,
+			PaymentRepository:  repositories.PaymentRepository,
+			ShipmentRepository: repositories.ShipmentRepository,
+			ProductClient:      productClient,
+			Tx:                 transactionManager,
+			Grpc:               grpc,
 		}),
-		VnpayFrontendReturnUrl: deps.Env.VnpayFrontendReturnUrl,
-	})
-	shipmentService := shipmentV1.NewService(shipmentV1.ServiceDeps{
-		Repository: shipmentRepository,
-		Grpc:       grpcErr,
-	})
-	orderService := orderV1.NewService(orderV1.ServiceDeps{
-		OrderRepository:    orderRepository,
-		PaymentRepository:  paymentRepository,
-		ShipmentRepository: shipmentRepository,
-		ProductClient:      productClient,
-		Tx:                 txManager,
-		Grpc:               grpcErr,
-	})
-
-	orderHandlerDeps := orderV1.HandlerDeps{
-		Service:    orderService,
-		Validation: deps.Validation,
-		Mapper:     &orderDtoV1.HandlerMapperImpl{},
+		PaymentService: paymentV1.NewService(paymentV1.ServiceDeps{
+			Repository:             repositories.PaymentRepository,
+			Grpc:                   grpc,
+			VnpayClient:            vnpayClient,
+			VnpayFrontendReturnUrl: deps.Env.VnpayFrontendReturnUrl,
+		}),
+		ShipmentService: shipmentV1.NewService(shipmentV1.ServiceDeps{
+			Repository: repositories.ShipmentRepository,
+			Grpc:       grpc,
+		}),
 	}
-	paymentHandlerDeps := paymentV1.HandlerDeps{
-		Service:    paymentService,
-		Validation: deps.Validation,
-		Mapper:     &paymentDtoV1.HandlerMapperImpl{},
-	}
-	shipmentHandlerDeps := shipmentV1.HandlerDeps{
-		Service:    shipmentService,
-		Validation: deps.Validation,
-		Mapper:     &shipmentDtoV1.HandlerMapperImpl{},
-	}
-
-	orderv1.RegisterOrderServiceServer(deps.Server, orderV1.NewHandler(orderHandlerDeps))
-	orderv1.RegisterOrderManagementServiceServer(deps.Server, orderV1.NewManagementHandler(orderHandlerDeps))
-	orderv1.RegisterPaymentServiceServer(deps.Server, paymentV1.NewHandler(paymentHandlerDeps))
-	orderv1.RegisterPaymentManagementServiceServer(deps.Server, paymentV1.NewManagementHandler(paymentHandlerDeps))
-	orderv1.RegisterPaymentInternalServiceServer(deps.Server, paymentV1.NewInternalHandler(paymentHandlerDeps))
-	orderv1.RegisterShipmentServiceServer(deps.Server, shipmentV1.NewHandler(shipmentHandlerDeps))
-	orderv1.RegisterShipmentManagementServiceServer(deps.Server, shipmentV1.NewManagementHandler(shipmentHandlerDeps))
 }

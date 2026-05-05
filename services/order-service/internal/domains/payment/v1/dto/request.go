@@ -2,7 +2,7 @@ package dto
 
 import (
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
-	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 )
 
 type GetPaymentRequest struct {
@@ -16,12 +16,12 @@ type GetPaymentByOrderIdRequest struct {
 }
 
 type ListPaymentsRequest struct {
-	PaginationRequest *dto.PaginationRequest `field:"paginationRequest"`
-	OrderBy           *string                `field:"orderBy" validate:"omitempty,oneof=created_at updated_at amount status" mod:"trim"`
-	Status            *enum.PaymentStatus    `field:"status" validate:"omitempty,gt=0"`
-	PaymentMethod     *enum.PaymentMethod    `field:"paymentMethod" validate:"omitempty,gt=0"`
-	OrderId           *string                `field:"orderId" validate:"omitempty,uuidv7" mod:"trim"`
-	IncludeDeleted    *bool                  `field:"includeDeleted" validate:"omitempty"`
+	*grpcDto.PaginationRequest `field:"paginationRequest"`
+	OrderBy                    *string             `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	Status                     *enum.PaymentStatus `field:"status" validate:"omitempty"`
+	PaymentMethod              *enum.PaymentMethod `field:"paymentMethod" validate:"omitempty"`
+	OrderId                    *string             `field:"orderId" validate:"omitempty,uuidv7" mod:"trim"`
+	IncludeDeleted             *bool               `field:"includeDeleted" validate:"omitempty"`
 }
 
 type UpdatePaymentMethodRequest struct {
@@ -36,7 +36,7 @@ type UpdatePaymentStatusRequest struct {
 
 type RetryPaymentRequest struct {
 	OrderId       string              `field:"orderId" validate:"required,uuidv7" mod:"trim"`
-	PaymentMethod *enum.PaymentMethod `field:"paymentMethod" validate:"omitempty,gt=0"`
+	PaymentMethod *enum.PaymentMethod `field:"paymentMethod" validate:"omitempty"`
 }
 
 type SoftDeletePaymentRequest struct {
@@ -49,21 +49,21 @@ type RestorePaymentRequest struct {
 
 type CreatePaymentUrlRequest struct {
 	OrderId   string `field:"orderId" validate:"required,uuidv7" mod:"trim"`
-	IpAddress string `field:"ipAddress" validate:"required,ip" mod:"trim"`
-	Locale    string `field:"locale" validate:"omitempty,oneof=vn en" mod:"trim,lower"`
+	IpAddress string `field:"ipAddress" validate:"required" mod:"trim"`
+	Locale    string `field:"locale" validate:"omitempty,oneof=vn en" mod:"trim"`
 }
 
 type VnpayIpnRequest struct {
-	Params map[string]string `field:"params" validate:"required,min=1"`
+	Params map[string]string `field:"params" validate:"required"`
 }
 
 type VnpayReturnRequest struct {
-	Params map[string]string `field:"params" validate:"required,min=1"`
+	Params map[string]string `field:"params" validate:"required"`
 }
 
 type RefundPaymentRequest struct {
 	OrderId   string `field:"orderId" validate:"required,uuidv7" mod:"trim"`
-	IpAddress string `field:"ipAddress" validate:"required,ip" mod:"trim"`
+	IpAddress string `field:"ipAddress" validate:"required" mod:"trim"`
 	Reason    string `field:"reason" validate:"required,min=1,max=500" mod:"trim"`
 	Amount    *int64 `field:"amount" validate:"omitempty,gt=0"`
 }

@@ -301,7 +301,10 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 			IncludeDeleted: includeDeleted,
 		})
 		if err != nil {
-			return nil, s.mapOrderError(err)
+			if errors.Is(err, ErrOrderNotFound) {
+				return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 		}
 		var shipmentAddr *dto.ShipmentAddressRequest
 		if len(result.ShipmentAddress) > 0 {
@@ -335,7 +338,10 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 			IncludeDeleted: includeDeleted,
 		})
 		if err != nil {
-			return nil, s.mapOrderError(err)
+			if errors.Is(err, ErrOrderNotFound) {
+				return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 		}
 		var shipmentAddr *dto.ShipmentAddressRequest
 		if len(result.ShipmentAddress) > 0 {
@@ -615,7 +621,10 @@ func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, 
 		UserId:  md.UserId,
 	})
 	if err != nil {
-		return nil, s.mapOrderError(err)
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 	}
 
 	if existingOrder.Status != orderEnum.OrderStatusPENDING && existingOrder.Status != orderEnum.OrderStatusCONFIRMED {
@@ -628,7 +637,10 @@ func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, 
 		Reason:  input.Reason,
 	})
 	if err != nil {
-		return nil, s.mapOrderError(err)
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 	}
 
 	var cancelShipmentAddr *dto.ShipmentAddressRequest
@@ -778,7 +790,10 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 		Reason:  input.Reason,
 	})
 	if err != nil {
-		return nil, s.mapOrderError(err)
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 	}
 
 	var updateShipmentAddr *dto.ShipmentAddressRequest
@@ -817,7 +832,10 @@ func (s *service) SoftDeleteOrder(ctx context.Context, input *dto.SoftDeleteOrde
 
 	deletedOrder, err := s.orderRepository.SoftDeleteOrderById(ctx, &dto.SoftDeleteOrderByIdParams{OrderId: orderId})
 	if err != nil {
-		return nil, s.mapOrderError(err)
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 	}
 
 	var deleteShipmentAddr *dto.ShipmentAddressRequest
@@ -856,7 +874,10 @@ func (s *service) RestoreOrder(ctx context.Context, input *dto.RestoreOrderInput
 
 	restoredOrder, err := s.orderRepository.RestoreOrderById(ctx, &dto.RestoreOrderByIdParams{OrderId: orderId})
 	if err != nil {
-		return nil, s.mapOrderError(err)
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 	}
 
 	var restoreShipmentAddr *dto.ShipmentAddressRequest
@@ -885,11 +906,4 @@ func (s *service) RestoreOrder(ctx context.Context, input *dto.RestoreOrderInput
 		UpdatedAt:          &restoredOrder.UpdatedAt,
 		DeletedAt:          restoredOrder.DeletedAt,
 	}}, nil
-}
-
-func (s *service) mapOrderError(err error) error {
-	if errors.Is(err, ErrOrderNotFound) {
-		return s.grpc.NotFound("Đơn hàng không tồn tại")
-	}
-	return s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 }

@@ -54,16 +54,16 @@ func NewService(deps ServiceDeps) Service {
 }
 
 func (s *service) GetPayment(ctx context.Context, input *dto.GetPaymentInput) (*dto.GetPaymentResponse, error) {
-	if input.PaymentId == uuid.Nil {
-		return nil, s.grpc.InvalidArgument("PaymentId không hợp lệ")
-	}
 
 	payment, err := s.repository.GetPaymentById(ctx, &dto.GetPaymentByIdParams{
 		PaymentId:      input.PaymentId,
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
 	})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	return &dto.GetPaymentResponse{
@@ -92,7 +92,10 @@ func (s *service) GetPaymentByOrderId(ctx context.Context, input *dto.GetPayment
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
 	})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	return &dto.GetPaymentByOrderIdResponse{
@@ -202,7 +205,10 @@ func (s *service) UpdatePaymentMethod(ctx context.Context, input *dto.UpdatePaym
 		PaymentMethod: input.PaymentMethod,
 	})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	return &dto.UpdatePaymentMethodResponse{
@@ -231,7 +237,10 @@ func (s *service) UpdatePaymentStatus(ctx context.Context, input *dto.UpdatePaym
 		Status:    input.Status,
 	})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	return &dto.UpdatePaymentStatusResponse{
@@ -261,7 +270,10 @@ func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput
 			PaymentMethod: *input.PaymentMethod,
 		})
 		if err != nil {
-			return nil, s.mapPaymentError(err)
+			if errors.Is(err, ErrPaymentNotFound) {
+				return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 		}
 		return &dto.RetryPaymentResponse{
 			Payment: &dto.PaymentResponse{
@@ -285,7 +297,10 @@ func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput
 
 	payment, err := s.repository.GetPaymentByOrderId(ctx, &dto.GetPaymentByOrderIdParams{OrderId: input.OrderId})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	if payment.Status == enum.PaymentStatusPAID || payment.Status == enum.PaymentStatusREFUNDED {
@@ -298,7 +313,10 @@ func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput
 			Status:    enum.PaymentStatusPENDING,
 		})
 		if err != nil {
-			return nil, s.mapPaymentError(err)
+			if errors.Is(err, ErrPaymentNotFound) {
+				return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 		}
 		return &dto.RetryPaymentResponse{
 			Payment: &dto.PaymentResponse{
@@ -343,7 +361,10 @@ func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput
 func (s *service) SoftDeletePayment(ctx context.Context, input *dto.SoftDeletePaymentInput) (*dto.SoftDeletePaymentResponse, error) {
 	payment, err := s.repository.SoftDeletePaymentById(ctx, &dto.SoftDeletePaymentByIdParams{PaymentId: input.PaymentId})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	return &dto.SoftDeletePaymentResponse{
@@ -371,7 +392,10 @@ func (s *service) RestorePayment(ctx context.Context, input *dto.RestorePaymentI
 		PaymentId: input.PaymentId,
 	})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	return &dto.RestorePaymentResponse{
@@ -401,7 +425,10 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 
 	payment, err := s.repository.GetPaymentByOrderId(ctx, &dto.GetPaymentByOrderIdParams{OrderId: input.OrderId})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	if payment.PaymentMethod != enum.PaymentMethodVNPAY {
@@ -437,7 +464,10 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 		UrlExpiresAt: expiresAt,
 	})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	return &dto.CreatePaymentUrlResponse{PaymentUrl: paymentUrl}, nil
@@ -534,7 +564,10 @@ func (s *service) HandleVnpayReturn(ctx context.Context, input *dto.VnpayReturnI
 func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInput) (*dto.RefundPaymentResponse, error) {
 	payment, err := s.repository.GetPaymentByOrderId(ctx, &dto.GetPaymentByOrderIdParams{OrderId: input.OrderId})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	if payment.PaymentMethod != enum.PaymentMethodVNPAY {
@@ -578,7 +611,10 @@ func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInp
 		Status:    enum.PaymentStatusREFUNDED,
 	})
 	if err != nil {
-		return nil, s.mapPaymentError(err)
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
 
 	return &dto.RefundPaymentResponse{
@@ -599,11 +635,4 @@ func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInp
 			PaidAt:            updated.PaidAt,
 		},
 	}, nil
-}
-
-func (s *service) mapPaymentError(err error) error {
-	if errors.Is(err, ErrPaymentNotFound) {
-		return s.grpc.NotFound("Thanh toán không tồn tại")
-	}
-	return s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 }
