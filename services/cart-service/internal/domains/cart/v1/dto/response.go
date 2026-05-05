@@ -9,45 +9,45 @@ import (
 )
 
 type Cart struct {
-	CartId    uuid.UUID
-	UserId    uuid.UUID
-	Name      string
-	Status    enum.CartStatus
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	CartId    uuid.UUID       `json:"cartId"`
+	UserId    uuid.UUID       `json:"userId"`
+	Name      string          `json:"name"`
+	Status    enum.CartStatus `json:"status"`
+	CreatedAt time.Time       `json:"createdAt"`
+	UpdatedAt time.Time       `json:"updatedAt"`
 }
 
 type CartItem struct {
-	CartItemId uuid.UUID
-	CartId     uuid.UUID
-	VariantId  uuid.UUID
-	Quantity   int64
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	CartItemId uuid.UUID `json:"cartItemId"`
+	CartId     uuid.UUID `json:"cartId"`
+	VariantId  uuid.UUID `json:"variantId"`
+	Quantity   int64     `json:"quantity"`
+	CreatedAt  time.Time `json:"createdAt"`
+	UpdatedAt  time.Time `json:"updatedAt"`
 }
 
 type CartDetail struct {
-	Cart      *Cart
-	CartItems []*CartItem
+	Cart      *Cart       `json:"cart"`
+	CartItems []*CartItem `json:"cartItems"`
 }
 
 type GetAllCartsResponse struct {
-	Carts              []*CartDetail
-	PaginationResponse *grpcDto.PaginationResponse
+	Carts              []*CartDetail               `json:"carts"`
+	PaginationResponse *grpcDto.PaginationResponse `json:"paginationResponse"`
 }
 
 type GetCartResponse struct {
-	CartDetail *CartDetail
+	CartDetail *CartDetail `json:"cartDetail"`
 }
 
 type AddToCartResponse struct {
-	CartItem *CartItem
+	CartItem *CartItem `json:"cartItem"`
 }
 
 type UpdateCartItemResponse struct {
-	CartItem *CartItem
+	CartItem *CartItem `json:"cartItem"`
 }
 
 type GetCartForCheckoutResponse struct {
-	CartDetail *CartDetail
+	CartDetail *CartDetail `json:"cartDetail"`
 }

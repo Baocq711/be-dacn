@@ -8,19 +8,19 @@ import (
 )
 
 type CartResult struct {
-	CartId    uuid.UUID
-	UserId    uuid.UUID
-	Name      string
-	Status    enum.CartStatus
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	CartId    uuid.UUID       `json:"cartId"`
+	UserId    uuid.UUID       `json:"userId"`
+	Name      string          `json:"name"`
+	Status    enum.CartStatus `json:"status"`
+	CreatedAt time.Time       `json:"createdAt"`
+	UpdatedAt time.Time       `json:"updatedAt"`
 }
 
 type CartItemResult struct {
-	CartItemId uuid.UUID
-	CartId     uuid.UUID
-	VariantId  uuid.UUID
-	Quantity   int64
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	CartItemId uuid.UUID `json:"cartItemId"`
+	CartId     uuid.UUID `json:"cartId"`
+	VariantId  uuid.UUID `json:"variantId"`
+	Quantity   int64     `json:"quantity"`
+	CreatedAt  time.Time `json:"createdAt"`
+	UpdatedAt  time.Time `json:"updatedAt"`
 }

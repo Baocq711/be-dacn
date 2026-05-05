@@ -20,7 +20,7 @@ func GetAllInterceptors(deps InterceptorsDeps) []grpc.UnaryServerInterceptor {
 	panicInterceptorParams := interceptors.PanicInterceptorParams{
 		Logger: deps.Logger.WithComponent("PanicInterceptor"),
 	}
-	metaDataInterceptorParams := interceptors.MetadataInterceptorParams{
+	metadataInterceptorParams := interceptors.MetadataInterceptorParams{
 		Logger: deps.Logger.WithComponent("MetadataInterceptor"),
 	}
 	accessLoggerInterceptorParams := interceptors.AccessLoggerInterceptorParams{
@@ -32,7 +32,7 @@ func GetAllInterceptors(deps InterceptorsDeps) []grpc.UnaryServerInterceptor {
 
 	return []grpc.UnaryServerInterceptor{
 		interceptors.NewPanicInterceptor(panicInterceptorParams),
-		interceptors.NewMetadataInterceptor(metaDataInterceptorParams),
+		interceptors.NewMetadataInterceptor(metadataInterceptorParams),
 		interceptors.NewAccessLoggerInterceptor(accessLoggerInterceptorParams),
 		interceptors.NewAuthInterceptor(getPublicMethods()),
 		interceptors.NewAcceptLanguageInterceptor(acceptLanguageInterceptorParams),

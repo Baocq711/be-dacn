@@ -6,39 +6,39 @@ import (
 )
 
 type GetAllCartsInput struct {
-	*grpcDto.PaginationRequest
-	OrderBy *string
+	*grpcDto.PaginationRequest `json:"pagination,omitempty"`
+	OrderBy                    *string `json:"orderBy,omitempty"`
 }
 
 type GetCartInput struct {
-	CartId *uuid.UUID
+	CartId *uuid.UUID `json:"cartId,omitempty"`
 }
 
 type AddToCartInput struct {
-	CartId    *uuid.UUID
-	VariantId uuid.UUID
-	Quantity  int64
+	CartId    *uuid.UUID `json:"cartId,omitempty"`
+	VariantId uuid.UUID  `json:"variantId"`
+	Quantity  int64      `json:"quantity"`
 }
 
 type UpdateCartItemInput struct {
-	CartItemId uuid.UUID
-	Quantity   int64
+	CartItemId uuid.UUID `json:"cartItemId"`
+	Quantity   int64     `json:"quantity"`
 }
 
 type RemoveFromCartInput struct {
-	CartItemId uuid.UUID
+	CartItemId uuid.UUID `json:"cartItemId"`
 }
 
 type ClearCartInput struct {
-	CartId *uuid.UUID
+	CartId *uuid.UUID `json:"cartId,omitempty"`
 }
 
 type GetCartForCheckoutInput struct {
-	CartId uuid.UUID
-	UserId uuid.UUID
+	CartId uuid.UUID `json:"cartId"`
+	UserId uuid.UUID `json:"userId"`
 }
 
 type ClearCartAfterCheckoutInput struct {
-	CartId uuid.UUID
-	UserId uuid.UUID
+	CartId uuid.UUID `json:"cartId"`
+	UserId uuid.UUID `json:"userId"`
 }
