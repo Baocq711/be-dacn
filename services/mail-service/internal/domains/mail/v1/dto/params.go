@@ -1,6 +1,6 @@
 package dto
 
 type OtpTemplateParams struct {
-	Otp              string
-	ExpiresInMinutes int64
+	Otp              string `json:"otp"`
+	ExpiresInMinutes int64  `json:"expiresInMinutes"`
 }

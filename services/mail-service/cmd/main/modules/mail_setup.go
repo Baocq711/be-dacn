@@ -19,7 +19,7 @@ type MailModuleDeps struct {
 func InitMailModule(deps MailModuleDeps) *mailV1.Subscriber {
 	service := mailV1.NewService(mailV1.ServiceDeps{
 		Mailer: deps.Mailer,
-		Logger: deps.Logger.WithComponent("MailService"),
+		Logger: deps.Logger.WithComponent("Service"),
 	})
 
 	return mailV1.NewSubscriber(mailV1.SubscriberDeps{
@@ -27,6 +27,6 @@ func InitMailModule(deps MailModuleDeps) *mailV1.Subscriber {
 		Service:    service,
 		Validation: deps.Validation,
 		Mapper:     &mailDto.SubscriberMapperImpl{},
-		Logger:     deps.Logger.WithComponent("MailSubscriber"),
+		Logger:     deps.Logger.WithComponent("Subscriber"),
 	})
 }

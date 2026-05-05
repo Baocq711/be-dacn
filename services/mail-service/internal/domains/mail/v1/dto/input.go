@@ -1,7 +1,7 @@
 package dto
 
 type SendOtpEmailInput struct {
-	To         string
-	Otp        string
-	TTLSeconds int64
+	To         string `json:"to"`
+	Otp        string `json:"otp"`
+	TTLSeconds int64  `json:"ttlSeconds"`
 }

@@ -15,31 +15,31 @@ type ServiceDeps struct {
 }
 
 type Service interface {
-	SendOtpEmail(ctx context.Context, input *dto.SendOtpEmailInput) error
+	SendOtpEmail(context.Context, *dto.SendOtpEmailInput) error
 }
 
 type service struct {
 	mailer *mailer.Mailer
-	log    *logger.Logger
+	logger *logger.Logger
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
 		mailer: deps.Mailer,
-		log:    deps.Logger,
+		logger: deps.Logger,
 	}
 }
 
 func (s *service) SendOtpEmail(ctx context.Context, input *dto.SendOtpEmailInput) error {
-	params := &dto.OtpTemplateParams{
-		Otp:              input.Otp,
-		ExpiresInMinutes: input.TTLSeconds / 60,
-	}
+	expiresInMinutes := (input.TTLSeconds + 59) / 60
 
-	err := s.mailer.SendWithTemplate(input.To, "Mã xác thực OTP", "otp", params)
+	err := s.mailer.SendWithTemplate(input.To, "Mã xác thực OTP", "otp", &dto.OtpTemplateParams{
+		Otp:              input.Otp,
+		ExpiresInMinutes: expiresInMinutes,
+	})
 	if err != nil {
-		s.log.Error("Lỗi khi gửi email OTP", logger.Attr("to", input.To), logger.Attr("error", err))
-		return fmt.Errorf("gửi email OTP: %w", err)
+		s.logger.Error("Lỗi khi gửi email OTP", logger.Attr("to", input.To), logger.Attr("error", err))
+		return fmt.Errorf("%w: %w", ErrSendOtpEmailFailed, err)
 	}
 
 	return nil

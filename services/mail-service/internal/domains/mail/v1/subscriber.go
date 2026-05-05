@@ -16,25 +16,33 @@ type SubscriberDeps struct {
 }
 
 type Subscriber struct {
-	js         jetstream.JetStream
+	jetStream  jetstream.JetStream
 	service    Service
 	validation *validation.Validation
 	mapper     dto.SubscriberMapper
-	log        *logger.Logger
+	logger     *logger.Logger
 }
 
 func NewSubscriber(deps SubscriberDeps) *Subscriber {
 	return &Subscriber{
-		js:         deps.JetStream,
+		jetStream:  deps.JetStream,
 		service:    deps.Service,
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
-		log:        deps.Logger,
+		logger:     deps.Logger,
 	}
 }
 
 func (s *Subscriber) StartAll() error {
 	if err := s.startOtpSignUpConsumer(); err != nil {
+		return err
+	}
+
+	if err := s.startOtpChangePasswordConsumer(); err != nil {
+		return err
+	}
+
+	if err := s.startOtpResetPasswordConsumer(); err != nil {
 		return err
 	}
 
