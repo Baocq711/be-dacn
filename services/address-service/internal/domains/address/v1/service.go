@@ -31,7 +31,6 @@ type Service interface {
 	CreateAddress(context.Context, *dto.CreateAddressInput, metadata.RequestMetadata) (*dto.CreateAddressResponse, error)
 	UpdateAddress(context.Context, *dto.UpdateAddressInput, metadata.RequestMetadata) (*dto.UpdateAddressResponse, error)
 	DeleteAddress(context.Context, *dto.DeleteAddressInput, metadata.RequestMetadata) error
-
 	CalculateShippingFee(context.Context, *dto.CalculateShippingFeeInput) (*dto.CalculateShippingFeeResponse, error)
 }
 
@@ -56,7 +55,7 @@ func NewService(deps ServiceDeps) Service {
 func (s *service) GetAllProvinces(ctx context.Context) (*dto.GetAllProvincesResponse, error) {
 	getAllProvincesResults, err := s.repository.GetAllProvinces(ctx)
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy danh sách tỉnh/thành")
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách tỉnh/thành")
 	}
 
 	provinces := make([]*dto.Province, len(getAllProvincesResults))
@@ -78,7 +77,7 @@ func (s *service) GetDistrictsByProvinceCode(ctx context.Context, input *dto.Get
 		ProvinceCode: input.ProvinceCode,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy danh sách quận/huyện")
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách quận/huyện")
 	}
 
 	districts := make([]*dto.District, len(getDistrictsByProvinceCodeResults))
@@ -101,7 +100,7 @@ func (s *service) GetWardsByDistrictCode(ctx context.Context, input *dto.GetWard
 		DistrictCode: input.DistrictCode,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy danh sách phường/xã")
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách phường/xã")
 	}
 
 	wards := make([]*dto.Ward, len(getWardsByDistrictCodeResults))
@@ -126,7 +125,10 @@ func (s *service) GetProviderLocationCode(ctx context.Context, input *dto.GetPro
 		InternalCode:         input.InternalCode,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy mã địa điểm của nhà vận chuyển")
+		if errors.Is(err, ErrProviderLocationCodeNotFound) {
+			return nil, s.grpc.NotFound("Mã địa điểm của nhà vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy mã địa điểm của nhà vận chuyển")
 	}
 
 	return &dto.GetProviderLocationCodeResponse{
@@ -139,7 +141,7 @@ func (s *service) GetAddresses(ctx context.Context, md metadata.RequestMetadata)
 		UserId: md.UserId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy danh sách địa chỉ")
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách địa chỉ")
 	}
 
 	addresses := make([]*dto.Address, len(listAddressesByUserIdResults))
@@ -161,9 +163,7 @@ func (s *service) GetAddresses(ctx context.Context, md metadata.RequestMetadata)
 		}
 	}
 
-	return &dto.GetAddressesResponse{
-		Addresses: addresses,
-	}, nil
+	return &dto.GetAddressesResponse{Addresses: addresses}, nil
 }
 
 func (s *service) GetAddressById(ctx context.Context, input *dto.GetAddressByIdInput, md metadata.RequestMetadata) (*dto.GetAddressByIdResponse, error) {
@@ -172,7 +172,10 @@ func (s *service) GetAddressById(ctx context.Context, input *dto.GetAddressByIdI
 		UserId:    md.UserId,
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy địa chỉ")
+		if errors.Is(err, ErrAddressNotFound) {
+			return nil, s.grpc.NotFound("Địa chỉ không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy địa chỉ")
 	}
 
 	return &dto.GetAddressByIdResponse{
@@ -210,28 +213,35 @@ func (s *service) CreateAddress(ctx context.Context, input *dto.CreateAddressInp
 
 	var address *dto.CreateAddressResult
 	err := s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
-		txRepository := NewRepository(q, s.repositoryMapper)
+		repository := NewRepository(q, s.repositoryMapper)
 
 		if params.IsDefaultShipping {
-			if err := txRepository.ClearDefaultShippingAddress(ctx, &dto.ClearDefaultShippingAddressParams{UserId: md.UserId}); err != nil {
+			if err := repository.ClearDefaultShippingAddress(ctx, &dto.ClearDefaultShippingAddressParams{UserId: md.UserId}); err != nil {
 				return err
 			}
 		}
 		if params.IsDefaultBilling {
-			if err := txRepository.ClearDefaultBillingAddress(ctx, &dto.ClearDefaultBillingAddressParams{UserId: md.UserId}); err != nil {
+			if err := repository.ClearDefaultBillingAddress(ctx, &dto.ClearDefaultBillingAddressParams{UserId: md.UserId}); err != nil {
 				return err
 			}
 		}
 
-		created, err := txRepository.CreateAddress(ctx, params)
+		created, err := repository.CreateAddress(ctx, params)
 		if err != nil {
 			return err
 		}
+
 		address = created
 		return nil
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi tạo địa chỉ")
+		if errors.Is(err, ErrInvalidAddressLocation) {
+			return nil, s.grpc.InvalidArgument("Thông tin tỉnh/thành, quận/huyện hoặc phường/xã không hợp lệ")
+		}
+		if errors.Is(err, ErrDefaultAddressConflict) {
+			return nil, s.grpc.FailedPrecondition("Mỗi người dùng chỉ được có một địa chỉ mặc định cho từng loại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo địa chỉ")
 	}
 
 	return &dto.CreateAddressResponse{
@@ -254,8 +264,16 @@ func (s *service) CreateAddress(ctx context.Context, input *dto.CreateAddressInp
 }
 
 func (s *service) UpdateAddress(ctx context.Context, input *dto.UpdateAddressInput, md metadata.RequestMetadata) (*dto.UpdateAddressResponse, error) {
-	if !hasUpdateField(input) {
-		return nil, s.mapError(ErrNoFieldsToUpdate, "Không có trường cập nhật địa chỉ")
+	if input.Label == nil &&
+		input.Name == nil &&
+		input.Phone == nil &&
+		input.ProvinceCode == nil &&
+		input.DistrictCode == nil &&
+		input.WardCode == nil &&
+		input.Detail == nil &&
+		input.IsDefaultShipping == nil &&
+		input.IsDefaultBilling == nil {
+		return nil, s.grpc.InvalidArgument("Cần cung cấp ít nhất một trường để cập nhật địa chỉ")
 	}
 
 	params := &dto.UpdateAddressParams{
@@ -274,28 +292,38 @@ func (s *service) UpdateAddress(ctx context.Context, input *dto.UpdateAddressInp
 
 	var address *dto.UpdateAddressResult
 	err := s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
-		txRepository := NewRepository(q, s.repositoryMapper)
+		repository := NewRepository(q, s.repositoryMapper)
 
 		if input.IsDefaultShipping != nil && *input.IsDefaultShipping {
-			if err := txRepository.ClearDefaultShippingAddress(ctx, &dto.ClearDefaultShippingAddressParams{UserId: md.UserId}); err != nil {
+			if err := repository.ClearDefaultShippingAddress(ctx, &dto.ClearDefaultShippingAddressParams{UserId: md.UserId}); err != nil {
 				return err
 			}
 		}
 		if input.IsDefaultBilling != nil && *input.IsDefaultBilling {
-			if err := txRepository.ClearDefaultBillingAddress(ctx, &dto.ClearDefaultBillingAddressParams{UserId: md.UserId}); err != nil {
+			if err := repository.ClearDefaultBillingAddress(ctx, &dto.ClearDefaultBillingAddressParams{UserId: md.UserId}); err != nil {
 				return err
 			}
 		}
 
-		updated, err := txRepository.UpdateAddress(ctx, params)
+		updated, err := repository.UpdateAddress(ctx, params)
 		if err != nil {
 			return err
 		}
+
 		address = updated
 		return nil
 	})
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi cập nhật địa chỉ")
+		if errors.Is(err, ErrAddressNotFound) {
+			return nil, s.grpc.NotFound("Địa chỉ không tồn tại")
+		}
+		if errors.Is(err, ErrInvalidAddressLocation) {
+			return nil, s.grpc.InvalidArgument("Thông tin tỉnh/thành, quận/huyện hoặc phường/xã không hợp lệ")
+		}
+		if errors.Is(err, ErrDefaultAddressConflict) {
+			return nil, s.grpc.FailedPrecondition("Mỗi người dùng chỉ được có một địa chỉ mặc định cho từng loại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi cập nhật địa chỉ")
 	}
 
 	return &dto.UpdateAddressResponse{
@@ -323,7 +351,10 @@ func (s *service) DeleteAddress(ctx context.Context, input *dto.DeleteAddressInp
 		UserId:    md.UserId,
 	})
 	if err != nil {
-		return s.mapError(err, "Lỗi khi xoá địa chỉ")
+		if errors.Is(err, ErrAddressNotFound) {
+			return s.grpc.NotFound("Địa chỉ không tồn tại")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi khi xoá địa chỉ")
 	}
 
 	return nil
@@ -335,14 +366,16 @@ func (s *service) CalculateShippingFee(ctx context.Context, input *dto.Calculate
 		Level:                "district",
 		InternalCode:         input.DistrictCode,
 	})
-
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy mã địa điểm của nhà vận chuyển")
+		if errors.Is(err, ErrProviderLocationCodeNotFound) {
+			return nil, s.grpc.NotFound("Mã địa điểm của nhà vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy mã quận/huyện của nhà vận chuyển")
 	}
 
 	districtCode, err := strconv.Atoi(districtCodeGhn)
 	if err != nil || districtCode <= 0 {
-		return nil, s.mapError(ErrInvalidAddressLocation, "Mã quận/huyện không hợp lệ")
+		return nil, s.grpc.InvalidArgument("Mã quận/huyện không hợp lệ")
 	}
 
 	wardCodeGhn, err := s.repository.GetProviderLocationCode(ctx, &dto.GetProviderLocationCodeParams{
@@ -350,57 +383,24 @@ func (s *service) CalculateShippingFee(ctx context.Context, input *dto.Calculate
 		Level:                "ward",
 		InternalCode:         input.WardCode,
 	})
-
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi lấy mã địa điểm của nhà vận chuyển")
+		if errors.Is(err, ErrProviderLocationCodeNotFound) {
+			return nil, s.grpc.NotFound("Mã địa điểm của nhà vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy mã phường/xã của nhà vận chuyển")
 	}
 
-	a := ghnV2.CalculateShippingFeeRequest{
+	calculateShippingFeeRequest := ghnV2.CalculateShippingFeeRequest{
 		DistrictCode: districtCode,
 		WardCode:     wardCodeGhn,
 	}
 
-	fee, err := s.ghnClient.CalculateShippingFee(ctx, &a)
+	shippingFee, err := s.ghnClient.CalculateShippingFee(ctx, &calculateShippingFeeRequest)
 	if err != nil {
-		return nil, s.mapError(err, "Lỗi khi tính phí vận chuyển")
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tính phí vận chuyển")
 	}
 
 	return &dto.CalculateShippingFeeResponse{
-		ShippingFee: fee,
+		ShippingFee: shippingFee,
 	}, nil
-}
-
-func hasUpdateField(input *dto.UpdateAddressInput) bool {
-	return input.Label != nil ||
-		input.Name != nil ||
-		input.Phone != nil ||
-		input.ProvinceCode != nil ||
-		input.DistrictCode != nil ||
-		input.WardCode != nil ||
-		input.Detail != nil ||
-		input.IsDefaultShipping != nil ||
-		input.IsDefaultBilling != nil
-}
-
-func (s *service) mapError(err error, loggerMessage string) error {
-	if errors.Is(err, ErrUnauthenticatedRequestMetadata) {
-		return s.grpc.Unauthenticated("Bạn cần đăng nhập để thực hiện thao tác này")
-	}
-	if errors.Is(err, ErrAddressNotFound) {
-		return s.grpc.NotFound("Địa chỉ không tồn tại")
-	}
-	if errors.Is(err, ErrProviderLocationCodeNotFound) {
-		return s.grpc.NotFound("Mã địa điểm của nhà vận chuyển không tồn tại")
-	}
-	if errors.Is(err, ErrInvalidAddressLocation) {
-		return s.grpc.InvalidArgument("Thông tin tỉnh/thành, quận/huyện hoặc phường/xã không hợp lệ")
-	}
-	if errors.Is(err, ErrDefaultAddressConflict) {
-		return s.grpc.FailedPrecondition("Mỗi người dùng chỉ được có một địa chỉ mặc định cho từng loại")
-	}
-	if errors.Is(err, ErrNoFieldsToUpdate) {
-		return s.grpc.InvalidArgument("Cần cung cấp ít nhất một trường để cập nhật địa chỉ")
-	}
-
-	return s.grpc.MapDBToGRPC(err, loggerMessage)
 }

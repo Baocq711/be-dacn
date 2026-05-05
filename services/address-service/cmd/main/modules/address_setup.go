@@ -21,10 +21,10 @@ type AddressModuleDeps struct {
 
 func InitAddressModule(deps AddressModuleDeps) addressv1.AddressServiceServer {
 	repositoryMapper := &addressDto.RepositoryMapperImpl{}
-	repo := addressV1.NewRepository(deps.Querier, repositoryMapper)
+	repository := addressV1.NewRepository(deps.Querier, repositoryMapper)
 
 	service := addressV1.NewService(addressV1.ServiceDeps{
-		Repository:       repo,
+		Repository:       repository,
 		RepositoryMapper: repositoryMapper,
 		Tx:               deps.Tx,
 		Grpc:             deps.Grpc,
@@ -32,8 +32,8 @@ func InitAddressModule(deps AddressModuleDeps) addressv1.AddressServiceServer {
 	})
 
 	return addressV1.NewHandler(addressV1.HandlerDeps{
-		AddressService: service,
-		Validation:     deps.Validation,
-		Mapper:         &addressDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &addressDto.HandlerMapperImpl{},
 	})
 }

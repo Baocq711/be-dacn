@@ -12,7 +12,7 @@ import (
 )
 
 type HandlerDeps struct {
-	AddressService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
@@ -21,7 +21,7 @@ type HandlerDeps struct {
 type handler struct {
 	addressv1.UnimplementedAddressServiceServer
 
-	addressService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -29,7 +29,7 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) addressv1.AddressServiceServer {
 	return &handler{
-		addressService: deps.AddressService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -37,7 +37,7 @@ func NewHandler(deps HandlerDeps) addressv1.AddressServiceServer {
 }
 
 func (h *handler) GetAllProvinces(ctx context.Context, msg *emptypb.Empty) (*addressv1.GetAllProvincesResponse, error) {
-	res, err := h.addressService.GetAllProvinces(ctx)
+	res, err := h.service.GetAllProvinces(ctx)
 	return h.mapper.ToGetAllProvincesResponse(res), err
 }
 
@@ -48,7 +48,7 @@ func (h *handler) GetDistrictsByProvinceCode(ctx context.Context, msg *addressv1
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.addressService.GetDistrictsByProvinceCode(ctx, h.mapper.ToGetDistrictsByProvinceCodeInput(req))
+	res, err := h.service.GetDistrictsByProvinceCode(ctx, h.mapper.ToGetDistrictsByProvinceCodeInput(req))
 	return h.mapper.ToGetDistrictsByProvinceCodeResponse(res), err
 }
 
@@ -59,7 +59,7 @@ func (h *handler) GetWardsByDistrictCode(ctx context.Context, msg *addressv1.Get
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.addressService.GetWardsByDistrictCode(ctx, h.mapper.ToGetWardsByDistrictCodeInput(req))
+	res, err := h.service.GetWardsByDistrictCode(ctx, h.mapper.ToGetWardsByDistrictCodeInput(req))
 	return h.mapper.ToGetWardsByDistrictCodeResponse(res), err
 }
 
@@ -70,13 +70,13 @@ func (h *handler) GetProviderLocationCode(ctx context.Context, msg *addressv1.Ge
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.addressService.GetProviderLocationCode(ctx, h.mapper.ToGetProviderLocationCodeInput(req))
+	res, err := h.service.GetProviderLocationCode(ctx, h.mapper.ToGetProviderLocationCodeInput(req))
 	return h.mapper.ToGetProviderLocationCodeResponse(res), err
 }
 
 func (h *handler) GetAddresses(ctx context.Context, msg *emptypb.Empty) (*addressv1.GetAddressesResponse, error) {
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.addressService.GetAddresses(ctx, md)
+	res, err := h.service.GetAddresses(ctx, md)
 	return h.mapper.ToGetAddressesResponse(res), err
 }
 
@@ -88,7 +88,7 @@ func (h *handler) GetAddressById(ctx context.Context, msg *addressv1.GetAddressB
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.addressService.GetAddressById(ctx, h.mapper.ToGetAddressByIdInput(req), md)
+	res, err := h.service.GetAddressById(ctx, h.mapper.ToGetAddressByIdInput(req), md)
 	return h.mapper.ToGetAddressByIdResponse(res), err
 }
 
@@ -100,7 +100,7 @@ func (h *handler) CreateAddress(ctx context.Context, msg *addressv1.CreateAddres
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.addressService.CreateAddress(ctx, h.mapper.ToCreateAddressInput(req), md)
+	res, err := h.service.CreateAddress(ctx, h.mapper.ToCreateAddressInput(req), md)
 	return h.mapper.ToCreateAddressResponse(res), err
 }
 
@@ -112,7 +112,7 @@ func (h *handler) UpdateAddress(ctx context.Context, msg *addressv1.UpdateAddres
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.addressService.UpdateAddress(ctx, h.mapper.ToUpdateAddressInput(req), md)
+	res, err := h.service.UpdateAddress(ctx, h.mapper.ToUpdateAddressInput(req), md)
 	return h.mapper.ToUpdateAddressResponse(res), err
 }
 
@@ -124,7 +124,7 @@ func (h *handler) DeleteAddress(ctx context.Context, msg *addressv1.DeleteAddres
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.addressService.DeleteAddress(ctx, h.mapper.ToDeleteAddressInput(req), md)
+	err = h.service.DeleteAddress(ctx, h.mapper.ToDeleteAddressInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -139,6 +139,6 @@ func (h *handler) CalculateShippingFee(ctx context.Context, msg *addressv1.Calcu
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.addressService.CalculateShippingFee(ctx, h.mapper.ToCalculateShippingFeeInput(req))
+	res, err := h.service.CalculateShippingFee(ctx, h.mapper.ToCalculateShippingFeeInput(req))
 	return h.mapper.ToCalculateShippingFeeResponse(res), err
 }
