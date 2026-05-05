@@ -16,27 +16,27 @@ import (
 )
 
 type ServiceDeps struct {
-	PermissionRepository Repository
-	Grpc                 *grpcError.Error
-	Cache                *cache.RolePermissionCache
-	Logger               *logger.Logger
+	Repository Repository
+	Grpc       *grpcError.Error
+	Cache      *cache.RolePermissionCache
+	Logger     *logger.Logger
 }
 
 type Service interface {
-	ListPermissions(context.Context, *dto.ListPermissionsInput) (*dto.ListPermissionsResponse, error)
+	ListPermissions(context.Context, *dto.ListPermissionsInput, metadata.RequestMetadata) (*dto.ListPermissionsResponse, error)
 	CreatePermission(context.Context, *dto.CreatePermissionInput, metadata.RequestMetadata) (*dto.CreatePermissionResponse, error)
-	GetPermissionById(context.Context, *dto.GetPermissionByIdInput) (*dto.GetPermissionByIdResponse, error)
+	GetPermissionById(context.Context, *dto.GetPermissionByIdInput, metadata.RequestMetadata) (*dto.GetPermissionByIdResponse, error)
 	UpdatePermission(context.Context, *dto.UpdatePermissionInput, metadata.RequestMetadata) (*dto.UpdatePermissionResponse, error)
 	SoftDeletePermission(context.Context, *dto.SoftDeletePermissionInput, metadata.RequestMetadata) error
 	RestorePermission(context.Context, *dto.RestorePermissionInput, metadata.RequestMetadata) (*dto.RestorePermissionResponse, error)
-	GetPermissionsByCodes(context.Context, *dto.GetPermissionsByCodesInput) (*dto.GetPermissionsByCodesResponse, error)
+	GetPermissionsByCodes(context.Context, *dto.GetPermissionsByCodesInput, metadata.RequestMetadata) (*dto.GetPermissionsByCodesResponse, error)
 }
 
 type service struct {
-	permissionRepository Repository
-	grpc                 *grpcError.Error
-	cache                *cache.RolePermissionCache
-	logger               *logger.Logger
+	repository Repository
+	grpc       *grpcError.Error
+	cache      *cache.RolePermissionCache
+	logger     *logger.Logger
 }
 
 func NewService(deps ServiceDeps) Service {
@@ -45,14 +45,14 @@ func NewService(deps ServiceDeps) Service {
 		log = deps.Logger.WithComponent("PermissionService")
 	}
 	return &service{
-		permissionRepository: deps.PermissionRepository,
-		grpc:                 deps.Grpc,
-		cache:                deps.Cache,
-		logger:               log,
+		repository: deps.Repository,
+		grpc:       deps.Grpc,
+		cache:      deps.Cache,
+		logger:     log,
 	}
 }
 
-func (s *service) ListPermissions(ctx context.Context, input *dto.ListPermissionsInput) (*dto.ListPermissionsResponse, error) {
+func (s *service) ListPermissions(ctx context.Context, input *dto.ListPermissionsInput, md metadata.RequestMetadata) (*dto.ListPermissionsResponse, error) {
 	if input == nil {
 		input = &dto.ListPermissionsInput{}
 	}
@@ -63,7 +63,7 @@ func (s *service) ListPermissions(ctx context.Context, input *dto.ListPermission
 	offset := (page - 1) * limit
 	orderDir := orderDirection(pagination.Order)
 
-	permissions, err := s.permissionRepository.ListPermissions(ctx, &dto.ListPermissionsParams{
+	permissions, err := s.repository.ListPermissions(ctx, &dto.ListPermissionsParams{
 		Resource:    input.Resource,
 		Action:      input.Action,
 		Code:        input.Code,
@@ -78,7 +78,7 @@ func (s *service) ListPermissions(ctx context.Context, input *dto.ListPermission
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách quyền")
 	}
 
-	total, err := s.permissionRepository.CountPermissions(ctx, &dto.CountPermissionsParams{
+	total, err := s.repository.CountPermissions(ctx, &dto.CountPermissionsParams{
 		Resource: input.Resource,
 		Action:   input.Action,
 		Code:     input.Code,
@@ -106,7 +106,7 @@ func (s *service) CreatePermission(ctx context.Context, input *dto.CreatePermiss
 	}
 
 	createdBy := md.UserId
-	res, err := s.permissionRepository.CreatePermission(ctx, &dto.CreatePermissionParams{
+	res, err := s.repository.CreatePermission(ctx, &dto.CreatePermissionParams{
 		Resource:    input.Resource,
 		Action:      input.Action,
 		Name:        input.Name,
@@ -128,12 +128,12 @@ func (s *service) CreatePermission(ctx context.Context, input *dto.CreatePermiss
 	}, nil
 }
 
-func (s *service) GetPermissionById(ctx context.Context, input *dto.GetPermissionByIdInput) (*dto.GetPermissionByIdResponse, error) {
+func (s *service) GetPermissionById(ctx context.Context, input *dto.GetPermissionByIdInput, md metadata.RequestMetadata) (*dto.GetPermissionByIdResponse, error) {
 	if input == nil {
 		return nil, s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
 	}
 
-	res, err := s.permissionRepository.GetPermissionById(ctx, &dto.GetPermissionByIdParams{
+	res, err := s.repository.GetPermissionById(ctx, &dto.GetPermissionByIdParams{
 		PermissionId: input.PermissionId,
 	})
 	if err != nil {
@@ -154,7 +154,7 @@ func (s *service) UpdatePermission(ctx context.Context, input *dto.UpdatePermiss
 	}
 
 	updatedBy := md.UserId
-	res, err := s.permissionRepository.UpdatePermission(ctx, &dto.UpdatePermissionParams{
+	res, err := s.repository.UpdatePermission(ctx, &dto.UpdatePermissionParams{
 		PermissionId: input.PermissionId,
 		Name:         input.Name,
 		Description:  input.Description,
@@ -179,7 +179,7 @@ func (s *service) SoftDeletePermission(ctx context.Context, input *dto.SoftDelet
 		return s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
 	}
 
-	permission, err := s.permissionRepository.GetPermissionById(ctx, &dto.GetPermissionByIdParams{
+	permission, err := s.repository.GetPermissionById(ctx, &dto.GetPermissionByIdParams{
 		PermissionId: input.PermissionId,
 	})
 	if err != nil {
@@ -193,7 +193,7 @@ func (s *service) SoftDeletePermission(ctx context.Context, input *dto.SoftDelet
 	}
 
 	deletedBy := md.UserId
-	_, err = s.permissionRepository.SoftDeletePermission(ctx, &dto.SoftDeletePermissionParams{
+	_, err = s.repository.SoftDeletePermission(ctx, &dto.SoftDeletePermissionParams{
 		PermissionId: input.PermissionId,
 		DeletedBy:    &deletedBy,
 	})
@@ -214,7 +214,7 @@ func (s *service) RestorePermission(ctx context.Context, input *dto.RestorePermi
 	}
 
 	updatedBy := md.UserId
-	res, err := s.permissionRepository.RestorePermission(ctx, &dto.RestorePermissionParams{
+	res, err := s.repository.RestorePermission(ctx, &dto.RestorePermissionParams{
 		PermissionId: input.PermissionId,
 		UpdatedBy:    &updatedBy,
 	})
@@ -231,12 +231,12 @@ func (s *service) RestorePermission(ctx context.Context, input *dto.RestorePermi
 	}, nil
 }
 
-func (s *service) GetPermissionsByCodes(ctx context.Context, input *dto.GetPermissionsByCodesInput) (*dto.GetPermissionsByCodesResponse, error) {
+func (s *service) GetPermissionsByCodes(ctx context.Context, input *dto.GetPermissionsByCodesInput, md metadata.RequestMetadata) (*dto.GetPermissionsByCodesResponse, error) {
 	if input == nil {
 		return nil, s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
 	}
 
-	res, err := s.permissionRepository.GetPermissionsByCodes(ctx, &dto.GetPermissionsByCodesParams{
+	res, err := s.repository.GetPermissionsByCodes(ctx, &dto.GetPermissionsByCodesParams{
 		Codes: input.Codes,
 	})
 	if err != nil {
@@ -458,7 +458,7 @@ func (s *service) invalidatePermissionCache(ctx context.Context, permissionId uu
 	if s.cache == nil {
 		return
 	}
-	roleIds, err := s.permissionRepository.ListRoleIdsByPermissionId(ctx, &dto.ListRoleIdsByPermissionIdParams{
+	roleIds, err := s.repository.ListRoleIdsByPermissionId(ctx, &dto.ListRoleIdsByPermissionIdParams{
 		PermissionId: permissionId,
 	})
 	if err != nil {

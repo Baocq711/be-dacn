@@ -27,9 +27,13 @@ import (
 	"github.com/Baocq711/be-dacn/shared/pkg/utils/otp"
 )
 
+type UserRepository interface {
+	CheckUserExistsByEmail(context.Context, *userDtoV1.CheckUserExistsByEmailParams) (bool, error)
+}
+
 type ServiceDeps struct {
-	UserRepository userV1.Repository
-	AuthRepository Repository
+	UserRepository UserRepository
+	Repository     Repository
 	Cache          *cache.RefreshTokenCache
 	GoogleClient   *google.Client
 	GoogleState    *GoogleStateStore
@@ -55,8 +59,8 @@ type Service interface {
 }
 
 type service struct {
-	userRepository userV1.Repository
-	authRepository Repository
+	userRepository UserRepository
+	repository     Repository
 	cache          *cache.RefreshTokenCache
 	googleClient   *google.Client
 	googleState    *GoogleStateStore
@@ -73,7 +77,7 @@ type service struct {
 func NewService(deps ServiceDeps) Service {
 	return &service{
 		userRepository: deps.UserRepository,
-		authRepository: deps.AuthRepository,
+		repository:     deps.Repository,
 		cache:          deps.Cache,
 		googleClient:   deps.GoogleClient,
 		googleState:    deps.GoogleState,
@@ -92,7 +96,7 @@ func (s *service) SignIn(ctx context.Context, input *dto.SignInInput, md metadat
 		Email:    input.Email,
 		Provider: enum.AuthProviderLOCAL,
 	}
-	user, err := s.authRepository.GetAuthByEmail(ctx, &findAuthByEmailParams)
+	user, err := s.repository.GetAuthByEmail(ctx, &findAuthByEmailParams)
 	if err != nil {
 		if !errors.Is(err, ErrAuthNotFound) {
 			return nil, s.grpc.WithLoggerMessage("Lỗi khi truy vấn auth").WithErr(err).Internal()
@@ -121,7 +125,7 @@ func (s *service) SignIn(ctx context.Context, input *dto.SignInInput, md metadat
 		AuthId:    user.AuthId,
 		ExpiresAt: time.Now().Add(s.env.RefreshTokenExpire),
 	}
-	createRefreshTokenResult, err := s.authRepository.CreateRefreshToken(ctx, &createRefreshToken)
+	createRefreshTokenResult, err := s.repository.CreateRefreshToken(ctx, &createRefreshToken)
 	if err != nil {
 		return nil, s.grpc.WithLoggerMessage("Lỗi khi tạo refresh token").WithErr(err).Internal()
 	}
@@ -148,7 +152,7 @@ func (s *service) SignUp(ctx context.Context, input *dto.SignUpInput, md metadat
 		Email: input.Email,
 		Type:  enum.OtpTypeSIGN_UP,
 	}
-	getOTPByEmailRow, err := s.authRepository.GetOtpByEmailAndType(ctx, &getOTPByEmailParams)
+	getOTPByEmailRow, err := s.repository.GetOtpByEmailAndType(ctx, &getOTPByEmailParams)
 	if err != nil {
 		if !errors.Is(err, ErrOtpNotFound) {
 			return s.grpc.WithLoggerMessage("Lỗi khi truy vấn OTP").WithErr(err).Internal()
@@ -163,7 +167,7 @@ func (s *service) SignUp(ctx context.Context, input *dto.SignUpInput, md metadat
 		updateFailedAttemptsOTPById := dto.UpdateFailedAttemptsOtpByIdParams{
 			OtpId: getOTPByEmailRow.OtpId,
 		}
-		s.authRepository.UpdateFailedAttemptsOtpById(ctx, &updateFailedAttemptsOTPById)
+		s.repository.UpdateFailedAttemptsOtpById(ctx, &updateFailedAttemptsOTPById)
 		return s.grpc.AsWarn().WithLoggerMessage("Nhập sai OTP").Unauthenticated("OTP không đúng")
 	}
 
@@ -175,7 +179,7 @@ func (s *service) SignUp(ctx context.Context, input *dto.SignUpInput, md metadat
 		Email: input.Email,
 		Type:  enum.OtpTypeSIGN_UP,
 	}
-	s.authRepository.DeleteOtpByEmailAndType(ctx, &deleteOTPByEmailParams)
+	s.repository.DeleteOtpByEmailAndType(ctx, &deleteOTPByEmailParams)
 
 	passwordHash, err := s.hasher.HashPassword(input.Password)
 	if err != nil {
@@ -241,7 +245,7 @@ func (s *service) SendSignUpOtp(ctx context.Context, input *dto.SendSignUpOtpInp
 		Type:      enum.OtpTypeSIGN_UP,
 		ExpiresAt: time.Now().Add(s.env.OtpExpire),
 	}
-	err = s.authRepository.CreateOtp(ctx, &createOtpParams)
+	err = s.repository.CreateOtp(ctx, &createOtpParams)
 	if err != nil {
 		return s.grpc.WithLoggerMessage("Lỗi khi chèn OTP").WithErr(err).Internal()
 	}
@@ -266,7 +270,7 @@ func (s *service) SignOut(ctx context.Context, input *dto.SignOutInput, md metad
 	deleteRefreshTokenByIdParams := dto.DeleteRefreshTokenByIdParams{
 		RefreshTokenId: input.RefreshTokenId,
 	}
-	_, err := s.authRepository.DeleteRefreshTokenById(ctx, &deleteRefreshTokenByIdParams)
+	_, err := s.repository.DeleteRefreshTokenById(ctx, &deleteRefreshTokenByIdParams)
 	if err != nil {
 		if !errors.Is(err, ErrRefreshTokenNotFound) {
 			return s.grpc.WithLoggerMessage("Lỗi khi xóa refresh token").WithErr(err).Internal()
@@ -283,7 +287,7 @@ func (s *service) RefreshToken(ctx context.Context, input *dto.RefreshTokenInput
 	deleteRefreshTokenByIdParams := dto.DeleteRefreshTokenByIdParams{
 		RefreshTokenId: input.RefreshTokenId,
 	}
-	deleteRefreshTokenByIdRow, err := s.authRepository.DeleteRefreshTokenById(ctx, &deleteRefreshTokenByIdParams)
+	deleteRefreshTokenByIdRow, err := s.repository.DeleteRefreshTokenById(ctx, &deleteRefreshTokenByIdParams)
 	if err != nil {
 		if !errors.Is(err, ErrRefreshTokenNotFound) {
 			return nil, s.grpc.WithLoggerMessage("Lỗi khi xóa refresh token").WithErr(err).Internal()
@@ -305,7 +309,7 @@ func (s *service) RefreshToken(ctx context.Context, input *dto.RefreshTokenInput
 		AuthId:    deleteRefreshTokenByIdRow.AuthId,
 		ExpiresAt: time.Now().Add(s.env.RefreshTokenExpire),
 	}
-	createRefreshTokenResult, err := s.authRepository.CreateRefreshToken(ctx, &createRefreshToken)
+	createRefreshTokenResult, err := s.repository.CreateRefreshToken(ctx, &createRefreshToken)
 	if err != nil {
 		return nil, s.grpc.WithLoggerMessage("Lỗi khi tạo refresh token").WithErr(err).Internal()
 	}
@@ -331,7 +335,7 @@ func (s *service) ChangePassword(ctx context.Context, input *dto.ChangePasswordI
 	getPasswordHashByUserIdParams := dto.GetPasswordHashByUserIdParams{
 		UserId: md.UserId,
 	}
-	authRow, err := s.authRepository.GetPasswordHashByUserId(ctx, &getPasswordHashByUserIdParams)
+	authRow, err := s.repository.GetPasswordHashByUserId(ctx, &getPasswordHashByUserIdParams)
 	if err != nil {
 		if !errors.Is(err, ErrAuthNotFound) {
 			return s.grpc.WithLoggerMessage("Lỗi khi truy vấn auth").WithErr(err).Internal()
@@ -359,7 +363,7 @@ func (s *service) ChangePassword(ctx context.Context, input *dto.ChangePasswordI
 		AuthId:       authRow.AuthId,
 		PasswordHash: &newHash,
 	}
-	err = s.authRepository.UpdatePasswordHash(ctx, &updatePasswordHashParams)
+	err = s.repository.UpdatePasswordHash(ctx, &updatePasswordHashParams)
 	if err != nil {
 		return s.grpc.WithLoggerMessage("Lỗi khi cập nhật mật khẩu mới").WithErr(err).Internal()
 	}
@@ -425,7 +429,7 @@ func (s *service) GoogleCallback(ctx context.Context, input *dto.GoogleCallbackI
 		roleId uuid.UUID
 	)
 
-	authRow, err := s.authRepository.GetAuthByProviderId(ctx, &dto.GetAuthByProviderIdParams{
+	authRow, err := s.repository.GetAuthByProviderId(ctx, &dto.GetAuthByProviderIdParams{
 		Provider:   enum.AuthProviderGOOGLE,
 		ProviderId: &providerId,
 	})
@@ -435,13 +439,13 @@ func (s *service) GoogleCallback(ctx context.Context, input *dto.GoogleCallbackI
 		userId = authRow.UserId
 		roleId = authRow.RoleId
 		if refreshToken != nil {
-			_ = s.authRepository.UpdateProviderRefreshTokenById(ctx, &dto.UpdateProviderRefreshTokenByIdParams{
+			_ = s.repository.UpdateProviderRefreshTokenById(ctx, &dto.UpdateProviderRefreshTokenByIdParams{
 				AuthId:               authId,
 				ProviderRefreshToken: refreshToken,
 			})
 		}
 	case errors.Is(err, ErrAuthNotFound):
-		userRow, errLookup := s.authRepository.GetUserIdByEmail(ctx, &dto.GetUserIdByEmailParams{Email: email})
+		userRow, errLookup := s.repository.GetUserIdByEmail(ctx, &dto.GetUserIdByEmailParams{Email: email})
 		if errLookup != nil && !errors.Is(errLookup, ErrUserNotFound) {
 			return nil, s.grpc.WithLoggerMessage("Lỗi khi tra cứu user theo email").WithErr(errLookup).Internal()
 		}
@@ -449,7 +453,7 @@ func (s *service) GoogleCallback(ctx context.Context, input *dto.GoogleCallbackI
 		if errLookup == nil {
 			userId = userRow.UserId
 			roleId = userRow.RoleId
-			created, errCreate := s.authRepository.CreateAuthForExistingUser(ctx, &dto.CreateAuthForExistingUserParams{
+			created, errCreate := s.repository.CreateAuthForExistingUser(ctx, &dto.CreateAuthForExistingUserParams{
 				UserId:               userId,
 				Provider:             enum.AuthProviderGOOGLE,
 				ProviderId:           &providerId,
@@ -473,9 +477,9 @@ func (s *service) GoogleCallback(ctx context.Context, input *dto.GoogleCallbackI
 				namePtr = nil
 			}
 			errTx := s.tx.ExecTx(ctx, func(q *sqlc.Queries) error {
-				userRepo := userV1.NewRepository(q)
-				authRepo := NewRepository(q)
-				userResult, errCreate := userRepo.CreateUser(ctx, &userDtoV1.CreateUserParams{
+				userRepository := userV1.NewRepository(q)
+				authRepository := NewRepository(q)
+				userResult, errCreate := userRepository.CreateUser(ctx, &userDtoV1.CreateUserParams{
 					Email:  email,
 					Name:   namePtr,
 					RoleId: defaultRoleId,
@@ -485,7 +489,7 @@ func (s *service) GoogleCallback(ctx context.Context, input *dto.GoogleCallbackI
 				}
 				userId = userResult.UserId
 				roleId = defaultRoleId
-				created, errCreateAuth := authRepo.CreateAuthForExistingUser(ctx, &dto.CreateAuthForExistingUserParams{
+				created, errCreateAuth := authRepository.CreateAuthForExistingUser(ctx, &dto.CreateAuthForExistingUserParams{
 					UserId:               userId,
 					Provider:             enum.AuthProviderGOOGLE,
 					ProviderId:           &providerId,
@@ -514,7 +518,7 @@ func (s *service) GoogleCallback(ctx context.Context, input *dto.GoogleCallbackI
 		return nil, s.grpc.WithLoggerMessage("Lỗi khi tạo access token").WithErr(err).Internal()
 	}
 
-	createRefreshTokenResult, err := s.authRepository.CreateRefreshToken(ctx, &dto.CreateRefreshTokenParams{
+	createRefreshTokenResult, err := s.repository.CreateRefreshToken(ctx, &dto.CreateRefreshTokenParams{
 		AuthId:    authId,
 		ExpiresAt: time.Now().Add(s.env.RefreshTokenExpire),
 	})

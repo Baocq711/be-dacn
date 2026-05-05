@@ -12,7 +12,7 @@ import (
 )
 
 type HandlerDeps struct {
-	PermissionService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
@@ -21,7 +21,7 @@ type HandlerDeps struct {
 type managementHandler struct {
 	authv1.UnimplementedPermissionManagementServiceServer
 
-	permissionService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -29,7 +29,7 @@ type managementHandler struct {
 
 func NewManagementHandler(deps HandlerDeps) authv1.PermissionManagementServiceServer {
 	return &managementHandler{
-		permissionService: deps.PermissionService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -41,7 +41,8 @@ func (h *managementHandler) ListPermissions(ctx context.Context, msg *authv1.Lis
 	if err := h.validation.Parse(ctx, req); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.permissionService.ListPermissions(ctx, h.mapper.ToListPermissionsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListPermissions(ctx, h.mapper.ToListPermissionsInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +55,7 @@ func (h *managementHandler) CreatePermission(ctx context.Context, msg *authv1.Cr
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.permissionService.CreatePermission(ctx, h.mapper.ToCreatePermissionInput(req), md)
+	res, err := h.service.CreatePermission(ctx, h.mapper.ToCreatePermissionInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +67,8 @@ func (h *managementHandler) GetPermissionById(ctx context.Context, msg *authv1.G
 	if err := h.validation.Parse(ctx, req); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.permissionService.GetPermissionById(ctx, h.mapper.ToGetPermissionByIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPermissionById(ctx, h.mapper.ToGetPermissionByIdInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +81,7 @@ func (h *managementHandler) UpdatePermission(ctx context.Context, msg *authv1.Up
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.permissionService.UpdatePermission(ctx, h.mapper.ToUpdatePermissionInput(req), md)
+	res, err := h.service.UpdatePermission(ctx, h.mapper.ToUpdatePermissionInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +94,7 @@ func (h *managementHandler) SoftDeletePermission(ctx context.Context, msg *authv
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	if err := h.permissionService.SoftDeletePermission(ctx, h.mapper.ToSoftDeletePermissionInput(req), md); err != nil {
+	if err := h.service.SoftDeletePermission(ctx, h.mapper.ToSoftDeletePermissionInput(req), md); err != nil {
 		return nil, err
 	}
 	return &emptypb.Empty{}, nil
@@ -104,7 +106,7 @@ func (h *managementHandler) RestorePermission(ctx context.Context, msg *authv1.R
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.permissionService.RestorePermission(ctx, h.mapper.ToRestorePermissionInput(req), md)
+	res, err := h.service.RestorePermission(ctx, h.mapper.ToRestorePermissionInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +116,7 @@ func (h *managementHandler) RestorePermission(ctx context.Context, msg *authv1.R
 type internalHandler struct {
 	authv1.UnimplementedPermissionInternalServiceServer
 
-	permissionService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -122,7 +124,7 @@ type internalHandler struct {
 
 func NewInternalHandler(deps HandlerDeps) authv1.PermissionInternalServiceServer {
 	return &internalHandler{
-		permissionService: deps.PermissionService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -134,7 +136,8 @@ func (h *internalHandler) GetPermissionsByCodes(ctx context.Context, msg *authv1
 	if err := h.validation.Parse(ctx, req); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.permissionService.GetPermissionsByCodes(ctx, h.mapper.ToGetPermissionsByCodesInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPermissionsByCodes(ctx, h.mapper.ToGetPermissionsByCodesInput(req), md)
 	if err != nil {
 		return nil, err
 	}

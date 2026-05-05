@@ -10,7 +10,7 @@ import (
 )
 
 type ServiceDeps struct {
-	WishlistRepository Repository
+	Repository Repository
 
 	Grpc *grpc.Error
 }
@@ -22,14 +22,14 @@ type Service interface {
 }
 
 type service struct {
-	wishlistRepository Repository
-	grpc               *grpc.Error
+	repository Repository
+	grpc       *grpc.Error
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		wishlistRepository: deps.WishlistRepository,
-		grpc:               deps.Grpc,
+		repository: deps.Repository,
+		grpc:       deps.Grpc,
 	}
 }
 
@@ -64,12 +64,12 @@ func (s *service) GetWishlist(ctx context.Context, input *dto.GetWishlistInput, 
 		Limit:   limit,
 		Offset:  offset,
 	}
-	items, err := s.wishlistRepository.GetWishlistByUserId(ctx, &getWishlistByUserIdParams)
+	items, err := s.repository.GetWishlistByUserId(ctx, &getWishlistByUserIdParams)
 	if err != nil {
 		return nil, s.grpc.WithLoggerMessage("Lỗi khi lấy danh sách yêu thích").WithErr(err).Internal()
 	}
 
-	total, err := s.wishlistRepository.CountWishlistByUserId(ctx, &dto.CountWishlistByUserIdParams{
+	total, err := s.repository.CountWishlistByUserId(ctx, &dto.CountWishlistByUserIdParams{
 		UserId: md.UserId,
 	})
 	if err != nil {
@@ -99,7 +99,7 @@ func (s *service) GetWishlist(ctx context.Context, input *dto.GetWishlistInput, 
 }
 
 func (s *service) AddToWishlist(ctx context.Context, input *dto.AddToWishlistInput, md metadata.RequestMetadata) error {
-	err := s.wishlistRepository.AddToWishlist(ctx, &dto.AddToWishlistParams{
+	err := s.repository.AddToWishlist(ctx, &dto.AddToWishlistParams{
 		UserId:     md.UserId,
 		ProductIds: input.ProductIds,
 	})
@@ -110,7 +110,7 @@ func (s *service) AddToWishlist(ctx context.Context, input *dto.AddToWishlistInp
 }
 
 func (s *service) RemoveFromWishlist(ctx context.Context, input *dto.RemoveFromWishlistInput, md metadata.RequestMetadata) error {
-	_, err := s.wishlistRepository.RemoveFromWishlist(ctx, &dto.RemoveFromWishlistParams{
+	_, err := s.repository.RemoveFromWishlist(ctx, &dto.RemoveFromWishlistParams{
 		UserId:     md.UserId,
 		ProductIds: input.ProductIds,
 	})

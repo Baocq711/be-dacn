@@ -28,25 +28,25 @@ type RoleModule struct {
 }
 
 func InitRoleModule(deps RoleModuleDeps) RoleModule {
-	repo := roleV1.NewRepository(deps.Querier)
+	repository := roleV1.NewRepository(deps.Querier)
 
 	service := roleV1.NewService(roleV1.ServiceDeps{
-		RoleRepository: repo,
-		Tx:             deps.Tx,
-		Grpc:           deps.Grpc,
-		Cache:          deps.Cache,
-		Logger:         deps.Logger,
+		Repository: repository,
+		Tx:         deps.Tx,
+		Grpc:       deps.Grpc,
+		Cache:      deps.Cache,
+		Logger:     deps.Logger,
 	})
 
 	handlerDeps := roleV1.HandlerDeps{
-		RoleService: service,
-		Validation:  deps.Validation,
-		Mapper:      &roleDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &roleDto.HandlerMapperImpl{},
 	}
 
 	return RoleModule{
 		ManagementHandler: roleV1.NewManagementHandler(handlerDeps),
 		InternalHandler:   roleV1.NewInternalHandler(handlerDeps),
-		Repository:        repo,
+		Repository:        repository,
 	}
 }

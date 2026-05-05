@@ -26,24 +26,24 @@ type PermissionModule struct {
 }
 
 func InitPermissionModule(deps PermissionModuleDeps) PermissionModule {
-	repo := permissionV1.NewRepository(deps.Querier)
+	repository := permissionV1.NewRepository(deps.Querier)
 
 	service := permissionV1.NewService(permissionV1.ServiceDeps{
-		PermissionRepository: repo,
-		Grpc:                 deps.Grpc,
-		Cache:                deps.Cache,
-		Logger:               deps.Logger,
+		Repository: repository,
+		Grpc:       deps.Grpc,
+		Cache:      deps.Cache,
+		Logger:     deps.Logger,
 	})
 
 	handlerDeps := permissionV1.HandlerDeps{
-		PermissionService: service,
-		Validation:        deps.Validation,
-		Mapper:            &permissionDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &permissionDto.HandlerMapperImpl{},
 	}
 
 	return PermissionModule{
 		ManagementHandler: permissionV1.NewManagementHandler(handlerDeps),
 		InternalHandler:   permissionV1.NewInternalHandler(handlerDeps),
-		Repository:        repo,
+		Repository:        repository,
 	}
 }

@@ -16,16 +16,16 @@ type WishlistModuleDeps struct {
 }
 
 func InitWishlistModule(deps WishlistModuleDeps) authv1.WishlistServiceServer {
-	repo := wishlistV1.NewRepository(deps.Querier)
+	repository := wishlistV1.NewRepository(deps.Querier)
 
 	service := wishlistV1.NewService(wishlistV1.ServiceDeps{
-		WishlistRepository: repo,
-		Grpc:               deps.Grpc,
+		Repository: repository,
+		Grpc:       deps.Grpc,
 	})
 
 	return wishlistV1.NewHandler(wishlistV1.HandlerDeps{
-		WishlistService: service,
-		Validation:      deps.Validation,
-		Mapper:          &wishlistDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &wishlistDto.HandlerMapperImpl{},
 	})
 }

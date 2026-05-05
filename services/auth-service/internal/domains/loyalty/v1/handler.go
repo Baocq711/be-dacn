@@ -6,11 +6,12 @@ import (
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/loyalty/v1/dto"
 	authv1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 )
 
 type HandlerDeps struct {
-	LoyaltyService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
@@ -20,7 +21,7 @@ type HandlerDeps struct {
 type handler struct {
 	authv1.UnimplementedLoyaltyServiceServer
 
-	loyaltyService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -28,7 +29,7 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) authv1.LoyaltyServiceServer {
 	return &handler{
-		loyaltyService: deps.LoyaltyService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -41,7 +42,8 @@ func (h *handler) GetPointsBalance(ctx context.Context, msg *authv1.GetPointsBal
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.loyaltyService.GetPointsBalance(ctx, h.mapper.ToGetPointsBalanceInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPointsBalance(ctx, h.mapper.ToGetPointsBalanceInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +56,8 @@ func (h *handler) GetPointHistory(ctx context.Context, msg *authv1.GetPointHisto
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.loyaltyService.GetPointHistory(ctx, h.mapper.ToGetPointHistoryInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPointHistory(ctx, h.mapper.ToGetPointHistoryInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +70,8 @@ func (h *handler) EarnPoints(ctx context.Context, msg *authv1.EarnPointsRequest)
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.loyaltyService.EarnPoints(ctx, h.mapper.ToEarnPointsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.EarnPoints(ctx, h.mapper.ToEarnPointsInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +84,8 @@ func (h *handler) RedeemPoints(ctx context.Context, msg *authv1.RedeemPointsRequ
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.loyaltyService.RedeemPoints(ctx, h.mapper.ToRedeemPointsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.RedeemPoints(ctx, h.mapper.ToRedeemPointsInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +98,8 @@ func (h *handler) RefundPoints(ctx context.Context, msg *authv1.RefundPointsRequ
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.loyaltyService.RefundPoints(ctx, h.mapper.ToRefundPointsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.RefundPoints(ctx, h.mapper.ToRefundPointsInput(req), md)
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +110,7 @@ func (h *handler) RefundPoints(ctx context.Context, msg *authv1.RefundPointsRequ
 type managementHandler struct {
 	authv1.UnimplementedLoyaltyManagementServiceServer
 
-	loyaltyService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -112,7 +118,7 @@ type managementHandler struct {
 
 func NewManagementHandler(deps HandlerDeps) authv1.LoyaltyManagementServiceServer {
 	return &managementHandler{
-		loyaltyService: deps.LoyaltyService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -125,7 +131,8 @@ func (h *managementHandler) AdjustPoints(ctx context.Context, msg *authv1.Adjust
 	if err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
-	res, err := h.loyaltyService.AdjustPoints(ctx, h.mapper.ToAdjustPointsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.AdjustPoints(ctx, h.mapper.ToAdjustPointsInput(req), md)
 	if err != nil {
 		return nil, err
 	}

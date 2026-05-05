@@ -35,11 +35,11 @@ type AuthModuleDeps struct {
 }
 
 func InitAuthModule(deps AuthModuleDeps) authv1.AuthServiceServer {
-	repo := authV1.NewRepository(deps.Querier)
+	repository := authV1.NewRepository(deps.Querier)
 
 	service := authV1.NewService(authV1.ServiceDeps{
 		UserRepository: deps.UserRepository,
-		AuthRepository: repo,
+		Repository:     repository,
 		Cache:          deps.Cache,
 		GoogleClient:   deps.GoogleClient,
 		GoogleState:    deps.GoogleState,
@@ -53,8 +53,8 @@ func InitAuthModule(deps AuthModuleDeps) authv1.AuthServiceServer {
 	})
 
 	return authV1.NewHandler(authV1.HandlerDeps{
-		AuthService: service,
-		Validation:  deps.Validation,
-		Mapper:      &authDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &authDto.HandlerMapperImpl{},
 	})
 }

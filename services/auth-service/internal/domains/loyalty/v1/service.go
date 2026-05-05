@@ -7,37 +7,38 @@ import (
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/loyalty/v1/dto"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/loyalty/v1/enum"
 	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 )
 
 type ServiceDeps struct {
-	LoyaltyRepository Repository
+	Repository Repository
 
 	Grpc *grpcError.Error
 }
 
 type Service interface {
-	GetPointsBalance(context.Context, *dto.GetPointsBalanceInput) (*dto.GetPointsBalanceResponse, error)
-	GetPointHistory(context.Context, *dto.GetPointHistoryInput) (*dto.GetPointHistoryResponse, error)
-	EarnPoints(context.Context, *dto.EarnPointsInput) (*dto.EarnPointsResponse, error)
-	RedeemPoints(context.Context, *dto.RedeemPointsInput) (*dto.RedeemPointsResponse, error)
-	RefundPoints(context.Context, *dto.RefundPointsInput) (*dto.RefundPointsResponse, error)
-	AdjustPoints(context.Context, *dto.AdjustPointsInput) (*dto.AdjustPointsResponse, error)
+	GetPointsBalance(context.Context, *dto.GetPointsBalanceInput, metadata.RequestMetadata) (*dto.GetPointsBalanceResponse, error)
+	GetPointHistory(context.Context, *dto.GetPointHistoryInput, metadata.RequestMetadata) (*dto.GetPointHistoryResponse, error)
+	EarnPoints(context.Context, *dto.EarnPointsInput, metadata.RequestMetadata) (*dto.EarnPointsResponse, error)
+	RedeemPoints(context.Context, *dto.RedeemPointsInput, metadata.RequestMetadata) (*dto.RedeemPointsResponse, error)
+	RefundPoints(context.Context, *dto.RefundPointsInput, metadata.RequestMetadata) (*dto.RefundPointsResponse, error)
+	AdjustPoints(context.Context, *dto.AdjustPointsInput, metadata.RequestMetadata) (*dto.AdjustPointsResponse, error)
 }
 
 type service struct {
-	loyaltyRepository Repository
-	grpc              *grpcError.Error
+	repository Repository
+	grpc       *grpcError.Error
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		loyaltyRepository: deps.LoyaltyRepository,
-		grpc:              deps.Grpc,
+		repository: deps.Repository,
+		grpc:       deps.Grpc,
 	}
 }
 
-func (s *service) GetPointsBalance(ctx context.Context, input *dto.GetPointsBalanceInput) (*dto.GetPointsBalanceResponse, error) {
-	points, err := s.loyaltyRepository.GetUserLoyaltyPoints(ctx, &dto.GetUserLoyaltyPointsParams{
+func (s *service) GetPointsBalance(ctx context.Context, input *dto.GetPointsBalanceInput, md metadata.RequestMetadata) (*dto.GetPointsBalanceResponse, error) {
+	points, err := s.repository.GetUserLoyaltyPoints(ctx, &dto.GetUserLoyaltyPointsParams{
 		UserId: input.UserId,
 	})
 	if err != nil {
@@ -52,7 +53,7 @@ func (s *service) GetPointsBalance(ctx context.Context, input *dto.GetPointsBala
 	}, nil
 }
 
-func (s *service) GetPointHistory(ctx context.Context, input *dto.GetPointHistoryInput) (*dto.GetPointHistoryResponse, error) {
+func (s *service) GetPointHistory(ctx context.Context, input *dto.GetPointHistoryInput, md metadata.RequestMetadata) (*dto.GetPointHistoryResponse, error) {
 	if input.Page == nil {
 		input.Page = new(int64)
 		*input.Page = 1
@@ -79,7 +80,7 @@ func (s *service) GetPointHistory(ctx context.Context, input *dto.GetPointHistor
 	countCh := make(chan countResult, 1)
 
 	go func() {
-		items, err := s.loyaltyRepository.ListPointTransactions(ctx, &dto.ListPointTransactionsParams{
+		items, err := s.repository.ListPointTransactions(ctx, &dto.ListPointTransactionsParams{
 			UserId: input.UserId,
 			Limit:  int32(limit),
 			Offset: int32(offset),
@@ -88,7 +89,7 @@ func (s *service) GetPointHistory(ctx context.Context, input *dto.GetPointHistor
 	}()
 
 	go func() {
-		count, err := s.loyaltyRepository.CountPointTransactions(ctx, &dto.CountPointTransactionsParams{
+		count, err := s.repository.CountPointTransactions(ctx, &dto.CountPointTransactionsParams{
 			UserId: input.UserId,
 		})
 		countCh <- countResult{count: count, err: err}
@@ -128,12 +129,12 @@ func (s *service) GetPointHistory(ctx context.Context, input *dto.GetPointHistor
 	}, nil
 }
 
-func (s *service) EarnPoints(ctx context.Context, input *dto.EarnPointsInput) (*dto.EarnPointsResponse, error) {
+func (s *service) EarnPoints(ctx context.Context, input *dto.EarnPointsInput, md metadata.RequestMetadata) (*dto.EarnPointsResponse, error) {
 	if input.Points <= 0 {
 		return nil, s.grpc.InvalidArgument("Số điểm phải lớn hơn 0")
 	}
 
-	balanceAfter, err := s.loyaltyRepository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
+	balanceAfter, err := s.repository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
 		UserId: input.UserId,
 		Points: input.Points,
 	})
@@ -144,7 +145,7 @@ func (s *service) EarnPoints(ctx context.Context, input *dto.EarnPointsInput) (*
 		return nil, s.grpc.WithLoggerMessage("Lỗi khi cộng điểm loyalty").WithErr(err).Internal()
 	}
 
-	_, err = s.loyaltyRepository.CreatePointTransaction(ctx, &dto.CreatePointTransactionParams{
+	_, err = s.repository.CreatePointTransaction(ctx, &dto.CreatePointTransactionParams{
 		UserId:        input.UserId,
 		Type:          enum.PointTransactionType_EARN,
 		Points:        input.Points,
@@ -162,12 +163,12 @@ func (s *service) EarnPoints(ctx context.Context, input *dto.EarnPointsInput) (*
 	}, nil
 }
 
-func (s *service) RedeemPoints(ctx context.Context, input *dto.RedeemPointsInput) (*dto.RedeemPointsResponse, error) {
+func (s *service) RedeemPoints(ctx context.Context, input *dto.RedeemPointsInput, md metadata.RequestMetadata) (*dto.RedeemPointsResponse, error) {
 	if input.Points <= 0 {
 		return nil, s.grpc.InvalidArgument("Số điểm phải lớn hơn 0")
 	}
 
-	balanceAfter, err := s.loyaltyRepository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
+	balanceAfter, err := s.repository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
 		UserId: input.UserId,
 		Points: -input.Points,
 	})
@@ -178,7 +179,7 @@ func (s *service) RedeemPoints(ctx context.Context, input *dto.RedeemPointsInput
 		return nil, s.grpc.WithLoggerMessage("Lỗi khi trừ điểm loyalty").WithErr(err).Internal()
 	}
 
-	_, err = s.loyaltyRepository.CreatePointTransaction(ctx, &dto.CreatePointTransactionParams{
+	_, err = s.repository.CreatePointTransaction(ctx, &dto.CreatePointTransactionParams{
 		UserId:        input.UserId,
 		Type:          enum.PointTransactionType_REDEEM,
 		Points:        -input.Points,
@@ -196,9 +197,9 @@ func (s *service) RedeemPoints(ctx context.Context, input *dto.RedeemPointsInput
 	}, nil
 }
 
-func (s *service) RefundPoints(ctx context.Context, input *dto.RefundPointsInput) (*dto.RefundPointsResponse, error) {
+func (s *service) RefundPoints(ctx context.Context, input *dto.RefundPointsInput, md metadata.RequestMetadata) (*dto.RefundPointsResponse, error) {
 	refType := input.ReferenceType
-	originalTx, err := s.loyaltyRepository.GetPointTransactionByReference(ctx, &dto.GetPointTransactionByReferenceParams{
+	originalTx, err := s.repository.GetPointTransactionByReference(ctx, &dto.GetPointTransactionByReferenceParams{
 		ReferenceType: &refType,
 		ReferenceId:   &input.ReferenceId,
 		Type:          enum.PointTransactionType_REDEEM,
@@ -212,7 +213,7 @@ func (s *service) RefundPoints(ctx context.Context, input *dto.RefundPointsInput
 
 	refundPoints := -originalTx.Points // originalTx.Points is negative for REDEEM
 
-	balanceAfter, err := s.loyaltyRepository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
+	balanceAfter, err := s.repository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
 		UserId: input.UserId,
 		Points: refundPoints,
 	})
@@ -222,7 +223,7 @@ func (s *service) RefundPoints(ctx context.Context, input *dto.RefundPointsInput
 
 	refTypeStr := "refund"
 	desc := "Hoàn điểm từ giao dịch gốc"
-	_, err = s.loyaltyRepository.CreatePointTransaction(ctx, &dto.CreatePointTransactionParams{
+	_, err = s.repository.CreatePointTransaction(ctx, &dto.CreatePointTransactionParams{
 		UserId:        input.UserId,
 		Type:          enum.PointTransactionType_EARN,
 		Points:        refundPoints,
@@ -240,8 +241,8 @@ func (s *service) RefundPoints(ctx context.Context, input *dto.RefundPointsInput
 	}, nil
 }
 
-func (s *service) AdjustPoints(ctx context.Context, input *dto.AdjustPointsInput) (*dto.AdjustPointsResponse, error) {
-	balanceAfter, err := s.loyaltyRepository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
+func (s *service) AdjustPoints(ctx context.Context, input *dto.AdjustPointsInput, md metadata.RequestMetadata) (*dto.AdjustPointsResponse, error) {
+	balanceAfter, err := s.repository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
 		UserId: input.UserId,
 		Points: input.Points,
 	})
@@ -252,7 +253,7 @@ func (s *service) AdjustPoints(ctx context.Context, input *dto.AdjustPointsInput
 		return nil, s.grpc.WithLoggerMessage("Lỗi khi điều chỉnh điểm loyalty").WithErr(err).Internal()
 	}
 
-	_, err = s.loyaltyRepository.CreatePointTransaction(ctx, &dto.CreatePointTransactionParams{
+	_, err = s.repository.CreatePointTransaction(ctx, &dto.CreatePointTransactionParams{
 		UserId:       input.UserId,
 		Type:         enum.PointTransactionType_ADJUST,
 		Points:       input.Points,

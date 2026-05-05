@@ -11,7 +11,7 @@ import (
 )
 
 type ServiceDeps struct {
-	UserRepository Repository
+	Repository Repository
 
 	Grpc *grpc.Error
 }
@@ -24,14 +24,14 @@ type Service interface {
 }
 
 type service struct {
-	userRepository Repository
-	grpc           *grpc.Error
+	repository Repository
+	grpc       *grpc.Error
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		userRepository: deps.UserRepository,
-		grpc:           deps.Grpc,
+		repository: deps.Repository,
+		grpc:       deps.Grpc,
 	}
 }
 
@@ -39,7 +39,7 @@ func (s *service) GetMe(ctx context.Context, md metadata.RequestMetadata) (*dto.
 	getUserByIdParams := dto.GetUserByIdParams{
 		UserId: md.UserId,
 	}
-	getUserByIdResult, err := s.userRepository.GetUserById(ctx, &getUserByIdParams)
+	getUserByIdResult, err := s.repository.GetUserById(ctx, &getUserByIdParams)
 	if err != nil {
 		if errors.Is(err, ErrUserNotFound) {
 			return nil, s.grpc.NotFound("Người dùng không tồn tại")
@@ -70,7 +70,7 @@ func (s *service) UpdateMe(ctx context.Context, input *dto.UpdateMeInput, md met
 		Gender:      input.Gender,
 		DateOfBirth: input.DateOfBirth,
 	}
-	updateUserByIdResult, err := s.userRepository.UpdateUserById(ctx, &updateUserParams)
+	updateUserByIdResult, err := s.repository.UpdateUserById(ctx, &updateUserParams)
 	if err != nil {
 		if errors.Is(err, ErrUserNotFound) {
 			return nil, s.grpc.NotFound("Người dùng không tồn tại")
@@ -108,7 +108,7 @@ func (s *service) UploadAvatar(ctx context.Context, input *dto.UploadAvatarInput
 
 	avatarUrl := builder.String()
 
-	_, err := s.userRepository.UpdateUserAvatar(ctx, &dto.UpdateUserAvatarParams{
+	_, err := s.repository.UpdateUserAvatar(ctx, &dto.UpdateUserAvatarParams{
 		UserId: md.UserId,
 		Avatar: &avatarUrl,
 	})
@@ -125,7 +125,7 @@ func (s *service) UploadAvatar(ctx context.Context, input *dto.UploadAvatarInput
 }
 
 func (s *service) GetMyPermissions(ctx context.Context, md metadata.RequestMetadata) (*dto.GetMyPermissionsResponse, error) {
-	codes, err := s.userRepository.ListPermissionCodesByRoleId(ctx, md.RoleId)
+	codes, err := s.repository.ListPermissionCodesByRoleId(ctx, md.RoleId)
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi truy vấn quyền")
 	}

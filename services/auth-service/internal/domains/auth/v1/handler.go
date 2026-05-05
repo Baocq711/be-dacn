@@ -12,7 +12,7 @@ import (
 )
 
 type HandlerDeps struct {
-	AuthService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
@@ -21,7 +21,7 @@ type HandlerDeps struct {
 type handler struct {
 	authv1.UnimplementedAuthServiceServer
 
-	authService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -29,7 +29,7 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) authv1.AuthServiceServer {
 	return &handler{
-		authService: deps.AuthService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -43,7 +43,7 @@ func (h *handler) SignIn(ctx context.Context, msg *authv1.SignInRequest) (*authv
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.authService.SignIn(ctx, h.mapper.ToSignInInput(req), md)
+	res, err := h.service.SignIn(ctx, h.mapper.ToSignInInput(req), md)
 	return h.mapper.ToSignInResponse(res), err
 }
 
@@ -54,7 +54,7 @@ func (h *handler) SignUp(ctx context.Context, msg *authv1.SignUpRequest) (*empty
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.authService.SignUp(ctx, h.mapper.ToSignUpInput(req), md)
+	err = h.service.SignUp(ctx, h.mapper.ToSignUpInput(req), md)
 	return &emptypb.Empty{}, err
 }
 
@@ -65,7 +65,7 @@ func (h *handler) SendSignUpOtp(ctx context.Context, msg *authv1.SendSignUpOtpRe
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.authService.SendSignUpOtp(ctx, h.mapper.ToSendSignUpOtpInput(req), md)
+	err = h.service.SendSignUpOtp(ctx, h.mapper.ToSendSignUpOtpInput(req), md)
 	return &emptypb.Empty{}, err
 }
 
@@ -76,7 +76,7 @@ func (h *handler) SignOut(ctx context.Context, msg *authv1.SignOutRequest) (*emp
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.authService.SignOut(ctx, h.mapper.ToSignOutInput(req), md)
+	err = h.service.SignOut(ctx, h.mapper.ToSignOutInput(req), md)
 	return &emptypb.Empty{}, err
 }
 
@@ -87,7 +87,7 @@ func (h *handler) RefreshToken(ctx context.Context, msg *authv1.RefreshTokenRequ
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.authService.RefreshToken(ctx, h.mapper.ToRefreshTokenInput(req), md)
+	res, err := h.service.RefreshToken(ctx, h.mapper.ToRefreshTokenInput(req), md)
 	return h.mapper.ToRefreshTokenResponse(res), err
 }
 
@@ -98,7 +98,7 @@ func (h *handler) ChangePassword(ctx context.Context, msg *authv1.ChangePassword
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.authService.ChangePassword(ctx, h.mapper.ToChangePasswordInput(req), md)
+	err = h.service.ChangePassword(ctx, h.mapper.ToChangePasswordInput(req), md)
 	return &emptypb.Empty{}, err
 }
 
@@ -109,7 +109,7 @@ func (h *handler) GetGoogleAuthUrl(ctx context.Context, msg *authv1.GetGoogleAut
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.authService.GetGoogleAuthUrl(ctx, h.mapper.ToGetGoogleAuthUrlInput(req), md)
+	res, err := h.service.GetGoogleAuthUrl(ctx, h.mapper.ToGetGoogleAuthUrlInput(req), md)
 	return h.mapper.ToGetGoogleAuthUrlResponse(res), err
 }
 
@@ -120,6 +120,6 @@ func (h *handler) GoogleCallback(ctx context.Context, msg *authv1.GoogleCallback
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.authService.GoogleCallback(ctx, h.mapper.ToGoogleCallbackInput(req), md)
+	res, err := h.service.GoogleCallback(ctx, h.mapper.ToGoogleCallbackInput(req), md)
 	return h.mapper.ToGoogleCallbackResponse(res), err
 }

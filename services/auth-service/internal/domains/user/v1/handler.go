@@ -12,7 +12,7 @@ import (
 )
 
 type HandlerDeps struct {
-	UserService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
@@ -21,7 +21,7 @@ type HandlerDeps struct {
 type handler struct {
 	authv1.UnimplementedUserServiceServer
 
-	userService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -29,7 +29,7 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) authv1.UserServiceServer {
 	return &handler{
-		userService: deps.UserService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -38,13 +38,13 @@ func NewHandler(deps HandlerDeps) authv1.UserServiceServer {
 
 func (h *handler) GetMe(ctx context.Context, msg *emptypb.Empty) (*authv1.GetMeResponse, error) {
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.userService.GetMe(ctx, md)
+	res, err := h.service.GetMe(ctx, md)
 	return h.mapper.ToGetMeResponse(res), err
 }
 
 func (h *handler) GetMyPermissions(ctx context.Context, msg *emptypb.Empty) (*authv1.GetMyPermissionsResponse, error) {
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.userService.GetMyPermissions(ctx, md)
+	res, err := h.service.GetMyPermissions(ctx, md)
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (h *handler) UpdateMe(ctx context.Context, msg *authv1.UpdateMeRequest) (*a
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.userService.UpdateMe(ctx, h.mapper.ToUpdateMeInput(req), md)
+	res, err := h.service.UpdateMe(ctx, h.mapper.ToUpdateMeInput(req), md)
 	return h.mapper.ToUpdateMeResponse(res), err
 }
 
@@ -69,6 +69,6 @@ func (h *handler) UploadAvatar(ctx context.Context, msg *authv1.UploadAvatarRequ
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.userService.UploadAvatar(ctx, h.mapper.ToUploadAvatarInput(req), md)
+	res, err := h.service.UploadAvatar(ctx, h.mapper.ToUploadAvatarInput(req), md)
 	return h.mapper.ToUploadAvatarResponse(res), err
 }

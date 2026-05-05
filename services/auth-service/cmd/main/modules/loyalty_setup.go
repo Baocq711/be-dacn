@@ -21,17 +21,17 @@ type LoyaltyModule struct {
 }
 
 func InitLoyaltyModule(deps LoyaltyModuleDeps) LoyaltyModule {
-	repo := loyaltyV1.NewRepository(deps.Querier)
+	repository := loyaltyV1.NewRepository(deps.Querier)
 
 	service := loyaltyV1.NewService(loyaltyV1.ServiceDeps{
-		LoyaltyRepository: repo,
-		Grpc:              deps.Grpc,
+		Repository: repository,
+		Grpc:       deps.Grpc,
 	})
 
 	handlerDeps := loyaltyV1.HandlerDeps{
-		LoyaltyService: service,
-		Validation:     deps.Validation,
-		Mapper:         &loyaltyDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &loyaltyDto.HandlerMapperImpl{},
 	}
 
 	return LoyaltyModule{

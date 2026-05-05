@@ -12,7 +12,7 @@ import (
 )
 
 type HandlerDeps struct {
-	WishlistService Service
+	Service Service
 
 	Validation *validation.Validation
 	Mapper     dto.HandlerMapper
@@ -21,7 +21,7 @@ type HandlerDeps struct {
 type handler struct {
 	authv1.UnimplementedWishlistServiceServer
 
-	wishlistService Service
+	service Service
 
 	validation *validation.Validation
 	mapper     dto.HandlerMapper
@@ -29,7 +29,7 @@ type handler struct {
 
 func NewHandler(deps HandlerDeps) authv1.WishlistServiceServer {
 	return &handler{
-		wishlistService: deps.WishlistService,
+		service: deps.Service,
 
 		validation: deps.Validation,
 		mapper:     deps.Mapper,
@@ -43,7 +43,7 @@ func (h *handler) GetWishlist(ctx context.Context, msg *authv1.GetWishlistReques
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.wishlistService.GetWishlist(ctx, h.mapper.ToGetWishlistInput(req), md)
+	res, err := h.service.GetWishlist(ctx, h.mapper.ToGetWishlistInput(req), md)
 	return h.mapper.ToGetWishlistResponse(res), err
 }
 
@@ -54,7 +54,7 @@ func (h *handler) AddToWishlist(ctx context.Context, msg *authv1.AddToWishlistRe
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.wishlistService.AddToWishlist(ctx, h.mapper.ToAddToWishlistInput(req), md)
+	err = h.service.AddToWishlist(ctx, h.mapper.ToAddToWishlistInput(req), md)
 	return &emptypb.Empty{}, err
 }
 
@@ -65,6 +65,6 @@ func (h *handler) RemoveFromWishlist(ctx context.Context, msg *authv1.RemoveFrom
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.wishlistService.RemoveFromWishlist(ctx, h.mapper.ToRemoveFromWishlistInput(req), md)
+	err = h.service.RemoveFromWishlist(ctx, h.mapper.ToRemoveFromWishlistInput(req), md)
 	return &emptypb.Empty{}, err
 }

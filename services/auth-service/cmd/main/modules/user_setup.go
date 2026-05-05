@@ -21,21 +21,21 @@ type UserModuleResult struct {
 }
 
 func InitUserModule(deps UserModuleDeps) UserModuleResult {
-	repo := userV1.NewRepository(deps.Querier)
+	repository := userV1.NewRepository(deps.Querier)
 
 	service := userV1.NewService(userV1.ServiceDeps{
-		UserRepository: repo,
-		Grpc:           deps.Grpc,
+		Repository: repository,
+		Grpc:       deps.Grpc,
 	})
 
 	handler := userV1.NewHandler(userV1.HandlerDeps{
-		UserService: service,
-		Validation:  deps.Validation,
-		Mapper:      &userDto.HandlerMapperImpl{},
+		Service:    service,
+		Validation: deps.Validation,
+		Mapper:     &userDto.HandlerMapperImpl{},
 	})
 
 	return UserModuleResult{
 		Handler:    handler,
-		Repository: repo,
+		Repository: repository,
 	}
 }
