@@ -6,13 +6,13 @@ import (
 
 type ListRolesRequest struct {
 	PaginationRequest      *dto.PaginationRequest `field:"pagination"`
-	Code                   *string                `field:"code" validate:"omitempty,max=50" mod:"trim,upper"`
+	Code                   *string                `field:"code" validate:"omitempty,max=50" mod:"trim,ucase"`
 	IsActive               *bool                  `field:"isActive" validate:"omitempty"`
 	IncludePermissionCount *bool                  `field:"includePermissionCount" validate:"omitempty"`
 }
 
 type CreateRoleRequest struct {
-	Code          string   `field:"code" validate:"required,max=50" mod:"trim,upper"`
+	Code          string   `field:"code" validate:"required,max=50" mod:"trim,ucase"`
 	Name          string   `field:"name" validate:"required,min=1,max=100" mod:"trim"`
 	Description   *string  `field:"description" validate:"omitempty,max=255" mod:"trim"`
 	IsActive      bool     `field:"isActive" validate:"omitempty"`
@@ -64,5 +64,5 @@ type GetRolePermissionsRequest struct {
 
 type CheckRolePermissionsRequest struct {
 	RoleId      string   `field:"roleId" validate:"required,uuidv7" mod:"trim"`
-	Permissions []string `field:"permissions" validate:"required,min=1,dive,required" mod:"dive,trim,lower"`
+	Permissions []string `field:"permissions" validate:"required,min=1,dive,required" mod:"dive,trim,lcase"`
 }

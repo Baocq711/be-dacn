@@ -4,7 +4,7 @@ import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 
 type ListRolesQuery struct {
 	*dto.PaginationRequest
-	Code                   *string `form:"code" validate:"omitempty,max=100" mod:"trim,upper"`
+	Code                   *string `form:"code" validate:"omitempty,max=100" mod:"trim,ucase"`
 	IsActive               *bool   `form:"isActive" validate:"omitempty"`
 	IncludePermissionCount *bool   `form:"includePermissionCount" validate:"omitempty"`
 }
@@ -14,7 +14,7 @@ type ListRolesRequest struct {
 }
 
 type CreateRoleBody struct {
-	Code          string   `json:"code" validate:"required,max=100" mod:"trim,upper"`
+	Code          string   `json:"code" validate:"required,max=100" mod:"trim,ucase"`
 	Name          string   `json:"name" validate:"required,min=1,max=255" mod:"trim"`
 	Description   *string  `json:"description,omitempty" validate:"omitempty,max=500" mod:"trim"`
 	IsActive      bool     `json:"isActive"`

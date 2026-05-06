@@ -19,7 +19,7 @@ type CreateOrderItemBody struct {
 type CreateOrderBody struct {
 	OrderItems      []*CreateOrderItemBody `json:"orderItems" validate:"required,min=1,dive"`
 	ShipmentAddress *ShipmentAddressBody   `json:"shipmentAddress" validate:"required"`
-	PaymentMethod   string                 `json:"paymentMethod" validate:"required,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lower"`
+	PaymentMethod   string                 `json:"paymentMethod" validate:"required,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lcase"`
 	VoucherCode     *string                `json:"voucherCode,omitempty" validate:"omitempty,max=100" mod:"trim"`
 	UsedPoint       *int64                 `json:"usedPoint,omitempty" validate:"omitempty,gte=0"`
 	Note            *string                `json:"note,omitempty" validate:"omitempty,max=1000" mod:"trim"`
@@ -93,11 +93,11 @@ type GetOrderRelationsByOrderIdRequest struct {
 type ListMyOrdersQuery struct {
 	*dto.PaginationRequest
 	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt finalAmount status" mod:"trim"`
-	Status         *string `form:"status" validate:"omitempty,oneof=pending confirmed packing handed_to_carrier delivering completed cancelled returned refunded" mod:"trim,lower"`
-	OrderType      *string `form:"orderType" validate:"omitempty,oneof=standard exchange return" mod:"trim,lower"`
-	PaymentMethod  *string `form:"paymentMethod" validate:"omitempty,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lower"`
-	PaymentStatus  *string `form:"paymentStatus" validate:"omitempty,oneof=pending paid failed refunded" mod:"trim,lower"`
-	ShipmentStatus *string `form:"shipmentStatus" validate:"omitempty,oneof=pending shipped in_transit delivered returned" mod:"trim,lower"`
+	Status         *string `form:"status" validate:"omitempty,oneof=pending confirmed packing handed_to_carrier delivering completed cancelled returned refunded" mod:"trim,lcase"`
+	OrderType      *string `form:"orderType" validate:"omitempty,oneof=standard exchange return" mod:"trim,lcase"`
+	PaymentMethod  *string `form:"paymentMethod" validate:"omitempty,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lcase"`
+	PaymentStatus  *string `form:"paymentStatus" validate:"omitempty,oneof=pending paid failed refunded" mod:"trim,lcase"`
+	ShipmentStatus *string `form:"shipmentStatus" validate:"omitempty,oneof=pending shipped in_transit delivered returned" mod:"trim,lcase"`
 }
 
 type ListMyOrdersRequest struct{ Query ListMyOrdersQuery }
@@ -105,11 +105,11 @@ type ListMyOrdersRequest struct{ Query ListMyOrdersQuery }
 type ListOrdersQuery struct {
 	*dto.PaginationRequest
 	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt finalAmount status" mod:"trim"`
-	Status         *string `form:"status" validate:"omitempty,oneof=pending confirmed packing handed_to_carrier delivering completed cancelled returned refunded" mod:"trim,lower"`
-	OrderType      *string `form:"orderType" validate:"omitempty,oneof=standard exchange return" mod:"trim,lower"`
-	PaymentMethod  *string `form:"paymentMethod" validate:"omitempty,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lower"`
-	PaymentStatus  *string `form:"paymentStatus" validate:"omitempty,oneof=pending paid failed refunded" mod:"trim,lower"`
-	ShipmentStatus *string `form:"shipmentStatus" validate:"omitempty,oneof=pending shipped in_transit delivered returned" mod:"trim,lower"`
+	Status         *string `form:"status" validate:"omitempty,oneof=pending confirmed packing handed_to_carrier delivering completed cancelled returned refunded" mod:"trim,lcase"`
+	OrderType      *string `form:"orderType" validate:"omitempty,oneof=standard exchange return" mod:"trim,lcase"`
+	PaymentMethod  *string `form:"paymentMethod" validate:"omitempty,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lcase"`
+	PaymentStatus  *string `form:"paymentStatus" validate:"omitempty,oneof=pending paid failed refunded" mod:"trim,lcase"`
+	ShipmentStatus *string `form:"shipmentStatus" validate:"omitempty,oneof=pending shipped in_transit delivered returned" mod:"trim,lcase"`
 	UserId         *string `form:"userId" validate:"omitempty,uuidv7" mod:"trim"`
 	IncludeDeleted *bool   `form:"includeDeleted" validate:"omitempty"`
 }
@@ -117,7 +117,7 @@ type ListOrdersQuery struct {
 type ListOrdersRequest struct{ Query ListOrdersQuery }
 
 type UpdateOrderStatusBody struct {
-	Status string  `json:"status" validate:"required,oneof=pending confirmed packing handed_to_carrier delivering completed cancelled returned refunded" mod:"trim,lower"`
+	Status string  `json:"status" validate:"required,oneof=pending confirmed packing handed_to_carrier delivering completed cancelled returned refunded" mod:"trim,lcase"`
 	Reason *string `json:"reason,omitempty" validate:"omitempty,max=1000" mod:"trim"`
 }
 

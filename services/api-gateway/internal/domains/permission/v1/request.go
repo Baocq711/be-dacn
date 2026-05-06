@@ -4,9 +4,9 @@ import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 
 type ListPermissionsQuery struct {
 	*dto.PaginationRequest
-	Resource *string `form:"resource" validate:"omitempty,max=100" mod:"trim,lower"`
-	Action   *string `form:"action" validate:"omitempty,max=100" mod:"trim,lower"`
-	Code     *string `form:"code" validate:"omitempty,max=200" mod:"trim,lower"`
+	Resource *string `form:"resource" validate:"omitempty,max=100" mod:"trim,lcase"`
+	Action   *string `form:"action" validate:"omitempty,max=100" mod:"trim,lcase"`
+	Code     *string `form:"code" validate:"omitempty,max=200" mod:"trim,lcase"`
 	IsActive *bool   `form:"isActive" validate:"omitempty"`
 }
 
@@ -15,8 +15,8 @@ type ListPermissionsRequest struct {
 }
 
 type CreatePermissionBody struct {
-	Resource    string  `json:"resource" validate:"required,max=100" mod:"trim,lower"`
-	Action      string  `json:"action" validate:"required,max=100" mod:"trim,lower"`
+	Resource    string  `json:"resource" validate:"required,max=100" mod:"trim,lcase"`
+	Action      string  `json:"action" validate:"required,max=100" mod:"trim,lcase"`
 	Name        string  `json:"name" validate:"required,min=1,max=255" mod:"trim"`
 	Description *string `json:"description,omitempty" validate:"omitempty,max=500" mod:"trim"`
 	IsActive    bool    `json:"isActive"`

@@ -55,7 +55,7 @@ type SendSignUpOtpRequest struct {
 }
 
 type GetGoogleAuthUrlQuery struct {
-	RedirectUri string `form:"redirect_uri" mod:"trim"`
+	RedirectUri string `form:"redirectUri" mod:"trim"`
 }
 
 type GetGoogleAuthUrlRequest struct {

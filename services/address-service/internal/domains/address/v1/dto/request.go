@@ -9,8 +9,8 @@ type GetWardsByDistrictCodeRequest struct {
 }
 
 type GetProviderLocationCodeRequest struct {
-	ShippingProviderCode string `field:"shippingProviderCode" validate:"required,max=50" mod:"trim,upper"`
-	Level                string `field:"level" validate:"required,oneof=province district ward" mod:"trim,lower"`
+	ShippingProviderCode string `field:"shippingProviderCode" validate:"required,max=50" mod:"trim,ucase"`
+	Level                string `field:"level" validate:"required,oneof=province district ward" mod:"trim,lcase"`
 	InternalCode         string `field:"internalCode" validate:"required,max=32" mod:"trim"`
 }
 

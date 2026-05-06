@@ -55,7 +55,12 @@ func validateStruct[T any](ctx *gin.Context, v *validation.Validation, data *T) 
 		v.Modifier = validation.NewModifier()
 	}
 
-	err := v.Validator.Struct(data)
+	err := v.Modifier.Struct(ctx, data)
+	if err != nil {
+		return http.New().InternalServerError("Lỗi khi xử lý dữ liệu").WithErr(err)
+	}
+
+	err = v.Validator.Struct(data)
 	if err != nil {
 		if ve, ok := errors.AsType[validator.ValidationErrors](err); ok {
 			acceptLang := ctx.GetHeader("Accept-Language")

@@ -375,8 +375,21 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong đơn hàng")
 	}
 
-	payment, _ := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
-	shipment, _ := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
+	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
+	if err != nil {
+		if errors.Is(err, paymentV1.ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán của đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy thanh toán của đơn hàng")
+	}
+
+	shipment, err := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
+	if err != nil {
+		if errors.Is(err, shipmentV1.ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển của đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy vận chuyển của đơn hàng")
+	}
 
 	orderItemResps := make([]*dto.OrderItemResponse, 0, len(items))
 	for _, result := range items {

@@ -7,7 +7,7 @@ import (
 type PaginationRequest struct {
 	Page        *int64     `form:"page" validate:"omitempty,gt=0" mod:"default=1"`
 	Limit       *int64     `form:"limit" validate:"omitempty,gt=0" mod:"default=10"`
-	Order       *Order     `form:"order" validate:"omitempty,oneof=0 1" mod:"lower"`
+	Order       *Order     `form:"order" validate:"omitempty,oneof=0 1" mod:"lcase"`
 	Search      *string    `form:"search" validate:"omitempty,max=255" mod:"trim"`
 	CreatedFrom *time.Time `form:"createdFrom" validate:"omitempty" mod:"trim"`
 	CreatedTo   *time.Time `form:"createdTo" validate:"omitempty" mod:"trim"`

@@ -2,10 +2,11 @@ package validation
 
 import (
 	"github.com/go-playground/mold/v4"
+	"github.com/go-playground/mold/v4/modifiers"
 )
 
 func NewModifier() *mold.Transformer {
-	m := mold.New()
+	m := modifiers.New()
 
 	return m
 }

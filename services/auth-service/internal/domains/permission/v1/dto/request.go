@@ -6,15 +6,15 @@ import (
 
 type ListPermissionsRequest struct {
 	PaginationRequest *dto.PaginationRequest `field:"pagination"`
-	Resource          *string                `field:"resource" validate:"omitempty,max=50" mod:"trim,lower"`
-	Action            *string                `field:"action" validate:"omitempty,max=50" mod:"trim,lower"`
-	Code              *string                `field:"code" validate:"omitempty,max=120" mod:"trim,lower"`
+	Resource          *string                `field:"resource" validate:"omitempty,max=50" mod:"trim,lcase"`
+	Action            *string                `field:"action" validate:"omitempty,max=50" mod:"trim,lcase"`
+	Code              *string                `field:"code" validate:"omitempty,max=120" mod:"trim,lcase"`
 	IsActive          *bool                  `field:"isActive" validate:"omitempty"`
 }
 
 type CreatePermissionRequest struct {
-	Resource    string  `field:"resource" validate:"required,max=50" mod:"trim,lower"`
-	Action      string  `field:"action" validate:"required,max=50" mod:"trim,lower"`
+	Resource    string  `field:"resource" validate:"required,max=50" mod:"trim,lcase"`
+	Action      string  `field:"action" validate:"required,max=50" mod:"trim,lcase"`
 	Name        string  `field:"name" validate:"required,min=1,max=100" mod:"trim"`
 	Description *string `field:"description" validate:"omitempty,max=255" mod:"trim"`
 	IsActive    bool    `field:"isActive" validate:"omitempty"`
@@ -40,5 +40,5 @@ type RestorePermissionRequest struct {
 }
 
 type GetPermissionsByCodesRequest struct {
-	Codes []string `field:"codes" validate:"required,min=1,dive,required" mod:"dive,trim,lower"`
+	Codes []string `field:"codes" validate:"required,min=1,dive,required" mod:"dive,trim,lcase"`
 }

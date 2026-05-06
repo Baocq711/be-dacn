@@ -31,7 +31,7 @@ type GetShipmentByTrackingNumberRequest struct {
 type ListShipmentsQuery struct {
 	*dto.PaginationRequest
 	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt status" mod:"trim"`
-	Status         *string `form:"status" validate:"omitempty,oneof=pending shipped in_transit delivered returned" mod:"trim,lower"`
+	Status         *string `form:"status" validate:"omitempty,oneof=pending shipped in_transit delivered returned" mod:"trim,lcase"`
 	OrderId        *string `form:"orderId" validate:"omitempty,uuidv7" mod:"trim"`
 	Carrier        *string `form:"carrier" validate:"omitempty,max=100" mod:"trim"`
 	IncludeDeleted *bool   `form:"includeDeleted" validate:"omitempty"`
@@ -40,7 +40,7 @@ type ListShipmentsQuery struct {
 type ListShipmentsRequest struct{ Query ListShipmentsQuery }
 
 type UpdateShipmentStatusBody struct {
-	Status         string  `json:"status" validate:"required,oneof=pending shipped in_transit delivered returned" mod:"trim,lower"`
+	Status         string  `json:"status" validate:"required,oneof=pending shipped in_transit delivered returned" mod:"trim,lcase"`
 	Carrier        *string `json:"carrier,omitempty" validate:"omitempty,max=100" mod:"trim"`
 	TrackingNumber *string `json:"trackingNumber,omitempty" validate:"omitempty,max=100" mod:"trim"`
 }
