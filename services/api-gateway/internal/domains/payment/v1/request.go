@@ -23,7 +23,7 @@ type GetPaymentByOrderIdRequest struct {
 
 type ListPaymentsQuery struct {
 	*dto.PaginationRequest
-	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=created_at updated_at amount status" mod:"trim"`
+	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt amount status" mod:"trim"`
 	Status         *string `form:"status" validate:"omitempty,oneof=pending paid failed refunded" mod:"trim,lower"`
 	PaymentMethod  *string `form:"paymentMethod" validate:"omitempty,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lower"`
 	OrderId        *string `form:"orderId" validate:"omitempty,uuidv7" mod:"trim"`

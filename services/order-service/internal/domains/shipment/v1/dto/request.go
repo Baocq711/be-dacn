@@ -35,7 +35,7 @@ type UpdateTrackingInfoRequest struct {
 
 type ListShipmentsRequest struct {
 	*grpcDto.PaginationRequest `field:"paginationRequest"`
-	OrderBy                    *string              `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	OrderBy                    *string              `field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt" mod:"trim"`
 	Status                     *enum.ShipmentStatus `field:"status" validate:"omitempty"`
 	OrderId                    *string              `field:"orderId" validate:"omitempty,uuidv7" mod:"trim"`
 	Carrier                    *string              `field:"carrier" validate:"omitempty,max=100" mod:"trim"`

@@ -82,7 +82,7 @@ type GetOrderRequest struct {
 
 type GetOrderRelationsByOrderIdQuery struct {
 	*dto.PaginationRequest
-	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=created_at type" mod:"trim"`
+	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=createdAt type" mod:"trim"`
 }
 
 type GetOrderRelationsByOrderIdRequest struct {
@@ -92,7 +92,7 @@ type GetOrderRelationsByOrderIdRequest struct {
 
 type ListMyOrdersQuery struct {
 	*dto.PaginationRequest
-	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=created_at updated_at final_amount status" mod:"trim"`
+	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt finalAmount status" mod:"trim"`
 	Status         *string `form:"status" validate:"omitempty,oneof=pending confirmed packing handed_to_carrier delivering completed cancelled returned refunded" mod:"trim,lower"`
 	OrderType      *string `form:"orderType" validate:"omitempty,oneof=standard exchange return" mod:"trim,lower"`
 	PaymentMethod  *string `form:"paymentMethod" validate:"omitempty,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lower"`
@@ -104,7 +104,7 @@ type ListMyOrdersRequest struct{ Query ListMyOrdersQuery }
 
 type ListOrdersQuery struct {
 	*dto.PaginationRequest
-	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=created_at updated_at final_amount status" mod:"trim"`
+	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt finalAmount status" mod:"trim"`
 	Status         *string `form:"status" validate:"omitempty,oneof=pending confirmed packing handed_to_carrier delivering completed cancelled returned refunded" mod:"trim,lower"`
 	OrderType      *string `form:"orderType" validate:"omitempty,oneof=standard exchange return" mod:"trim,lower"`
 	PaymentMethod  *string `form:"paymentMethod" validate:"omitempty,oneof=cod bank_transfer credit_card e_wallet vnpay" mod:"trim,lower"`

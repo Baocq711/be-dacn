@@ -4,7 +4,7 @@ import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 
 type GetWishlistQuery struct {
 	*dto.PaginationRequest
-	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=created_at"`
+	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=createdAt"`
 }
 
 type GetWishlistRequest struct {

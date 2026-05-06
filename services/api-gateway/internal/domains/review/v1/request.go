@@ -32,7 +32,7 @@ type ListReviewsByProductIdUri struct {
 
 type ListReviewsByProductIdQuery struct {
 	*dto.PaginationRequest
-	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=rating created_at"`
+	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=rating createdAt"`
 }
 
 type ListReviewsByProductIdRequest struct {
@@ -62,7 +62,7 @@ type ListReviewsQuery struct {
 	UserId     *string `form:"userId" validate:"omitempty,uuidv7"`
 	IsApproved *bool   `form:"isApproved" validate:"omitempty"`
 	Rating     *int64  `form:"rating" validate:"omitempty,min=1,max=5"`
-	OrderBy    *string `form:"orderBy" validate:"omitempty,oneof=rating created_at"`
+	OrderBy    *string `form:"orderBy" validate:"omitempty,oneof=rating createdAt"`
 }
 
 type ListReviewsRequest struct {

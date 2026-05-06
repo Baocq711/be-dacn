@@ -19,7 +19,7 @@ type GetTagBySlugRequest struct {
 
 type ListTagsRequest struct {
 	*grpcDto.PaginationRequest `field:"pagination"`
-	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=created_at updated_at name" mod:"trim"`
+	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt name" mod:"trim"`
 }
 
 type UpdateTagRequest struct {

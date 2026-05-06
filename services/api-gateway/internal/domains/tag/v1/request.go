@@ -4,7 +4,7 @@ import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 
 type ListTagsQuery struct {
 	*dto.PaginationRequest
-	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=created_at updated_at name"`
+	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt name"`
 }
 
 type ListTagsRequest struct {

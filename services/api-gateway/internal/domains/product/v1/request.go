@@ -4,7 +4,7 @@ import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 
 type ListProductsQuery struct {
 	*dto.PaginationRequest
-	OrderBy      *string `form:"orderBy" validate:"omitempty,oneof=slug base_price created_at updated_at"`
+	OrderBy      *string `form:"orderBy" validate:"omitempty,oneof=slug basePrice createdAt updatedAt"`
 	CategoryId   *string `form:"categoryId" validate:"omitempty,uuidv7"`
 	CategorySlug *string `form:"categorySlug" validate:"omitempty,slug"`
 }

@@ -4,7 +4,7 @@ import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 
 type GetAllCartsQuery struct {
 	*dto.PaginationRequest
-	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=created_at updated_at name status" mod:"trim"`
+	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt name status" mod:"trim"`
 }
 
 type GetAllCartsRequest struct {

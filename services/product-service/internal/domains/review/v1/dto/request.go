@@ -17,7 +17,7 @@ type GetReviewByIdRequest struct {
 type ListReviewsByProductIdRequest struct {
 	PaginationRequest *grpcDto.PaginationRequest `field:"pagination"`
 	ProductId         string                     `field:"productId" validate:"required,uuidv7" mod:"trim"`
-	OrderBy           *string                    `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	OrderBy           *string                    `field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt" mod:"trim"`
 }
 
 type GetProductRatingStatsRequest struct {
@@ -44,5 +44,5 @@ type ListReviewsRequest struct {
 	UserId            *string                    `field:"userId" validate:"omitempty,uuidv7" mod:"trim"`
 	IsApproved        *bool                      `field:"isApproved" validate:"omitempty"`
 	Rating            *int64                     `field:"rating" validate:"omitempty,gte=1,lte=5"`
-	OrderBy           *string                    `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	OrderBy           *string                    `field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt" mod:"trim"`
 }

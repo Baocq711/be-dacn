@@ -4,7 +4,7 @@ import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type GetAllProductRequest struct {
 	*grpcDto.PaginationRequest `field:"pagination"`
-	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=slug base_price created_at" mod:"trim"`
+	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=slug base_price createdAt" mod:"trim"`
 	CategoryId                 *string `field:"categoryId" validate:"omitempty,uuidv7" mod:"trim"`
 	CategorySlug               *string `field:"categorySlug" validate:"omitempty,slug" mod:"trim,slug"`
 }

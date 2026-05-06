@@ -4,7 +4,7 @@ import grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 
 type GetAllCartsRequest struct {
 	*grpcDto.PaginationRequest `json:"pagination,omitempty" field:"pagination"`
-	OrderBy                    *string `json:"orderBy,omitempty" field:"orderBy" validate:"omitempty,oneof=created_at updated_at name status" mod:"trim"`
+	OrderBy                    *string `json:"orderBy,omitempty" field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt name status" mod:"trim"`
 }
 
 type GetCartRequest struct {

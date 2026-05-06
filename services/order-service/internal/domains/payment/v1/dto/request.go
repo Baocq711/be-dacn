@@ -17,7 +17,7 @@ type GetPaymentByOrderIdRequest struct {
 
 type ListPaymentsRequest struct {
 	*grpcDto.PaginationRequest `field:"paginationRequest"`
-	OrderBy                    *string             `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	OrderBy                    *string             `field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt" mod:"trim"`
 	Status                     *enum.PaymentStatus `field:"status" validate:"omitempty"`
 	PaymentMethod              *enum.PaymentMethod `field:"paymentMethod" validate:"omitempty"`
 	OrderId                    *string             `field:"orderId" validate:"omitempty,uuidv7" mod:"trim"`

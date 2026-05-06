@@ -8,7 +8,7 @@ type ListVariantsByProductIdUri struct {
 
 type ListVariantsByProductIdQuery struct {
 	*dto.PaginationRequest
-	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=created_at updated_at"`
+	OrderBy *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt"`
 }
 
 type ListVariantsByProductIdRequest struct {

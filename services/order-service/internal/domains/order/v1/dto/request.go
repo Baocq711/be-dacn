@@ -57,12 +57,12 @@ type GetOrderRequest struct {
 type GetOrderRelationsByOrderIdRequest struct {
 	*grpcDto.PaginationRequest `field:"paginationRequest"`
 	OrderId                    string  `field:"orderId" validate:"required,uuidv7" mod:"trim"`
-	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=created_at" mod:"trim"`
+	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=createdAt" mod:"trim"`
 }
 
 type ListMyOrdersRequest struct {
 	*grpcDto.PaginationRequest `field:"paginationRequest"`
-	OrderBy                    *string                        `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	OrderBy                    *string                        `field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt" mod:"trim"`
 	Status                     *orderEnumV1.OrderStatus       `field:"status" validate:"omitempty"`
 	OrderType                  *orderEnumV1.OrderType         `field:"orderType" validate:"omitempty"`
 	PaymentMethod              *paymentEnumV1.PaymentMethod   `field:"paymentMethod" validate:"omitempty"`
@@ -72,7 +72,7 @@ type ListMyOrdersRequest struct {
 
 type ListOrdersRequest struct {
 	*grpcDto.PaginationRequest `field:"paginationRequest"`
-	OrderBy                    *string                        `field:"orderBy" validate:"omitempty,oneof=created_at updated_at" mod:"trim"`
+	OrderBy                    *string                        `field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt" mod:"trim"`
 	Status                     *orderEnumV1.OrderStatus       `field:"status" validate:"omitempty"`
 	OrderType                  *orderEnumV1.OrderType         `field:"orderType" validate:"omitempty"`
 	PaymentMethod              *paymentEnumV1.PaymentMethod   `field:"paymentMethod" validate:"omitempty"`

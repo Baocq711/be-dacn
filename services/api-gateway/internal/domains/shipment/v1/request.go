@@ -30,7 +30,7 @@ type GetShipmentByTrackingNumberRequest struct {
 
 type ListShipmentsQuery struct {
 	*dto.PaginationRequest
-	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=created_at updated_at status" mod:"trim"`
+	OrderBy        *string `form:"orderBy" validate:"omitempty,oneof=createdAt updatedAt status" mod:"trim"`
 	Status         *string `form:"status" validate:"omitempty,oneof=pending shipped in_transit delivered returned" mod:"trim,lower"`
 	OrderId        *string `form:"orderId" validate:"omitempty,uuidv7" mod:"trim"`
 	Carrier        *string `form:"carrier" validate:"omitempty,max=100" mod:"trim"`

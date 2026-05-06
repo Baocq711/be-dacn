@@ -25,7 +25,7 @@ type GetVariantBySkuRequest struct {
 type ListVariantsByProductIdRequest struct {
 	ProductId                  string `field:"productId" validate:"required,uuidv7" mod:"trim"`
 	*grpcDto.PaginationRequest `field:"pagination"`
-	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=created_at updated_at name price sku" mod:"trim"`
+	OrderBy                    *string `field:"orderBy" validate:"omitempty,oneof=createdAt updatedAt name price sku" mod:"trim"`
 }
 
 type UpdateVariantRequest struct {
