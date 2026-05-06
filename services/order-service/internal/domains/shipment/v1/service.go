@@ -7,6 +7,7 @@ import (
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 )
 
 type ServiceDeps struct {
@@ -15,14 +16,14 @@ type ServiceDeps struct {
 }
 
 type Service interface {
-	GetShipment(context.Context, *dto.GetShipmentInput) (*dto.GetShipmentResponse, error)
-	GetShipmentByOrderId(context.Context, *dto.GetShipmentByOrderIdInput) (*dto.GetShipmentByOrderIdResponse, error)
-	GetShipmentByTrackingNumber(context.Context, *dto.GetShipmentByTrackingNumberInput) (*dto.GetShipmentByTrackingNumberResponse, error)
-	ListShipments(context.Context, *dto.ListShipmentsInput) (*dto.ListShipmentsResponse, error)
-	UpdateShipmentStatus(context.Context, *dto.UpdateShipmentStatusInput) (*dto.UpdateShipmentStatusResponse, error)
-	UpdateTrackingInfo(context.Context, *dto.UpdateTrackingInfoInput) (*dto.UpdateTrackingInfoResponse, error)
-	SoftDeleteShipment(context.Context, *dto.SoftDeleteShipmentInput) (*dto.SoftDeleteShipmentResponse, error)
-	RestoreShipment(context.Context, *dto.RestoreShipmentInput) (*dto.RestoreShipmentResponse, error)
+	GetShipment(context.Context, *dto.GetShipmentInput, metadata.RequestMetadata) (*dto.GetShipmentResponse, error)
+	GetShipmentByOrderId(context.Context, *dto.GetShipmentByOrderIdInput, metadata.RequestMetadata) (*dto.GetShipmentByOrderIdResponse, error)
+	GetShipmentByTrackingNumber(context.Context, *dto.GetShipmentByTrackingNumberInput, metadata.RequestMetadata) (*dto.GetShipmentByTrackingNumberResponse, error)
+	ListShipments(context.Context, *dto.ListShipmentsInput, metadata.RequestMetadata) (*dto.ListShipmentsResponse, error)
+	UpdateShipmentStatus(context.Context, *dto.UpdateShipmentStatusInput, metadata.RequestMetadata) (*dto.UpdateShipmentStatusResponse, error)
+	UpdateTrackingInfo(context.Context, *dto.UpdateTrackingInfoInput, metadata.RequestMetadata) (*dto.UpdateTrackingInfoResponse, error)
+	SoftDeleteShipment(context.Context, *dto.SoftDeleteShipmentInput, metadata.RequestMetadata) (*dto.SoftDeleteShipmentResponse, error)
+	RestoreShipment(context.Context, *dto.RestoreShipmentInput, metadata.RequestMetadata) (*dto.RestoreShipmentResponse, error)
 }
 
 type service struct {
@@ -34,7 +35,7 @@ func NewService(deps ServiceDeps) Service {
 	return &service{repository: deps.Repository, grpc: deps.Grpc}
 }
 
-func (s *service) GetShipment(ctx context.Context, input *dto.GetShipmentInput) (*dto.GetShipmentResponse, error) {
+func (s *service) GetShipment(ctx context.Context, input *dto.GetShipmentInput, md metadata.RequestMetadata) (*dto.GetShipmentResponse, error) {
 	shipment, err := s.repository.GetShipmentById(ctx, &dto.GetShipmentByIdParams{
 		ShipmentId:     input.ShipmentId,
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
@@ -62,7 +63,7 @@ func (s *service) GetShipment(ctx context.Context, input *dto.GetShipmentInput) 
 	}, nil
 }
 
-func (s *service) GetShipmentByOrderId(ctx context.Context, input *dto.GetShipmentByOrderIdInput) (*dto.GetShipmentByOrderIdResponse, error) {
+func (s *service) GetShipmentByOrderId(ctx context.Context, input *dto.GetShipmentByOrderIdInput, md metadata.RequestMetadata) (*dto.GetShipmentByOrderIdResponse, error) {
 	shipment, err := s.repository.GetShipmentByOrderId(ctx, &dto.GetShipmentByOrderIdParams{
 		OrderId:        input.OrderId,
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
@@ -90,7 +91,7 @@ func (s *service) GetShipmentByOrderId(ctx context.Context, input *dto.GetShipme
 	}, nil
 }
 
-func (s *service) GetShipmentByTrackingNumber(ctx context.Context, input *dto.GetShipmentByTrackingNumberInput) (*dto.GetShipmentByTrackingNumberResponse, error) {
+func (s *service) GetShipmentByTrackingNumber(ctx context.Context, input *dto.GetShipmentByTrackingNumberInput, md metadata.RequestMetadata) (*dto.GetShipmentByTrackingNumberResponse, error) {
 	shipment, err := s.repository.GetShipmentByTrackingNumber(ctx, &dto.GetShipmentByTrackingNumberParams{
 		TrackingNumber: &input.TrackingNumber,
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
@@ -118,7 +119,7 @@ func (s *service) GetShipmentByTrackingNumber(ctx context.Context, input *dto.Ge
 	}, nil
 }
 
-func (s *service) ListShipments(ctx context.Context, input *dto.ListShipmentsInput) (*dto.ListShipmentsResponse, error) {
+func (s *service) ListShipments(ctx context.Context, input *dto.ListShipmentsInput, md metadata.RequestMetadata) (*dto.ListShipmentsResponse, error) {
 	var page, limit int64 = 1, 10
 	order := "DESC"
 	if p := input.PaginationRequest; p != nil {
@@ -197,7 +198,7 @@ func (s *service) ListShipments(ctx context.Context, input *dto.ListShipmentsInp
 	}, nil
 }
 
-func (s *service) UpdateShipmentStatus(ctx context.Context, input *dto.UpdateShipmentStatusInput) (*dto.UpdateShipmentStatusResponse, error) {
+func (s *service) UpdateShipmentStatus(ctx context.Context, input *dto.UpdateShipmentStatusInput, md metadata.RequestMetadata) (*dto.UpdateShipmentStatusResponse, error) {
 	shipment, err := s.repository.UpdateShipmentStatusById(ctx, &dto.UpdateShipmentStatusByIdParams{
 		ShipmentId:     input.ShipmentId,
 		Status:         input.Status,
@@ -227,7 +228,7 @@ func (s *service) UpdateShipmentStatus(ctx context.Context, input *dto.UpdateShi
 	}, nil
 }
 
-func (s *service) UpdateTrackingInfo(ctx context.Context, input *dto.UpdateTrackingInfoInput) (*dto.UpdateTrackingInfoResponse, error) {
+func (s *service) UpdateTrackingInfo(ctx context.Context, input *dto.UpdateTrackingInfoInput, md metadata.RequestMetadata) (*dto.UpdateTrackingInfoResponse, error) {
 	shipment, err := s.repository.UpdateTrackingInfoById(ctx, &dto.UpdateTrackingInfoByIdParams{
 		ShipmentId:     input.ShipmentId,
 		Carrier:        &input.Carrier,
@@ -256,7 +257,7 @@ func (s *service) UpdateTrackingInfo(ctx context.Context, input *dto.UpdateTrack
 	}, nil
 }
 
-func (s *service) SoftDeleteShipment(ctx context.Context, input *dto.SoftDeleteShipmentInput) (*dto.SoftDeleteShipmentResponse, error) {
+func (s *service) SoftDeleteShipment(ctx context.Context, input *dto.SoftDeleteShipmentInput, md metadata.RequestMetadata) (*dto.SoftDeleteShipmentResponse, error) {
 	shipment, err := s.repository.SoftDeleteShipmentById(ctx, &dto.SoftDeleteShipmentByIdParams{ShipmentId: input.ShipmentId})
 	if err != nil {
 		if errors.Is(err, ErrShipmentNotFound) {
@@ -281,7 +282,7 @@ func (s *service) SoftDeleteShipment(ctx context.Context, input *dto.SoftDeleteS
 	}, nil
 }
 
-func (s *service) RestoreShipment(ctx context.Context, input *dto.RestoreShipmentInput) (*dto.RestoreShipmentResponse, error) {
+func (s *service) RestoreShipment(ctx context.Context, input *dto.RestoreShipmentInput, md metadata.RequestMetadata) (*dto.RestoreShipmentResponse, error) {
 	shipment, err := s.repository.RestoreShipmentById(ctx, &dto.RestoreShipmentByIdParams{ShipmentId: input.ShipmentId})
 	if err != nil {
 		if errors.Is(err, ErrShipmentNotFound) {

@@ -11,6 +11,7 @@ import (
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/vnpay"
 	"github.com/google/uuid"
 )
@@ -23,18 +24,18 @@ type ServiceDeps struct {
 }
 
 type Service interface {
-	GetPayment(context.Context, *dto.GetPaymentInput) (*dto.GetPaymentResponse, error)
-	GetPaymentByOrderId(context.Context, *dto.GetPaymentByOrderIdInput) (*dto.GetPaymentByOrderIdResponse, error)
-	ListPayments(context.Context, *dto.ListPaymentsInput) (*dto.ListPaymentsResponse, error)
-	UpdatePaymentMethod(context.Context, *dto.UpdatePaymentMethodInput) (*dto.UpdatePaymentMethodResponse, error)
-	UpdatePaymentStatus(context.Context, *dto.UpdatePaymentStatusInput) (*dto.UpdatePaymentStatusResponse, error)
-	RetryPayment(context.Context, *dto.RetryPaymentInput) (*dto.RetryPaymentResponse, error)
-	SoftDeletePayment(context.Context, *dto.SoftDeletePaymentInput) (*dto.SoftDeletePaymentResponse, error)
-	RestorePayment(context.Context, *dto.RestorePaymentInput) (*dto.RestorePaymentResponse, error)
-	CreatePaymentUrl(context.Context, *dto.CreatePaymentUrlInput) (*dto.CreatePaymentUrlResponse, error)
-	HandleVnpayIpn(context.Context, *dto.VnpayIpnInput) (*dto.VnpayIpnResponse, error)
-	HandleVnpayReturn(context.Context, *dto.VnpayReturnInput) (*dto.VnpayReturnResponse, error)
-	RefundPayment(context.Context, *dto.RefundPaymentInput) (*dto.RefundPaymentResponse, error)
+	GetPayment(context.Context, *dto.GetPaymentInput, metadata.RequestMetadata) (*dto.GetPaymentResponse, error)
+	GetPaymentByOrderId(context.Context, *dto.GetPaymentByOrderIdInput, metadata.RequestMetadata) (*dto.GetPaymentByOrderIdResponse, error)
+	ListPayments(context.Context, *dto.ListPaymentsInput, metadata.RequestMetadata) (*dto.ListPaymentsResponse, error)
+	UpdatePaymentMethod(context.Context, *dto.UpdatePaymentMethodInput, metadata.RequestMetadata) (*dto.UpdatePaymentMethodResponse, error)
+	UpdatePaymentStatus(context.Context, *dto.UpdatePaymentStatusInput, metadata.RequestMetadata) (*dto.UpdatePaymentStatusResponse, error)
+	RetryPayment(context.Context, *dto.RetryPaymentInput, metadata.RequestMetadata) (*dto.RetryPaymentResponse, error)
+	SoftDeletePayment(context.Context, *dto.SoftDeletePaymentInput, metadata.RequestMetadata) (*dto.SoftDeletePaymentResponse, error)
+	RestorePayment(context.Context, *dto.RestorePaymentInput, metadata.RequestMetadata) (*dto.RestorePaymentResponse, error)
+	CreatePaymentUrl(context.Context, *dto.CreatePaymentUrlInput, metadata.RequestMetadata) (*dto.CreatePaymentUrlResponse, error)
+	HandleVnpayIpn(context.Context, *dto.VnpayIpnInput, metadata.RequestMetadata) (*dto.VnpayIpnResponse, error)
+	HandleVnpayReturn(context.Context, *dto.VnpayReturnInput, metadata.RequestMetadata) (*dto.VnpayReturnResponse, error)
+	RefundPayment(context.Context, *dto.RefundPaymentInput, metadata.RequestMetadata) (*dto.RefundPaymentResponse, error)
 }
 
 type service struct {
@@ -53,8 +54,7 @@ func NewService(deps ServiceDeps) Service {
 	}
 }
 
-func (s *service) GetPayment(ctx context.Context, input *dto.GetPaymentInput) (*dto.GetPaymentResponse, error) {
-
+func (s *service) GetPayment(ctx context.Context, input *dto.GetPaymentInput, md metadata.RequestMetadata) (*dto.GetPaymentResponse, error) {
 	payment, err := s.repository.GetPaymentById(ctx, &dto.GetPaymentByIdParams{
 		PaymentId:      input.PaymentId,
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
@@ -86,7 +86,7 @@ func (s *service) GetPayment(ctx context.Context, input *dto.GetPaymentInput) (*
 	}, nil
 }
 
-func (s *service) GetPaymentByOrderId(ctx context.Context, input *dto.GetPaymentByOrderIdInput) (*dto.GetPaymentByOrderIdResponse, error) {
+func (s *service) GetPaymentByOrderId(ctx context.Context, input *dto.GetPaymentByOrderIdInput, md metadata.RequestMetadata) (*dto.GetPaymentByOrderIdResponse, error) {
 	payment, err := s.repository.GetPaymentByOrderId(ctx, &dto.GetPaymentByOrderIdParams{
 		OrderId:        input.OrderId,
 		IncludeDeleted: input.IncludeDeleted != nil && *input.IncludeDeleted,
@@ -118,7 +118,7 @@ func (s *service) GetPaymentByOrderId(ctx context.Context, input *dto.GetPayment
 	}, nil
 }
 
-func (s *service) ListPayments(ctx context.Context, input *dto.ListPaymentsInput) (*dto.ListPaymentsResponse, error) {
+func (s *service) ListPayments(ctx context.Context, input *dto.ListPaymentsInput, md metadata.RequestMetadata) (*dto.ListPaymentsResponse, error) {
 	var page, limit int64 = 1, 10
 	order := "DESC"
 	if p := input.PaginationRequest; p != nil {
@@ -199,7 +199,7 @@ func (s *service) ListPayments(ctx context.Context, input *dto.ListPaymentsInput
 	}, nil
 }
 
-func (s *service) UpdatePaymentMethod(ctx context.Context, input *dto.UpdatePaymentMethodInput) (*dto.UpdatePaymentMethodResponse, error) {
+func (s *service) UpdatePaymentMethod(ctx context.Context, input *dto.UpdatePaymentMethodInput, md metadata.RequestMetadata) (*dto.UpdatePaymentMethodResponse, error) {
 	payment, err := s.repository.UpdatePaymentMethodByOrderId(ctx, &dto.UpdatePaymentMethodByOrderIdParams{
 		OrderId:       input.OrderId,
 		PaymentMethod: input.PaymentMethod,
@@ -231,7 +231,7 @@ func (s *service) UpdatePaymentMethod(ctx context.Context, input *dto.UpdatePaym
 	}, nil
 }
 
-func (s *service) UpdatePaymentStatus(ctx context.Context, input *dto.UpdatePaymentStatusInput) (*dto.UpdatePaymentStatusResponse, error) {
+func (s *service) UpdatePaymentStatus(ctx context.Context, input *dto.UpdatePaymentStatusInput, md metadata.RequestMetadata) (*dto.UpdatePaymentStatusResponse, error) {
 	payment, err := s.repository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
 		PaymentId: input.PaymentId,
 		Status:    input.Status,
@@ -263,7 +263,7 @@ func (s *service) UpdatePaymentStatus(ctx context.Context, input *dto.UpdatePaym
 	}, nil
 }
 
-func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput) (*dto.RetryPaymentResponse, error) {
+func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput, md metadata.RequestMetadata) (*dto.RetryPaymentResponse, error) {
 	if input.PaymentMethod != nil && *input.PaymentMethod == enum.PaymentMethodVNPAY {
 		payment, err := s.repository.UpdatePaymentMethodByOrderId(ctx, &dto.UpdatePaymentMethodByOrderIdParams{
 			OrderId:       input.OrderId,
@@ -358,7 +358,7 @@ func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput
 	}, nil
 }
 
-func (s *service) SoftDeletePayment(ctx context.Context, input *dto.SoftDeletePaymentInput) (*dto.SoftDeletePaymentResponse, error) {
+func (s *service) SoftDeletePayment(ctx context.Context, input *dto.SoftDeletePaymentInput, md metadata.RequestMetadata) (*dto.SoftDeletePaymentResponse, error) {
 	payment, err := s.repository.SoftDeletePaymentById(ctx, &dto.SoftDeletePaymentByIdParams{PaymentId: input.PaymentId})
 	if err != nil {
 		if errors.Is(err, ErrPaymentNotFound) {
@@ -387,7 +387,7 @@ func (s *service) SoftDeletePayment(ctx context.Context, input *dto.SoftDeletePa
 	}, nil
 }
 
-func (s *service) RestorePayment(ctx context.Context, input *dto.RestorePaymentInput) (*dto.RestorePaymentResponse, error) {
+func (s *service) RestorePayment(ctx context.Context, input *dto.RestorePaymentInput, md metadata.RequestMetadata) (*dto.RestorePaymentResponse, error) {
 	payment, err := s.repository.RestorePaymentById(ctx, &dto.RestorePaymentByIdParams{
 		PaymentId: input.PaymentId,
 	})
@@ -418,7 +418,7 @@ func (s *service) RestorePayment(ctx context.Context, input *dto.RestorePaymentI
 	}, nil
 }
 
-func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePaymentUrlInput) (*dto.CreatePaymentUrlResponse, error) {
+func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePaymentUrlInput, md metadata.RequestMetadata) (*dto.CreatePaymentUrlResponse, error) {
 	if s.vnpayClient == nil {
 		return nil, s.grpc.Unimplemented("Chưa cấu hình Vnpay client")
 	}
@@ -473,7 +473,7 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 	return &dto.CreatePaymentUrlResponse{PaymentUrl: paymentUrl}, nil
 }
 
-func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput) (*dto.VnpayIpnResponse, error) {
+func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md metadata.RequestMetadata) (*dto.VnpayIpnResponse, error) {
 	if s.vnpayClient == nil {
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError, Message: "Vnpay client not configured"}, nil
 	}
@@ -535,7 +535,7 @@ func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput) 
 	return &dto.VnpayIpnResponse{RspCode: vnpay.IpnSuccess, Message: "Confirm Success"}, nil
 }
 
-func (s *service) HandleVnpayReturn(ctx context.Context, input *dto.VnpayReturnInput) (*dto.VnpayReturnResponse, error) {
+func (s *service) HandleVnpayReturn(ctx context.Context, input *dto.VnpayReturnInput, md metadata.RequestMetadata) (*dto.VnpayReturnResponse, error) {
 	if s.vnpayClient == nil {
 		return &dto.VnpayReturnResponse{Status: enum.PaymentStatusPENDING.String(), Message: "Vnpay client not configured"}, nil
 	}
@@ -561,7 +561,7 @@ func (s *service) HandleVnpayReturn(ctx context.Context, input *dto.VnpayReturnI
 	}, nil
 }
 
-func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInput) (*dto.RefundPaymentResponse, error) {
+func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInput, md metadata.RequestMetadata) (*dto.RefundPaymentResponse, error) {
 	payment, err := s.repository.GetPaymentByOrderId(ctx, &dto.GetPaymentByOrderIdParams{OrderId: input.OrderId})
 	if err != nil {
 		if errors.Is(err, ErrPaymentNotFound) {

@@ -6,6 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/dto"
 	orderv1 "github.com/Baocq711/be-dacn/shared/pb/order/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 )
 
@@ -40,15 +41,27 @@ type internalHandler struct {
 }
 
 func NewHandler(deps HandlerDeps) orderv1.PaymentServiceServer {
-	return &handler{service: deps.Service, validation: deps.Validation, mapper: deps.Mapper}
+	return &handler{
+		service:    deps.Service,
+		validation: deps.Validation,
+		mapper:     deps.Mapper,
+	}
 }
 
 func NewManagementHandler(deps HandlerDeps) orderv1.PaymentManagementServiceServer {
-	return &managementHandler{service: deps.Service, validation: deps.Validation, mapper: deps.Mapper}
+	return &managementHandler{
+		service:    deps.Service,
+		validation: deps.Validation,
+		mapper:     deps.Mapper,
+	}
 }
 
 func NewInternalHandler(deps HandlerDeps) orderv1.PaymentInternalServiceServer {
-	return &internalHandler{service: deps.Service, validation: deps.Validation, mapper: deps.Mapper}
+	return &internalHandler{
+		service:    deps.Service,
+		validation: deps.Validation,
+		mapper:     deps.Mapper,
+	}
 }
 
 func (h *handler) GetPaymentByOrderId(ctx context.Context, msg *orderv1.GetPaymentByOrderIdRequest) (*orderv1.GetPaymentByOrderIdResponse, error) {
@@ -57,7 +70,8 @@ func (h *handler) GetPaymentByOrderId(ctx context.Context, msg *orderv1.GetPayme
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetPaymentByOrderId(ctx, h.mapper.ToGetPaymentByOrderIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPaymentByOrderId(ctx, h.mapper.ToGetPaymentByOrderIdInput(req), md)
 	return h.mapper.ToGetPaymentByOrderIdResponse(res), err
 }
 
@@ -67,7 +81,8 @@ func (h *handler) RetryPayment(ctx context.Context, msg *orderv1.RetryPaymentReq
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.RetryPayment(ctx, h.mapper.ToRetryPaymentInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.RetryPayment(ctx, h.mapper.ToRetryPaymentInput(req), md)
 	return h.mapper.ToRetryPaymentResponse(res), err
 }
 
@@ -77,7 +92,8 @@ func (h *handler) CreatePaymentUrl(ctx context.Context, msg *orderv1.CreatePayme
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.CreatePaymentUrl(ctx, h.mapper.ToCreatePaymentUrlInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.CreatePaymentUrl(ctx, h.mapper.ToCreatePaymentUrlInput(req), md)
 	return h.mapper.ToCreatePaymentUrlResponse(res), err
 }
 
@@ -87,7 +103,8 @@ func (h *managementHandler) GetPayment(ctx context.Context, msg *orderv1.GetPaym
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetPayment(ctx, h.mapper.ToGetPaymentInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPayment(ctx, h.mapper.ToGetPaymentInput(req), md)
 	return h.mapper.ToGetPaymentResponse(res), err
 }
 
@@ -97,7 +114,8 @@ func (h *managementHandler) GetPaymentByOrderId(ctx context.Context, msg *orderv
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetPaymentByOrderId(ctx, h.mapper.ToGetPaymentByOrderIdInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.GetPaymentByOrderId(ctx, h.mapper.ToGetPaymentByOrderIdInput(req), md)
 	return h.mapper.ToGetPaymentByOrderIdResponse(res), err
 }
 
@@ -107,7 +125,8 @@ func (h *managementHandler) ListPayments(ctx context.Context, msg *orderv1.ListP
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.ListPayments(ctx, h.mapper.ToListPaymentsInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.ListPayments(ctx, h.mapper.ToListPaymentsInput(req), md)
 	return h.mapper.ToListPaymentsResponse(res), err
 }
 
@@ -117,7 +136,8 @@ func (h *managementHandler) UpdatePaymentMethod(ctx context.Context, msg *orderv
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.UpdatePaymentMethod(ctx, h.mapper.ToUpdatePaymentMethodInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.UpdatePaymentMethod(ctx, h.mapper.ToUpdatePaymentMethodInput(req), md)
 	return h.mapper.ToUpdatePaymentMethodResponse(res), err
 }
 
@@ -127,7 +147,8 @@ func (h *managementHandler) UpdatePaymentStatus(ctx context.Context, msg *orderv
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.UpdatePaymentStatus(ctx, h.mapper.ToUpdatePaymentStatusInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.UpdatePaymentStatus(ctx, h.mapper.ToUpdatePaymentStatusInput(req), md)
 	return h.mapper.ToUpdatePaymentStatusResponse(res), err
 }
 
@@ -137,7 +158,8 @@ func (h *managementHandler) RetryPayment(ctx context.Context, msg *orderv1.Retry
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.RetryPayment(ctx, h.mapper.ToRetryPaymentInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.RetryPayment(ctx, h.mapper.ToRetryPaymentInput(req), md)
 	return h.mapper.ToRetryPaymentResponse(res), err
 }
 
@@ -147,7 +169,8 @@ func (h *managementHandler) SoftDeletePayment(ctx context.Context, msg *orderv1.
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.SoftDeletePayment(ctx, h.mapper.ToSoftDeletePaymentInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.SoftDeletePayment(ctx, h.mapper.ToSoftDeletePaymentInput(req), md)
 	return h.mapper.ToSoftDeletePaymentResponse(res), err
 }
 
@@ -157,7 +180,8 @@ func (h *managementHandler) RestorePayment(ctx context.Context, msg *orderv1.Res
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.RestorePayment(ctx, h.mapper.ToRestorePaymentInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.RestorePayment(ctx, h.mapper.ToRestorePaymentInput(req), md)
 	return h.mapper.ToRestorePaymentResponse(res), err
 }
 
@@ -167,18 +191,21 @@ func (h *managementHandler) RefundPayment(ctx context.Context, msg *orderv1.Refu
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.RefundPayment(ctx, h.mapper.ToRefundPaymentInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.RefundPayment(ctx, h.mapper.ToRefundPaymentInput(req), md)
 	return h.mapper.ToRefundPaymentResponse(res), err
 }
 
 func (h *internalHandler) HandleVnpayIpn(ctx context.Context, msg *orderv1.VnpayIpnRequest) (*orderv1.VnpayIpnResponse, error) {
 	req := h.mapper.ToVnpayIpnRequest(msg)
-	res, err := h.service.HandleVnpayIpn(ctx, h.mapper.ToVnpayIpnInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.HandleVnpayIpn(ctx, h.mapper.ToVnpayIpnInput(req), md)
 	return h.mapper.ToVnpayIpnResponse(res), err
 }
 
 func (h *internalHandler) HandleVnpayReturn(ctx context.Context, msg *orderv1.VnpayReturnRequest) (*orderv1.VnpayReturnResponse, error) {
 	req := h.mapper.ToVnpayReturnRequest(msg)
-	res, err := h.service.HandleVnpayReturn(ctx, h.mapper.ToVnpayReturnInput(req))
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.HandleVnpayReturn(ctx, h.mapper.ToVnpayReturnInput(req), md)
 	return h.mapper.ToVnpayReturnResponse(res), err
 }

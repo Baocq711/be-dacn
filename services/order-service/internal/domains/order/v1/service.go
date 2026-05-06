@@ -23,12 +23,15 @@ import (
 )
 
 type ServiceDeps struct {
-	OrderRepository    Repository
-	PaymentRepository  PaymentRepository
-	ShipmentRepository ShipmentRepository
-	ProductClient      productV1.Client
-	Tx                 db.TxManager
-	Grpc               *grpc.Error
+	Repository               Repository
+	PaymentRepository        PaymentRepository
+	ShipmentRepository       ShipmentRepository
+	RepositoryMapper         dto.RepositoryMapper
+	PaymentRepositoryMapper  paymentDtoV1.RepositoryMapper
+	ShipmentRepositoryMapper shipmentDtoV1.RepositoryMapper
+	ProductClient            productV1.Client
+	Tx                       db.TxManager
+	Grpc                     *grpc.Error
 }
 
 type PaymentRepository interface {
@@ -56,22 +59,28 @@ type Service interface {
 }
 
 type service struct {
-	orderRepository    Repository
-	paymentRepository  PaymentRepository
-	shipmentRepository ShipmentRepository
-	productClient      productV1.Client
-	tx                 db.TxManager
-	grpc               *grpc.Error
+	repository               Repository
+	paymentRepository        PaymentRepository
+	shipmentRepository       ShipmentRepository
+	repositoryMapper         dto.RepositoryMapper
+	paymentRepositoryMapper  paymentDtoV1.RepositoryMapper
+	shipmentRepositoryMapper shipmentDtoV1.RepositoryMapper
+	productClient            productV1.Client
+	tx                       db.TxManager
+	grpc                     *grpc.Error
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		orderRepository:    deps.OrderRepository,
-		paymentRepository:  deps.PaymentRepository,
-		shipmentRepository: deps.ShipmentRepository,
-		productClient:      deps.ProductClient,
-		tx:                 deps.Tx,
-		grpc:               deps.Grpc,
+		repository:               deps.Repository,
+		paymentRepository:        deps.PaymentRepository,
+		shipmentRepository:       deps.ShipmentRepository,
+		repositoryMapper:         deps.RepositoryMapper,
+		paymentRepositoryMapper:  deps.PaymentRepositoryMapper,
+		shipmentRepositoryMapper: deps.ShipmentRepositoryMapper,
+		productClient:            deps.ProductClient,
+		tx:                       deps.Tx,
+		grpc:                     deps.Grpc,
 	}
 }
 
@@ -119,12 +128,12 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 	var orderResult *dto.CreateOrderResult
 	orderItemResults := make([]*dto.CreateOrderItemResult, 0, len(input.OrderItems))
 
-	err = s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
-		orderRepository := NewRepository(q, &dto.RepositoryMapperImpl{})
-		paymentRepository := paymentV1.NewRepository(q, &paymentDtoV1.RepositoryMapperImpl{})
-		shipmentRepository := shipmentV1.NewRepository(q, &shipmentDtoV1.RepositoryMapperImpl{})
+	err = s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+		repository := NewRepository(querier, s.repositoryMapper)
+		paymentRepository := paymentV1.NewRepository(querier, s.paymentRepositoryMapper)
+		shipmentRepository := shipmentV1.NewRepository(querier, s.shipmentRepositoryMapper)
 
-		orderResult, err = orderRepository.CreateOrder(ctx, &dto.CreateOrderParams{
+		orderResult, err = repository.CreateOrder(ctx, &dto.CreateOrderParams{
 			UserId:             md.UserId,
 			OrderType:          orderEnum.OrderTypeSTANDARD,
 			TotalProductsPrice: totalProductsPrice,
@@ -142,7 +151,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 
 		for _, item := range input.OrderItems {
 			variant := variantMap[item.VariantId]
-			createdItem, err := orderRepository.CreateOrderItem(ctx, &dto.CreateOrderItemParams{
+			createdItem, err := repository.CreateOrderItem(ctx, &dto.CreateOrderItemParams{
 				OrderId:         orderResult.OrderId,
 				ProductId:       variant.ProductId,
 				VariantId:       variant.VariantId,
@@ -287,17 +296,12 @@ func (s *service) CreateReturnOrder(ctx context.Context, input *dto.CreateReturn
 }
 
 func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md metadata.RequestMetadata) (*dto.GetOrderResponse, error) {
-	orderId := input.OrderId
-	if orderId == uuid.Nil {
-		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
-	}
-
 	includeDeleted := input.IncludeDeleted != nil && *input.IncludeDeleted
 	var order *dto.OrderResponse
 
 	if md.UserId == uuid.Nil || includeDeleted {
-		result, err := s.orderRepository.GetOrderById(ctx, &dto.GetOrderByIdParams{
-			OrderId:        orderId,
+		result, err := s.repository.GetOrderById(ctx, &dto.GetOrderByIdParams{
+			OrderId:        input.OrderId,
 			IncludeDeleted: includeDeleted,
 		})
 		if err != nil {
@@ -332,8 +336,8 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 			DeletedAt:          result.DeletedAt,
 		}
 	} else {
-		result, err := s.orderRepository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
-			OrderId:        orderId,
+		result, err := s.repository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
+			OrderId:        input.OrderId,
 			UserId:         md.UserId,
 			IncludeDeleted: includeDeleted,
 		})
@@ -370,20 +374,25 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		}
 	}
 
-	items, err := s.orderRepository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: orderId})
+	items, err := s.repository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: input.OrderId})
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong đơn hàng")
 	}
 
-	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
+	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx,
+		&paymentDtoV1.GetPaymentByOrderIdParams{
+			OrderId: input.OrderId,
+		})
 	if err != nil {
 		if errors.Is(err, paymentV1.ErrPaymentNotFound) {
 			return nil, s.grpc.NotFound("Thanh toán của đơn hàng không tồn tại")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy thanh toán của đơn hàng")
 	}
-
-	shipment, err := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
+	shipment, err := s.shipmentRepository.GetShipmentByOrderId(ctx,
+		&shipmentDtoV1.GetShipmentByOrderIdParams{
+			OrderId: input.OrderId,
+		})
 	if err != nil {
 		if errors.Is(err, shipmentV1.ErrShipmentNotFound) {
 			return nil, s.grpc.NotFound("Vận chuyển của đơn hàng không tồn tại")
@@ -453,10 +462,6 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 
 func (s *service) GetOrderRelationsByOrderId(ctx context.Context, input *dto.GetOrderRelationsByOrderIdInput, md metadata.RequestMetadata) (*dto.GetOrderRelationsByOrderIdResponse, error) {
 	orderId := input.OrderId
-	if orderId == uuid.Nil {
-		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
-	}
-
 	var page, limit int64 = 1, 10
 	order := "DESC"
 	if p := input.PaginationRequest; p != nil {
@@ -476,7 +481,7 @@ func (s *service) GetOrderRelationsByOrderId(ctx context.Context, input *dto.Get
 		orderBy = *input.OrderBy
 	}
 
-	relations, err := s.orderRepository.GetOrderRelationsByOrderId(ctx, &dto.GetOrderRelationsByOrderIdParams{
+	relations, err := s.repository.GetOrderRelationsByOrderId(ctx, &dto.GetOrderRelationsByOrderIdParams{
 		OrderId: orderId,
 		OrderBy: orderBy,
 		Order:   order,
@@ -487,7 +492,7 @@ func (s *service) GetOrderRelationsByOrderId(ctx context.Context, input *dto.Get
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy quan hệ đơn hàng")
 	}
 
-	total, err := s.orderRepository.CountOrderRelationsByOrderId(ctx, &dto.CountOrderRelationsByOrderIdParams{OrderId: orderId})
+	total, err := s.repository.CountOrderRelationsByOrderId(ctx, &dto.CountOrderRelationsByOrderIdParams{OrderId: orderId})
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm quan hệ đơn hàng")
 	}
@@ -522,10 +527,6 @@ func (s *service) GetOrderRelationsByOrderId(ctx context.Context, input *dto.Get
 }
 
 func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput, md metadata.RequestMetadata) (*dto.ListMyOrdersResponse, error) {
-	if md.UserId == uuid.Nil {
-		return nil, s.grpc.Unauthenticated("Bạn cần đăng nhập để xem đơn hàng")
-	}
-
 	var page, limit int64 = 1, 10
 	order := "DESC"
 	if p := input.PaginationRequest; p != nil {
@@ -545,7 +546,7 @@ func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput
 		orderBy = *input.OrderBy
 	}
 
-	orders, err := s.orderRepository.ListMyOrders(ctx, &dto.ListMyOrdersParams{
+	orders, err := s.repository.ListMyOrders(ctx, &dto.ListMyOrdersParams{
 		UserId:         md.UserId,
 		Status:         input.Status,
 		OrderType:      input.OrderType,
@@ -561,7 +562,7 @@ func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách đơn hàng")
 	}
 
-	total, err := s.orderRepository.CountMyOrders(ctx, &dto.CountMyOrdersParams{
+	total, err := s.repository.CountMyOrders(ctx, &dto.CountMyOrdersParams{
 		UserId:         md.UserId,
 		Status:         input.Status,
 		OrderType:      input.OrderType,
@@ -620,16 +621,8 @@ func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput
 }
 
 func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, md metadata.RequestMetadata) (*dto.CancelOrderResponse, error) {
-	if md.UserId == uuid.Nil {
-		return nil, s.grpc.Unauthenticated("Bạn cần đăng nhập để huỷ đơn hàng")
-	}
-
 	orderId := input.OrderId
-	if orderId == uuid.Nil {
-		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
-	}
-
-	existingOrder, err := s.orderRepository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
+	existingOrder, err := s.repository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
 		OrderId: orderId,
 		UserId:  md.UserId,
 	})
@@ -644,7 +637,7 @@ func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, 
 		return nil, s.grpc.FailedPrecondition("Chỉ có thể huỷ đơn hàng đang chờ xác nhận hoặc đã xác nhận")
 	}
 
-	updatedOrder, err := s.orderRepository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
+	updatedOrder, err := s.repository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
 		OrderId: orderId,
 		Status:  orderEnum.OrderStatusCANCELLED,
 		Reason:  input.Reason,
@@ -723,12 +716,12 @@ func (s *service) ListOrders(ctx context.Context, input *dto.ListOrdersInput, md
 		Limit:          limit,
 	}
 
-	orders, err := s.orderRepository.ListOrders(ctx, params)
+	orders, err := s.repository.ListOrders(ctx, params)
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách đơn hàng")
 	}
 
-	total, err := s.orderRepository.CountOrders(ctx, &dto.CountOrdersParams{
+	total, err := s.repository.CountOrders(ctx, &dto.CountOrdersParams{
 		IncludeDeleted: includeDeleted,
 		UserId:         userId,
 		Status:         input.Status,
@@ -788,16 +781,8 @@ func (s *service) ListOrders(ctx context.Context, input *dto.ListOrdersInput, md
 }
 
 func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderStatusInput, md metadata.RequestMetadata) (*dto.UpdateOrderStatusResponse, error) {
-	if input.Status == orderEnum.OrderStatusUNSPECIFIED {
-		return nil, s.grpc.InvalidArgument("Trạng thái đơn hàng không hợp lệ")
-	}
-
 	orderId := input.OrderId
-	if orderId == uuid.Nil {
-		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
-	}
-
-	updatedOrder, err := s.orderRepository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
+	updatedOrder, err := s.repository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
 		OrderId: orderId,
 		Status:  input.Status,
 		Reason:  input.Reason,
@@ -839,11 +824,7 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 
 func (s *service) SoftDeleteOrder(ctx context.Context, input *dto.SoftDeleteOrderInput, md metadata.RequestMetadata) (*dto.SoftDeleteOrderResponse, error) {
 	orderId := input.OrderId
-	if orderId == uuid.Nil {
-		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
-	}
-
-	deletedOrder, err := s.orderRepository.SoftDeleteOrderById(ctx, &dto.SoftDeleteOrderByIdParams{OrderId: orderId})
+	deletedOrder, err := s.repository.SoftDeleteOrderById(ctx, &dto.SoftDeleteOrderByIdParams{OrderId: orderId})
 	if err != nil {
 		if errors.Is(err, ErrOrderNotFound) {
 			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
@@ -881,11 +862,7 @@ func (s *service) SoftDeleteOrder(ctx context.Context, input *dto.SoftDeleteOrde
 
 func (s *service) RestoreOrder(ctx context.Context, input *dto.RestoreOrderInput, md metadata.RequestMetadata) (*dto.RestoreOrderResponse, error) {
 	orderId := input.OrderId
-	if orderId == uuid.Nil {
-		return nil, s.grpc.InvalidArgument("OrderId không hợp lệ")
-	}
-
-	restoredOrder, err := s.orderRepository.RestoreOrderById(ctx, &dto.RestoreOrderByIdParams{OrderId: orderId})
+	restoredOrder, err := s.repository.RestoreOrderById(ctx, &dto.RestoreOrderByIdParams{OrderId: orderId})
 	if err != nil {
 		if errors.Is(err, ErrOrderNotFound) {
 			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
