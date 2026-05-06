@@ -78,11 +78,11 @@ WHERE
   user_id = $1
 ORDER BY
   CASE
-    WHEN sqlc.narg ('order_by')::TEXT = 'created_at'
+    WHEN sqlc.narg ('order_by')::TEXT = 'createdAt'
     AND sqlc.narg ('order')::TEXT = 'asc' THEN created_at
   END ASC,
   CASE
-    WHEN sqlc.narg ('order_by')::TEXT = 'updated_at'
+    WHEN sqlc.narg ('order_by')::TEXT = 'updatedAt'
     AND sqlc.narg ('order')::TEXT = 'asc' THEN updated_at
   END ASC,
   CASE

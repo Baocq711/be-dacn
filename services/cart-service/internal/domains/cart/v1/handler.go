@@ -53,63 +53,78 @@ func NewInternalHandler(deps HandlerDeps) cartv1.CartInternalServiceServer {
 }
 
 func (h *handler) AddToCart(ctx context.Context, msg *cartv1.AddToCartRequest) (*cartv1.AddToCartResponse, error) {
-	req := h.mapper.ToAddToCartRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
+	request := h.mapper.ToAddToCartRequest(msg)
+	if err := h.validation.Parse(ctx, request); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.AddToCart(ctx, h.mapper.ToAddToCartInput(req), md)
-	return h.mapper.ToAddToCartResponse(res), err
+	input := h.mapper.ToAddToCartInput(request)
+	response, err := h.service.AddToCart(ctx, input, md)
+	if err != nil {
+		return nil, err
+	}
+
+	return h.mapper.ToAddToCartResponse(response), nil
 }
 
 func (h *handler) GetCart(ctx context.Context, msg *cartv1.GetCartRequest) (*cartv1.GetCartResponse, error) {
-	req := h.mapper.ToGetCartRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
+	request := h.mapper.ToGetCartRequest(msg)
+	if err := h.validation.Parse(ctx, request); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.GetCart(ctx, h.mapper.ToGetCartInput(req), md)
-	return h.mapper.ToGetCartResponse(res), err
+	input := h.mapper.ToGetCartInput(request)
+	response, err := h.service.GetCart(ctx, input, md)
+	if err != nil {
+		return nil, err
+	}
+
+	return h.mapper.ToGetCartResponse(response), nil
 }
 
 func (h *handler) GetAllCarts(ctx context.Context, msg *cartv1.GetAllCartsRequest) (*cartv1.GetAllCartsResponse, error) {
-	req := h.mapper.ToGetAllCartsRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
+	request := h.mapper.ToGetAllCartsRequest(msg)
+	if err := h.validation.Parse(ctx, request); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.GetAllCarts(ctx, h.mapper.ToGetAllCartsInput(req), md)
-	return h.mapper.ToGetAllCartsResponse(res), err
+	input := h.mapper.ToGetAllCartsInput(request)
+	response, err := h.service.GetAllCarts(ctx, input, md)
+	if err != nil {
+		return nil, err
+	}
+
+	return h.mapper.ToGetAllCartsResponse(response), nil
 }
 
 func (h *handler) UpdateCartItem(ctx context.Context, msg *cartv1.UpdateCartItemRequest) (*cartv1.UpdateCartItemResponse, error) {
-	req := h.mapper.ToUpdateCartItemRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
+	request := h.mapper.ToUpdateCartItemRequest(msg)
+	if err := h.validation.Parse(ctx, request); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.UpdateCartItem(ctx, h.mapper.ToUpdateCartItemInput(req), md)
-	return h.mapper.ToUpdateCartItemResponse(res), err
+	input := h.mapper.ToUpdateCartItemInput(request)
+	response, err := h.service.UpdateCartItem(ctx, input, md)
+	if err != nil {
+		return nil, err
+	}
+
+	return h.mapper.ToUpdateCartItemResponse(response), nil
 }
 
 func (h *handler) RemoveFromCart(ctx context.Context, msg *cartv1.RemoveFromCartRequest) (*emptypb.Empty, error) {
-	req := h.mapper.ToRemoveFromCartRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
+	request := h.mapper.ToRemoveFromCartRequest(msg)
+	if err := h.validation.Parse(ctx, request); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.service.RemoveFromCart(ctx, h.mapper.ToRemoveFromCartInput(req), md)
-	if err != nil {
+	input := h.mapper.ToRemoveFromCartInput(request)
+	if err := h.service.RemoveFromCart(ctx, input, md); err != nil {
 		return nil, err
 	}
 
@@ -117,15 +132,14 @@ func (h *handler) RemoveFromCart(ctx context.Context, msg *cartv1.RemoveFromCart
 }
 
 func (h *handler) ClearCart(ctx context.Context, msg *cartv1.ClearCartRequest) (*emptypb.Empty, error) {
-	req := h.mapper.ToClearCartRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
+	request := h.mapper.ToClearCartRequest(msg)
+	if err := h.validation.Parse(ctx, request); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	err = h.service.ClearCart(ctx, h.mapper.ToClearCartInput(req), md)
-	if err != nil {
+	input := h.mapper.ToClearCartInput(request)
+	if err := h.service.ClearCart(ctx, input, md); err != nil {
 		return nil, err
 	}
 
@@ -133,25 +147,30 @@ func (h *handler) ClearCart(ctx context.Context, msg *cartv1.ClearCartRequest) (
 }
 
 func (h *internalHandler) GetCartForCheckout(ctx context.Context, msg *cartv1.GetCartForCheckoutRequest) (*cartv1.GetCartForCheckoutResponse, error) {
-	req := h.mapper.ToGetCartForCheckoutRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
+	request := h.mapper.ToGetCartForCheckoutRequest(msg)
+	if err := h.validation.Parse(ctx, request); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	res, err := h.service.GetCartForCheckout(ctx, h.mapper.ToGetCartForCheckoutInput(req))
-	return h.mapper.ToGetCartForCheckoutResponse(res), err
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	input := h.mapper.ToGetCartForCheckoutInput(request)
+	response, err := h.service.GetCartForCheckout(ctx, input, md)
+	if err != nil {
+		return nil, err
+	}
+
+	return h.mapper.ToGetCartForCheckoutResponse(response), nil
 }
 
 func (h *internalHandler) ClearCartAfterCheckout(ctx context.Context, msg *cartv1.ClearCartAfterCheckoutRequest) (*emptypb.Empty, error) {
-	req := h.mapper.ToClearCartAfterCheckoutRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
+	request := h.mapper.ToClearCartAfterCheckoutRequest(msg)
+	if err := h.validation.Parse(ctx, request); err != nil {
 		return nil, grpc.HandleValidateErrors(ctx, err)
 	}
 
-	err = h.service.ClearCartAfterCheckout(ctx, h.mapper.ToClearCartAfterCheckoutInput(req))
-	if err != nil {
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	input := h.mapper.ToClearCartAfterCheckoutInput(request)
+	if err := h.service.ClearCartAfterCheckout(ctx, input, md); err != nil {
 		return nil, err
 	}
 

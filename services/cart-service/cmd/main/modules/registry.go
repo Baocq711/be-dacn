@@ -2,6 +2,7 @@ package modules
 
 import (
 	"github.com/Baocq711/be-dacn/cart-service/generated/sqlc"
+	"github.com/Baocq711/be-dacn/cart-service/internal/platform/db"
 	cartv1 "github.com/Baocq711/be-dacn/shared/pb/cart/v1"
 	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
@@ -17,11 +18,13 @@ type RegisterAllServicesDeps struct {
 
 func RegisterAllServices(deps RegisterAllServicesDeps) {
 	querier := sqlc.New(deps.Pool)
-	grpcErrorHandler := grpcError.New().WithComponent("Service")
+	transactionManager := db.NewRepository(db.RepositoryDeps{Pool: deps.Pool})
+	grpcErr := grpcError.New().WithComponent("Service")
 
 	cartModule := InitCartModule(CartModuleDeps{
 		Querier:    querier,
-		Grpc:       grpcErrorHandler,
+		Tx:         transactionManager,
+		Grpc:       grpcErr,
 		Validation: deps.Validation,
 	})
 

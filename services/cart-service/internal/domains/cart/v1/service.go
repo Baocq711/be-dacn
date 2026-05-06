@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 
+	"github.com/Baocq711/be-dacn/cart-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/cart-service/internal/domains/cart/v1/dto"
 	"github.com/Baocq711/be-dacn/cart-service/internal/domains/cart/v1/enum"
+	"github.com/Baocq711/be-dacn/cart-service/internal/platform/db"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	sharedDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
@@ -17,9 +19,10 @@ const (
 )
 
 type ServiceDeps struct {
-	Repository Repository
-
-	Grpc *grpc.Error
+	Repository       Repository
+	RepositoryMapper dto.RepositoryMapper
+	Tx               db.TxManager
+	Grpc             *grpc.Error
 }
 
 type Service interface {
@@ -29,151 +32,187 @@ type Service interface {
 	UpdateCartItem(context.Context, *dto.UpdateCartItemInput, metadata.RequestMetadata) (*dto.UpdateCartItemResponse, error)
 	RemoveFromCart(context.Context, *dto.RemoveFromCartInput, metadata.RequestMetadata) error
 	ClearCart(context.Context, *dto.ClearCartInput, metadata.RequestMetadata) error
-	GetCartForCheckout(context.Context, *dto.GetCartForCheckoutInput) (*dto.GetCartForCheckoutResponse, error)
-	ClearCartAfterCheckout(context.Context, *dto.ClearCartAfterCheckoutInput) error
+	GetCartForCheckout(context.Context, *dto.GetCartForCheckoutInput, metadata.RequestMetadata) (*dto.GetCartForCheckoutResponse, error)
+	ClearCartAfterCheckout(context.Context, *dto.ClearCartAfterCheckoutInput, metadata.RequestMetadata) error
 }
 
 type service struct {
-	repository Repository
-	grpc       *grpc.Error
+	repository       Repository
+	repositoryMapper dto.RepositoryMapper
+	tx               db.TxManager
+	grpc             *grpc.Error
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		repository: deps.Repository,
-		grpc:       deps.Grpc,
+		repository:       deps.Repository,
+		repositoryMapper: deps.RepositoryMapper,
+		tx:               deps.Tx,
+		grpc:             deps.Grpc,
 	}
 }
 
 func (s *service) AddToCart(ctx context.Context, input *dto.AddToCartInput, md metadata.RequestMetadata) (*dto.AddToCartResponse, error) {
-	var cart *dto.CartResult
-	var err error
+	var response *dto.AddToCartResponse
 
-	if input.CartId != nil {
-		cart, err = s.repository.GetCartByIdAndUserId(ctx, &dto.GetCartByIdAndUserIdParams{
-			CartId: *input.CartId,
-			UserId: md.UserId,
-		})
-		if err != nil {
-			if errors.Is(err, ErrCartNotFound) {
-				return nil, s.grpc.NotFound("Giỏ hàng không tồn tại")
-			}
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy giỏ hàng")
-		}
-		if cart.Status != enum.CartStatusActive {
-			return nil, s.grpc.FailedPrecondition("Giỏ hàng không còn hoạt động")
-		}
-	} else {
-		cart, err = s.repository.GetActiveCartByUserId(ctx, &dto.GetActiveCartByUserIdParams{
-			UserId: md.UserId,
-		})
-		if err != nil {
-			if !errors.Is(err, ErrCartNotFound) {
-				return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy giỏ hàng đang hoạt động")
-			}
+	err := s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+		repository := NewRepository(querier, s.repositoryMapper)
 
-			status := enum.CartStatusActive
-			cart, err = s.repository.CreateCart(ctx, &dto.CreateCartParams{
+		var cart *dto.CartResult
+		var err error
+
+		if input.CartId != nil {
+			cart, err = repository.GetCartByIdAndUserId(ctx, &dto.GetCartByIdAndUserIdParams{
+				CartId: *input.CartId,
 				UserId: md.UserId,
-				Status: &status,
 			})
 			if err != nil {
-				return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo giỏ hàng")
+				return err
+			}
+			if cart.Status != enum.CartStatusActive {
+				return ErrCartInactive
+			}
+		} else {
+			cart, err = repository.GetActiveCartByUserId(ctx, &dto.GetActiveCartByUserIdParams{
+				UserId: md.UserId,
+			})
+			if err != nil {
+				if !errors.Is(err, ErrCartNotFound) {
+					return err
+				}
+
+				status := enum.CartStatusActive
+				cart, err = repository.CreateCart(ctx, &dto.CreateCartParams{
+					UserId: md.UserId,
+					Status: &status,
+				})
+				if err != nil {
+					return err
+				}
 			}
 		}
-	}
 
-	item, err := s.repository.UpsertCartItem(ctx, &dto.UpsertCartItemParams{
-		CartId:    cart.CartId,
-		VariantId: input.VariantId,
-		Quantity:  input.Quantity,
+		item, err := repository.UpsertCartItem(ctx, &dto.UpsertCartItemParams{
+			CartId:    cart.CartId,
+			VariantId: input.VariantId,
+			Quantity:  input.Quantity,
+		})
+		if err != nil {
+			return err
+		}
+
+		response = &dto.AddToCartResponse{
+			CartItem: &dto.CartItem{
+				CartItemId: item.CartItemId,
+				CartId:     item.CartId,
+				VariantId:  item.VariantId,
+				Quantity:   item.Quantity,
+				CreatedAt:  item.CreatedAt,
+				UpdatedAt:  item.UpdatedAt,
+			},
+		}
+
+		return nil
 	})
 	if err != nil {
+		if errors.Is(err, ErrCartNotFound) {
+			return nil, s.grpc.NotFound("Giỏ hàng không tồn tại")
+		}
+		if errors.Is(err, ErrCartInactive) {
+			return nil, s.grpc.FailedPrecondition("Giỏ hàng không còn hoạt động")
+		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi thêm sản phẩm vào giỏ hàng")
 	}
 
-	return &dto.AddToCartResponse{
-		CartItem: &dto.CartItem{
-			CartItemId: item.CartItemId,
-			CartId:     item.CartId,
-			VariantId:  item.VariantId,
-			Quantity:   item.Quantity,
-			CreatedAt:  item.CreatedAt,
-			UpdatedAt:  item.UpdatedAt,
-		},
-	}, nil
+	return response, nil
 }
 
 func (s *service) GetCart(ctx context.Context, input *dto.GetCartInput, md metadata.RequestMetadata) (*dto.GetCartResponse, error) {
-	var cart *dto.CartResult
-	var err error
+	var response *dto.GetCartResponse
 
-	if input.CartId != nil {
-		cart, err = s.repository.GetCartByIdAndUserId(ctx, &dto.GetCartByIdAndUserIdParams{
-			CartId: *input.CartId,
-			UserId: md.UserId,
-		})
-		if err != nil {
-			if errors.Is(err, ErrCartNotFound) {
-				return nil, s.grpc.NotFound("Giỏ hàng không tồn tại")
-			}
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy giỏ hàng")
-		}
-		if cart.Status != enum.CartStatusActive {
-			return nil, s.grpc.FailedPrecondition("Giỏ hàng không còn hoạt động")
-		}
-	} else {
-		cart, err = s.repository.GetActiveCartByUserId(ctx, &dto.GetActiveCartByUserIdParams{
-			UserId: md.UserId,
-		})
-		if err != nil {
-			if !errors.Is(err, ErrCartNotFound) {
-				return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy giỏ hàng đang hoạt động")
-			}
+	err := s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+		repository := NewRepository(querier, s.repositoryMapper)
 
-			status := enum.CartStatusActive
-			cart, err = s.repository.CreateCart(ctx, &dto.CreateCartParams{
+		var cart *dto.CartResult
+		var err error
+
+		if input.CartId != nil {
+			cart, err = repository.GetCartByIdAndUserId(ctx, &dto.GetCartByIdAndUserIdParams{
+				CartId: *input.CartId,
 				UserId: md.UserId,
-				Status: &status,
 			})
 			if err != nil {
-				return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo giỏ hàng")
+				return err
+			}
+			if cart.Status != enum.CartStatusActive {
+				return ErrCartInactive
+			}
+		} else {
+			cart, err = repository.GetActiveCartByUserId(ctx, &dto.GetActiveCartByUserIdParams{
+				UserId: md.UserId,
+			})
+			if err != nil {
+				if !errors.Is(err, ErrCartNotFound) {
+					return err
+				}
+
+				status := enum.CartStatusActive
+				cart, err = repository.CreateCart(ctx, &dto.CreateCartParams{
+					UserId: md.UserId,
+					Status: &status,
+				})
+				if err != nil {
+					return err
+				}
 			}
 		}
-	}
 
-	items, err := s.repository.GetCartItemsByCartId(ctx, &dto.GetCartItemsByCartIdParams{
-		CartId: cart.CartId,
+		items, err := repository.GetCartItemsByCartId(ctx, &dto.GetCartItemsByCartIdParams{
+			CartId: cart.CartId,
+		})
+		if err != nil {
+			return err
+		}
+
+		cartItems := make([]*dto.CartItem, len(items))
+		for i, item := range items {
+			cartItems[i] = &dto.CartItem{
+				CartItemId: item.CartItemId,
+				CartId:     item.CartId,
+				VariantId:  item.VariantId,
+				Quantity:   item.Quantity,
+				CreatedAt:  item.CreatedAt,
+				UpdatedAt:  item.UpdatedAt,
+			}
+		}
+
+		response = &dto.GetCartResponse{
+			CartDetail: &dto.CartDetail{
+				Cart: &dto.Cart{
+					CartId:    cart.CartId,
+					UserId:    cart.UserId,
+					Name:      cart.Name,
+					Status:    cart.Status,
+					CreatedAt: cart.CreatedAt,
+					UpdatedAt: cart.UpdatedAt,
+				},
+				CartItems: cartItems,
+			},
+		}
+
+		return nil
 	})
 	if err != nil {
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong giỏ hàng")
-	}
-
-	cartItems := make([]*dto.CartItem, len(items))
-	for i, item := range items {
-		cartItems[i] = &dto.CartItem{
-			CartItemId: item.CartItemId,
-			CartId:     item.CartId,
-			VariantId:  item.VariantId,
-			Quantity:   item.Quantity,
-			CreatedAt:  item.CreatedAt,
-			UpdatedAt:  item.UpdatedAt,
+		if errors.Is(err, ErrCartNotFound) {
+			return nil, s.grpc.NotFound("Giỏ hàng không tồn tại")
 		}
+		if errors.Is(err, ErrCartInactive) {
+			return nil, s.grpc.FailedPrecondition("Giỏ hàng không còn hoạt động")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy giỏ hàng")
 	}
 
-	return &dto.GetCartResponse{
-		CartDetail: &dto.CartDetail{
-			Cart: &dto.Cart{
-				CartId:    cart.CartId,
-				UserId:    cart.UserId,
-				Name:      cart.Name,
-				Status:    cart.Status,
-				CreatedAt: cart.CreatedAt,
-				UpdatedAt: cart.UpdatedAt,
-			},
-			CartItems: cartItems,
-		},
-	}, nil
+	return response, nil
 }
 
 func (s *service) GetAllCarts(ctx context.Context, input *dto.GetAllCartsInput, md metadata.RequestMetadata) (*dto.GetAllCartsResponse, error) {
@@ -305,47 +344,52 @@ func (s *service) RemoveFromCart(ctx context.Context, input *dto.RemoveFromCartI
 }
 
 func (s *service) ClearCart(ctx context.Context, input *dto.ClearCartInput, md metadata.RequestMetadata) error {
-	var cart *dto.CartResult
-	var err error
+	err := s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+		repository := NewRepository(querier, s.repositoryMapper)
 
-	if input.CartId != nil {
-		cart, err = s.repository.GetCartByIdAndUserId(ctx, &dto.GetCartByIdAndUserIdParams{
-			CartId: *input.CartId,
+		var cart *dto.CartResult
+		var err error
+
+		if input.CartId != nil {
+			cart, err = repository.GetCartByIdAndUserId(ctx, &dto.GetCartByIdAndUserIdParams{
+				CartId: *input.CartId,
+				UserId: md.UserId,
+			})
+			if err != nil {
+				return err
+			}
+			if cart.Status != enum.CartStatusActive {
+				return ErrCartInactive
+			}
+		} else {
+			cart, err = repository.GetActiveCartByUserId(ctx, &dto.GetActiveCartByUserIdParams{
+				UserId: md.UserId,
+			})
+			if err != nil {
+				return err
+			}
+		}
+
+		_, err = repository.ClearCartByIdAndUserId(ctx, &dto.ClearCartByIdAndUserIdParams{
+			CartId: cart.CartId,
 			UserId: md.UserId,
 		})
-		if err != nil {
-			if errors.Is(err, ErrCartNotFound) {
-				return s.grpc.NotFound("Giỏ hàng không tồn tại")
-			}
-			return s.grpc.MapDBToGRPC(err, "Lỗi khi lấy giỏ hàng")
-		}
-		if cart.Status != enum.CartStatusActive {
-			return s.grpc.FailedPrecondition("Giỏ hàng không còn hoạt động")
-		}
-	} else {
-		cart, err = s.repository.GetActiveCartByUserId(ctx, &dto.GetActiveCartByUserIdParams{
-			UserId: md.UserId,
-		})
-		if err != nil {
-			if errors.Is(err, ErrCartNotFound) {
-				return s.grpc.NotFound("Giỏ hàng không tồn tại")
-			}
-			return s.grpc.MapDBToGRPC(err, "Lỗi khi lấy giỏ hàng đang hoạt động")
-		}
-	}
-
-	_, err = s.repository.ClearCartByIdAndUserId(ctx, &dto.ClearCartByIdAndUserIdParams{
-		CartId: cart.CartId,
-		UserId: md.UserId,
+		return err
 	})
 	if err != nil {
+		if errors.Is(err, ErrCartNotFound) {
+			return s.grpc.NotFound("Giỏ hàng không tồn tại")
+		}
+		if errors.Is(err, ErrCartInactive) {
+			return s.grpc.FailedPrecondition("Giỏ hàng không còn hoạt động")
+		}
 		return s.grpc.MapDBToGRPC(err, "Lỗi khi xoá giỏ hàng")
 	}
 
 	return nil
 }
 
-func (s *service) GetCartForCheckout(ctx context.Context, input *dto.GetCartForCheckoutInput) (*dto.GetCartForCheckoutResponse, error) {
+func (s *service) GetCartForCheckout(ctx context.Context, input *dto.GetCartForCheckoutInput, md metadata.RequestMetadata) (*dto.GetCartForCheckoutResponse, error) {
 	cart, err := s.repository.GetCartByIdAndUserId(ctx, &dto.GetCartByIdAndUserIdParams{
 		CartId: input.CartId,
 		UserId: input.UserId,
@@ -397,24 +441,36 @@ func (s *service) GetCartForCheckout(ctx context.Context, input *dto.GetCartForC
 	}, nil
 }
 
-func (s *service) ClearCartAfterCheckout(ctx context.Context, input *dto.ClearCartAfterCheckoutInput) error {
-	_, err := s.repository.ClearCartByIdAndUserId(ctx, &dto.ClearCartByIdAndUserIdParams{
-		CartId: input.CartId,
-		UserId: input.UserId,
-	})
-	if err != nil {
-		return s.grpc.MapDBToGRPC(err, "Lỗi khi xoá sản phẩm sau checkout")
-	}
+func (s *service) ClearCartAfterCheckout(ctx context.Context, input *dto.ClearCartAfterCheckoutInput, md metadata.RequestMetadata) error {
+	err := s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+		repository := NewRepository(querier, s.repositoryMapper)
 
-	rows, err := s.repository.CheckoutCartByIdAndUserId(ctx, &dto.CheckoutCartByIdAndUserIdParams{
-		CartId: input.CartId,
-		UserId: input.UserId,
+		_, err := repository.ClearCartByIdAndUserId(ctx, &dto.ClearCartByIdAndUserIdParams{
+			CartId: input.CartId,
+			UserId: input.UserId,
+		})
+		if err != nil {
+			return err
+		}
+
+		rows, err := repository.CheckoutCartByIdAndUserId(ctx, &dto.CheckoutCartByIdAndUserIdParams{
+			CartId: input.CartId,
+			UserId: input.UserId,
+		})
+		if err != nil {
+			return err
+		}
+		if rows == 0 {
+			return ErrCartNotFound
+		}
+
+		return nil
 	})
 	if err != nil {
-		return s.grpc.MapDBToGRPC(err, "Lỗi khi cập nhật trạng thái giỏ hàng sau checkout")
-	}
-	if rows == 0 {
-		return s.grpc.NotFound("Giỏ hàng không tồn tại hoặc đã checkout")
+		if errors.Is(err, ErrCartNotFound) {
+			return s.grpc.NotFound("Giỏ hàng không tồn tại hoặc đã checkout")
+		}
+		return s.grpc.MapDBToGRPC(err, "Lỗi khi xoá sản phẩm sau checkout")
 	}
 
 	return nil

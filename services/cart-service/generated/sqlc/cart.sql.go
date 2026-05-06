@@ -478,11 +478,11 @@ WHERE
   user_id = $1
 ORDER BY
   CASE
-    WHEN $2::TEXT = 'created_at'
+    WHEN $2::TEXT = 'createdAt'
     AND $3::TEXT = 'asc' THEN created_at
   END ASC,
   CASE
-    WHEN $2::TEXT = 'updated_at'
+    WHEN $2::TEXT = 'updatedAt'
     AND $3::TEXT = 'asc' THEN updated_at
   END ASC,
   CASE
@@ -532,11 +532,11 @@ type ListCartsByUserIdRow struct {
 //	  user_id = $1
 //	ORDER BY
 //	  CASE
-//	    WHEN $2::TEXT = 'created_at'
+//	    WHEN $2::TEXT = 'createdAt'
 //	    AND $3::TEXT = 'asc' THEN created_at
 //	  END ASC,
 //	  CASE
-//	    WHEN $2::TEXT = 'updated_at'
+//	    WHEN $2::TEXT = 'updatedAt'
 //	    AND $3::TEXT = 'asc' THEN updated_at
 //	  END ASC,
 //	  CASE
