@@ -7,7 +7,9 @@ import (
 
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	cartV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/cart/v1"
+	inventoryV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/inventory/v1"
 	productV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
+	promotionV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/promotion/v1"
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/dto"
 	orderEnum "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/enum"
 	paymentV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1"
@@ -32,6 +34,8 @@ type ServiceDeps struct {
 	ShipmentRepositoryMapper shipmentDtoV1.RepositoryMapper
 	ProductClient            productV1.Client
 	CartClient               cartV1.Client
+	InventoryClient          inventoryV1.Client
+	PromotionClient          promotionV1.Client
 	Tx                       db.TxManager
 	Grpc                     *grpc.Error
 }
@@ -69,6 +73,8 @@ type service struct {
 	shipmentRepositoryMapper shipmentDtoV1.RepositoryMapper
 	productClient            productV1.Client
 	cartClient               cartV1.Client
+	inventoryClient          inventoryV1.Client
+	promotionClient          promotionV1.Client
 	tx                       db.TxManager
 	grpc                     *grpc.Error
 }
@@ -83,6 +89,8 @@ func NewService(deps ServiceDeps) Service {
 		shipmentRepositoryMapper: deps.ShipmentRepositoryMapper,
 		productClient:            deps.ProductClient,
 		cartClient:               deps.CartClient,
+		inventoryClient:          deps.InventoryClient,
+		promotionClient:          deps.PromotionClient,
 		tx:                       deps.Tx,
 		grpc:                     deps.Grpc,
 	}
@@ -92,6 +100,10 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 	var shipmentAddress []byte
 	if input.ShipmentAddress != nil {
 		shipmentAddress, _ = json.Marshal(input.ShipmentAddress)
+	}
+
+	if input.UsedPoint != nil && *input.UsedPoint > 0 {
+		return nil, s.grpc.FailedPrecondition("Chưa hỗ trợ sử dụng điểm khi tạo đơn hàng")
 	}
 
 	orderItems := input.OrderItems
@@ -157,6 +169,8 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 	}
 
 	var totalProductsPrice int64
+	stockItems := make([]*inventoryV1.StockMutationItem, 0, len(orderItems))
+	promotionItems := make([]*promotionV1.ValidatePromotionItem, 0, len(orderItems))
 	for _, item := range orderItems {
 		if item == nil {
 			continue
@@ -166,11 +180,74 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			return nil, s.grpc.NotFound("Biến thể sản phẩm không tồn tại")
 		}
 		totalProductsPrice += variant.Price * item.Quantity
+		stockItems = append(stockItems, &inventoryV1.StockMutationItem{
+			VariantId: item.VariantId,
+			Quantity:  item.Quantity,
+		})
+		promotionItems = append(promotionItems, &promotionV1.ValidatePromotionItem{
+			ProductId: variant.ProductId,
+			VariantId: variant.VariantId,
+			Quantity:  item.Quantity,
+			UnitPrice: variant.Price,
+		})
 	}
 
-	finalAmount := totalProductsPrice
+	stockResponse, err := s.inventoryClient.CheckStock(ctx, &inventoryV1.CheckStockRequest{Items: stockItems})
+	if err != nil {
+		if errors.Is(err, inventoryV1.ErrInvalidStockRequest) {
+			return nil, s.grpc.Internal("Dữ liệu tồn kho không hợp lệ")
+		}
+		if errors.Is(err, inventoryV1.ErrCheckStockFailed) {
+			return nil, s.grpc.FailedPrecondition("Không thể kiểm tra tồn kho")
+		}
+		return nil, s.grpc.Unavailable("Không thể kết nối inventory-service")
+	}
+	if stockResponse == nil || !stockResponse.AllAvailable {
+		return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để tạo đơn hàng")
+	}
+
+	var voucherDiscount int64
+	var promotionId *uuid.UUID
+	if input.VoucherCode != nil {
+		promotionResponse, err := s.promotionClient.ValidatePromotion(ctx, &promotionV1.ValidatePromotionRequest{
+			CouponCode: input.VoucherCode,
+			UserId:     md.UserId,
+			Items:      promotionItems,
+		})
+		if err != nil {
+			if errors.Is(err, promotionV1.ErrValidatePromotionFailed) {
+				return nil, s.grpc.FailedPrecondition("Không thể kiểm tra mã giảm giá")
+			}
+			if errors.Is(err, promotionV1.ErrInvalidPromotionResponse) {
+				return nil, s.grpc.Internal("Dữ liệu mã giảm giá không hợp lệ")
+			}
+			return nil, s.grpc.Unavailable("Không thể kết nối promotion-service")
+		}
+		if promotionResponse == nil || !promotionResponse.Valid {
+			message := "Mã giảm giá không hợp lệ"
+			if promotionResponse != nil && promotionResponse.Message != "" {
+				message = promotionResponse.Message
+			}
+			return nil, s.grpc.InvalidArgument(message)
+		}
+		if promotionResponse.DiscountAmount > totalProductsPrice {
+			voucherDiscount = totalProductsPrice
+		} else {
+			voucherDiscount = promotionResponse.DiscountAmount
+		}
+		promotionId = promotionResponse.PromotionId
+	}
+
+	shipmentFee := int64(0)
+	pointDiscount := int64(0)
+	finalAmount := totalProductsPrice + shipmentFee - voucherDiscount - pointDiscount
+	if finalAmount < 0 {
+		finalAmount = 0
+	}
+
 	var orderResult *dto.CreateOrderResult
 	orderItemResults := make([]*dto.CreateOrderItemResult, 0, len(orderItems))
+	stockReserved := false
 
 	err = s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
 		repository := NewRepository(querier, s.repositoryMapper)
@@ -181,9 +258,9 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			UserId:             md.UserId,
 			OrderType:          orderEnum.OrderTypeSTANDARD,
 			TotalProductsPrice: totalProductsPrice,
-			ShipmentFee:        0,
-			VoucherDiscount:    0,
-			PointDiscount:      0,
+			ShipmentFee:        shipmentFee,
+			VoucherDiscount:    voucherDiscount,
+			PointDiscount:      pointDiscount,
 			FinalAmount:        finalAmount,
 			ShipmentAddress:    shipmentAddress,
 			PaymentMethod:      input.PaymentMethod,
@@ -192,6 +269,15 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		if err != nil {
 			return err
 		}
+
+		err = s.inventoryClient.ReserveStock(ctx, &inventoryV1.ReserveStockRequest{
+			OrderId: orderResult.OrderId,
+			Items:   stockItems,
+		})
+		if err != nil {
+			return err
+		}
+		stockReserved = true
 
 		for _, item := range orderItems {
 			if item == nil {
@@ -212,6 +298,11 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 				ItemType:        orderEnum.ItemTypeSALE,
 			})
 			if err != nil {
+				_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
+					OrderId: orderResult.OrderId,
+					Items:   stockItems,
+				})
+				stockReserved = false
 				return err
 			}
 
@@ -225,6 +316,11 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			Amount:  finalAmount,
 		})
 		if err != nil {
+			_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
+				OrderId: orderResult.OrderId,
+				Items:   stockItems,
+			})
+			stockReserved = false
 			return err
 		}
 
@@ -232,9 +328,59 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			OrderId: orderResult.OrderId,
 			Status:  shipmentEnumV1.ShipmentStatus_PENDING,
 		})
-		return err
+		if err != nil {
+			_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
+				OrderId: orderResult.OrderId,
+				Items:   stockItems,
+			})
+			stockReserved = false
+			return err
+		}
+
+		if promotionId != nil && voucherDiscount > 0 {
+			err = s.promotionClient.RecordPromotionUsage(ctx, &promotionV1.RecordPromotionUsageRequest{
+				PromotionId:    *promotionId,
+				UserId:         md.UserId,
+				OrderId:        orderResult.OrderId,
+				DiscountAmount: voucherDiscount,
+			})
+			if err != nil {
+				_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
+					OrderId: orderResult.OrderId,
+					Items:   stockItems,
+				})
+				stockReserved = false
+				return err
+			}
+		}
+
+		return nil
 	})
 	if err != nil {
+		if stockReserved && orderResult != nil {
+			_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
+				OrderId: orderResult.OrderId,
+				Items:   stockItems,
+			})
+		}
+		if errors.Is(err, inventoryV1.ErrInvalidStockRequest) {
+			return nil, s.grpc.Internal("Dữ liệu tồn kho không hợp lệ")
+		}
+		if errors.Is(err, inventoryV1.ErrCheckStockFailed) {
+			return nil, s.grpc.FailedPrecondition("Không thể kiểm tra tồn kho")
+		}
+		if errors.Is(err, inventoryV1.ErrReserveStockFailed) {
+			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để tạo đơn hàng")
+		}
+		if errors.Is(err, inventoryV1.ErrReleaseStockFailed) {
+			return nil, s.grpc.FailedPrecondition("Không thể hoàn tác tồn kho sau lỗi tạo đơn hàng")
+		}
+		if errors.Is(err, promotionV1.ErrRecordPromotionUsageFailed) {
+			return nil, s.grpc.FailedPrecondition("Không thể ghi nhận lượt sử dụng mã giảm giá")
+		}
+		if errors.Is(err, promotionV1.ErrInvalidPromotionResponse) {
+			return nil, s.grpc.Internal("Dữ liệu mã giảm giá không hợp lệ")
+		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo đơn hàng")
 	}
 
@@ -279,11 +425,17 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 
 	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderResult.OrderId})
 	if err != nil {
+		if errors.Is(err, paymentV1.ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán của đơn hàng không tồn tại")
+		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy thanh toán của đơn hàng")
 	}
 
 	shipment, err := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderResult.OrderId})
 	if err != nil {
+		if errors.Is(err, shipmentV1.ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển của đơn hàng không tồn tại")
+		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy vận chuyển của đơn hàng")
 	}
 
@@ -440,8 +592,21 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong đơn hàng")
 	}
 
-	payment, _ := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
-	shipment, _ := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
+	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
+	if err != nil {
+		if errors.Is(err, paymentV1.ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán của đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy thanh toán của đơn hàng")
+	}
+
+	shipment, err := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
+	if err != nil {
+		if errors.Is(err, shipmentV1.ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển của đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy vận chuyển của đơn hàng")
+	}
 
 	orderItemResps := make([]*dto.OrderItemResponse, 0, len(items))
 	for _, result := range items {
@@ -665,29 +830,76 @@ func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput
 
 func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, md metadata.RequestMetadata) (*dto.CancelOrderResponse, error) {
 	orderId := input.OrderId
-	existingOrder, err := s.repository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
-		OrderId: orderId,
-		UserId:  md.UserId,
+	var updatedOrder *dto.UpdateOrderStatusByIdResult
+
+	err := s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+		repository := NewRepository(querier, s.repositoryMapper)
+
+		existingOrder, err := repository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
+			OrderId: orderId,
+			UserId:  md.UserId,
+		})
+		if err != nil {
+			return err
+		}
+
+		if existingOrder.Status != orderEnum.OrderStatusPENDING {
+			return ErrOrderCannotCancel
+		}
+
+		items, err := repository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: orderId})
+		if err != nil {
+			return err
+		}
+
+		stockItems := make([]*inventoryV1.StockMutationItem, 0, len(items))
+		for _, item := range items {
+			if item == nil {
+				continue
+			}
+			stockItems = append(stockItems, &inventoryV1.StockMutationItem{
+				VariantId: item.VariantId,
+				Quantity:  item.Quantity,
+			})
+		}
+		if len(stockItems) == 0 {
+			return ErrOrderEmptyItems
+		}
+
+		updatedOrder, err = repository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
+			OrderId: orderId,
+			Status:  orderEnum.OrderStatusCANCELLED,
+			Reason:  input.Reason,
+		})
+		if err != nil {
+			return err
+		}
+
+		err = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
+			OrderId: orderId,
+			Items:   stockItems,
+		})
+		if err != nil {
+			return err
+		}
+
+		return nil
 	})
 	if err != nil {
 		if errors.Is(err, ErrOrderNotFound) {
 			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
 		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
-	}
-
-	if existingOrder.Status != orderEnum.OrderStatusPENDING && existingOrder.Status != orderEnum.OrderStatusCONFIRMED {
-		return nil, s.grpc.FailedPrecondition("Chỉ có thể huỷ đơn hàng đang chờ xác nhận hoặc đã xác nhận")
-	}
-
-	updatedOrder, err := s.repository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
-		OrderId: orderId,
-		Status:  orderEnum.OrderStatusCANCELLED,
-		Reason:  input.Reason,
-	})
-	if err != nil {
-		if errors.Is(err, ErrOrderNotFound) {
-			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		if errors.Is(err, ErrOrderCannotCancel) {
+			return nil, s.grpc.FailedPrecondition("Chỉ có thể huỷ đơn hàng đang chờ xác nhận")
+		}
+		if errors.Is(err, ErrOrderEmptyItems) {
+			return nil, s.grpc.FailedPrecondition("Đơn hàng không có sản phẩm để hoàn tồn kho")
+		}
+		if errors.Is(err, inventoryV1.ErrInvalidStockRequest) {
+			return nil, s.grpc.Internal("Dữ liệu tồn kho không hợp lệ")
+		}
+		if errors.Is(err, inventoryV1.ErrReleaseStockFailed) {
+			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho khi huỷ đơn hàng")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 	}
@@ -825,14 +1037,103 @@ func (s *service) ListOrders(ctx context.Context, input *dto.ListOrdersInput, md
 
 func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderStatusInput, md metadata.RequestMetadata) (*dto.UpdateOrderStatusResponse, error) {
 	orderId := input.OrderId
-	updatedOrder, err := s.repository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
-		OrderId: orderId,
-		Status:  input.Status,
-		Reason:  input.Reason,
+	var updatedOrder *dto.UpdateOrderStatusByIdResult
+
+	err := s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+		repository := NewRepository(querier, s.repositoryMapper)
+
+		existingOrder, err := repository.GetOrderById(ctx, &dto.GetOrderByIdParams{OrderId: orderId})
+		if err != nil {
+			return err
+		}
+
+		items, err := repository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: orderId})
+		if err != nil {
+			return err
+		}
+
+		stockItems := make([]*inventoryV1.StockMutationItem, 0, len(items))
+		for _, item := range items {
+			if item == nil {
+				continue
+			}
+			stockItems = append(stockItems, &inventoryV1.StockMutationItem{
+				VariantId: item.VariantId,
+				Quantity:  item.Quantity,
+			})
+		}
+		if len(stockItems) == 0 {
+			return ErrOrderEmptyItems
+		}
+
+		updatedOrder, err = repository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
+			OrderId: orderId,
+			Status:  input.Status,
+			Reason:  input.Reason,
+		})
+		if err != nil {
+			return err
+		}
+
+		if existingOrder.Status != input.Status {
+			if input.Status == orderEnum.OrderStatusCONFIRMED {
+				err = s.inventoryClient.DeductStock(ctx, &inventoryV1.DeductStockRequest{
+					OrderId: orderId,
+					Items:   stockItems,
+				})
+				if err != nil {
+					return err
+				}
+			}
+
+			if input.Status == orderEnum.OrderStatusCANCELLED {
+				if existingOrder.Status != orderEnum.OrderStatusPENDING {
+					return ErrOrderCannotCancel
+				}
+				err = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
+					OrderId: orderId,
+					Items:   stockItems,
+				})
+				if err != nil {
+					return err
+				}
+			}
+
+			if input.Status == orderEnum.OrderStatusRETURNED {
+				err = s.inventoryClient.ReturnStock(ctx, &inventoryV1.ReturnStockRequest{
+					OrderId: orderId,
+					Items:   stockItems,
+					Note:    input.Reason,
+				})
+				if err != nil {
+					return err
+				}
+			}
+		}
+
+		return nil
 	})
 	if err != nil {
 		if errors.Is(err, ErrOrderNotFound) {
 			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		if errors.Is(err, ErrOrderCannotCancel) {
+			return nil, s.grpc.FailedPrecondition("Chỉ có thể huỷ đơn hàng đang chờ xác nhận")
+		}
+		if errors.Is(err, ErrOrderEmptyItems) {
+			return nil, s.grpc.FailedPrecondition("Đơn hàng không có sản phẩm để cập nhật tồn kho")
+		}
+		if errors.Is(err, inventoryV1.ErrInvalidStockRequest) {
+			return nil, s.grpc.Internal("Dữ liệu tồn kho không hợp lệ")
+		}
+		if errors.Is(err, inventoryV1.ErrDeductStockFailed) {
+			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho cho đơn hàng")
+		}
+		if errors.Is(err, inventoryV1.ErrReleaseStockFailed) {
+			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho cho đơn hàng")
+		}
+		if errors.Is(err, inventoryV1.ErrReturnStockFailed) {
+			return nil, s.grpc.FailedPrecondition("Không thể nhập lại tồn kho cho đơn trả hàng")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
 	}

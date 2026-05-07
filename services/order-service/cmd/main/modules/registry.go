@@ -4,7 +4,9 @@ import (
 	"github.com/Baocq711/be-dacn/order-service/config"
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	cartClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/cart/v1"
+	inventoryClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/inventory/v1"
 	productClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
+	promotionClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/promotion/v1"
 	orderV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1"
 	orderDtoV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/dto"
 	paymentV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1"
@@ -90,6 +92,8 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 	grpcErr := grpcError.New().WithComponent("Service")
 	productClient := productClientV1.NewClient(deps.ProductConn)
 	cartClient := cartClientV1.NewClient(deps.CartConn)
+	inventoryClient := inventoryClientV1.NewClient(deps.ProductConn)
+	promotionClient := promotionClientV1.NewClient(deps.ProductConn)
 	vnpayClient := vnpay.New(vnpay.Config{
 		TmnCode:    deps.Env.VnpayTmnCode,
 		HashSecret: deps.Env.VnpayHashSecret,
@@ -109,6 +113,8 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 			ShipmentRepositoryMapper: mappers.ShipmentRepositoryMapper,
 			ProductClient:            productClient,
 			CartClient:               cartClient,
+			InventoryClient:          inventoryClient,
+			PromotionClient:          promotionClient,
 			Tx:                       transactionManager,
 			Grpc:                     grpcErr,
 		}),

@@ -1,0 +1,90 @@
+package v1
+
+import (
+	"context"
+
+	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
+	"github.com/google/uuid"
+	"google.golang.org/grpc"
+)
+
+type Client interface {
+	ValidatePromotion(context.Context, *ValidatePromotionRequest) (*ValidatePromotionResponse, error)
+	RecordPromotionUsage(context.Context, *RecordPromotionUsageRequest) error
+}
+
+type client struct {
+	promotion         productv1.PromotionServiceClient
+	internalPromotion productv1.PromotionInternalServiceClient
+}
+
+func NewClient(conn *grpc.ClientConn) Client {
+	return &client{
+		promotion:         productv1.NewPromotionServiceClient(conn),
+		internalPromotion: productv1.NewPromotionInternalServiceClient(conn),
+	}
+}
+
+func (c *client) ValidatePromotion(ctx context.Context, request *ValidatePromotionRequest) (*ValidatePromotionResponse, error) {
+	items := make([]*productv1.ValidatePromotionRequest_OrderItem, 0, len(request.Items))
+	for _, item := range request.Items {
+		if item == nil || item.ProductId == uuid.Nil || item.VariantId == uuid.Nil || item.Quantity <= 0 || item.UnitPrice < 0 {
+			return nil, ErrInvalidPromotionResponse
+		}
+		items = append(items, &productv1.ValidatePromotionRequest_OrderItem{
+			ProductId: item.ProductId.String(),
+			VariantId: item.VariantId.String(),
+			Quantity:  item.Quantity,
+			UnitPrice: item.UnitPrice,
+		})
+	}
+
+	var promotionId *string
+	if request.PromotionId != nil {
+		value := request.PromotionId.String()
+		promotionId = &value
+	}
+
+	response, err := c.promotion.ValidatePromotion(ctx, &productv1.ValidatePromotionRequest{
+		CouponCode:  request.CouponCode,
+		PromotionId: promotionId,
+		UserId:      request.UserId.String(),
+		Items:       items,
+	})
+	if err != nil {
+		return nil, ErrValidatePromotionFailed
+	}
+
+	var parsedPromotionId *uuid.UUID
+	if response.GetPromotionId() != "" {
+		value, err := uuid.Parse(response.GetPromotionId())
+		if err != nil {
+			return nil, ErrInvalidPromotionResponse
+		}
+		parsedPromotionId = &value
+	}
+
+	return &ValidatePromotionResponse{
+		Valid:          response.GetValid(),
+		PromotionId:    parsedPromotionId,
+		DiscountAmount: response.GetDiscountAmount(),
+		Message:        response.GetMessage(),
+	}, nil
+}
+
+func (c *client) RecordPromotionUsage(ctx context.Context, request *RecordPromotionUsageRequest) error {
+	if request.PromotionId == uuid.Nil || request.UserId == uuid.Nil || request.OrderId == uuid.Nil || request.DiscountAmount <= 0 {
+		return ErrInvalidPromotionResponse
+	}
+
+	_, err := c.internalPromotion.RecordPromotionUsage(ctx, &productv1.RecordPromotionUsageRequest{
+		PromotionId:    request.PromotionId.String(),
+		UserId:         request.UserId.String(),
+		OrderId:        request.OrderId.String(),
+		DiscountAmount: request.DiscountAmount,
+	})
+	if err != nil {
+		return ErrRecordPromotionUsageFailed
+	}
+	return nil
+}
