@@ -56,7 +56,9 @@ type Service interface {
 	CreateExchangeOrder(context.Context, *dto.CreateExchangeOrderInput, metadata.RequestMetadata) (*dto.CreateExchangeOrderResponse, error)
 	CreateReturnOrder(context.Context, *dto.CreateReturnOrderInput, metadata.RequestMetadata) (*dto.CreateReturnOrderResponse, error)
 	GetOrder(context.Context, *dto.GetOrderInput, metadata.RequestMetadata) (*dto.GetOrderResponse, error)
+	GetOrderForManagement(context.Context, *dto.GetOrderInput, metadata.RequestMetadata) (*dto.GetOrderResponse, error)
 	GetOrderRelationsByOrderId(context.Context, *dto.GetOrderRelationsByOrderIdInput, metadata.RequestMetadata) (*dto.GetOrderRelationsByOrderIdResponse, error)
+	GetOrderRelationsByOrderIdForManagement(context.Context, *dto.GetOrderRelationsByOrderIdInput, metadata.RequestMetadata) (*dto.GetOrderRelationsByOrderIdResponse, error)
 	ListMyOrders(context.Context, *dto.ListMyOrdersInput, metadata.RequestMetadata) (*dto.ListMyOrdersResponse, error)
 	CancelOrder(context.Context, *dto.CancelOrderInput, metadata.RequestMetadata) (*dto.CancelOrderResponse, error)
 	ListOrders(context.Context, *dto.ListOrdersInput, metadata.RequestMetadata) (*dto.ListOrdersResponse, error)
@@ -567,82 +569,44 @@ func (s *service) CreateReturnOrder(ctx context.Context, input *dto.CreateReturn
 
 func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md metadata.RequestMetadata) (*dto.GetOrderResponse, error) {
 	orderId := input.OrderId
-	includeDeleted := input.IncludeDeleted != nil && *input.IncludeDeleted
-	var order *dto.OrderResponse
 
-	if md.UserId == uuid.Nil || includeDeleted {
-		result, err := s.repository.GetOrderById(ctx, &dto.GetOrderByIdParams{
-			OrderId:        orderId,
-			IncludeDeleted: includeDeleted,
-		})
-		if err != nil {
-			if errors.Is(err, ErrOrderNotFound) {
-				return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
-			}
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
+	result, err := s.repository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
+		OrderId:        orderId,
+		UserId:         md.UserId,
+		IncludeDeleted: false,
+	})
+	if err != nil {
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
 		}
-		var shipmentAddr *dto.ShipmentAddressRequest
-		if len(result.ShipmentAddress) > 0 {
-			var addr dto.ShipmentAddressRequest
-			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
-				shipmentAddr = &addr
-			}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
+	}
+
+	var shipmentAddr *dto.ShipmentAddressRequest
+	if len(result.ShipmentAddress) > 0 {
+		var addr dto.ShipmentAddressRequest
+		if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+			shipmentAddr = &addr
 		}
-		order = &dto.OrderResponse{
-			OrderId:            result.OrderId,
-			UserId:             result.UserId,
-			Status:             result.Status,
-			OrderType:          result.OrderType,
-			TotalProductsPrice: result.TotalProductsPrice,
-			ShipmentFee:        result.ShipmentFee,
-			VoucherDiscount:    result.VoucherDiscount,
-			PointDiscount:      result.PointDiscount,
-			FinalAmount:        result.FinalAmount,
-			ShipmentAddress:    shipmentAddr,
-			PaymentMethod:      result.PaymentMethod,
-			Note:               result.Note,
-			Reason:             result.Reason,
-			CreatedAt:          &result.CreatedAt,
-			UpdatedAt:          &result.UpdatedAt,
-			DeletedAt:          result.DeletedAt,
-		}
-	} else {
-		result, err := s.repository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
-			OrderId:        orderId,
-			UserId:         md.UserId,
-			IncludeDeleted: includeDeleted,
-		})
-		if err != nil {
-			if errors.Is(err, ErrOrderNotFound) {
-				return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
-			}
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
-		}
-		var shipmentAddr *dto.ShipmentAddressRequest
-		if len(result.ShipmentAddress) > 0 {
-			var addr dto.ShipmentAddressRequest
-			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
-				shipmentAddr = &addr
-			}
-		}
-		order = &dto.OrderResponse{
-			OrderId:            result.OrderId,
-			UserId:             result.UserId,
-			Status:             result.Status,
-			OrderType:          result.OrderType,
-			TotalProductsPrice: result.TotalProductsPrice,
-			ShipmentFee:        result.ShipmentFee,
-			VoucherDiscount:    result.VoucherDiscount,
-			PointDiscount:      result.PointDiscount,
-			FinalAmount:        result.FinalAmount,
-			ShipmentAddress:    shipmentAddr,
-			PaymentMethod:      result.PaymentMethod,
-			Note:               result.Note,
-			Reason:             result.Reason,
-			CreatedAt:          &result.CreatedAt,
-			UpdatedAt:          &result.UpdatedAt,
-			DeletedAt:          result.DeletedAt,
-		}
+	}
+
+	order := &dto.OrderResponse{
+		OrderId:            result.OrderId,
+		UserId:             result.UserId,
+		Status:             result.Status,
+		OrderType:          result.OrderType,
+		TotalProductsPrice: result.TotalProductsPrice,
+		ShipmentFee:        result.ShipmentFee,
+		VoucherDiscount:    result.VoucherDiscount,
+		PointDiscount:      result.PointDiscount,
+		FinalAmount:        result.FinalAmount,
+		ShipmentAddress:    shipmentAddr,
+		PaymentMethod:      result.PaymentMethod,
+		Note:               result.Note,
+		Reason:             result.Reason,
+		CreatedAt:          &result.CreatedAt,
+		UpdatedAt:          &result.UpdatedAt,
+		DeletedAt:          result.DeletedAt,
 	}
 
 	items, err := s.repository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: orderId})
@@ -726,8 +690,220 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 	}, nil
 }
 
+func (s *service) GetOrderForManagement(ctx context.Context, input *dto.GetOrderInput, md metadata.RequestMetadata) (*dto.GetOrderResponse, error) {
+	orderId := input.OrderId
+	includeDeleted := input.IncludeDeleted != nil && *input.IncludeDeleted
+
+	result, err := s.repository.GetOrderById(ctx, &dto.GetOrderByIdParams{
+		OrderId:        orderId,
+		IncludeDeleted: includeDeleted,
+	})
+
+	if err != nil {
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
+	}
+
+	var shipmentAddr *dto.ShipmentAddressRequest
+	if len(result.ShipmentAddress) > 0 {
+		var addr dto.ShipmentAddressRequest
+		if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+			shipmentAddr = &addr
+		}
+	}
+
+	order := &dto.OrderResponse{
+		OrderId:            result.OrderId,
+		UserId:             result.UserId,
+		Status:             result.Status,
+		OrderType:          result.OrderType,
+		TotalProductsPrice: result.TotalProductsPrice,
+		ShipmentFee:        result.ShipmentFee,
+		VoucherDiscount:    result.VoucherDiscount,
+		PointDiscount:      result.PointDiscount,
+		FinalAmount:        result.FinalAmount,
+		ShipmentAddress:    shipmentAddr,
+		PaymentMethod:      result.PaymentMethod,
+		Note:               result.Note,
+		Reason:             result.Reason,
+		CreatedAt:          &result.CreatedAt,
+		UpdatedAt:          &result.UpdatedAt,
+		DeletedAt:          result.DeletedAt,
+	}
+
+	items, err := s.repository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: orderId})
+	if err != nil {
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong đơn hàng")
+	}
+
+	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
+	if err != nil {
+		if errors.Is(err, paymentV1.ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán của đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy thanh toán của đơn hàng")
+	}
+
+	shipment, err := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
+	if err != nil {
+		if errors.Is(err, shipmentV1.ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển của đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy vận chuyển của đơn hàng")
+	}
+
+	orderItemResps := make([]*dto.OrderItemResponse, 0, len(items))
+	for _, result := range items {
+		if result == nil {
+			continue
+		}
+		orderItemResps = append(orderItemResps, &dto.OrderItemResponse{
+			OrderItemId:     result.OrderItemId,
+			OrderId:         result.OrderId,
+			ProductId:       result.ProductId,
+			VariantId:       result.VariantId,
+			ProductName:     result.ProductName,
+			Sku:             result.Sku,
+			Images:          result.Images,
+			OriginalPrice:   result.OriginalPrice,
+			AppliedDiscount: result.AppliedDiscount,
+			FinalPrice:      result.FinalPrice,
+			Quantity:        result.Quantity,
+			ItemType:        result.ItemType,
+			LinkedItemId:    result.LinkedItemId,
+			CreatedAt:       &result.CreatedAt,
+		})
+	}
+
+	return &dto.GetOrderResponse{
+		OrderDetail: &dto.OrderDetailResponse{
+			Order:      order,
+			OrderItems: orderItemResps,
+			Relations:  []*dto.OrderRelationResponse{},
+			Payment: &paymentDtoV1.PaymentResponse{
+				PaymentId:         payment.PaymentId,
+				OrderId:           payment.OrderId,
+				Amount:            payment.Amount,
+				Status:            payment.Status,
+				PaymentMethod:     payment.PaymentMethod,
+				TransactionNo:     payment.TransactionNo,
+				BankCode:          payment.BankCode,
+				CardType:          payment.CardType,
+				TxnRef:            payment.TxnRef,
+				VnpayResponseCode: payment.VnpayResponseCode,
+				CreatedAt:         &payment.CreatedAt,
+				UpdatedAt:         &payment.UpdatedAt,
+				DeletedAt:         payment.DeletedAt,
+				PaidAt:            payment.PaidAt,
+			},
+			Shipment: &shipmentDtoV1.ShipmentResponse{
+				ShipmentId:     shipment.ShipmentId,
+				OrderId:        shipment.OrderId,
+				Status:         shipment.Status,
+				Carrier:        shipment.Carrier,
+				TrackingNumber: shipment.TrackingNumber,
+				ShippedAt:      shipment.ShippedAt,
+				DeliveredAt:    shipment.DeliveredAt,
+				CreatedAt:      &shipment.CreatedAt,
+				UpdatedAt:      &shipment.UpdatedAt,
+				DeletedAt:      shipment.DeletedAt,
+			},
+		},
+	}, nil
+}
 func (s *service) GetOrderRelationsByOrderId(ctx context.Context, input *dto.GetOrderRelationsByOrderIdInput, md metadata.RequestMetadata) (*dto.GetOrderRelationsByOrderIdResponse, error) {
 	orderId := input.OrderId
+
+	_, err := s.repository.GetOrderByIdAndUserId(ctx, &dto.GetOrderByIdAndUserIdParams{
+		OrderId:        orderId,
+		UserId:         md.UserId,
+		IncludeDeleted: false,
+	})
+	if err != nil {
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
+	}
+	var page, limit int64 = 1, 10
+	order := "DESC"
+	if p := input.PaginationRequest; p != nil {
+		if p.Page != nil && *p.Page > 0 {
+			page = *p.Page
+		}
+		if p.Limit != nil && *p.Limit > 0 {
+			limit = *p.Limit
+		}
+		if p.Order != nil {
+			order = p.Order.String()
+		}
+	}
+	offset := (page - 1) * limit
+	orderBy := "created_at"
+	if input.OrderBy != nil && *input.OrderBy != "" {
+		orderBy = *input.OrderBy
+	}
+
+	relations, err := s.repository.GetOrderRelationsByOrderId(ctx, &dto.GetOrderRelationsByOrderIdParams{
+		OrderId: orderId,
+		OrderBy: orderBy,
+		Order:   order,
+		Offset:  offset,
+		Limit:   limit,
+	})
+	if err != nil {
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy quan hệ đơn hàng")
+	}
+
+	total, err := s.repository.CountOrderRelationsByOrderId(ctx, &dto.CountOrderRelationsByOrderIdParams{OrderId: orderId})
+	if err != nil {
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm quan hệ đơn hàng")
+	}
+
+	relationResps := make([]*dto.OrderRelationResponse, 0, len(relations))
+	for _, result := range relations {
+		if result == nil {
+			continue
+		}
+		relationResps = append(relationResps, &dto.OrderRelationResponse{
+			RelationId:    result.RelationId,
+			SourceOrderId: result.SourceOrderId,
+			TargetOrderId: result.TargetOrderId,
+			Type:          result.Type,
+			CreatedAt:     &result.CreatedAt,
+		})
+	}
+
+	var totalPages int64
+	if limit > 0 {
+		totalPages = (total + limit - 1) / limit
+	}
+	return &dto.GetOrderRelationsByOrderIdResponse{
+		Relations: relationResps,
+		PaginationResponse: &grpcDto.PaginationResponse{
+			CurrentPage: page,
+			PageSize:    limit,
+			TotalItems:  total,
+			TotalPages:  totalPages,
+		},
+	}, nil
+}
+
+func (s *service) GetOrderRelationsByOrderIdForManagement(ctx context.Context, input *dto.GetOrderRelationsByOrderIdInput, md metadata.RequestMetadata) (*dto.GetOrderRelationsByOrderIdResponse, error) {
+	orderId := input.OrderId
+
+	_, err := s.repository.GetOrderById(ctx, &dto.GetOrderByIdParams{
+		OrderId:        orderId,
+		IncludeDeleted: false,
+	})
+	if err != nil {
+		if errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý đơn hàng")
+	}
 	var page, limit int64 = 1, 10
 	order := "DESC"
 	if p := input.PaginationRequest; p != nil {

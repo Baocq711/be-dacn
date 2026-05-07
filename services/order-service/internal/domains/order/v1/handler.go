@@ -1,4 +1,3 @@
-
 package v1
 
 import (
@@ -133,7 +132,7 @@ func (h *managementHandler) GetOrder(ctx context.Context, msg *orderv1.GetOrderR
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.GetOrder(ctx, h.mapper.ToGetOrderInput(req), md)
+	res, err := h.service.GetOrderForManagement(ctx, h.mapper.ToGetOrderInput(req), md)
 	return h.mapper.ToGetOrderResponse(res), err
 }
 
@@ -144,7 +143,7 @@ func (h *managementHandler) GetOrderRelationsByOrderId(ctx context.Context, msg 
 	}
 
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.GetOrderRelationsByOrderId(ctx, h.mapper.ToGetOrderRelationsByOrderIdInput(req), md)
+	res, err := h.service.GetOrderRelationsByOrderIdForManagement(ctx, h.mapper.ToGetOrderRelationsByOrderIdInput(req), md)
 	return h.mapper.ToGetOrderRelationsByOrderIdResponse(res), err
 }
 
@@ -191,4 +190,3 @@ func (h *managementHandler) RestoreOrder(ctx context.Context, msg *orderv1.Resto
 	res, err := h.service.RestoreOrder(ctx, h.mapper.ToRestoreOrderInput(req), md)
 	return h.mapper.ToRestoreOrderResponse(res), err
 }
-
