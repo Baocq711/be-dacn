@@ -91,11 +91,7 @@ func NewService(deps ServiceDeps) Service {
 func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, md metadata.RequestMetadata) (*dto.CreateOrderResponse, error) {
 	var shipmentAddress []byte
 	if input.ShipmentAddress != nil {
-		var err error
-		shipmentAddress, err = json.Marshal(input.ShipmentAddress)
-		if err != nil {
-			return nil, s.grpc.InvalidArgument("Địa chỉ giao hàng không hợp lệ")
-		}
+		shipmentAddress, _ = json.Marshal(input.ShipmentAddress)
 	}
 
 	orderItems := input.OrderItems
@@ -181,8 +177,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		paymentRepository := paymentV1.NewRepository(querier, s.paymentRepositoryMapper)
 		shipmentRepository := shipmentV1.NewRepository(querier, s.shipmentRepositoryMapper)
 
-		var txErr error
-		orderResult, txErr = repository.CreateOrder(ctx, &dto.CreateOrderParams{
+		orderResult, err = repository.CreateOrder(ctx, &dto.CreateOrderParams{
 			UserId:             md.UserId,
 			OrderType:          orderEnum.OrderTypeSTANDARD,
 			TotalProductsPrice: totalProductsPrice,
@@ -194,8 +189,8 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			PaymentMethod:      input.PaymentMethod,
 			Note:               input.Note,
 		})
-		if txErr != nil {
-			return txErr
+		if err != nil {
+			return err
 		}
 
 		for _, item := range orderItems {
@@ -203,7 +198,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 				continue
 			}
 			variant := variantMap[item.VariantId]
-			createdItem, txErr := repository.CreateOrderItem(ctx, &dto.CreateOrderItemParams{
+			createdItem, err := repository.CreateOrderItem(ctx, &dto.CreateOrderItemParams{
 				OrderId:         orderResult.OrderId,
 				ProductId:       variant.ProductId,
 				VariantId:       variant.VariantId,
@@ -216,28 +211,28 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 				Quantity:        item.Quantity,
 				ItemType:        orderEnum.ItemTypeSALE,
 			})
-			if txErr != nil {
-				return txErr
+			if err != nil {
+				return err
 			}
 
 			orderItemResults = append(orderItemResults, createdItem)
 		}
 
-		_, txErr = paymentRepository.CreatePayment(ctx, &paymentDtoV1.CreatePaymentParams{
+		_, err = paymentRepository.CreatePayment(ctx, &paymentDtoV1.CreatePaymentParams{
 			OrderId: orderResult.OrderId,
 			Method:  input.PaymentMethod,
 			Status:  paymentEnumV1.PaymentStatusPENDING,
 			Amount:  finalAmount,
 		})
-		if txErr != nil {
-			return txErr
+		if err != nil {
+			return err
 		}
 
-		_, txErr = shipmentRepository.CreateShipment(ctx, &shipmentDtoV1.CreateShipmentParams{
+		_, err = shipmentRepository.CreateShipment(ctx, &shipmentDtoV1.CreateShipmentParams{
 			OrderId: orderResult.OrderId,
 			Status:  shipmentEnumV1.ShipmentStatus_PENDING,
 		})
-		return txErr
+		return err
 	})
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo đơn hàng")
@@ -258,10 +253,9 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 	var orderShipmentAddr *dto.ShipmentAddressRequest
 	if len(orderResult.ShipmentAddress) > 0 {
 		var addr dto.ShipmentAddressRequest
-		if err := json.Unmarshal(orderResult.ShipmentAddress, &addr); err != nil {
-			return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+		if err := json.Unmarshal(orderResult.ShipmentAddress, &addr); err == nil {
+			orderShipmentAddr = &addr
 		}
-		orderShipmentAddr = &addr
 	}
 
 	order := &dto.OrderResponse{
@@ -380,10 +374,9 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		var shipmentAddr *dto.ShipmentAddressRequest
 		if len(result.ShipmentAddress) > 0 {
 			var addr dto.ShipmentAddressRequest
-			if err := json.Unmarshal(result.ShipmentAddress, &addr); err != nil {
-				return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+				shipmentAddr = &addr
 			}
-			shipmentAddr = &addr
 		}
 		order = &dto.OrderResponse{
 			OrderId:            result.OrderId,
@@ -418,10 +411,9 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		var shipmentAddr *dto.ShipmentAddressRequest
 		if len(result.ShipmentAddress) > 0 {
 			var addr dto.ShipmentAddressRequest
-			if err := json.Unmarshal(result.ShipmentAddress, &addr); err != nil {
-				return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+				shipmentAddr = &addr
 			}
-			shipmentAddr = &addr
 		}
 		order = &dto.OrderResponse{
 			OrderId:            result.OrderId,
@@ -448,27 +440,8 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong đơn hàng")
 	}
 
-	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{
-		OrderId:        orderId,
-		IncludeDeleted: includeDeleted,
-	})
-	if err != nil {
-		if errors.Is(err, paymentV1.ErrPaymentNotFound) {
-			return nil, s.grpc.NotFound("Thanh toán của đơn hàng không tồn tại")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy thanh toán của đơn hàng")
-	}
-
-	shipment, err := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{
-		OrderId:        orderId,
-		IncludeDeleted: includeDeleted,
-	})
-	if err != nil {
-		if errors.Is(err, shipmentV1.ErrShipmentNotFound) {
-			return nil, s.grpc.NotFound("Vận chuyển của đơn hàng không tồn tại")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy vận chuyển của đơn hàng")
-	}
+	payment, _ := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
+	shipment, _ := s.shipmentRepository.GetShipmentByOrderId(ctx, &shipmentDtoV1.GetShipmentByOrderIdParams{OrderId: orderId})
 
 	orderItemResps := make([]*dto.OrderItemResponse, 0, len(items))
 	for _, result := range items {
@@ -652,10 +625,9 @@ func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput
 		var shipmentAddr *dto.ShipmentAddressRequest
 		if len(result.ShipmentAddress) > 0 {
 			var addr dto.ShipmentAddressRequest
-			if err := json.Unmarshal(result.ShipmentAddress, &addr); err != nil {
-				return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+				shipmentAddr = &addr
 			}
-			shipmentAddr = &addr
 		}
 		orderResponses = append(orderResponses, &dto.OrderResponse{
 			OrderId:            result.OrderId,
@@ -723,10 +695,9 @@ func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, 
 	var cancelShipmentAddr *dto.ShipmentAddressRequest
 	if len(updatedOrder.ShipmentAddress) > 0 {
 		var addr dto.ShipmentAddressRequest
-		if err := json.Unmarshal(updatedOrder.ShipmentAddress, &addr); err != nil {
-			return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+		if err := json.Unmarshal(updatedOrder.ShipmentAddress, &addr); err == nil {
+			cancelShipmentAddr = &addr
 		}
-		cancelShipmentAddr = &addr
 	}
 
 	return &dto.CancelOrderResponse{
@@ -814,10 +785,9 @@ func (s *service) ListOrders(ctx context.Context, input *dto.ListOrdersInput, md
 		var shipmentAddr *dto.ShipmentAddressRequest
 		if len(result.ShipmentAddress) > 0 {
 			var addr dto.ShipmentAddressRequest
-			if err := json.Unmarshal(result.ShipmentAddress, &addr); err != nil {
-				return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+			if err := json.Unmarshal(result.ShipmentAddress, &addr); err == nil {
+				shipmentAddr = &addr
 			}
-			shipmentAddr = &addr
 		}
 		orderResponses = append(orderResponses, &dto.OrderResponse{
 			OrderId:            result.OrderId,
@@ -870,10 +840,9 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 	var updateShipmentAddr *dto.ShipmentAddressRequest
 	if len(updatedOrder.ShipmentAddress) > 0 {
 		var addr dto.ShipmentAddressRequest
-		if err := json.Unmarshal(updatedOrder.ShipmentAddress, &addr); err != nil {
-			return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+		if err := json.Unmarshal(updatedOrder.ShipmentAddress, &addr); err == nil {
+			updateShipmentAddr = &addr
 		}
-		updateShipmentAddr = &addr
 	}
 
 	return &dto.UpdateOrderStatusResponse{Order: &dto.OrderResponse{
@@ -909,10 +878,9 @@ func (s *service) SoftDeleteOrder(ctx context.Context, input *dto.SoftDeleteOrde
 	var deleteShipmentAddr *dto.ShipmentAddressRequest
 	if len(deletedOrder.ShipmentAddress) > 0 {
 		var addr dto.ShipmentAddressRequest
-		if err := json.Unmarshal(deletedOrder.ShipmentAddress, &addr); err != nil {
-			return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+		if err := json.Unmarshal(deletedOrder.ShipmentAddress, &addr); err == nil {
+			deleteShipmentAddr = &addr
 		}
-		deleteShipmentAddr = &addr
 	}
 
 	return &dto.SoftDeleteOrderResponse{Order: &dto.OrderResponse{
@@ -948,10 +916,9 @@ func (s *service) RestoreOrder(ctx context.Context, input *dto.RestoreOrderInput
 	var restoreShipmentAddr *dto.ShipmentAddressRequest
 	if len(restoredOrder.ShipmentAddress) > 0 {
 		var addr dto.ShipmentAddressRequest
-		if err := json.Unmarshal(restoredOrder.ShipmentAddress, &addr); err != nil {
-			return nil, s.grpc.Internal("Dữ liệu địa chỉ giao hàng không hợp lệ")
+		if err := json.Unmarshal(restoredOrder.ShipmentAddress, &addr); err == nil {
+			restoreShipmentAddr = &addr
 		}
-		restoreShipmentAddr = &addr
 	}
 
 	return &dto.RestoreOrderResponse{Order: &dto.OrderResponse{
