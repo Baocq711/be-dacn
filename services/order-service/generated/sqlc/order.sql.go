@@ -617,6 +617,186 @@ func (q *Queries) CreateOrderRelation(ctx context.Context, arg *CreateOrderRelat
 	return &i, err
 }
 
+const createOrderStatusHistory = `-- name: CreateOrderStatusHistory :exec
+INSERT INTO
+  order_status_histories (
+    order_id,
+    from_status,
+    to_status,
+    reason,
+    actor_id,
+    request_id
+  )
+VALUES
+  (
+    $1,
+    $2::order_status,
+    $3,
+    $4::TEXT,
+    $5::UUID,
+    $6::UUID
+  )
+`
+
+type CreateOrderStatusHistoryParams struct {
+	OrderId    uuid.UUID                `db:"order_id"`
+	FromStatus *orderEnumV1.OrderStatus `db:"from_status"`
+	ToStatus   orderEnumV1.OrderStatus  `db:"to_status"`
+	Reason     *string                  `db:"reason"`
+	ActorId    *uuid.UUID               `db:"actor_id"`
+	RequestId  *uuid.UUID               `db:"request_id"`
+}
+
+// CreateOrderStatusHistory
+//
+//	INSERT INTO
+//	  order_status_histories (
+//	    order_id,
+//	    from_status,
+//	    to_status,
+//	    reason,
+//	    actor_id,
+//	    request_id
+//	  )
+//	VALUES
+//	  (
+//	    $1,
+//	    $2::order_status,
+//	    $3,
+//	    $4::TEXT,
+//	    $5::UUID,
+//	    $6::UUID
+//	  )
+func (q *Queries) CreateOrderStatusHistory(ctx context.Context, arg *CreateOrderStatusHistoryParams) error {
+	_, err := q.db.Exec(ctx, createOrderStatusHistory,
+		arg.OrderId,
+		arg.FromStatus,
+		arg.ToStatus,
+		arg.Reason,
+		arg.ActorId,
+		arg.RequestId,
+	)
+	return err
+}
+
+const expirePendingOrdersBefore = `-- name: ExpirePendingOrdersBefore :many
+UPDATE orders
+SET
+  status = 'CANCELLED',
+  reason = COALESCE($1::TEXT, reason)
+WHERE
+  status = 'PENDING'
+  AND expires_at IS NOT NULL
+  AND expires_at <= $2::TIMESTAMPTZ
+  AND deleted_at IS NULL
+RETURNING
+  id AS order_id,
+  user_id,
+  status,
+  order_type,
+  total_products_price,
+  shipment_fee,
+  voucher_discount,
+  point_discount,
+  final_amount,
+  shipment_address,
+  payment_method,
+  note,
+  reason,
+  created_at,
+  updated_at,
+  deleted_at
+`
+
+type ExpirePendingOrdersBeforeParams struct {
+	Reason        *string   `db:"reason"`
+	ExpiredBefore time.Time `db:"expired_before"`
+}
+
+type ExpirePendingOrdersBeforeRow struct {
+	OrderId            uuid.UUID                   `db:"order_id"`
+	UserId             uuid.UUID                   `db:"user_id"`
+	Status             orderEnumV1.OrderStatus     `db:"status"`
+	OrderType          orderEnumV1.OrderType       `db:"order_type"`
+	TotalProductsPrice int64                       `db:"total_products_price"`
+	ShipmentFee        int64                       `db:"shipment_fee"`
+	VoucherDiscount    int64                       `db:"voucher_discount"`
+	PointDiscount      int64                       `db:"point_discount"`
+	FinalAmount        int64                       `db:"final_amount"`
+	ShipmentAddress    []byte                      `db:"shipment_address"`
+	PaymentMethod      paymentEnumV1.PaymentMethod `db:"payment_method"`
+	Note               *string                     `db:"note"`
+	Reason             *string                     `db:"reason"`
+	CreatedAt          time.Time                   `db:"created_at"`
+	UpdatedAt          time.Time                   `db:"updated_at"`
+	DeletedAt          *time.Time                  `db:"deleted_at"`
+}
+
+// ExpirePendingOrdersBefore
+//
+//	UPDATE orders
+//	SET
+//	  status = 'CANCELLED',
+//	  reason = COALESCE($1::TEXT, reason)
+//	WHERE
+//	  status = 'PENDING'
+//	  AND expires_at IS NOT NULL
+//	  AND expires_at <= $2::TIMESTAMPTZ
+//	  AND deleted_at IS NULL
+//	RETURNING
+//	  id AS order_id,
+//	  user_id,
+//	  status,
+//	  order_type,
+//	  total_products_price,
+//	  shipment_fee,
+//	  voucher_discount,
+//	  point_discount,
+//	  final_amount,
+//	  shipment_address,
+//	  payment_method,
+//	  note,
+//	  reason,
+//	  created_at,
+//	  updated_at,
+//	  deleted_at
+func (q *Queries) ExpirePendingOrdersBefore(ctx context.Context, arg *ExpirePendingOrdersBeforeParams) ([]*ExpirePendingOrdersBeforeRow, error) {
+	rows, err := q.db.Query(ctx, expirePendingOrdersBefore, arg.Reason, arg.ExpiredBefore)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*ExpirePendingOrdersBeforeRow{}
+	for rows.Next() {
+		var i ExpirePendingOrdersBeforeRow
+		if err := rows.Scan(
+			&i.OrderId,
+			&i.UserId,
+			&i.Status,
+			&i.OrderType,
+			&i.TotalProductsPrice,
+			&i.ShipmentFee,
+			&i.VoucherDiscount,
+			&i.PointDiscount,
+			&i.FinalAmount,
+			&i.ShipmentAddress,
+			&i.PaymentMethod,
+			&i.Note,
+			&i.Reason,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getOrderById = `-- name: GetOrderById :one
 SELECT
   id AS order_id,
@@ -805,6 +985,105 @@ type GetOrderByIdAndUserIdRow struct {
 func (q *Queries) GetOrderByIdAndUserId(ctx context.Context, arg *GetOrderByIdAndUserIdParams) (*GetOrderByIdAndUserIdRow, error) {
 	row := q.db.QueryRow(ctx, getOrderByIdAndUserId, arg.OrderId, arg.UserId, arg.IncludeDeleted)
 	var i GetOrderByIdAndUserIdRow
+	err := row.Scan(
+		&i.OrderId,
+		&i.UserId,
+		&i.Status,
+		&i.OrderType,
+		&i.TotalProductsPrice,
+		&i.ShipmentFee,
+		&i.VoucherDiscount,
+		&i.PointDiscount,
+		&i.FinalAmount,
+		&i.ShipmentAddress,
+		&i.PaymentMethod,
+		&i.Note,
+		&i.Reason,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
+	return &i, err
+}
+
+const getOrderByIdempotencyKey = `-- name: GetOrderByIdempotencyKey :one
+SELECT
+  id AS order_id,
+  user_id,
+  status,
+  order_type,
+  total_products_price,
+  shipment_fee,
+  voucher_discount,
+  point_discount,
+  final_amount,
+  shipment_address,
+  payment_method,
+  note,
+  reason,
+  created_at,
+  updated_at,
+  deleted_at
+FROM
+  orders
+WHERE
+  user_id = $1
+  AND idempotency_key = $2
+  AND deleted_at IS NULL
+`
+
+type GetOrderByIdempotencyKeyParams struct {
+	UserId         uuid.UUID  `db:"user_id"`
+	IdempotencyKey *uuid.UUID `db:"idempotency_key"`
+}
+
+type GetOrderByIdempotencyKeyRow struct {
+	OrderId            uuid.UUID                   `db:"order_id"`
+	UserId             uuid.UUID                   `db:"user_id"`
+	Status             orderEnumV1.OrderStatus     `db:"status"`
+	OrderType          orderEnumV1.OrderType       `db:"order_type"`
+	TotalProductsPrice int64                       `db:"total_products_price"`
+	ShipmentFee        int64                       `db:"shipment_fee"`
+	VoucherDiscount    int64                       `db:"voucher_discount"`
+	PointDiscount      int64                       `db:"point_discount"`
+	FinalAmount        int64                       `db:"final_amount"`
+	ShipmentAddress    []byte                      `db:"shipment_address"`
+	PaymentMethod      paymentEnumV1.PaymentMethod `db:"payment_method"`
+	Note               *string                     `db:"note"`
+	Reason             *string                     `db:"reason"`
+	CreatedAt          time.Time                   `db:"created_at"`
+	UpdatedAt          time.Time                   `db:"updated_at"`
+	DeletedAt          *time.Time                  `db:"deleted_at"`
+}
+
+// GetOrderByIdempotencyKey
+//
+//	SELECT
+//	  id AS order_id,
+//	  user_id,
+//	  status,
+//	  order_type,
+//	  total_products_price,
+//	  shipment_fee,
+//	  voucher_discount,
+//	  point_discount,
+//	  final_amount,
+//	  shipment_address,
+//	  payment_method,
+//	  note,
+//	  reason,
+//	  created_at,
+//	  updated_at,
+//	  deleted_at
+//	FROM
+//	  orders
+//	WHERE
+//	  user_id = $1
+//	  AND idempotency_key = $2
+//	  AND deleted_at IS NULL
+func (q *Queries) GetOrderByIdempotencyKey(ctx context.Context, arg *GetOrderByIdempotencyKeyParams) (*GetOrderByIdempotencyKeyRow, error) {
+	row := q.db.QueryRow(ctx, getOrderByIdempotencyKey, arg.UserId, arg.IdempotencyKey)
+	var i GetOrderByIdempotencyKeyRow
 	err := row.Scan(
 		&i.OrderId,
 		&i.UserId,
@@ -1574,6 +1853,36 @@ func (q *Queries) RestoreOrderById(ctx context.Context, arg *RestoreOrderByIdPar
 		&i.DeletedAt,
 	)
 	return &i, err
+}
+
+const setOrderIdempotencyAndExpiry = `-- name: SetOrderIdempotencyAndExpiry :exec
+UPDATE orders
+SET
+  idempotency_key = $1,
+  expires_at = $2::TIMESTAMPTZ
+WHERE
+  id = $3
+  AND deleted_at IS NULL
+`
+
+type SetOrderIdempotencyAndExpiryParams struct {
+	IdempotencyKey *uuid.UUID `db:"idempotency_key"`
+	ExpiresAt      *time.Time `db:"expires_at"`
+	OrderId        uuid.UUID  `db:"order_id"`
+}
+
+// SetOrderIdempotencyAndExpiry
+//
+//	UPDATE orders
+//	SET
+//	  idempotency_key = $1,
+//	  expires_at = $2::TIMESTAMPTZ
+//	WHERE
+//	  id = $3
+//	  AND deleted_at IS NULL
+func (q *Queries) SetOrderIdempotencyAndExpiry(ctx context.Context, arg *SetOrderIdempotencyAndExpiryParams) error {
+	_, err := q.db.Exec(ctx, setOrderIdempotencyAndExpiry, arg.IdempotencyKey, arg.ExpiresAt, arg.OrderId)
+	return err
 }
 
 const softDeleteOrderById = `-- name: SoftDeleteOrderById :one

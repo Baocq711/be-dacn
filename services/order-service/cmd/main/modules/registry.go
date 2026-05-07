@@ -119,7 +119,12 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 			Grpc:                     grpcErr,
 		}),
 		PaymentService: paymentV1.NewService(paymentV1.ServiceDeps{
-			Repository:             repositories.PaymentRepository,
+			Repository:       repositories.PaymentRepository,
+			RepositoryMapper: mappers.PaymentRepositoryMapper,
+			OrderRepositoryFactory: func(querier sqlc.Querier) paymentV1.OrderRepository {
+				return orderV1.NewRepository(querier, mappers.OrderRepositoryMapper)
+			},
+			Tx:                     transactionManager,
 			Grpc:                   grpcErr,
 			VnpayClient:            vnpayClient,
 			VnpayFrontendReturnUrl: deps.Env.VnpayFrontendReturnUrl,

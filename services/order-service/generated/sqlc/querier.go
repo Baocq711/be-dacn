@@ -250,6 +250,27 @@ type Querier interface {
 	//    type,
 	//    created_at
 	CreateOrderRelation(ctx context.Context, arg *CreateOrderRelationParams) (*CreateOrderRelationRow, error)
+	//CreateOrderStatusHistory
+	//
+	//  INSERT INTO
+	//    order_status_histories (
+	//      order_id,
+	//      from_status,
+	//      to_status,
+	//      reason,
+	//      actor_id,
+	//      request_id
+	//    )
+	//  VALUES
+	//    (
+	//      $1,
+	//      $2::order_status,
+	//      $3,
+	//      $4::TEXT,
+	//      $5::UUID,
+	//      $6::UUID
+	//    )
+	CreateOrderStatusHistory(ctx context.Context, arg *CreateOrderStatusHistoryParams) error
 	//CreatePayment
 	//
 	//  INSERT INTO
@@ -295,6 +316,35 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	CreateShipment(ctx context.Context, arg *CreateShipmentParams) (*CreateShipmentRow, error)
+	//ExpirePendingOrdersBefore
+	//
+	//  UPDATE orders
+	//  SET
+	//    status = 'CANCELLED',
+	//    reason = COALESCE($1::TEXT, reason)
+	//  WHERE
+	//    status = 'PENDING'
+	//    AND expires_at IS NOT NULL
+	//    AND expires_at <= $2::TIMESTAMPTZ
+	//    AND deleted_at IS NULL
+	//  RETURNING
+	//    id AS order_id,
+	//    user_id,
+	//    status,
+	//    order_type,
+	//    total_products_price,
+	//    shipment_fee,
+	//    voucher_discount,
+	//    point_discount,
+	//    final_amount,
+	//    shipment_address,
+	//    payment_method,
+	//    note,
+	//    reason,
+	//    created_at,
+	//    updated_at,
+	//    deleted_at
+	ExpirePendingOrdersBefore(ctx context.Context, arg *ExpirePendingOrdersBeforeParams) ([]*ExpirePendingOrdersBeforeRow, error)
 	//GetOrderById
 	//
 	//  SELECT
@@ -352,6 +402,32 @@ type Querier interface {
 	//      OR deleted_at IS NULL
 	//    )
 	GetOrderByIdAndUserId(ctx context.Context, arg *GetOrderByIdAndUserIdParams) (*GetOrderByIdAndUserIdRow, error)
+	//GetOrderByIdempotencyKey
+	//
+	//  SELECT
+	//    id AS order_id,
+	//    user_id,
+	//    status,
+	//    order_type,
+	//    total_products_price,
+	//    shipment_fee,
+	//    voucher_discount,
+	//    point_discount,
+	//    final_amount,
+	//    shipment_address,
+	//    payment_method,
+	//    note,
+	//    reason,
+	//    created_at,
+	//    updated_at,
+	//    deleted_at
+	//  FROM
+	//    orders
+	//  WHERE
+	//    user_id = $1
+	//    AND idempotency_key = $2
+	//    AND deleted_at IS NULL
+	GetOrderByIdempotencyKey(ctx context.Context, arg *GetOrderByIdempotencyKeyParams) (*GetOrderByIdempotencyKeyRow, error)
 	//GetOrderItemsByOrderId
 	//
 	//  SELECT
@@ -444,6 +520,7 @@ type Querier interface {
 	//    card_type,
 	//    txn_ref,
 	//    vnpay_response_code,
+	//    vnpay_pay_date,
 	//    created_at,
 	//    updated_at,
 	//    deleted_at
@@ -458,12 +535,28 @@ type Querier interface {
 	GetPaymentByOrderId(ctx context.Context, arg *GetPaymentByOrderIdParams) (*GetPaymentByOrderIdRow, error)
 	//GetPaymentByTxnRef
 	//
-	//  SELECT ... FROM payments WHERE txn_ref = $1 AND deleted_at IS NULL
+	//  SELECT
+	//    id AS payment_id,
+	//    order_id,
+	//    method AS payment_method,
+	//    status,
+	//    amount,
+	//    paid_at,
+	//    transaction_no,
+	//    bank_code,
+	//    card_type,
+	//    txn_ref,
+	//    vnpay_response_code,
+	//    vnpay_pay_date,
+	//    created_at,
+	//    updated_at,
+	//    deleted_at
+	//  FROM
+	//    payments
+	//  WHERE
+	//    txn_ref = $1
+	//    AND deleted_at IS NULL
 	GetPaymentByTxnRef(ctx context.Context, arg *GetPaymentByTxnRefParams) (*GetPaymentByTxnRefRow, error)
-	//SetPaymentTxnRefAndExpiry
-	//
-	//  UPDATE payments SET txn_ref = $1, url_expires_at = $2 WHERE order_id = $3 ... RETURNING ...
-	SetPaymentTxnRefAndExpiry(ctx context.Context, arg *SetPaymentTxnRefAndExpiryParams) (*SetPaymentTxnRefAndExpiryRow, error)
 	//GetShipmentById
 	//
 	//  SELECT
@@ -855,6 +948,42 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	RestoreShipmentById(ctx context.Context, arg *RestoreShipmentByIdParams) (*RestoreShipmentByIdRow, error)
+	//SetOrderIdempotencyAndExpiry
+	//
+	//  UPDATE orders
+	//  SET
+	//    idempotency_key = $1,
+	//    expires_at = $2::TIMESTAMPTZ
+	//  WHERE
+	//    id = $3
+	//    AND deleted_at IS NULL
+	SetOrderIdempotencyAndExpiry(ctx context.Context, arg *SetOrderIdempotencyAndExpiryParams) error
+	//SetPaymentTxnRefAndExpiry
+	//
+	//  UPDATE payments
+	//  SET
+	//    txn_ref = $1,
+	//    url_expires_at = $2
+	//  WHERE
+	//    order_id = $3
+	//    AND deleted_at IS NULL
+	//  RETURNING
+	//    id AS payment_id,
+	//    order_id,
+	//    method AS payment_method,
+	//    status,
+	//    amount,
+	//    paid_at,
+	//    transaction_no,
+	//    bank_code,
+	//    card_type,
+	//    txn_ref,
+	//    vnpay_response_code,
+	//    url_expires_at,
+	//    created_at,
+	//    updated_at,
+	//    deleted_at
+	SetPaymentTxnRefAndExpiry(ctx context.Context, arg *SetPaymentTxnRefAndExpiryParams) (*SetPaymentTxnRefAndExpiryRow, error)
 	//SoftDeleteOrderById
 	//
 	//  UPDATE orders
@@ -1022,9 +1151,17 @@ type Querier interface {
 	//    paid_at = CASE
 	//      WHEN $6::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
 	//      ELSE paid_at
-	//    END
+	//    END,
+	//    vnpay_pay_date = COALESCE(
+	//      $7::VARCHAR,
+	//      vnpay_pay_date
+	//    ),
+	//    vnpay_transaction_status = COALESCE(
+	//      $8::VARCHAR,
+	//      vnpay_transaction_status
+	//    )
 	//  WHERE
-	//    order_id = $7
+	//    order_id = $9
 	//    AND deleted_at IS NULL
 	//  RETURNING
 	//    id AS payment_id,
@@ -1038,6 +1175,8 @@ type Querier interface {
 	//    card_type,
 	//    txn_ref,
 	//    vnpay_response_code,
+	//    vnpay_pay_date,
+	//    vnpay_transaction_status,
 	//    created_at,
 	//    updated_at,
 	//    deleted_at

@@ -1,3 +1,4 @@
+
 -- name: CreateOrder :one
 INSERT INTO
   orders (
@@ -488,6 +489,88 @@ SET
   deleted_at = NULL
 WHERE
   id = sqlc.arg ('order_id')
+RETURNING
+  id AS order_id,
+  user_id,
+  status,
+  order_type,
+  total_products_price,
+  shipment_fee,
+  voucher_discount,
+  point_discount,
+  final_amount,
+  shipment_address,
+  payment_method,
+  note,
+  reason,
+  created_at,
+  updated_at,
+  deleted_at;
+
+-- name: GetOrderByIdempotencyKey :one
+SELECT
+  id AS order_id,
+  user_id,
+  status,
+  order_type,
+  total_products_price,
+  shipment_fee,
+  voucher_discount,
+  point_discount,
+  final_amount,
+  shipment_address,
+  payment_method,
+  note,
+  reason,
+  created_at,
+  updated_at,
+  deleted_at
+FROM
+  orders
+WHERE
+  user_id = sqlc.arg('user_id')
+  AND idempotency_key = sqlc.arg('idempotency_key')
+  AND deleted_at IS NULL;
+
+-- name: SetOrderIdempotencyAndExpiry :exec
+UPDATE orders
+SET
+  idempotency_key = sqlc.arg('idempotency_key'),
+  expires_at = sqlc.narg('expires_at')::TIMESTAMPTZ
+WHERE
+  id = sqlc.arg('order_id')
+  AND deleted_at IS NULL;
+
+-- name: CreateOrderStatusHistory :exec
+INSERT INTO
+  order_status_histories (
+    order_id,
+    from_status,
+    to_status,
+    reason,
+    actor_id,
+    request_id
+  )
+VALUES
+  (
+    sqlc.arg('order_id'),
+    sqlc.narg('from_status')::order_status,
+    sqlc.arg('to_status'),
+    sqlc.narg('reason')::TEXT,
+    sqlc.narg('actor_id')::UUID,
+    sqlc.narg('request_id')::UUID
+  );
+
+-- name: ExpirePendingOrdersBefore :many
+UPDATE orders
+SET
+  status = 'CANCELLED',
+  reason = COALESCE(sqlc.narg('reason')::TEXT, reason)
+WHERE
+  status = 'PENDING'
+  AND expires_at IS NOT NULL
+  AND expires_at <= sqlc.arg('expired_before')::TIMESTAMPTZ
+  AND deleted_at IS NULL
 RETURNING
   id AS order_id,
   user_id,

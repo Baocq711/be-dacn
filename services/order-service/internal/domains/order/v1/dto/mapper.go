@@ -111,6 +111,10 @@ type RepositoryMapper interface {
 	ToRestoreOrderByIdParams(*RestoreOrderByIdParams) *sqlc.RestoreOrderByIdParams
 	ToSoftDeleteOrderByIdParams(*SoftDeleteOrderByIdParams) *sqlc.SoftDeleteOrderByIdParams
 	ToUpdateOrderStatusByIdParams(*UpdateOrderStatusByIdParams) *sqlc.UpdateOrderStatusByIdParams
+	ToGetOrderByIdempotencyKeyParams(*GetOrderByIdempotencyKeyParams) *sqlc.GetOrderByIdempotencyKeyParams
+	ToSetOrderIdempotencyAndExpiryParams(*SetOrderIdempotencyAndExpiryParams) *sqlc.SetOrderIdempotencyAndExpiryParams
+	ToCreateOrderStatusHistoryParams(*CreateOrderStatusHistoryParams) *sqlc.CreateOrderStatusHistoryParams
+	ToExpirePendingOrdersBeforeParams(*ExpirePendingOrdersBeforeParams) *sqlc.ExpirePendingOrdersBeforeParams
 
 	ToCreateOrderResult(*sqlc.CreateOrderRow) *CreateOrderResult
 	ToCreateOrderItemResult(*sqlc.CreateOrderItemRow) *CreateOrderItemResult
@@ -124,4 +128,6 @@ type RepositoryMapper interface {
 	ToRestoreOrderByIdResult(*sqlc.RestoreOrderByIdRow) *RestoreOrderByIdResult
 	ToSoftDeleteOrderByIdResult(*sqlc.SoftDeleteOrderByIdRow) *SoftDeleteOrderByIdResult
 	ToUpdateOrderStatusByIdResult(*sqlc.UpdateOrderStatusByIdRow) *UpdateOrderStatusByIdResult
+	ToGetOrderByIdResultFromIdempotency(*sqlc.GetOrderByIdempotencyKeyRow) *GetOrderByIdResult
+	ToExpirePendingOrdersBeforeResult([]*sqlc.ExpirePendingOrdersBeforeRow) []*GetOrderByIdResult
 }

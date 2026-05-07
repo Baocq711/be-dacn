@@ -7,8 +7,12 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
+	orderDtoV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/dto"
+	orderEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/enum"
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/dto"
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
+	"github.com/Baocq711/be-dacn/order-service/internal/platform/db"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
@@ -18,10 +22,21 @@ import (
 
 type ServiceDeps struct {
 	Repository             Repository
+	RepositoryMapper       dto.RepositoryMapper
+	OrderRepositoryFactory OrderRepositoryFactory
+	Tx                     db.TxManager
 	Grpc                   *grpc.Error
 	VnpayClient            *vnpay.Client
 	VnpayFrontendReturnUrl string
 }
+
+type OrderRepository interface {
+	GetOrderById(context.Context, *orderDtoV1.GetOrderByIdParams) (*orderDtoV1.GetOrderByIdResult, error)
+	UpdateOrderStatusById(context.Context, *orderDtoV1.UpdateOrderStatusByIdParams) (*orderDtoV1.UpdateOrderStatusByIdResult, error)
+	CreateOrderStatusHistory(context.Context, *orderDtoV1.CreateOrderStatusHistoryParams) error
+}
+
+type OrderRepositoryFactory func(sqlc.Querier) OrderRepository
 
 type Service interface {
 	GetPayment(context.Context, *dto.GetPaymentInput, metadata.RequestMetadata) (*dto.GetPaymentResponse, error)
@@ -40,6 +55,9 @@ type Service interface {
 
 type service struct {
 	repository             Repository
+	repositoryMapper       dto.RepositoryMapper
+	orderRepositoryFactory OrderRepositoryFactory
+	tx                     db.TxManager
 	grpc                   *grpc.Error
 	vnpayClient            *vnpay.Client
 	vnpayFrontendReturnUrl string
@@ -48,6 +66,9 @@ type service struct {
 func NewService(deps ServiceDeps) Service {
 	return &service{
 		repository:             deps.Repository,
+		repositoryMapper:       deps.RepositoryMapper,
+		orderRepositoryFactory: deps.OrderRepositoryFactory,
+		tx:                     deps.Tx,
 		grpc:                   deps.Grpc,
 		vnpayClient:            deps.VnpayClient,
 		vnpayFrontendReturnUrl: deps.VnpayFrontendReturnUrl,
@@ -497,37 +518,107 @@ func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, 
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnInvalidAmount, Message: "Invalid amount"}, nil
 	}
 
-	if payment.Status == enum.PaymentStatusPAID || payment.Status == enum.PaymentStatusREFUNDED {
+	if payment.Status == enum.PaymentStatusPAID || payment.Status == enum.PaymentStatusREFUNDED || payment.Status == enum.PaymentStatusFAILED {
+		if payment.Status == enum.PaymentStatusPAID && s.tx != nil && s.orderRepositoryFactory != nil {
+			err = s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+				orderRepository := s.orderRepositoryFactory(querier)
+				order, err := orderRepository.GetOrderById(ctx, &orderDtoV1.GetOrderByIdParams{OrderId: payment.OrderId})
+				if err != nil {
+					return err
+				}
+				if order.Status != orderEnumV1.OrderStatusPENDING {
+					return nil
+				}
+
+				confirmedStatus := orderEnumV1.OrderStatusCONFIRMED
+				_, err = orderRepository.UpdateOrderStatusById(ctx, &orderDtoV1.UpdateOrderStatusByIdParams{
+					OrderId: payment.OrderId,
+					Status:  confirmedStatus,
+				})
+				if err != nil {
+					return err
+				}
+
+				fromStatus := order.Status
+				reason := "Thanh toán VNPAY thành công"
+				return orderRepository.CreateOrderStatusHistory(ctx, &orderDtoV1.CreateOrderStatusHistoryParams{
+					OrderId:    payment.OrderId,
+					FromStatus: &fromStatus,
+					ToStatus:   confirmedStatus,
+					Reason:     &reason,
+				})
+			})
+			if err != nil {
+				return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError, Message: "Internal error"}, nil
+			}
+		}
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnAlreadyUpdated, Message: "Order already updated"}, nil
 	}
 
 	respCode := input.Params["vnp_ResponseCode"]
 	txnStatus := input.Params["vnp_TransactionStatus"]
+	err = s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
+		paymentRepository := NewRepository(querier, s.repositoryMapper)
 
-	if respCode == vnpay.ResponseCodeSuccess && txnStatus == vnpay.ResponseCodeSuccess {
-		paidStatus := enum.PaymentStatusPAID
-		transactionNo := input.Params["vnp_TransactionNo"]
-		bankCode := input.Params["vnp_BankCode"]
-		cardType := input.Params["vnp_CardType"]
-		payDate := input.Params["vnp_PayDate"]
-		_, err = s.repository.UpdatePaymentVnpayFieldsByOrderId(ctx, &dto.UpdatePaymentVnpayFieldsByOrderIdParams{
-			OrderId:                payment.OrderId,
-			Status:                 &paidStatus,
-			TransactionNo:          &transactionNo,
-			BankCode:               &bankCode,
-			CardType:               &cardType,
-			VnpayResponseCode:      &respCode,
-			VnpayPayDate:           &payDate,
-			VnpayTransactionStatus: &txnStatus,
-		})
-	} else {
+		if respCode == vnpay.ResponseCodeSuccess && txnStatus == vnpay.ResponseCodeSuccess {
+			paidStatus := enum.PaymentStatusPAID
+			transactionNo := input.Params["vnp_TransactionNo"]
+			bankCode := input.Params["vnp_BankCode"]
+			cardType := input.Params["vnp_CardType"]
+			payDate := input.Params["vnp_PayDate"]
+			_, err = paymentRepository.UpdatePaymentVnpayFieldsByOrderId(ctx, &dto.UpdatePaymentVnpayFieldsByOrderIdParams{
+				OrderId:                payment.OrderId,
+				Status:                 &paidStatus,
+				TransactionNo:          &transactionNo,
+				BankCode:               &bankCode,
+				CardType:               &cardType,
+				VnpayResponseCode:      &respCode,
+				VnpayPayDate:           &payDate,
+				VnpayTransactionStatus: &txnStatus,
+			})
+			if err != nil {
+				return err
+			}
+
+			if s.orderRepositoryFactory == nil {
+				return nil
+			}
+
+			orderRepository := s.orderRepositoryFactory(querier)
+			order, err := orderRepository.GetOrderById(ctx, &orderDtoV1.GetOrderByIdParams{OrderId: payment.OrderId})
+			if err != nil {
+				return err
+			}
+			if order.Status != orderEnumV1.OrderStatusPENDING {
+				return nil
+			}
+
+			confirmedStatus := orderEnumV1.OrderStatusCONFIRMED
+			_, err = orderRepository.UpdateOrderStatusById(ctx, &orderDtoV1.UpdateOrderStatusByIdParams{
+				OrderId: payment.OrderId,
+				Status:  confirmedStatus,
+			})
+			if err != nil {
+				return err
+			}
+
+			fromStatus := order.Status
+			reason := "Thanh toán VNPAY thành công"
+			return orderRepository.CreateOrderStatusHistory(ctx, &orderDtoV1.CreateOrderStatusHistoryParams{
+				OrderId:    payment.OrderId,
+				FromStatus: &fromStatus,
+				ToStatus:   confirmedStatus,
+				Reason:     &reason,
+			})
+		}
+
 		failedStatus := enum.PaymentStatusFAILED
-		_, err = s.repository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
+		_, err = paymentRepository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
 			PaymentId: payment.PaymentId,
 			Status:    failedStatus,
 		})
-	}
-
+		return err
+	})
 	if err != nil {
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError, Message: "Internal error"}, nil
 	}
@@ -537,20 +628,32 @@ func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, 
 
 func (s *service) HandleVnpayReturn(ctx context.Context, input *dto.VnpayReturnInput, md metadata.RequestMetadata) (*dto.VnpayReturnResponse, error) {
 	if s.vnpayClient == nil {
-		return &dto.VnpayReturnResponse{Status: enum.PaymentStatusPENDING.String(), Message: "Vnpay client not configured"}, nil
+		return &dto.VnpayReturnResponse{
+			Status:  enum.PaymentStatusPENDING.String(),
+			Message: "Vnpay client not configured",
+		}, nil
 	}
 
 	if !s.vnpayClient.VerifySignature(input.Params) {
-		return &dto.VnpayReturnResponse{Status: enum.PaymentStatusFAILED.String(), Message: "Invalid signature"}, nil
+		return &dto.VnpayReturnResponse{
+			Status:  enum.PaymentStatusFAILED.String(),
+			Message: "Invalid signature",
+		}, nil
 	}
 
 	txnRef := input.Params["vnp_TxnRef"]
 	payment, err := s.repository.GetPaymentByTxnRef(ctx, &dto.GetPaymentByTxnRefParams{TxnRef: txnRef})
 	if err != nil {
 		if errors.Is(err, ErrPaymentNotFound) {
-			return &dto.VnpayReturnResponse{Status: enum.PaymentStatusFAILED.String(), Message: "Order not found"}, nil
+			return &dto.VnpayReturnResponse{
+				Status:  enum.PaymentStatusFAILED.String(),
+				Message: "Order not found",
+			}, nil
 		}
-		return &dto.VnpayReturnResponse{Status: enum.PaymentStatusFAILED.String(), Message: "Internal error"}, nil
+		return &dto.VnpayReturnResponse{
+			Status:  enum.PaymentStatusFAILED.String(),
+			Message: "Internal error",
+		}, nil
 	}
 
 	return &dto.VnpayReturnResponse{

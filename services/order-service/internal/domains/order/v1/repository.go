@@ -25,6 +25,10 @@ type Repository interface {
 	UpdateOrderStatusById(context.Context, *dto.UpdateOrderStatusByIdParams) (*dto.UpdateOrderStatusByIdResult, error)
 	SoftDeleteOrderById(context.Context, *dto.SoftDeleteOrderByIdParams) (*dto.SoftDeleteOrderByIdResult, error)
 	RestoreOrderById(context.Context, *dto.RestoreOrderByIdParams) (*dto.RestoreOrderByIdResult, error)
+	GetOrderByIdempotencyKey(context.Context, *dto.GetOrderByIdempotencyKeyParams) (*dto.GetOrderByIdResult, error)
+	SetOrderIdempotencyAndExpiry(context.Context, *dto.SetOrderIdempotencyAndExpiryParams) error
+	CreateOrderStatusHistory(context.Context, *dto.CreateOrderStatusHistoryParams) error
+	ExpirePendingOrdersBefore(context.Context, *dto.ExpirePendingOrdersBeforeParams) ([]*dto.GetOrderByIdResult, error)
 }
 
 type repository struct {
@@ -151,4 +155,33 @@ func (r *repository) RestoreOrderById(ctx context.Context, params *dto.RestoreOr
 		return nil, dbError
 	}
 	return r.mapper.ToRestoreOrderByIdResult(res), nil
+}
+
+func (r *repository) GetOrderByIdempotencyKey(ctx context.Context, params *dto.GetOrderByIdempotencyKeyParams) (*dto.GetOrderByIdResult, error) {
+	res, err := r.querier.GetOrderByIdempotencyKey(ctx, r.mapper.ToGetOrderByIdempotencyKeyParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return nil, ErrOrderNotFound
+		}
+		return nil, dbError
+	}
+	return r.mapper.ToGetOrderByIdResultFromIdempotency(res), nil
+}
+
+func (r *repository) SetOrderIdempotencyAndExpiry(ctx context.Context, params *dto.SetOrderIdempotencyAndExpiryParams) error {
+	err := r.querier.SetOrderIdempotencyAndExpiry(ctx, r.mapper.ToSetOrderIdempotencyAndExpiryParams(params))
+	return db.HandleDBError(err)
+}
+
+func (r *repository) CreateOrderStatusHistory(ctx context.Context, params *dto.CreateOrderStatusHistoryParams) error {
+	err := r.querier.CreateOrderStatusHistory(ctx, r.mapper.ToCreateOrderStatusHistoryParams(params))
+	return db.HandleDBError(err)
+}
+
+func (r *repository) ExpirePendingOrdersBefore(ctx context.Context, params *dto.ExpirePendingOrdersBeforeParams) ([]*dto.GetOrderByIdResult, error) {
+	rows, err := r.querier.ExpirePendingOrdersBefore(ctx, r.mapper.ToExpirePendingOrdersBeforeParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+	return r.mapper.ToExpirePendingOrdersBeforeResult(rows), nil
 }

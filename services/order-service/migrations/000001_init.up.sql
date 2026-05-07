@@ -1,3 +1,4 @@
+
 CREATE OR REPLACE FUNCTION update_modified_column () RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = NOW();
@@ -58,6 +59,8 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ,
+  idempotency_key UUID,
+  expires_at TIMESTAMPTZ,
   CONSTRAINT pk_orders PRIMARY KEY (id),
   CONSTRAINT ck_orders__total_products_price_non_negative CHECK (total_products_price >= 0),
   CONSTRAINT ck_orders__shipment_fee_non_negative CHECK (shipment_fee >= 0),
@@ -85,9 +88,34 @@ WHERE
 
 CREATE INDEX IF NOT EXISTS idx_orders__deleted_at ON orders (deleted_at);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orders__user_id_idempotency_key ON orders (user_id, idempotency_key)
+WHERE
+  idempotency_key IS NOT NULL
+  AND deleted_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_orders__expires_at ON orders (expires_at)
+WHERE
+  expires_at IS NOT NULL
+  AND deleted_at IS NULL;
+
 CREATE TRIGGER trg_orders__set_updated_at BEFORE
 UPDATE ON orders FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
+
+CREATE TABLE IF NOT EXISTS order_status_histories (
+  id UUID NOT NULL DEFAULT uuidv7 (),
+  order_id UUID NOT NULL,
+  from_status order_status,
+  to_status order_status NOT NULL,
+  reason TEXT,
+  actor_id UUID,
+  request_id UUID,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT pk_order_status_histories PRIMARY KEY (id),
+  CONSTRAINT fk_order_status_histories__order_id FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_order_status_histories__order_id_created_at ON order_status_histories (order_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS order_items (
   id UUID NOT NULL DEFAULT uuidv7 (),
@@ -223,3 +251,4 @@ CREATE TABLE IF NOT EXISTS order_relations (
 CREATE INDEX IF NOT EXISTS idx_order_relations__source_order_id ON order_relations (source_order_id);
 
 CREATE INDEX IF NOT EXISTS idx_order_relations__target_order_id ON order_relations (target_order_id);
+

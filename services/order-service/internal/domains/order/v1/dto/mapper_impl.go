@@ -261,8 +261,8 @@ func (c *HandlerMapperImpl) ToGetOrderRelationsByOrderIdRequest(source *v1.GetOr
 	var pDtoGetOrderRelationsByOrderIdRequest *GetOrderRelationsByOrderIdRequest
 	if source != nil {
 		var dtoGetOrderRelationsByOrderIdRequest GetOrderRelationsByOrderIdRequest
-		dtoGetOrderRelationsByOrderIdRequest.OrderId = (*source).OrderId
 		dtoGetOrderRelationsByOrderIdRequest.PaginationRequest = dto1.ToPaginationRequest((*source).PaginationRequest)
+		dtoGetOrderRelationsByOrderIdRequest.OrderId = (*source).OrderId
 		if (*source).OrderBy != nil {
 			xstring := *(*source).OrderBy
 			dtoGetOrderRelationsByOrderIdRequest.OrderBy = &xstring
@@ -1214,6 +1214,49 @@ func (c *RepositoryMapperImpl) ToCreateOrderResult(source *sqlc.CreateOrderRow) 
 	}
 	return pDtoCreateOrderResult
 }
+func (c *RepositoryMapperImpl) ToCreateOrderStatusHistoryParams(source *CreateOrderStatusHistoryParams) *sqlc.CreateOrderStatusHistoryParams {
+	var pSqlcCreateOrderStatusHistoryParams *sqlc.CreateOrderStatusHistoryParams
+	if source != nil {
+		var sqlcCreateOrderStatusHistoryParams sqlc.CreateOrderStatusHistoryParams
+		sqlcCreateOrderStatusHistoryParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		if (*source).FromStatus != nil {
+			enumOrderStatus := c.enumOrderStatusToEnumOrderStatus2(*(*source).FromStatus)
+			sqlcCreateOrderStatusHistoryParams.FromStatus = &enumOrderStatus
+		}
+		sqlcCreateOrderStatusHistoryParams.ToStatus = c.enumOrderStatusToEnumOrderStatus2((*source).ToStatus)
+		if (*source).Reason != nil {
+			xstring := *(*source).Reason
+			sqlcCreateOrderStatusHistoryParams.Reason = &xstring
+		}
+		sqlcCreateOrderStatusHistoryParams.ActorId = c.pUuidUUIDToPUuidUUID((*source).ActorId)
+		sqlcCreateOrderStatusHistoryParams.RequestId = c.pUuidUUIDToPUuidUUID((*source).RequestId)
+		pSqlcCreateOrderStatusHistoryParams = &sqlcCreateOrderStatusHistoryParams
+	}
+	return pSqlcCreateOrderStatusHistoryParams
+}
+func (c *RepositoryMapperImpl) ToExpirePendingOrdersBeforeParams(source *ExpirePendingOrdersBeforeParams) *sqlc.ExpirePendingOrdersBeforeParams {
+	var pSqlcExpirePendingOrdersBeforeParams *sqlc.ExpirePendingOrdersBeforeParams
+	if source != nil {
+		var sqlcExpirePendingOrdersBeforeParams sqlc.ExpirePendingOrdersBeforeParams
+		if (*source).Reason != nil {
+			xstring := *(*source).Reason
+			sqlcExpirePendingOrdersBeforeParams.Reason = &xstring
+		}
+		sqlcExpirePendingOrdersBeforeParams.ExpiredBefore = converter.TimeToTime((*source).ExpiredBefore)
+		pSqlcExpirePendingOrdersBeforeParams = &sqlcExpirePendingOrdersBeforeParams
+	}
+	return pSqlcExpirePendingOrdersBeforeParams
+}
+func (c *RepositoryMapperImpl) ToExpirePendingOrdersBeforeResult(source []*sqlc.ExpirePendingOrdersBeforeRow) []*GetOrderByIdResult {
+	var pDtoGetOrderByIdResultList []*GetOrderByIdResult
+	if source != nil {
+		pDtoGetOrderByIdResultList = make([]*GetOrderByIdResult, len(source))
+		for i := 0; i < len(source); i++ {
+			pDtoGetOrderByIdResultList[i] = c.pSqlcExpirePendingOrdersBeforeRowToPDtoGetOrderByIdResult(source[i])
+		}
+	}
+	return pDtoGetOrderByIdResultList
+}
 func (c *RepositoryMapperImpl) ToGetOrderByIdAndUserIdParams(source *GetOrderByIdAndUserIdParams) *sqlc.GetOrderByIdAndUserIdParams {
 	var pSqlcGetOrderByIdAndUserIdParams *sqlc.GetOrderByIdAndUserIdParams
 	if source != nil {
@@ -1304,6 +1347,51 @@ func (c *RepositoryMapperImpl) ToGetOrderByIdResult(source *sqlc.GetOrderByIdRow
 		pDtoGetOrderByIdResult = &dtoGetOrderByIdResult
 	}
 	return pDtoGetOrderByIdResult
+}
+func (c *RepositoryMapperImpl) ToGetOrderByIdResultFromIdempotency(source *sqlc.GetOrderByIdempotencyKeyRow) *GetOrderByIdResult {
+	var pDtoGetOrderByIdResult *GetOrderByIdResult
+	if source != nil {
+		var dtoGetOrderByIdResult GetOrderByIdResult
+		dtoGetOrderByIdResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		dtoGetOrderByIdResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoGetOrderByIdResult.Status = c.enumOrderStatusToEnumOrderStatus2((*source).Status)
+		dtoGetOrderByIdResult.OrderType = c.enumOrderTypeToEnumOrderType2((*source).OrderType)
+		dtoGetOrderByIdResult.TotalProductsPrice = (*source).TotalProductsPrice
+		dtoGetOrderByIdResult.ShipmentFee = (*source).ShipmentFee
+		dtoGetOrderByIdResult.VoucherDiscount = (*source).VoucherDiscount
+		dtoGetOrderByIdResult.PointDiscount = (*source).PointDiscount
+		dtoGetOrderByIdResult.FinalAmount = (*source).FinalAmount
+		if (*source).ShipmentAddress != nil {
+			dtoGetOrderByIdResult.ShipmentAddress = make([]uint8, len((*source).ShipmentAddress))
+			for i := 0; i < len((*source).ShipmentAddress); i++ {
+				dtoGetOrderByIdResult.ShipmentAddress[i] = (*source).ShipmentAddress[i]
+			}
+		}
+		dtoGetOrderByIdResult.PaymentMethod = c.enumPaymentMethodToEnumPaymentMethod2((*source).PaymentMethod)
+		if (*source).Note != nil {
+			xstring := *(*source).Note
+			dtoGetOrderByIdResult.Note = &xstring
+		}
+		if (*source).Reason != nil {
+			xstring2 := *(*source).Reason
+			dtoGetOrderByIdResult.Reason = &xstring2
+		}
+		dtoGetOrderByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoGetOrderByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
+		dtoGetOrderByIdResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
+		pDtoGetOrderByIdResult = &dtoGetOrderByIdResult
+	}
+	return pDtoGetOrderByIdResult
+}
+func (c *RepositoryMapperImpl) ToGetOrderByIdempotencyKeyParams(source *GetOrderByIdempotencyKeyParams) *sqlc.GetOrderByIdempotencyKeyParams {
+	var pSqlcGetOrderByIdempotencyKeyParams *sqlc.GetOrderByIdempotencyKeyParams
+	if source != nil {
+		var sqlcGetOrderByIdempotencyKeyParams sqlc.GetOrderByIdempotencyKeyParams
+		sqlcGetOrderByIdempotencyKeyParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		sqlcGetOrderByIdempotencyKeyParams.IdempotencyKey = c.uuidUUIDToPUuidUUID((*source).IdempotencyKey)
+		pSqlcGetOrderByIdempotencyKeyParams = &sqlcGetOrderByIdempotencyKeyParams
+	}
+	return pSqlcGetOrderByIdempotencyKeyParams
 }
 func (c *RepositoryMapperImpl) ToGetOrderItemsByOrderIdParams(source *GetOrderItemsByOrderIdParams) *sqlc.GetOrderItemsByOrderIdParams {
 	var pSqlcGetOrderItemsByOrderIdParams *sqlc.GetOrderItemsByOrderIdParams
@@ -1477,6 +1565,17 @@ func (c *RepositoryMapperImpl) ToRestoreOrderByIdResult(source *sqlc.RestoreOrde
 		pDtoRestoreOrderByIdResult = &dtoRestoreOrderByIdResult
 	}
 	return pDtoRestoreOrderByIdResult
+}
+func (c *RepositoryMapperImpl) ToSetOrderIdempotencyAndExpiryParams(source *SetOrderIdempotencyAndExpiryParams) *sqlc.SetOrderIdempotencyAndExpiryParams {
+	var pSqlcSetOrderIdempotencyAndExpiryParams *sqlc.SetOrderIdempotencyAndExpiryParams
+	if source != nil {
+		var sqlcSetOrderIdempotencyAndExpiryParams sqlc.SetOrderIdempotencyAndExpiryParams
+		sqlcSetOrderIdempotencyAndExpiryParams.IdempotencyKey = c.uuidUUIDToPUuidUUID((*source).IdempotencyKey)
+		sqlcSetOrderIdempotencyAndExpiryParams.ExpiresAt = c.pTimeTimeToPTimeTime2((*source).ExpiresAt)
+		sqlcSetOrderIdempotencyAndExpiryParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		pSqlcSetOrderIdempotencyAndExpiryParams = &sqlcSetOrderIdempotencyAndExpiryParams
+	}
+	return pSqlcSetOrderIdempotencyAndExpiryParams
 }
 func (c *RepositoryMapperImpl) ToSoftDeleteOrderByIdParams(source *SoftDeleteOrderByIdParams) *sqlc.SoftDeleteOrderByIdParams {
 	var pSqlcSoftDeleteOrderByIdParams *sqlc.SoftDeleteOrderByIdParams
@@ -1700,6 +1799,41 @@ func (c *RepositoryMapperImpl) enumShipmentStatusToEnumShipmentStatus2(source en
 	}
 	return enumShipmentStatus
 }
+func (c *RepositoryMapperImpl) pSqlcExpirePendingOrdersBeforeRowToPDtoGetOrderByIdResult(source *sqlc.ExpirePendingOrdersBeforeRow) *GetOrderByIdResult {
+	var pDtoGetOrderByIdResult *GetOrderByIdResult
+	if source != nil {
+		var dtoGetOrderByIdResult GetOrderByIdResult
+		dtoGetOrderByIdResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		dtoGetOrderByIdResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoGetOrderByIdResult.Status = c.enumOrderStatusToEnumOrderStatus2((*source).Status)
+		dtoGetOrderByIdResult.OrderType = c.enumOrderTypeToEnumOrderType2((*source).OrderType)
+		dtoGetOrderByIdResult.TotalProductsPrice = (*source).TotalProductsPrice
+		dtoGetOrderByIdResult.ShipmentFee = (*source).ShipmentFee
+		dtoGetOrderByIdResult.VoucherDiscount = (*source).VoucherDiscount
+		dtoGetOrderByIdResult.PointDiscount = (*source).PointDiscount
+		dtoGetOrderByIdResult.FinalAmount = (*source).FinalAmount
+		if (*source).ShipmentAddress != nil {
+			dtoGetOrderByIdResult.ShipmentAddress = make([]uint8, len((*source).ShipmentAddress))
+			for i := 0; i < len((*source).ShipmentAddress); i++ {
+				dtoGetOrderByIdResult.ShipmentAddress[i] = (*source).ShipmentAddress[i]
+			}
+		}
+		dtoGetOrderByIdResult.PaymentMethod = c.enumPaymentMethodToEnumPaymentMethod2((*source).PaymentMethod)
+		if (*source).Note != nil {
+			xstring := *(*source).Note
+			dtoGetOrderByIdResult.Note = &xstring
+		}
+		if (*source).Reason != nil {
+			xstring2 := *(*source).Reason
+			dtoGetOrderByIdResult.Reason = &xstring2
+		}
+		dtoGetOrderByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoGetOrderByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
+		dtoGetOrderByIdResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
+		pDtoGetOrderByIdResult = &dtoGetOrderByIdResult
+	}
+	return pDtoGetOrderByIdResult
+}
 func (c *RepositoryMapperImpl) pSqlcGetOrderItemsByOrderIdRowToPDtoGetOrderItemsByOrderIdResult(source *sqlc.GetOrderItemsByOrderIdRow) *GetOrderItemsByOrderIdResult {
 	var pDtoGetOrderItemsByOrderIdResult *GetOrderItemsByOrderIdResult
 	if source != nil {
@@ -1825,6 +1959,10 @@ func (c *RepositoryMapperImpl) pUuidUUIDToPUuidUUID(source *uuid.UUID) *uuid.UUI
 		pUuidUUID = &uuidUUID
 	}
 	return pUuidUUID
+}
+func (c *RepositoryMapperImpl) uuidUUIDToPUuidUUID(source uuid.UUID) *uuid.UUID {
+	uuidUUID := c.uuidUUIDToUuidUUID(source)
+	return &uuidUUID
 }
 func (c *RepositoryMapperImpl) uuidUUIDToUuidUUID(source uuid.UUID) uuid.UUID {
 	var uuidUUID uuid.UUID

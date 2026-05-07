@@ -761,7 +761,8 @@ func (c *RepositoryMapperImpl) ToGetPaymentByTxnRefParams(source *GetPaymentByTx
 	var pSqlcGetPaymentByTxnRefParams *sqlc.GetPaymentByTxnRefParams
 	if source != nil {
 		var sqlcGetPaymentByTxnRefParams sqlc.GetPaymentByTxnRefParams
-		sqlcGetPaymentByTxnRefParams.TxnRef = (*source).TxnRef
+		pString := (*source).TxnRef
+		sqlcGetPaymentByTxnRefParams.TxnRef = &pString
 		pSqlcGetPaymentByTxnRefParams = &sqlcGetPaymentByTxnRefParams
 	}
 	return pSqlcGetPaymentByTxnRefParams
@@ -889,8 +890,9 @@ func (c *RepositoryMapperImpl) ToSetPaymentTxnRefAndExpiryParams(source *SetPaym
 	var pSqlcSetPaymentTxnRefAndExpiryParams *sqlc.SetPaymentTxnRefAndExpiryParams
 	if source != nil {
 		var sqlcSetPaymentTxnRefAndExpiryParams sqlc.SetPaymentTxnRefAndExpiryParams
-		sqlcSetPaymentTxnRefAndExpiryParams.TxnRef = (*source).TxnRef
-		sqlcSetPaymentTxnRefAndExpiryParams.UrlExpiresAt = converter.TimeToTime((*source).UrlExpiresAt)
+		pString := (*source).TxnRef
+		sqlcSetPaymentTxnRefAndExpiryParams.TxnRef = &pString
+		sqlcSetPaymentTxnRefAndExpiryParams.UrlExpiresAt = c.timeTimeToPTimeTime((*source).UrlExpiresAt)
 		sqlcSetPaymentTxnRefAndExpiryParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
 		pSqlcSetPaymentTxnRefAndExpiryParams = &sqlcSetPaymentTxnRefAndExpiryParams
 	}
@@ -1248,6 +1250,10 @@ func (c *RepositoryMapperImpl) pUuidUUIDToPUuidUUID(source *uuid.UUID) *uuid.UUI
 		pUuidUUID = &uuidUUID
 	}
 	return pUuidUUID
+}
+func (c *RepositoryMapperImpl) timeTimeToPTimeTime(source time.Time) *time.Time {
+	timeTime := converter.TimeToTime(source)
+	return &timeTime
 }
 func (c *RepositoryMapperImpl) uuidUUIDToUuidUUID(source uuid.UUID) uuid.UUID {
 	var uuidUUID uuid.UUID

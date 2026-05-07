@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	cartV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/cart/v1"
@@ -100,6 +101,32 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 	var shipmentAddress []byte
 	if input.ShipmentAddress != nil {
 		shipmentAddress, _ = json.Marshal(input.ShipmentAddress)
+	}
+
+	idempotencyKey := md.CorrelationId
+	if idempotencyKey == uuid.Nil {
+		idempotencyKey = md.RequestId
+	}
+	if idempotencyKey != uuid.Nil {
+		existingOrder, err := s.repository.GetOrderByIdempotencyKey(ctx, &dto.GetOrderByIdempotencyKeyParams{
+			UserId:         md.UserId,
+			IdempotencyKey: idempotencyKey,
+		})
+		if err == nil {
+			res, err := s.GetOrder(ctx, &dto.GetOrderInput{OrderId: existingOrder.OrderId}, md)
+			if err != nil {
+				return nil, err
+			}
+			return &dto.CreateOrderResponse{OrderDetail: res.OrderDetail}, nil
+		}
+		if !errors.Is(err, ErrOrderNotFound) {
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi kiểm tra yêu cầu tạo đơn hàng")
+		}
+	}
+	var expiresAt *time.Time
+	if input.PaymentMethod == paymentEnumV1.PaymentMethodVNPAY {
+		value := time.Now().Add(30 * time.Minute)
+		expiresAt = &value
 	}
 
 	if input.UsedPoint != nil && *input.UsedPoint > 0 {
@@ -245,6 +272,15 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		finalAmount = 0
 	}
 
+	var actorId *uuid.UUID
+	if md.UserId != uuid.Nil {
+		actorId = &md.UserId
+	}
+	var requestId *uuid.UUID
+	if md.RequestId != uuid.Nil {
+		requestId = &md.RequestId
+	}
+
 	var orderResult *dto.CreateOrderResult
 	orderItemResults := make([]*dto.CreateOrderItemResult, 0, len(orderItems))
 	stockReserved := false
@@ -265,6 +301,28 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			ShipmentAddress:    shipmentAddress,
 			PaymentMethod:      input.PaymentMethod,
 			Note:               input.Note,
+		})
+		if err != nil {
+			return err
+		}
+
+		if idempotencyKey != uuid.Nil {
+			err = repository.SetOrderIdempotencyAndExpiry(ctx, &dto.SetOrderIdempotencyAndExpiryParams{
+				OrderId:        orderResult.OrderId,
+				IdempotencyKey: idempotencyKey,
+				ExpiresAt:      expiresAt,
+			})
+			if err != nil {
+				return err
+			}
+		}
+
+		err = repository.CreateOrderStatusHistory(ctx, &dto.CreateOrderStatusHistoryParams{
+			OrderId:   orderResult.OrderId,
+			ToStatus:  orderResult.Status,
+			Reason:    input.Note,
+			ActorId:   actorId,
+			RequestId: requestId,
 		})
 		if err != nil {
 			return err
@@ -830,6 +888,14 @@ func (s *service) ListMyOrders(ctx context.Context, input *dto.ListMyOrdersInput
 
 func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, md metadata.RequestMetadata) (*dto.CancelOrderResponse, error) {
 	orderId := input.OrderId
+	var actorId *uuid.UUID
+	if md.UserId != uuid.Nil {
+		actorId = &md.UserId
+	}
+	var requestId *uuid.UUID
+	if md.RequestId != uuid.Nil {
+		requestId = &md.RequestId
+	}
 	var updatedOrder *dto.UpdateOrderStatusByIdResult
 
 	err := s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
@@ -878,6 +944,19 @@ func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, 
 		err = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
 			OrderId: orderId,
 			Items:   stockItems,
+		})
+		if err != nil {
+			return err
+		}
+
+		fromStatus := existingOrder.Status
+		err = repository.CreateOrderStatusHistory(ctx, &dto.CreateOrderStatusHistoryParams{
+			OrderId:    orderId,
+			FromStatus: &fromStatus,
+			ToStatus:   orderEnum.OrderStatusCANCELLED,
+			Reason:     input.Reason,
+			ActorId:    actorId,
+			RequestId:  requestId,
 		})
 		if err != nil {
 			return err
@@ -1037,6 +1116,14 @@ func (s *service) ListOrders(ctx context.Context, input *dto.ListOrdersInput, md
 
 func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderStatusInput, md metadata.RequestMetadata) (*dto.UpdateOrderStatusResponse, error) {
 	orderId := input.OrderId
+	var actorId *uuid.UUID
+	if md.UserId != uuid.Nil {
+		actorId = &md.UserId
+	}
+	var requestId *uuid.UUID
+	if md.RequestId != uuid.Nil {
+		requestId = &md.RequestId
+	}
 	var updatedOrder *dto.UpdateOrderStatusByIdResult
 
 	err := s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
@@ -1108,6 +1195,21 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 				if err != nil {
 					return err
 				}
+			}
+		}
+
+		if existingOrder.Status != input.Status {
+			fromStatus := existingOrder.Status
+			err = repository.CreateOrderStatusHistory(ctx, &dto.CreateOrderStatusHistoryParams{
+				OrderId:    orderId,
+				FromStatus: &fromStatus,
+				ToStatus:   input.Status,
+				Reason:     input.Reason,
+				ActorId:    actorId,
+				RequestId:  requestId,
+			})
+			if err != nil {
+				return err
 			}
 		}
 

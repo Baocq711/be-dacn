@@ -26,11 +26,6 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
-const (
-	defaultPage  int64 = 1
-	defaultLimit int64 = 10
-)
-
 type Service interface {
 	CreateProduct(context.Context, *dto.CreateProductInput, metadata.RequestMetadata) (*dto.CreateProductResponse, error)
 	GetAllProducts(context.Context, *dto.GetAllProductInput, metadata.RequestMetadata) (*dto.GetAllProductResponse, error)

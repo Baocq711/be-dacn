@@ -1,6 +1,8 @@
 package dto
 
 import (
+	"time"
+
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/enum"
 	paymentEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
 	shipmentEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1/enum"
@@ -127,4 +129,29 @@ type UpdateOrderStatusByIdParams struct {
 	Status  enum.OrderStatus
 	Reason  *string
 	OrderId uuid.UUID
+}
+
+type GetOrderByIdempotencyKeyParams struct {
+	UserId         uuid.UUID
+	IdempotencyKey uuid.UUID
+}
+
+type SetOrderIdempotencyAndExpiryParams struct {
+	OrderId        uuid.UUID
+	IdempotencyKey uuid.UUID
+	ExpiresAt      *time.Time
+}
+
+type CreateOrderStatusHistoryParams struct {
+	OrderId    uuid.UUID
+	FromStatus *enum.OrderStatus
+	ToStatus   enum.OrderStatus
+	Reason     *string
+	ActorId    *uuid.UUID
+	RequestId  *uuid.UUID
+}
+
+type ExpirePendingOrdersBeforeParams struct {
+	ExpiredBefore time.Time
+	Reason        *string
 }

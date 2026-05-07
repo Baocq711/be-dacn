@@ -377,6 +377,98 @@ func (q *Queries) GetPaymentByOrderId(ctx context.Context, arg *GetPaymentByOrde
 	return &i, err
 }
 
+const getPaymentByTxnRef = `-- name: GetPaymentByTxnRef :one
+SELECT
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  vnpay_pay_date,
+  created_at,
+  updated_at,
+  deleted_at
+FROM
+  payments
+WHERE
+  txn_ref = $1
+  AND deleted_at IS NULL
+`
+
+type GetPaymentByTxnRefParams struct {
+	TxnRef *string `db:"txn_ref"`
+}
+
+type GetPaymentByTxnRefRow struct {
+	PaymentId         uuid.UUID                   `db:"payment_id"`
+	OrderId           uuid.UUID                   `db:"order_id"`
+	PaymentMethod     paymentEnumV1.PaymentMethod `db:"payment_method"`
+	Status            paymentEnumV1.PaymentStatus `db:"status"`
+	Amount            int64                       `db:"amount"`
+	PaidAt            *time.Time                  `db:"paid_at"`
+	TransactionNo     *string                     `db:"transaction_no"`
+	BankCode          *string                     `db:"bank_code"`
+	CardType          *string                     `db:"card_type"`
+	TxnRef            *string                     `db:"txn_ref"`
+	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayPayDate      *string                     `db:"vnpay_pay_date"`
+	CreatedAt         time.Time                   `db:"created_at"`
+	UpdatedAt         time.Time                   `db:"updated_at"`
+	DeletedAt         *time.Time                  `db:"deleted_at"`
+}
+
+// GetPaymentByTxnRef
+//
+//	SELECT
+//	  id AS payment_id,
+//	  order_id,
+//	  method AS payment_method,
+//	  status,
+//	  amount,
+//	  paid_at,
+//	  transaction_no,
+//	  bank_code,
+//	  card_type,
+//	  txn_ref,
+//	  vnpay_response_code,
+//	  vnpay_pay_date,
+//	  created_at,
+//	  updated_at,
+//	  deleted_at
+//	FROM
+//	  payments
+//	WHERE
+//	  txn_ref = $1
+//	  AND deleted_at IS NULL
+func (q *Queries) GetPaymentByTxnRef(ctx context.Context, arg *GetPaymentByTxnRefParams) (*GetPaymentByTxnRefRow, error) {
+	row := q.db.QueryRow(ctx, getPaymentByTxnRef, arg.TxnRef)
+	var i GetPaymentByTxnRefRow
+	err := row.Scan(
+		&i.PaymentId,
+		&i.OrderId,
+		&i.PaymentMethod,
+		&i.Status,
+		&i.Amount,
+		&i.PaidAt,
+		&i.TransactionNo,
+		&i.BankCode,
+		&i.CardType,
+		&i.TxnRef,
+		&i.VnpayResponseCode,
+		&i.VnpayPayDate,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
+	return &i, err
+}
+
 const listPayments = `-- name: ListPayments :many
 SELECT
   id AS payment_id,
@@ -647,6 +739,104 @@ func (q *Queries) RestorePaymentById(ctx context.Context, arg *RestorePaymentByI
 		&i.CardType,
 		&i.TxnRef,
 		&i.VnpayResponseCode,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
+	return &i, err
+}
+
+const setPaymentTxnRefAndExpiry = `-- name: SetPaymentTxnRefAndExpiry :one
+UPDATE payments
+SET
+  txn_ref = $1,
+  url_expires_at = $2
+WHERE
+  order_id = $3
+  AND deleted_at IS NULL
+RETURNING
+  id AS payment_id,
+  order_id,
+  method AS payment_method,
+  status,
+  amount,
+  paid_at,
+  transaction_no,
+  bank_code,
+  card_type,
+  txn_ref,
+  vnpay_response_code,
+  url_expires_at,
+  created_at,
+  updated_at,
+  deleted_at
+`
+
+type SetPaymentTxnRefAndExpiryParams struct {
+	TxnRef       *string    `db:"txn_ref"`
+	UrlExpiresAt *time.Time `db:"url_expires_at"`
+	OrderId      uuid.UUID  `db:"order_id"`
+}
+
+type SetPaymentTxnRefAndExpiryRow struct {
+	PaymentId         uuid.UUID                   `db:"payment_id"`
+	OrderId           uuid.UUID                   `db:"order_id"`
+	PaymentMethod     paymentEnumV1.PaymentMethod `db:"payment_method"`
+	Status            paymentEnumV1.PaymentStatus `db:"status"`
+	Amount            int64                       `db:"amount"`
+	PaidAt            *time.Time                  `db:"paid_at"`
+	TransactionNo     *string                     `db:"transaction_no"`
+	BankCode          *string                     `db:"bank_code"`
+	CardType          *string                     `db:"card_type"`
+	TxnRef            *string                     `db:"txn_ref"`
+	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	UrlExpiresAt      *time.Time                  `db:"url_expires_at"`
+	CreatedAt         time.Time                   `db:"created_at"`
+	UpdatedAt         time.Time                   `db:"updated_at"`
+	DeletedAt         *time.Time                  `db:"deleted_at"`
+}
+
+// SetPaymentTxnRefAndExpiry
+//
+//	UPDATE payments
+//	SET
+//	  txn_ref = $1,
+//	  url_expires_at = $2
+//	WHERE
+//	  order_id = $3
+//	  AND deleted_at IS NULL
+//	RETURNING
+//	  id AS payment_id,
+//	  order_id,
+//	  method AS payment_method,
+//	  status,
+//	  amount,
+//	  paid_at,
+//	  transaction_no,
+//	  bank_code,
+//	  card_type,
+//	  txn_ref,
+//	  vnpay_response_code,
+//	  url_expires_at,
+//	  created_at,
+//	  updated_at,
+//	  deleted_at
+func (q *Queries) SetPaymentTxnRefAndExpiry(ctx context.Context, arg *SetPaymentTxnRefAndExpiryParams) (*SetPaymentTxnRefAndExpiryRow, error) {
+	row := q.db.QueryRow(ctx, setPaymentTxnRefAndExpiry, arg.TxnRef, arg.UrlExpiresAt, arg.OrderId)
+	var i SetPaymentTxnRefAndExpiryRow
+	err := row.Scan(
+		&i.PaymentId,
+		&i.OrderId,
+		&i.PaymentMethod,
+		&i.Status,
+		&i.Amount,
+		&i.PaidAt,
+		&i.TransactionNo,
+		&i.BankCode,
+		&i.CardType,
+		&i.TxnRef,
+		&i.VnpayResponseCode,
+		&i.UrlExpiresAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
@@ -955,8 +1145,14 @@ SET
     WHEN $6::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
     ELSE paid_at
   END,
-  vnpay_pay_date = COALESCE($7::VARCHAR, vnpay_pay_date),
-  vnpay_transaction_status = COALESCE($8::VARCHAR, vnpay_transaction_status)
+  vnpay_pay_date = COALESCE(
+    $7::VARCHAR,
+    vnpay_pay_date
+  ),
+  vnpay_transaction_status = COALESCE(
+    $8::VARCHAR,
+    vnpay_transaction_status
+  )
 WHERE
   order_id = $9
   AND deleted_at IS NULL
@@ -1030,8 +1226,14 @@ type UpdatePaymentVnpayFieldsByOrderIdRow struct {
 //	    WHEN $6::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
 //	    ELSE paid_at
 //	  END,
-//	  vnpay_pay_date = COALESCE($7::VARCHAR, vnpay_pay_date),
-//	  vnpay_transaction_status = COALESCE($8::VARCHAR, vnpay_transaction_status)
+//	  vnpay_pay_date = COALESCE(
+//	    $7::VARCHAR,
+//	    vnpay_pay_date
+//	  ),
+//	  vnpay_transaction_status = COALESCE(
+//	    $8::VARCHAR,
+//	    vnpay_transaction_status
+//	  )
 //	WHERE
 //	  order_id = $9
 //	  AND deleted_at IS NULL
@@ -1079,152 +1281,6 @@ func (q *Queries) UpdatePaymentVnpayFieldsByOrderId(ctx context.Context, arg *Up
 		&i.VnpayResponseCode,
 		&i.VnpayPayDate,
 		&i.VnpayTransactionStatus,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.DeletedAt,
-	)
-	return &i, err
-}
-
-const getPaymentByTxnRef = `-- name: GetPaymentByTxnRef :one
-SELECT
-  id AS payment_id,
-  order_id,
-  method AS payment_method,
-  status,
-  amount,
-  paid_at,
-  transaction_no,
-  bank_code,
-  card_type,
-  txn_ref,
-  vnpay_response_code,
-  vnpay_pay_date,
-  created_at,
-  updated_at,
-  deleted_at
-FROM
-  payments
-WHERE
-  txn_ref = $1
-  AND deleted_at IS NULL
-`
-
-type GetPaymentByTxnRefParams struct {
-	TxnRef string `db:"txn_ref"`
-}
-
-type GetPaymentByTxnRefRow struct {
-	PaymentId         uuid.UUID                   `db:"payment_id"`
-	OrderId           uuid.UUID                   `db:"order_id"`
-	PaymentMethod     paymentEnumV1.PaymentMethod `db:"payment_method"`
-	Status            paymentEnumV1.PaymentStatus `db:"status"`
-	Amount            int64                       `db:"amount"`
-	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
-	BankCode          *string                     `db:"bank_code"`
-	CardType          *string                     `db:"card_type"`
-	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
-	VnpayPayDate      *string                     `db:"vnpay_pay_date"`
-	CreatedAt         time.Time                   `db:"created_at"`
-	UpdatedAt         time.Time                   `db:"updated_at"`
-	DeletedAt         *time.Time                  `db:"deleted_at"`
-}
-
-func (q *Queries) GetPaymentByTxnRef(ctx context.Context, arg *GetPaymentByTxnRefParams) (*GetPaymentByTxnRefRow, error) {
-	row := q.db.QueryRow(ctx, getPaymentByTxnRef, arg.TxnRef)
-	var i GetPaymentByTxnRefRow
-	err := row.Scan(
-		&i.PaymentId,
-		&i.OrderId,
-		&i.PaymentMethod,
-		&i.Status,
-		&i.Amount,
-		&i.PaidAt,
-		&i.TransactionNo,
-		&i.BankCode,
-		&i.CardType,
-		&i.TxnRef,
-		&i.VnpayResponseCode,
-		&i.VnpayPayDate,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.DeletedAt,
-	)
-	return &i, err
-}
-
-const setPaymentTxnRefAndExpiry = `-- name: SetPaymentTxnRefAndExpiry :one
-UPDATE payments
-SET
-  txn_ref = $1,
-  url_expires_at = $2
-WHERE
-  order_id = $3
-  AND deleted_at IS NULL
-RETURNING
-  id AS payment_id,
-  order_id,
-  method AS payment_method,
-  status,
-  amount,
-  paid_at,
-  transaction_no,
-  bank_code,
-  card_type,
-  txn_ref,
-  vnpay_response_code,
-  url_expires_at,
-  created_at,
-  updated_at,
-  deleted_at
-`
-
-type SetPaymentTxnRefAndExpiryParams struct {
-	TxnRef       string    `db:"txn_ref"`
-	UrlExpiresAt time.Time `db:"url_expires_at"`
-	OrderId      uuid.UUID `db:"order_id"`
-}
-
-type SetPaymentTxnRefAndExpiryRow struct {
-	PaymentId         uuid.UUID                   `db:"payment_id"`
-	OrderId           uuid.UUID                   `db:"order_id"`
-	PaymentMethod     paymentEnumV1.PaymentMethod `db:"payment_method"`
-	Status            paymentEnumV1.PaymentStatus `db:"status"`
-	Amount            int64                       `db:"amount"`
-	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
-	BankCode          *string                     `db:"bank_code"`
-	CardType          *string                     `db:"card_type"`
-	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
-	UrlExpiresAt      *time.Time                  `db:"url_expires_at"`
-	CreatedAt         time.Time                   `db:"created_at"`
-	UpdatedAt         time.Time                   `db:"updated_at"`
-	DeletedAt         *time.Time                  `db:"deleted_at"`
-}
-
-func (q *Queries) SetPaymentTxnRefAndExpiry(ctx context.Context, arg *SetPaymentTxnRefAndExpiryParams) (*SetPaymentTxnRefAndExpiryRow, error) {
-	row := q.db.QueryRow(ctx, setPaymentTxnRefAndExpiry,
-		arg.TxnRef,
-		arg.UrlExpiresAt,
-		arg.OrderId,
-	)
-	var i SetPaymentTxnRefAndExpiryRow
-	err := row.Scan(
-		&i.PaymentId,
-		&i.OrderId,
-		&i.PaymentMethod,
-		&i.Status,
-		&i.Amount,
-		&i.PaidAt,
-		&i.TransactionNo,
-		&i.BankCode,
-		&i.CardType,
-		&i.TxnRef,
-		&i.VnpayResponseCode,
-		&i.UrlExpiresAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
