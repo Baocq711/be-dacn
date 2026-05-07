@@ -63,15 +63,8 @@ func (h *handler) GetShipmentByOrderId(c *gin.Context) {
 		return
 	}
 
-	query, err := validate.Query[IncludeDeletedQuery](c, h.validation)
-	if err != nil {
-		c.Error(err)
-		return
-	}
-
 	req := &GetShipmentByOrderIdRequest{
-		Uri:   *uri,
-		Query: *query,
+		Uri: *uri,
 	}
 
 	res, err := h.service.GetShipmentByOrderId(c.Request.Context(), h.mapper.ToGetShipmentByOrderIdInput(req))
@@ -128,7 +121,7 @@ func (h *managementHandler) GetShipmentByOrderId(c *gin.Context) {
 		Query: *query,
 	}
 
-	res, err := h.service.GetShipmentByOrderId(c.Request.Context(), h.mapper.ToGetShipmentByOrderIdInput(req))
+	res, err := h.service.GetShipmentByOrderIdForManagement(c.Request.Context(), h.mapper.ToGetShipmentByOrderIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return

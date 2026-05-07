@@ -20,7 +20,9 @@ type Client interface {
 	CreateExchangeOrder(context.Context, *CreateExchangeOrderInput) (*CreateExchangeOrderResult, error)
 	CreateReturnOrder(context.Context, *CreateReturnOrderInput) (*CreateReturnOrderResult, error)
 	GetOrder(context.Context, *GetOrderInput) (*GetOrderResult, error)
+	GetOrderForManagement(context.Context, *GetOrderInput) (*GetOrderResult, error)
 	GetOrderRelationsByOrderId(context.Context, *GetOrderRelationsByOrderIdInput) (*GetOrderRelationsByOrderIdResult, error)
+	GetOrderRelationsByOrderIdForManagement(context.Context, *GetOrderRelationsByOrderIdInput) (*GetOrderRelationsByOrderIdResult, error)
 	ListMyOrders(context.Context, *ListMyOrdersInput) (*ListMyOrdersResult, error)
 	CancelOrder(context.Context, *CancelOrderInput) (*CancelOrderResult, error)
 	ListOrders(context.Context, *ListOrdersInput) (*ListOrdersResult, error)
@@ -100,13 +102,25 @@ func (c *client) CreateReturnOrder(ctx context.Context, input *CreateReturnOrder
 
 func (c *client) GetOrder(ctx context.Context, input *GetOrderInput) (*GetOrderResult, error) {
 	var resp *orderv1.GetOrderResponse
-	call := c.public.GetOrder
-	if input.IncludeDeleted != nil && *input.IncludeDeleted {
-		call = c.management.GetOrder
-	}
 	err := c.grpcCall(ctx, c.timeout.GetOrder, c.timeWait.GetOrder, func(grpcCtx context.Context) error {
 		var err error
-		resp, err = call(grpcCtx, c.mapper.ToGetOrderRequest(input))
+		resp, err = c.public.GetOrder(grpcCtx, c.mapper.ToGetOrderRequest(input))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil || resp.GetOrderDetail() == nil {
+		return nil, c.nilResponseError()
+	}
+	return c.mapper.ToGetOrderResult(resp), nil
+}
+
+func (c *client) GetOrderForManagement(ctx context.Context, input *GetOrderInput) (*GetOrderResult, error) {
+	var resp *orderv1.GetOrderResponse
+	err := c.grpcCall(ctx, c.timeout.GetOrder, c.timeWait.GetOrder, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.management.GetOrder(grpcCtx, c.mapper.ToGetOrderRequest(input))
 		return err
 	})
 	if err != nil {
@@ -123,6 +137,22 @@ func (c *client) GetOrderRelationsByOrderId(ctx context.Context, input *GetOrder
 	err := c.grpcCall(ctx, c.timeout.GetOrderRelationsByOrderId, c.timeWait.GetOrderRelationsByOrderId, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.public.GetOrderRelationsByOrderId(grpcCtx, c.mapper.ToGetOrderRelationsByOrderIdRequest(input))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil {
+		return nil, c.nilResponseError()
+	}
+	return c.mapper.ToGetOrderRelationsByOrderIdResult(resp), nil
+}
+
+func (c *client) GetOrderRelationsByOrderIdForManagement(ctx context.Context, input *GetOrderRelationsByOrderIdInput) (*GetOrderRelationsByOrderIdResult, error) {
+	var resp *orderv1.GetOrderRelationsByOrderIdResponse
+	err := c.grpcCall(ctx, c.timeout.GetOrderRelationsByOrderId, c.timeWait.GetOrderRelationsByOrderId, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.management.GetOrderRelationsByOrderId(grpcCtx, c.mapper.ToGetOrderRelationsByOrderIdRequest(input))
 		return err
 	})
 	if err != nil {

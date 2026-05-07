@@ -18,6 +18,7 @@ import (
 type Client interface {
 	GetShipment(context.Context, *GetShipmentInput) (*GetShipmentResult, error)
 	GetShipmentByOrderId(context.Context, *GetShipmentByOrderIdInput) (*GetShipmentByOrderIdResult, error)
+	GetShipmentByOrderIdForManagement(context.Context, *GetShipmentByOrderIdInput) (*GetShipmentByOrderIdResult, error)
 	GetShipmentByTrackingNumber(context.Context, *GetShipmentByTrackingNumberInput) (*GetShipmentByTrackingNumberResult, error)
 	ListShipments(context.Context, *ListShipmentsInput) (*ListShipmentsResult, error)
 	UpdateShipmentStatus(context.Context, *UpdateShipmentStatusInput) (*UpdateShipmentStatusResult, error)
@@ -64,13 +65,25 @@ func (c *client) GetShipment(ctx context.Context, input *GetShipmentInput) (*Get
 }
 func (c *client) GetShipmentByOrderId(ctx context.Context, input *GetShipmentByOrderIdInput) (*GetShipmentByOrderIdResult, error) {
 	var resp *orderv1.GetShipmentByOrderIdResponse
-	call := c.public.GetShipmentByOrderId
-	if input.IncludeDeleted != nil && *input.IncludeDeleted {
-		call = c.management.GetShipmentByOrderId
-	}
 	err := c.grpcCall(ctx, c.timeout.GetShipmentByOrderId, c.timeWait.GetShipmentByOrderId, func(grpcCtx context.Context) error {
 		var err error
-		resp, err = call(grpcCtx, c.mapper.ToGetShipmentByOrderIdRequest(input))
+		resp, err = c.public.GetShipmentByOrderId(grpcCtx, c.mapper.ToGetShipmentByOrderIdRequest(input))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil || resp.GetShipment() == nil {
+		return nil, c.nilResponseError()
+	}
+	return c.mapper.ToGetShipmentByOrderIdResult(resp), nil
+}
+
+func (c *client) GetShipmentByOrderIdForManagement(ctx context.Context, input *GetShipmentByOrderIdInput) (*GetShipmentByOrderIdResult, error) {
+	var resp *orderv1.GetShipmentByOrderIdResponse
+	err := c.grpcCall(ctx, c.timeout.GetShipmentByOrderId, c.timeWait.GetShipmentByOrderId, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.management.GetShipmentByOrderId(grpcCtx, c.mapper.ToGetShipmentByOrderIdRequest(input))
 		return err
 	})
 	if err != nil {

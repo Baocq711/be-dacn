@@ -5,6 +5,7 @@ import "context"
 type Service interface {
 	GetShipment(context.Context, *GetShipmentInput) (*GetShipmentResult, error)
 	GetShipmentByOrderId(context.Context, *GetShipmentByOrderIdInput) (*GetShipmentByOrderIdResult, error)
+	GetShipmentByOrderIdForManagement(context.Context, *GetShipmentByOrderIdInput) (*GetShipmentByOrderIdResult, error)
 	GetShipmentByTrackingNumber(context.Context, *GetShipmentByTrackingNumberInput) (*GetShipmentByTrackingNumberResult, error)
 	ListShipments(context.Context, *ListShipmentsInput) (*ListShipmentsResult, error)
 	UpdateShipmentStatus(context.Context, *UpdateShipmentStatusInput) (*UpdateShipmentStatusResult, error)
@@ -22,6 +23,9 @@ func (s *service) GetShipment(ctx context.Context, input *GetShipmentInput) (*Ge
 }
 func (s *service) GetShipmentByOrderId(ctx context.Context, input *GetShipmentByOrderIdInput) (*GetShipmentByOrderIdResult, error) {
 	return s.client.GetShipmentByOrderId(ctx, input)
+}
+func (s *service) GetShipmentByOrderIdForManagement(ctx context.Context, input *GetShipmentByOrderIdInput) (*GetShipmentByOrderIdResult, error) {
+	return s.client.GetShipmentByOrderIdForManagement(ctx, input)
 }
 func (s *service) GetShipmentByTrackingNumber(ctx context.Context, input *GetShipmentByTrackingNumberInput) (*GetShipmentByTrackingNumberResult, error) {
 	return s.client.GetShipmentByTrackingNumber(ctx, input)

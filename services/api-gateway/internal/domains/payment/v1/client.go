@@ -18,10 +18,12 @@ import (
 type Client interface {
 	GetPayment(context.Context, *GetPaymentInput) (*GetPaymentResult, error)
 	GetPaymentByOrderId(context.Context, *GetPaymentByOrderIdInput) (*GetPaymentByOrderIdResult, error)
+	GetPaymentByOrderIdForManagement(context.Context, *GetPaymentByOrderIdInput) (*GetPaymentByOrderIdResult, error)
 	ListPayments(context.Context, *ListPaymentsInput) (*ListPaymentsResult, error)
 	UpdatePaymentMethod(context.Context, *UpdatePaymentMethodInput) (*UpdatePaymentMethodResult, error)
 	UpdatePaymentStatus(context.Context, *UpdatePaymentStatusInput) (*UpdatePaymentStatusResult, error)
 	RetryPayment(context.Context, *RetryPaymentInput) (*RetryPaymentResult, error)
+	RetryPaymentForManagement(context.Context, *RetryPaymentInput) (*RetryPaymentResult, error)
 	CreatePaymentUrl(context.Context, *CreatePaymentUrlInput) (*CreatePaymentUrlResult, error)
 	SoftDeletePayment(context.Context, *SoftDeletePaymentInput) (*SoftDeletePaymentResult, error)
 	RestorePayment(context.Context, *RestorePaymentInput) (*RestorePaymentResult, error)
@@ -69,13 +71,25 @@ func (c *client) GetPayment(ctx context.Context, input *GetPaymentInput) (*GetPa
 }
 func (c *client) GetPaymentByOrderId(ctx context.Context, input *GetPaymentByOrderIdInput) (*GetPaymentByOrderIdResult, error) {
 	var resp *orderv1.GetPaymentByOrderIdResponse
-	call := c.public.GetPaymentByOrderId
-	if input.IncludeDeleted != nil && *input.IncludeDeleted {
-		call = c.management.GetPaymentByOrderId
-	}
 	err := c.grpcCall(ctx, c.timeout.GetPaymentByOrderId, c.timeWait.GetPaymentByOrderId, func(grpcCtx context.Context) error {
 		var err error
-		resp, err = call(grpcCtx, c.mapper.ToGetPaymentByOrderIdRequest(input))
+		resp, err = c.public.GetPaymentByOrderId(grpcCtx, c.mapper.ToGetPaymentByOrderIdRequest(input))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil || resp.GetPayment() == nil {
+		return nil, c.nilResponseError()
+	}
+	return c.mapper.ToGetPaymentByOrderIdResult(resp), nil
+}
+
+func (c *client) GetPaymentByOrderIdForManagement(ctx context.Context, input *GetPaymentByOrderIdInput) (*GetPaymentByOrderIdResult, error) {
+	var resp *orderv1.GetPaymentByOrderIdResponse
+	err := c.grpcCall(ctx, c.timeout.GetPaymentByOrderId, c.timeWait.GetPaymentByOrderId, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.management.GetPaymentByOrderId(grpcCtx, c.mapper.ToGetPaymentByOrderIdRequest(input))
 		return err
 	})
 	if err != nil {
@@ -136,6 +150,22 @@ func (c *client) RetryPayment(ctx context.Context, input *RetryPaymentInput) (*R
 	err := c.grpcCall(ctx, c.timeout.RetryPayment, c.timeWait.RetryPayment, func(grpcCtx context.Context) error {
 		var err error
 		resp, err = c.public.RetryPayment(grpcCtx, c.mapper.ToRetryPaymentRequest(input))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil || resp.GetPayment() == nil {
+		return nil, c.nilResponseError()
+	}
+	return c.mapper.ToRetryPaymentResult(resp), nil
+}
+
+func (c *client) RetryPaymentForManagement(ctx context.Context, input *RetryPaymentInput) (*RetryPaymentResult, error) {
+	var resp *orderv1.RetryPaymentResponse
+	err := c.grpcCall(ctx, c.timeout.RetryPayment, c.timeWait.RetryPayment, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.management.RetryPayment(grpcCtx, c.mapper.ToRetryPaymentRequest(input))
 		return err
 	})
 	if err != nil {

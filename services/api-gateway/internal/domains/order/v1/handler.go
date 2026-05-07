@@ -181,7 +181,7 @@ func (h *managementHandler) GetOrder(c *gin.Context) {
 		return
 	}
 	req := &GetOrderRequest{Uri: *uri, Query: *query}
-	res, err := h.service.GetOrder(c.Request.Context(), h.mapper.ToGetOrderInput(req))
+	res, err := h.service.GetOrderForManagement(c.Request.Context(), h.mapper.ToGetOrderInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -200,7 +200,7 @@ func (h *managementHandler) GetOrderRelationsByOrderId(c *gin.Context) {
 		return
 	}
 	req := &GetOrderRelationsByOrderIdRequest{Uri: *uri, Query: *query}
-	res, err := h.service.GetOrderRelationsByOrderId(c.Request.Context(), h.mapper.ToGetOrderRelationsByOrderIdInput(req))
+	res, err := h.service.GetOrderRelationsByOrderIdForManagement(c.Request.Context(), h.mapper.ToGetOrderRelationsByOrderIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return

@@ -161,7 +161,7 @@ func (h *managementHandler) GetPaymentByOrderId(c *gin.Context) {
 		return
 	}
 	req := &GetPaymentByOrderIdRequest{Uri: *uri, Query: *query}
-	res, err := h.service.GetPaymentByOrderId(c.Request.Context(), h.mapper.ToGetPaymentByOrderIdInput(req))
+	res, err := h.service.GetPaymentByOrderIdForManagement(c.Request.Context(), h.mapper.ToGetPaymentByOrderIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -232,7 +232,7 @@ func (h *managementHandler) RetryPayment(c *gin.Context) {
 		return
 	}
 	req := &RetryPaymentRequest{Uri: *uri, Body: *body}
-	res, err := h.service.RetryPayment(c.Request.Context(), h.mapper.ToRetryPaymentInput(req))
+	res, err := h.service.RetryPaymentForManagement(c.Request.Context(), h.mapper.ToRetryPaymentInput(req))
 	if err != nil {
 		c.Error(err)
 		return

@@ -5,10 +5,12 @@ import "context"
 type Service interface {
 	GetPayment(context.Context, *GetPaymentInput) (*GetPaymentResult, error)
 	GetPaymentByOrderId(context.Context, *GetPaymentByOrderIdInput) (*GetPaymentByOrderIdResult, error)
+	GetPaymentByOrderIdForManagement(context.Context, *GetPaymentByOrderIdInput) (*GetPaymentByOrderIdResult, error)
 	ListPayments(context.Context, *ListPaymentsInput) (*ListPaymentsResult, error)
 	UpdatePaymentMethod(context.Context, *UpdatePaymentMethodInput) (*UpdatePaymentMethodResult, error)
 	UpdatePaymentStatus(context.Context, *UpdatePaymentStatusInput) (*UpdatePaymentStatusResult, error)
 	RetryPayment(context.Context, *RetryPaymentInput) (*RetryPaymentResult, error)
+	RetryPaymentForManagement(context.Context, *RetryPaymentInput) (*RetryPaymentResult, error)
 	CreatePaymentUrl(context.Context, *CreatePaymentUrlInput) (*CreatePaymentUrlResult, error)
 	SoftDeletePayment(context.Context, *SoftDeletePaymentInput) (*SoftDeletePaymentResult, error)
 	RestorePayment(context.Context, *RestorePaymentInput) (*RestorePaymentResult, error)
@@ -27,6 +29,9 @@ func (s *service) GetPayment(ctx context.Context, input *GetPaymentInput) (*GetP
 func (s *service) GetPaymentByOrderId(ctx context.Context, input *GetPaymentByOrderIdInput) (*GetPaymentByOrderIdResult, error) {
 	return s.client.GetPaymentByOrderId(ctx, input)
 }
+func (s *service) GetPaymentByOrderIdForManagement(ctx context.Context, input *GetPaymentByOrderIdInput) (*GetPaymentByOrderIdResult, error) {
+	return s.client.GetPaymentByOrderIdForManagement(ctx, input)
+}
 func (s *service) ListPayments(ctx context.Context, input *ListPaymentsInput) (*ListPaymentsResult, error) {
 	return s.client.ListPayments(ctx, input)
 }
@@ -38,6 +43,9 @@ func (s *service) UpdatePaymentStatus(ctx context.Context, input *UpdatePaymentS
 }
 func (s *service) RetryPayment(ctx context.Context, input *RetryPaymentInput) (*RetryPaymentResult, error) {
 	return s.client.RetryPayment(ctx, input)
+}
+func (s *service) RetryPaymentForManagement(ctx context.Context, input *RetryPaymentInput) (*RetryPaymentResult, error) {
+	return s.client.RetryPaymentForManagement(ctx, input)
 }
 func (s *service) CreatePaymentUrl(ctx context.Context, input *CreatePaymentUrlInput) (*CreatePaymentUrlResult, error) {
 	return s.client.CreatePaymentUrl(ctx, input)
