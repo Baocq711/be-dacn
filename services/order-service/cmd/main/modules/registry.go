@@ -3,6 +3,7 @@ package modules
 import (
 	"github.com/Baocq711/be-dacn/order-service/config"
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
+	cartClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/cart/v1"
 	productClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
 	orderV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1"
 	orderDtoV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/dto"
@@ -22,6 +23,7 @@ type RegisterAllServicesDeps struct {
 	Server      *grpc.Server
 	Pool        *pgxpool.Pool
 	ProductConn *grpc.ClientConn
+	CartConn    *grpc.ClientConn
 	Validation  *validation.Validation
 	Env         *config.Env
 }
@@ -87,6 +89,7 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 	transactionManager := db.NewRepository(db.RepositoryDeps{Pool: deps.Pool})
 	grpcErr := grpcError.New().WithComponent("Service")
 	productClient := productClientV1.NewClient(deps.ProductConn)
+	cartClient := cartClientV1.NewClient(deps.CartConn)
 	vnpayClient := vnpay.New(vnpay.Config{
 		TmnCode:    deps.Env.VnpayTmnCode,
 		HashSecret: deps.Env.VnpayHashSecret,
@@ -105,6 +108,7 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 			PaymentRepositoryMapper:  mappers.PaymentRepositoryMapper,
 			ShipmentRepositoryMapper: mappers.ShipmentRepositoryMapper,
 			ProductClient:            productClient,
+			CartClient:               cartClient,
 			Tx:                       transactionManager,
 			Grpc:                     grpcErr,
 		}),

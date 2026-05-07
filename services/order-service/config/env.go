@@ -26,6 +26,7 @@ type Env struct {
 	TimeZone         string `env:"TIMEZONE,required"`
 
 	ProductServiceAddr string `env:"PRODUCT_SERVICE_ADDR,required"`
+	CartServiceAddr    string `env:"CART_SERVICE_ADDR,required"`
 
 	VnpayTmnCode           string `env:"VNPAY_TMN_CODE,required"`
 	VnpayHashSecret        string `env:"VNPAY_HASH_SECRET,required"`

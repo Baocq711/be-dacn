@@ -61,10 +61,18 @@ func main() {
 	}
 	defer productConn.Close()
 
+	cartConn, err := newGRPCClientConn(env.CartServiceAddr)
+	if err != nil {
+		log.Error("Lỗi khi kết nối cart-service", logger.Attr("error", err))
+		return
+	}
+	defer cartConn.Close()
+
 	modules.RegisterAllServices(modules.RegisterAllServicesDeps{
 		Server:      s,
 		Pool:        pool,
 		ProductConn: productConn,
+		CartConn:    cartConn,
 		Validation:  v,
 		Env:         env,
 	})
