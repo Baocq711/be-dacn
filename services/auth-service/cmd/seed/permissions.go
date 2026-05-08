@@ -36,6 +36,7 @@ var permissions = []permissionSeed{
 	{"role", "delete", "Xoá role", "Cho phép xoá mềm role", true, true},
 	{"role", "restore", "Khôi phục role", "Cho phép khôi phục role", true, true},
 	{"role", "replace_permissions", "Cập nhật quyền của role", "Cho phép thay thế toàn bộ permission của role", true, true},
+	{"role", "list_users", "Danh sách người dùng theo role", "Cho phép xem danh sách người dùng thuộc một role", true, true},
 
 	{"permission", "create", "Tạo permission", "Cho phép tạo permission", true, true},
 	{"permission", "read", "Xem permission", "Cho phép xem chi tiết permission", true, true},
@@ -78,6 +79,8 @@ var permissions = []permissionSeed{
 	{"tag", "list", "Danh sách tag", "Cho phép xem danh sách tag", true, true},
 	{"tag", "update", "Cập nhật tag", "Cho phép cập nhật tag", true, true},
 	{"tag", "delete", "Xoá tag", "Cho phép xoá tag", true, true},
+	{"tag", "assign", "Gán tag cho sản phẩm", "Cho phép gán tag vào sản phẩm", true, true},
+	{"tag", "unassign", "Gỡ tag khỏi sản phẩm", "Cho phép gỡ tag khỏi sản phẩm", true, true},
 
 	{"review", "create", "Tạo đánh giá", "Cho phép tạo đánh giá", true, true},
 	{"review", "read", "Xem đánh giá", "Cho phép xem đánh giá", true, true},
@@ -105,12 +108,14 @@ var permissions = []permissionSeed{
 	{"shipment", "list", "Danh sách vận chuyển", "Cho phép xem danh sách vận chuyển", true, true},
 	{"shipment", "update_status", "Cập nhật trạng thái vận chuyển", "Cho phép cập nhật trạng thái vận chuyển", true, true},
 	{"shipment", "update", "Cập nhật vận chuyển", "Cho phép cập nhật thông tin vận chuyển", true, true},
+	{"shipment", "update_tracking", "Cập nhật mã vận đơn", "Cho phép cập nhật thông tin tracking của vận chuyển", true, true},
 	{"shipment", "delete", "Xoá vận chuyển", "Cho phép xoá mềm vận chuyển", true, true},
 	{"shipment", "restore", "Khôi phục vận chuyển", "Cho phép khôi phục vận chuyển", true, true},
 
 	{"inventory", "check_stock", "Kiểm tra tồn kho", "Cho phép kiểm tra tồn kho", true, true},
 	{"inventory", "read", "Xem tồn kho", "Cho phép xem thông tin tồn kho", true, true},
 	{"inventory", "update", "Cập nhật tồn kho", "Cho phép cập nhật tồn kho", true, true},
+	{"inventory", "update_stock", "Cập nhật số lượng tồn kho", "Cho phép cập nhật số lượng tồn kho của biến thể", true, true},
 	{"inventory", "set_low_stock_threshold", "Đặt ngưỡng tồn thấp", "Cho phép đặt ngưỡng tồn kho thấp", true, true},
 	{"inventory", "set_allow_pre_order", "Đặt cho phép đặt trước", "Cho phép cấu hình đặt trước", true, true},
 	{"inventory", "reserve", "Giữ hàng", "Cho phép giữ hàng", true, true},
@@ -124,6 +129,7 @@ var permissions = []permissionSeed{
 	{"promotion", "update", "Cập nhật khuyến mãi", "Cho phép cập nhật khuyến mãi", true, true},
 	{"promotion", "delete", "Xoá khuyến mãi", "Cho phép xoá khuyến mãi", true, true},
 	{"promotion", "validate", "Kiểm tra khuyến mãi", "Cho phép kiểm tra mã khuyến mãi", true, true},
+	{"promotion", "read_usage_stats", "Xem thống kê sử dụng khuyến mãi", "Cho phép xem thống kê sử dụng khuyến mãi", true, true},
 
 	{"flash_sale", "create", "Tạo flash sale", "Cho phép tạo flash sale", true, true},
 	{"flash_sale", "read", "Xem flash sale", "Cho phép xem flash sale", true, true},

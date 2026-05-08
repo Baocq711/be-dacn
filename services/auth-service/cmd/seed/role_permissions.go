@@ -60,6 +60,8 @@ var staffExtraPermissionCodes = map[string]bool{
 	"tag:create":                        true,
 	"tag:update":                        true,
 	"tag:delete":                        true,
+	"tag:assign":                        true,
+	"tag:unassign":                      true,
 	"review:moderate":                   true,
 	"review:delete":                     true,
 	"order:list":                        true,
@@ -71,8 +73,10 @@ var staffExtraPermissionCodes = map[string]bool{
 	"shipment:list":                     true,
 	"shipment:update":                   true,
 	"shipment:update_status":            true,
+	"shipment:update_tracking":          true,
 	"inventory:read":                    true,
 	"inventory:update":                  true,
+	"inventory:update_stock":            true,
 	"inventory:set_low_stock_threshold": true,
 	"inventory:set_allow_pre_order":     true,
 	"inventory:reserve":                 true,
@@ -83,6 +87,7 @@ var staffExtraPermissionCodes = map[string]bool{
 	"promotion:list":                    true,
 	"promotion:update":                  true,
 	"promotion:delete":                  true,
+	"promotion:read_usage_stats":        true,
 	"flash_sale:create":                 true,
 	"flash_sale:list":                   true,
 	"flash_sale:update":                 true,
@@ -97,6 +102,9 @@ var staffExtraPermissionCodes = map[string]bool{
 }
 
 var adminExtraPermissionCodes = map[string]bool{
+	"role:read":       true,
+	"role:list":       true,
+	"role:list_users": true,
 	"user:list":        true,
 	"user:assign_role": true,
 	"order:delete":     true,
