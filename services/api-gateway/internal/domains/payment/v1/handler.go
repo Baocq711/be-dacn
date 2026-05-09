@@ -133,7 +133,6 @@ func (h *handler) CreatePaymentUrl(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	body.IpAddress = c.ClientIP()
 	req := &CreatePaymentUrlRequest{Uri: *uri, Body: *body}
 	res, err := h.service.CreatePaymentUrl(c.Request.Context(), h.mapper.ToCreatePaymentUrlInput(req))
 	if err != nil {
@@ -291,7 +290,6 @@ func (h *managementHandler) RefundPayment(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	body.IpAddress = c.ClientIP()
 	req := &RefundPaymentRequest{Uri: *uri, Body: *body}
 	res, err := h.service.RefundPayment(c.Request.Context(), h.mapper.ToRefundPaymentInput(req))
 	if err != nil {

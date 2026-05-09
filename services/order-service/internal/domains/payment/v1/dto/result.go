@@ -53,7 +53,7 @@ type GetPaymentByOrderIdResult struct {
 	CardType          *string
 	TxnRef            *string
 	VnpayResponseCode *int64
-	VnpayPayDate      *string
+	VnpayPayDate      *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -156,7 +156,7 @@ type UpdatePaymentVnpayFieldsByOrderIdResult struct {
 	CardType               *string
 	TxnRef                 *string
 	VnpayResponseCode      *int64
-	VnpayPayDate           time.Time
+	VnpayPayDate           *time.Time
 	VnpayTransactionStatus *int64
 	CreatedAt              time.Time
 	UpdatedAt              time.Time
@@ -175,7 +175,7 @@ type GetPaymentByTxnRefResult struct {
 	CardType          *string
 	TxnRef            *string
 	VnpayResponseCode *int64
-	VnpayPayDate      *string
+	VnpayPayDate      *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time

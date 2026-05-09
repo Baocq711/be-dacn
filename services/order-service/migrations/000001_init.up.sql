@@ -162,7 +162,7 @@ CREATE TABLE IF NOT EXISTS payments (
   card_type VARCHAR(50),
   txn_ref VARCHAR(255),
   vnpay_response_code BIGINT,
-  vnpay_pay_date TIMESTAMPTZ NOT NULL,
+  vnpay_pay_date TIMESTAMPTZ,
   vnpay_transaction_status BIGINT,
   url_expires_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -191,8 +191,7 @@ WHERE
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_payments__transaction_no ON payments (transaction_no)
 WHERE
-  transaction_no IS NOT NULL
-  AND transaction_no <> '';
+  transaction_no IS NOT NULL;
 
 CREATE TRIGGER trg_payments__set_updated_at BEFORE
 UPDATE ON payments FOR EACH ROW

@@ -1103,8 +1103,8 @@ func (x *RestorePaymentResponse) GetPayment() *Payment {
 type CreatePaymentUrlRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	IpAddress     string                 `protobuf:"bytes,2,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
-	Locale        string                 `protobuf:"bytes,3,opt,name=locale,proto3" json:"locale,omitempty"`
+	Locale        string                 `protobuf:"bytes,2,opt,name=locale,proto3" json:"locale,omitempty"`
+	ReturnUrl     *string                `protobuf:"bytes,3,opt,name=return_url,json=returnUrl,proto3,oneof" json:"return_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1146,16 +1146,16 @@ func (x *CreatePaymentUrlRequest) GetOrderId() string {
 	return ""
 }
 
-func (x *CreatePaymentUrlRequest) GetIpAddress() string {
+func (x *CreatePaymentUrlRequest) GetLocale() string {
 	if x != nil {
-		return x.IpAddress
+		return x.Locale
 	}
 	return ""
 }
 
-func (x *CreatePaymentUrlRequest) GetLocale() string {
-	if x != nil {
-		return x.Locale
+func (x *CreatePaymentUrlRequest) GetReturnUrl() string {
+	if x != nil && x.ReturnUrl != nil {
+		return *x.ReturnUrl
 	}
 	return ""
 }
@@ -1591,9 +1591,8 @@ func (x *VnpayReturnResponse) GetMessage() string {
 type RefundPaymentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	IpAddress     string                 `protobuf:"bytes,2,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
-	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
-	Amount        *int64                 `protobuf:"varint,4,opt,name=amount,proto3,oneof" json:"amount,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	Amount        *int64                 `protobuf:"varint,3,opt,name=amount,proto3,oneof" json:"amount,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1631,13 +1630,6 @@ func (*RefundPaymentRequest) Descriptor() ([]byte, []int) {
 func (x *RefundPaymentRequest) GetOrderId() string {
 	if x != nil {
 		return x.OrderId
-	}
-	return ""
-}
-
-func (x *RefundPaymentRequest) GetIpAddress() string {
-	if x != nil {
-		return x.IpAddress
 	}
 	return ""
 }
@@ -1796,12 +1788,13 @@ const file_order_v1_payment_message_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\tR\tpaymentId\"E\n" +
 	"\x16RestorePaymentResponse\x12+\n" +
-	"\apayment\x18\x01 \x01(\v2\x11.order.v1.PaymentR\apayment\"k\n" +
+	"\apayment\x18\x01 \x01(\v2\x11.order.v1.PaymentR\apayment\"\x7f\n" +
 	"\x17CreatePaymentUrlRequest\x12\x19\n" +
-	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x16\n" +
+	"\x06locale\x18\x02 \x01(\tR\x06locale\x12\"\n" +
 	"\n" +
-	"ip_address\x18\x02 \x01(\tR\tipAddress\x12\x16\n" +
-	"\x06locale\x18\x03 \x01(\tR\x06locale\";\n" +
+	"return_url\x18\x03 \x01(\tH\x00R\treturnUrl\x88\x01\x01B\r\n" +
+	"\v_return_url\";\n" +
 	"\x18CreatePaymentUrlResponse\x12\x1f\n" +
 	"\vpayment_url\x18\x01 \x01(\tR\n" +
 	"paymentUrl\"\xab\x03\n" +
@@ -1846,13 +1839,11 @@ const file_order_v1_payment_message_proto_rawDesc = "" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12\x16\n" +
 	"\x06amount\x18\x03 \x01(\x03R\x06amount\x12\x18\n" +
-	"\amessage\x18\x04 \x01(\tR\amessage\"\x90\x01\n" +
+	"\amessage\x18\x04 \x01(\tR\amessage\"q\n" +
 	"\x14RefundPaymentRequest\x12\x19\n" +
-	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
-	"\n" +
-	"ip_address\x18\x02 \x01(\tR\tipAddress\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x1b\n" +
-	"\x06amount\x18\x04 \x01(\x03H\x00R\x06amount\x88\x01\x01B\t\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x1b\n" +
+	"\x06amount\x18\x03 \x01(\x03H\x00R\x06amount\x88\x01\x01B\t\n" +
 	"\a_amount\"D\n" +
 	"\x15RefundPaymentResponse\x12+\n" +
 	"\apayment\x18\x01 \x01(\v2\x11.order.v1.PaymentR\apayment*\xc0\x01\n" +
@@ -1960,6 +1951,7 @@ func file_order_v1_payment_message_proto_init() {
 	file_order_v1_payment_message_proto_msgTypes[3].OneofWrappers = []any{}
 	file_order_v1_payment_message_proto_msgTypes[5].OneofWrappers = []any{}
 	file_order_v1_payment_message_proto_msgTypes[11].OneofWrappers = []any{}
+	file_order_v1_payment_message_proto_msgTypes[17].OneofWrappers = []any{}
 	file_order_v1_payment_message_proto_msgTypes[23].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

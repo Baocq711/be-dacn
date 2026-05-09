@@ -69,8 +69,6 @@ type PaymentResponse struct {
 	Status                 enum.PaymentStatus
 	Amount                 int64
 	PaidAt                 *time.Time
-	CreatedAt              *time.Time
-	UpdatedAt              *time.Time
 	TransactionNo          *int64
 	BankCode               *string
 	CardType               *string
@@ -79,5 +77,7 @@ type PaymentResponse struct {
 	VnpayPayDate           *time.Time
 	VnpayTransactionStatus *int64
 	UrlExpiresAt           *time.Time
+	CreatedAt              *time.Time
+	UpdatedAt              *time.Time
 	DeletedAt              *time.Time
 }

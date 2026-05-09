@@ -622,7 +622,10 @@ func (s *service) GetOrder(ctx context.Context, input *dto.GetOrderInput, md met
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy sản phẩm trong đơn hàng")
 	}
 
-	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx, &paymentDtoV1.GetPaymentByOrderIdParams{OrderId: orderId})
+	payment, err := s.paymentRepository.GetPaymentByOrderId(ctx,
+		&paymentDtoV1.GetPaymentByOrderIdParams{
+			OrderId: orderId,
+		})
 	if err != nil {
 		if errors.Is(err, paymentV1.ErrPaymentNotFound) {
 			return nil, s.grpc.NotFound("Thanh toán của đơn hàng không tồn tại")

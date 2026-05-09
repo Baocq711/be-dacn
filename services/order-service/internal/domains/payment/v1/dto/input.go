@@ -52,8 +52,8 @@ type RestorePaymentInput struct {
 
 type CreatePaymentUrlInput struct {
 	OrderId   uuid.UUID
-	IpAddress string
 	Locale    string
+	ReturnUrl *string
 }
 
 type VnpayIpnInput struct {
@@ -87,8 +87,7 @@ type VnpayReturnInput struct {
 }
 
 type RefundPaymentInput struct {
-	OrderId   uuid.UUID
-	IpAddress string
-	Reason    string
-	Amount    *int64
+	OrderId uuid.UUID
+	Reason  string
+	Amount  *int64
 }

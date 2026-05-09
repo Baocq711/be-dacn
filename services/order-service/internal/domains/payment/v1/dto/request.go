@@ -50,16 +50,15 @@ type RestorePaymentRequest struct {
 }
 
 type CreatePaymentUrlRequest struct {
-	OrderId   string `field:"orderId" validate:"required,uuidv7" mod:"trim"`
-	IpAddress string `field:"ipAddress" validate:"required" mod:"trim"`
-	Locale    string `field:"locale" validate:"omitempty,oneof=vn en" mod:"trim"`
+	OrderId   string  `field:"orderId" validate:"required,uuidv7" mod:"trim"`
+	Locale    string  `field:"locale" validate:"omitempty,oneof=vn en" mod:"trim"`
+	ReturnUrl *string `field:"returnUrl" validate:"omitempty,url" mod:"trim"`
 }
 
 type RefundPaymentRequest struct {
-	OrderId   string `field:"orderId" validate:"required,uuidv7" mod:"trim"`
-	IpAddress string `field:"ipAddress" validate:"required" mod:"trim"`
-	Reason    string `field:"reason" validate:"required,min=1,max=500" mod:"trim"`
-	Amount    *int64 `field:"amount" validate:"omitempty,gt=0"`
+	OrderId string `field:"orderId" validate:"required,uuidv7" mod:"trim"`
+	Reason  string `field:"reason" validate:"required,min=1,max=500" mod:"trim"`
+	Amount  *int64 `field:"amount" validate:"omitempty,gt=0"`
 }
 
 type VnpayIpnRequest struct {

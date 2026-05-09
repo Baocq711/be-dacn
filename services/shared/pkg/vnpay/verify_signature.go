@@ -17,11 +17,11 @@ type Return struct {
 	CardType          string    `vnp:"vnp_CardType"`
 	OrderInfo         string    `vnp:"vnp_OrderInfo"`
 	PayDate           time.Time `vnp:"vnp_PayDate"`
-	ResponseCode      int64     `vnp:"vnp_ResponseCode"`
+	ResponseCode      string    `vnp:"vnp_ResponseCode"`
 	SecureHash        string    `vnp:"-"`
 	TmnCode           string    `vnp:"vnp_TmnCode"`
-	TransactionNo     int64     `vnp:"vnp_TransactionNo"`
-	TransactionStatus int64     `vnp:"vnp_TransactionStatus"`
+	TransactionNo     string    `vnp:"vnp_TransactionNo"`
+	TransactionStatus string    `vnp:"vnp_TransactionStatus"`
 	TxnRef            string    `vnp:"vnp_TxnRef"`
 }
 

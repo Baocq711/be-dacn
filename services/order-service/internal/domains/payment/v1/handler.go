@@ -199,13 +199,13 @@ func (h *managementHandler) RefundPayment(ctx context.Context, msg *orderv1.Refu
 func (h *internalHandler) HandleVnpayIpn(ctx context.Context, msg *orderv1.VnpayIpnRequest) (*orderv1.VnpayIpnResponse, error) {
 	req := h.mapper.ToVnpayIpnRequest(msg)
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.HandleVnpayIpn(ctx, h.mapper.ToVnpayIpnInput(req), md)
+	res, err := h.service.VnpayIpn(ctx, h.mapper.ToVnpayIpnInput(req), md)
 	return h.mapper.ToVnpayIpnResponse(res), err
 }
 
 func (h *internalHandler) HandleVnpayReturn(ctx context.Context, msg *orderv1.VnpayReturnRequest) (*orderv1.VnpayReturnResponse, error) {
 	req := h.mapper.ToVnpayReturnRequest(msg)
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.HandleVnpayReturn(ctx, h.mapper.ToVnpayReturnInput(req), md)
+	res, err := h.service.VnpayReturn(ctx, h.mapper.ToVnpayReturnInput(req), md)
 	return h.mapper.ToVnpayReturnResponse(res), err
 }

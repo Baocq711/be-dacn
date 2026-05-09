@@ -21,8 +21,11 @@ func (c *HandlerMapperImpl) ToCreatePaymentUrlInput(source *CreatePaymentUrlRequ
 	if source != nil {
 		var dtoCreatePaymentUrlInput CreatePaymentUrlInput
 		dtoCreatePaymentUrlInput.OrderId = converter.StringToUUID((*source).OrderId)
-		dtoCreatePaymentUrlInput.IpAddress = (*source).IpAddress
 		dtoCreatePaymentUrlInput.Locale = (*source).Locale
+		if (*source).ReturnUrl != nil {
+			xstring := *(*source).ReturnUrl
+			dtoCreatePaymentUrlInput.ReturnUrl = &xstring
+		}
 		pDtoCreatePaymentUrlInput = &dtoCreatePaymentUrlInput
 	}
 	return pDtoCreatePaymentUrlInput
@@ -32,8 +35,11 @@ func (c *HandlerMapperImpl) ToCreatePaymentUrlRequest(source *v1.CreatePaymentUr
 	if source != nil {
 		var dtoCreatePaymentUrlRequest CreatePaymentUrlRequest
 		dtoCreatePaymentUrlRequest.OrderId = (*source).OrderId
-		dtoCreatePaymentUrlRequest.IpAddress = (*source).IpAddress
 		dtoCreatePaymentUrlRequest.Locale = (*source).Locale
+		if (*source).ReturnUrl != nil {
+			xstring := *(*source).ReturnUrl
+			dtoCreatePaymentUrlRequest.ReturnUrl = &xstring
+		}
 		pDtoCreatePaymentUrlRequest = &dtoCreatePaymentUrlRequest
 	}
 	return pDtoCreatePaymentUrlRequest
@@ -195,7 +201,6 @@ func (c *HandlerMapperImpl) ToRefundPaymentInput(source *RefundPaymentRequest) *
 	if source != nil {
 		var dtoRefundPaymentInput RefundPaymentInput
 		dtoRefundPaymentInput.OrderId = converter.StringToUUID((*source).OrderId)
-		dtoRefundPaymentInput.IpAddress = (*source).IpAddress
 		dtoRefundPaymentInput.Reason = (*source).Reason
 		if (*source).Amount != nil {
 			xint64 := *(*source).Amount
@@ -210,7 +215,6 @@ func (c *HandlerMapperImpl) ToRefundPaymentRequest(source *v1.RefundPaymentReque
 	if source != nil {
 		var dtoRefundPaymentRequest RefundPaymentRequest
 		dtoRefundPaymentRequest.OrderId = (*source).OrderId
-		dtoRefundPaymentRequest.IpAddress = (*source).IpAddress
 		dtoRefundPaymentRequest.Reason = (*source).Reason
 		if (*source).Amount != nil {
 			xint64 := *(*source).Amount
@@ -763,7 +767,7 @@ func (c *RepositoryMapperImpl) ToGetPaymentByOrderIdResult(source *sqlc.GetPayme
 			xint642 := *(*source).VnpayResponseCode
 			dtoGetPaymentByOrderIdResult.VnpayResponseCode = &xint642
 		}
-		dtoGetPaymentByOrderIdResult.VnpayPayDate = c.timeTimeToPString((*source).VnpayPayDate)
+		dtoGetPaymentByOrderIdResult.VnpayPayDate = c.pTimeTimeToPTimeTime2((*source).VnpayPayDate)
 		dtoGetPaymentByOrderIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoGetPaymentByOrderIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		dtoGetPaymentByOrderIdResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
@@ -811,7 +815,7 @@ func (c *RepositoryMapperImpl) ToGetPaymentByTxnRefResult(source *sqlc.GetPaymen
 			xint642 := *(*source).VnpayResponseCode
 			dtoGetPaymentByTxnRefResult.VnpayResponseCode = &xint642
 		}
-		dtoGetPaymentByTxnRefResult.VnpayPayDate = c.timeTimeToPString((*source).VnpayPayDate)
+		dtoGetPaymentByTxnRefResult.VnpayPayDate = c.pTimeTimeToPTimeTime2((*source).VnpayPayDate)
 		dtoGetPaymentByTxnRefResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoGetPaymentByTxnRefResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		dtoGetPaymentByTxnRefResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
@@ -1155,7 +1159,7 @@ func (c *RepositoryMapperImpl) ToUpdatePaymentVnpayFieldsByOrderIdResult(source 
 			xint642 := *(*source).VnpayResponseCode
 			dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayResponseCode = &xint642
 		}
-		dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayPayDate = converter.TimeToTime((*source).VnpayPayDate)
+		dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayPayDate = c.pTimeTimeToPTimeTime2((*source).VnpayPayDate)
 		if (*source).VnpayTransactionStatus != nil {
 			xint643 := *(*source).VnpayTransactionStatus
 			dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayTransactionStatus = &xint643
@@ -1251,10 +1255,6 @@ func (c *RepositoryMapperImpl) pUuidUUIDToPUuidUUID(source *uuid.UUID) *uuid.UUI
 		pUuidUUID = &uuidUUID
 	}
 	return pUuidUUID
-}
-func (c *RepositoryMapperImpl) timeTimeToPString(source time.Time) *string {
-	xstring := converter.TimeToString(source)
-	return &xstring
 }
 func (c *RepositoryMapperImpl) timeTimeToPTimeTime(source time.Time) *time.Time {
 	timeTime := converter.TimeToTime(source)

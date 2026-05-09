@@ -43,8 +43,8 @@ type RetryPaymentInput struct {
 
 type CreatePaymentUrlInput struct {
 	OrderId   string
-	IpAddress string
 	Locale    string
+	ReturnUrl *string
 }
 
 type SoftDeletePaymentInput struct {
@@ -56,10 +56,9 @@ type RestorePaymentInput struct {
 }
 
 type RefundPaymentInput struct {
-	OrderId   string
-	IpAddress string
-	Reason    string
-	Amount    *int64
+	OrderId string
+	Reason  string
+	Amount  *int64
 }
 
 type VnpayReturnInput struct {

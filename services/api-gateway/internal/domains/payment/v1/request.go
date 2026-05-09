@@ -68,7 +68,7 @@ type RetryPaymentRequest struct {
 
 type CreatePaymentUrlBody struct {
 	Locale    string `json:"locale" validate:"required,oneof=vn en" mod:"trim,lcase"`
-	IpAddress string `json:"-"`
+	ReturnUrl string `json:"returnUrl,omitempty" validate:"omitempty,url" mod:"trim"`
 }
 
 type CreatePaymentUrlRequest struct {
@@ -85,9 +85,8 @@ type RestorePaymentRequest struct {
 }
 
 type RefundPaymentBody struct {
-	Reason    string `json:"reason" validate:"required,min=1,max=1000" mod:"trim"`
-	Amount    *int64 `json:"amount,omitempty" validate:"omitempty,gt=0"`
-	IpAddress string `json:"-"`
+	Reason string `json:"reason" validate:"required,min=1,max=1000" mod:"trim"`
+	Amount *int64 `json:"amount,omitempty" validate:"omitempty,gt=0"`
 }
 
 type RefundPaymentRequest struct {

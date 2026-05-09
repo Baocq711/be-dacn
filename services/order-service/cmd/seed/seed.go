@@ -55,13 +55,13 @@ type paymentSeed struct {
 	status                 string
 	amount                 int64
 	paidAt                 *time.Time
-	transactionNo          *string
+	transactionNo          *int64
 	bankCode               *string
 	cardType               *string
 	txnRef                 *string
-	vnpayResponseCode      *string
-	vnpayPayDate           *string
-	vnpayTransactionStatus *string
+	vnpayResponseCode      *int64
+	vnpayPayDate           *time.Time
+	vnpayTransactionStatus *int64
 	urlExpiresAt           *time.Time
 	createdAt              time.Time
 	updatedAt              time.Time
@@ -345,13 +345,13 @@ func orders() []orderSeed {
 				status:                 "PAID",
 				amount:                 34020000,
 				paidAt:                 &paidAt1,
-				transactionNo:          strPtr("VNP202604290001"),
+				transactionNo:          int64Ptr(202604290001),
 				bankCode:               strPtr("NCB"),
 				cardType:               strPtr("ATM"),
 				txnRef:                 strPtr("ORDER-0001"),
-				vnpayResponseCode:      strPtr("00"),
-				vnpayPayDate:           strPtr(vnpayPayDate(paidAt1)),
-				vnpayTransactionStatus: strPtr("00"),
+				vnpayResponseCode:      int64Ptr(00),
+				vnpayPayDate:           &paidAt1,
+				vnpayTransactionStatus: int64Ptr(00),
 			},
 			shipment: shipmentSeed{
 				carrier:        carrierGHN,
@@ -412,7 +412,7 @@ func orders() []orderSeed {
 				status:        "PAID",
 				amount:        2149000,
 				paidAt:        &paidAt3,
-				transactionNo: strPtr("BANK202604290003"),
+				transactionNo: int64Ptr(202604290003),
 			},
 			shipment: shipmentSeed{
 				carrier:        carrierGHN,
@@ -528,13 +528,13 @@ func orders() []orderSeed {
 				status:                 "PAID",
 				amount:                 624000,
 				paidAt:                 &paidAt4,
-				transactionNo:          strPtr("VNP202604290006"),
+				transactionNo:          int64Ptr(202604290006),
 				bankCode:               strPtr("NCB"),
 				cardType:               strPtr("ATM"),
 				txnRef:                 strPtr("ORDER-0006"),
-				vnpayResponseCode:      strPtr("00"),
-				vnpayPayDate:           strPtr(vnpayPayDate(paidAt4)),
-				vnpayTransactionStatus: strPtr("00"),
+				vnpayResponseCode:      int64Ptr(00),
+				vnpayPayDate:           &paidAt4,
+				vnpayTransactionStatus: int64Ptr(00),
 			},
 			shipment: shipmentSeed{
 				status: "PENDING",
@@ -690,7 +690,7 @@ func orders() []orderSeed {
 				status:        "REFUNDED",
 				amount:        2299000,
 				paidAt:        &paidAt3,
-				transactionNo: strPtr("BANK202604290012"),
+				transactionNo: int64Ptr(202604290012),
 			},
 			shipment: shipmentSeed{
 				carrier:        carrierGHN,
@@ -824,6 +824,10 @@ func uuidV7() uuid.UUID {
 
 //go:fix inline
 func strPtr(value string) *string {
+	return new(value)
+}
+
+func int64Ptr(value int64) *int64 {
 	return new(value)
 }
 

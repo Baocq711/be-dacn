@@ -13,12 +13,13 @@ import (
 
 // CreatePaymentUrlParams holds parameters for creating a Vnpay payment Url.
 type CreatePaymentUrlParams struct {
-	Amount    int64  // Amount in VND, not multiplied
-	OrderId   string // Order reference for display
-	TxnRef    string // Unique transaction reference
-	IpAddr    string // Client IP address
-	Locale    string // "vn" or "en"
-	OrderInfo string // Order description
+	Amount    int64   // Amount in VND, not multiplied
+	OrderId   string  // Order reference for display
+	TxnRef    string  // Unique transaction reference
+	IpAddr    string  // Client IP address
+	Locale    string  // "vn" or "en"
+	OrderInfo string  // Order description
+	ReturnUrl *string // URL to return after payment
 }
 
 // CreatePaymentUrl generates a Vnpay redirect Url with HMAC-SHA512 signature.
@@ -65,10 +66,14 @@ func (c *Client) CreatePaymentUrl(params CreatePaymentUrlParams) string {
 	vnpParams.Set("vnp_OrderInfo", orderInfo)
 	vnpParams.Set("vnp_OrderType", "other")
 	vnpParams.Set("vnp_Locale", locale)
-	vnpParams.Set("vnp_ReturnUrl", strings.TrimSpace(c.cfg.ReturnUrl))
 	vnpParams.Set("vnp_IpAddr", ipAddr)
 	vnpParams.Set("vnp_CreateDate", now.Format("20060102150405"))
 	vnpParams.Set("vnp_ExpireDate", now.Add(15*time.Minute).Format("20060102150405"))
+
+	if params.ReturnUrl == nil || *params.ReturnUrl == "" {
+		params.ReturnUrl = &c.cfg.ReturnUrl
+	}
+	vnpParams.Set("vnp_ReturnUrl", strings.TrimSpace(*params.ReturnUrl))
 
 	signData := vnpParams.Encode()
 	secureHash := computeHMACSHA512(strings.TrimSpace(c.cfg.HashSecret), signData)

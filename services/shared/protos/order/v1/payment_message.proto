@@ -40,7 +40,7 @@ message Payment {
   optional google.protobuf.Timestamp deleted_at               = 13;
   optional int64                     vnpay_response_code      = 14;
   optional google.protobuf.Timestamp vnpay_pay_date           = 15;
-  optional int64                    vnpay_transaction_status = 16;
+  optional int64                     vnpay_transaction_status = 16;
   optional google.protobuf.Timestamp url_expires_at           = 17;
 }
 
@@ -120,9 +120,9 @@ message RestorePaymentResponse {
 }
 
 message CreatePaymentUrlRequest {
-  string order_id   = 1;
-  string ip_address = 2;
-  string locale     = 3;
+  string order_id = 1;
+  string locale   = 2;
+  optional string return_url = 3;
 }
 
 message CreatePaymentUrlResponse {
@@ -172,10 +172,9 @@ message VnpayReturnResponse {
 }
 
 message RefundPaymentRequest {
-  string         order_id   = 1;
-  string         ip_address = 2;
-  string         reason     = 3;
-  optional int64 amount     = 4;
+  string          order_id   = 1;
+  string          reason     = 2;
+  optional int64  amount     = 3;
 }
 
 message RefundPaymentResponse {

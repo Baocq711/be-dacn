@@ -18,8 +18,11 @@ func (c *ClientMapperImpl) ToCreatePaymentUrlRequest(source *CreatePaymentUrlInp
 	if source != nil {
 		var orderv1CreatePaymentUrlRequest v1.CreatePaymentUrlRequest
 		orderv1CreatePaymentUrlRequest.OrderId = (*source).OrderId
-		orderv1CreatePaymentUrlRequest.IpAddress = (*source).IpAddress
 		orderv1CreatePaymentUrlRequest.Locale = (*source).Locale
+		if (*source).ReturnUrl != nil {
+			xstring := *(*source).ReturnUrl
+			orderv1CreatePaymentUrlRequest.ReturnUrl = &xstring
+		}
 		pOrderv1CreatePaymentUrlRequest = &orderv1CreatePaymentUrlRequest
 	}
 	return pOrderv1CreatePaymentUrlRequest
@@ -126,7 +129,6 @@ func (c *ClientMapperImpl) ToRefundPaymentRequest(source *RefundPaymentInput) *v
 	if source != nil {
 		var orderv1RefundPaymentRequest v1.RefundPaymentRequest
 		orderv1RefundPaymentRequest.OrderId = (*source).OrderId
-		orderv1RefundPaymentRequest.IpAddress = (*source).IpAddress
 		orderv1RefundPaymentRequest.Reason = (*source).Reason
 		if (*source).Amount != nil {
 			xint64 := *(*source).Amount
@@ -366,8 +368,9 @@ func (c *HandlerMapperImpl) ToCreatePaymentUrlInput(source *CreatePaymentUrlRequ
 	if source != nil {
 		var v1CreatePaymentUrlInput CreatePaymentUrlInput
 		v1CreatePaymentUrlInput.OrderId = (*source).Uri.OrderId
-		v1CreatePaymentUrlInput.IpAddress = (*source).Body.IpAddress
 		v1CreatePaymentUrlInput.Locale = (*source).Body.Locale
+		pString := (*source).Body.ReturnUrl
+		v1CreatePaymentUrlInput.ReturnUrl = &pString
 		pV1CreatePaymentUrlInput = &v1CreatePaymentUrlInput
 	}
 	return pV1CreatePaymentUrlInput
@@ -474,7 +477,6 @@ func (c *HandlerMapperImpl) ToRefundPaymentInput(source *RefundPaymentRequest) *
 	if source != nil {
 		var v1RefundPaymentInput RefundPaymentInput
 		v1RefundPaymentInput.OrderId = (*source).Uri.OrderId
-		v1RefundPaymentInput.IpAddress = (*source).Body.IpAddress
 		v1RefundPaymentInput.Reason = (*source).Body.Reason
 		if (*source).Body.Amount != nil {
 			xint64 := *(*source).Body.Amount

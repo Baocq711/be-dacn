@@ -322,7 +322,7 @@ type GetPaymentByOrderIdRow struct {
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
 	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
-	VnpayPayDate      time.Time                   `db:"vnpay_pay_date"`
+	VnpayPayDate      *time.Time                  `db:"vnpay_pay_date"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -417,7 +417,7 @@ type GetPaymentByTxnRefRow struct {
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
 	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
-	VnpayPayDate      time.Time                   `db:"vnpay_pay_date"`
+	VnpayPayDate      *time.Time                  `db:"vnpay_pay_date"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -1199,7 +1199,7 @@ type UpdatePaymentVnpayFieldsByOrderIdRow struct {
 	CardType               *string                     `db:"card_type"`
 	TxnRef                 *string                     `db:"txn_ref"`
 	VnpayResponseCode      *int64                      `db:"vnpay_response_code"`
-	VnpayPayDate           time.Time                   `db:"vnpay_pay_date"`
+	VnpayPayDate           *time.Time                  `db:"vnpay_pay_date"`
 	VnpayTransactionStatus *int64                      `db:"vnpay_transaction_status"`
 	CreatedAt              time.Time                   `db:"created_at"`
 	UpdatedAt              time.Time                   `db:"updated_at"`

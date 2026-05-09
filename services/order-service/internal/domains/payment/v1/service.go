@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
@@ -47,8 +48,8 @@ type Service interface {
 	SoftDeletePayment(context.Context, *dto.SoftDeletePaymentInput, metadata.RequestMetadata) (*dto.SoftDeletePaymentResponse, error)
 	RestorePayment(context.Context, *dto.RestorePaymentInput, metadata.RequestMetadata) (*dto.RestorePaymentResponse, error)
 	CreatePaymentUrl(context.Context, *dto.CreatePaymentUrlInput, metadata.RequestMetadata) (*dto.CreatePaymentUrlResponse, error)
-	HandleVnpayIpn(context.Context, *dto.VnpayIpnInput, metadata.RequestMetadata) (*dto.VnpayIpnResponse, error)
-	HandleVnpayReturn(context.Context, *dto.VnpayReturnInput, metadata.RequestMetadata) (*dto.VnpayReturnResponse, error)
+	VnpayIpn(context.Context, *dto.VnpayIpnInput, metadata.RequestMetadata) (*dto.VnpayIpnResponse, error)
+	VnpayReturn(context.Context, *dto.VnpayReturnInput, metadata.RequestMetadata) (*dto.VnpayReturnResponse, error)
 	RefundPayment(context.Context, *dto.RefundPaymentInput, metadata.RequestMetadata) (*dto.RefundPaymentResponse, error)
 }
 
@@ -443,7 +444,11 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 		return nil, s.grpc.Unimplemented("Chưa cấu hình Vnpay client")
 	}
 
-	payment, err := s.repository.GetPaymentByOrderId(ctx, &dto.GetPaymentByOrderIdParams{OrderId: input.OrderId})
+	payment, err := s.repository.GetPaymentByOrderId(
+		ctx,
+		&dto.GetPaymentByOrderIdParams{
+			OrderId: input.OrderId,
+		})
 	if err != nil {
 		if errors.Is(err, ErrPaymentNotFound) {
 			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
@@ -475,6 +480,7 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 		IpAddr:    md.IP,
 		Locale:    locale,
 		OrderInfo: fmt.Sprintf("Thanh toan don hang %s", payment.OrderId.String()),
+		ReturnUrl: input.ReturnUrl,
 	})
 
 	expiresAt := time.Now().Add(15 * time.Minute)
@@ -493,7 +499,7 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 	return &dto.CreatePaymentUrlResponse{PaymentUrl: paymentUrl}, nil
 }
 
-func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md metadata.RequestMetadata) (*dto.VnpayIpnResponse, error) {
+func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md metadata.RequestMetadata) (*dto.VnpayIpnResponse, error) {
 	if s.vnpayClient == nil {
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError.FormatNumber(), Message: "Vnpay client not configured"}, nil
 	}
@@ -505,12 +511,12 @@ func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, 
 		CardType:          input.CardType,
 		OrderInfo:         input.OrderInfo,
 		PayDate:           input.PayDate,
-		ResponseCode:      input.ResponseCode,
+		ResponseCode:      fmt.Sprintf("%02d", input.ResponseCode),
 		SecureHash:        input.SecureHash,
 		TmnCode:           input.TmnCode,
-		TransactionNo:     input.TransactionNo,
-		TransactionStatus: input.TransactionStatus,
-		TxnRef:            input.TxnRef,
+		TransactionNo:     fmt.Sprintf("%d", input.TransactionNo),
+		TransactionStatus: fmt.Sprintf("%02d", input.TransactionStatus),
+		TxnRef:            strings.ReplaceAll(input.TxnRef, "-", ""),
 	}) {
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnInvalidHash.FormatNumber(), Message: "Invalid signature"}, nil
 	}
@@ -564,8 +570,6 @@ func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, 
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnAlreadyUpdated.FormatNumber(), Message: "Order already updated"}, nil
 	}
 
-	// respCode := input.ResponseCode
-	// txnStatus := input.TransactionStatus
 	err = s.tx.ExecTx(ctx, func(querier sqlc.Querier) error {
 		paymentRepository := NewRepository(querier, s.repositoryMapper)
 
@@ -631,11 +635,10 @@ func (s *service) HandleVnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, 
 	if err != nil {
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError.FormatNumber(), Message: "Internal error"}, nil
 	}
-
 	return &dto.VnpayIpnResponse{RspCode: vnpay.IpnSuccess.FormatNumber(), Message: "Confirm Success"}, nil
 }
 
-func (s *service) HandleVnpayReturn(ctx context.Context, input *dto.VnpayReturnInput, md metadata.RequestMetadata) (*dto.VnpayReturnResponse, error) {
+func (s *service) VnpayReturn(ctx context.Context, input *dto.VnpayReturnInput, md metadata.RequestMetadata) (*dto.VnpayReturnResponse, error) {
 	if s.vnpayClient == nil {
 		return &dto.VnpayReturnResponse{
 			Status:  enum.PaymentStatusPENDING.String(),
@@ -650,11 +653,11 @@ func (s *service) HandleVnpayReturn(ctx context.Context, input *dto.VnpayReturnI
 		CardType:          input.CardType,
 		OrderInfo:         input.OrderInfo,
 		PayDate:           input.PayDate,
-		ResponseCode:      input.ResponseCode,
+		ResponseCode:      fmt.Sprintf("%02d", input.ResponseCode),
 		SecureHash:        input.SecureHash,
 		TmnCode:           input.TmnCode,
-		TransactionNo:     input.TransactionNo,
-		TransactionStatus: input.TransactionStatus,
+		TransactionNo:     fmt.Sprintf("%d", input.TransactionNo),
+		TransactionStatus: fmt.Sprintf("%02d", input.TransactionStatus),
 		TxnRef:            input.TxnRef,
 	}) {
 		return &dto.VnpayReturnResponse{
@@ -704,7 +707,7 @@ func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInp
 
 	transDate := ""
 	if payment.VnpayPayDate != nil {
-		transDate = *payment.VnpayPayDate
+		transDate = payment.VnpayPayDate.String()
 	}
 	transactionNo := int64(0)
 	if payment.TransactionNo != nil {
@@ -720,7 +723,7 @@ func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInp
 		TransactionNo: transactionNo,
 		Amount:        payment.Amount,
 		OrderInfo:     fmt.Sprintf("Hoan tien don hang %s: %s", payment.OrderId, input.Reason),
-		IpAddr:        input.IpAddress,
+		IpAddr:        md.IP,
 		TransDate:     transDate,
 	})
 	if err != nil {
