@@ -1137,14 +1137,14 @@ type Querier interface {
 	//  UPDATE payments
 	//  SET
 	//    transaction_no = COALESCE(
-	//      $1::VARCHAR,
+	//      $1::BIGINT,
 	//      transaction_no
 	//    ),
 	//    bank_code = COALESCE($2::VARCHAR, bank_code),
 	//    card_type = COALESCE($3::VARCHAR, card_type),
 	//    txn_ref = COALESCE($4::VARCHAR, txn_ref),
 	//    vnpay_response_code = COALESCE(
-	//      $5::VARCHAR,
+	//      $5::BIGINT,
 	//      vnpay_response_code
 	//    ),
 	//    status = COALESCE($6::payment_status, status),
@@ -1153,11 +1153,11 @@ type Querier interface {
 	//      ELSE paid_at
 	//    END,
 	//    vnpay_pay_date = COALESCE(
-	//      $7::VARCHAR,
+	//      $7::TIMESTAMPTZ,
 	//      vnpay_pay_date
 	//    ),
 	//    vnpay_transaction_status = COALESCE(
-	//      $8::VARCHAR,
+	//      $8::BIGINT,
 	//      vnpay_transaction_status
 	//    )
 	//  WHERE

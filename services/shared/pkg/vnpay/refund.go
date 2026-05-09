@@ -12,7 +12,7 @@ import (
 // RefundParams holds parameters for a Vnpay refund request.
 type RefundParams struct {
 	TxnRef        string // Original transaction reference
-	TransactionNo string // Vnpay transaction number
+	TransactionNo int64  // Vnpay transaction number
 	Amount        int64  // Refund amount in VND
 	OrderInfo     string // Refund description
 	IpAddr        string // Admin IP address
@@ -21,7 +21,7 @@ type RefundParams struct {
 
 // RefundResponse represents Vnpay refund API response.
 type RefundResponse struct {
-	ResponseCode string `json:"vnp_ResponseCode"`
+	ResponseCode int64  `json:"vnp_ResponseCode"`
 	Message      string `json:"vnp_Message"`
 	TxnRef       string `json:"vnp_TxnRef"`
 }
@@ -42,7 +42,7 @@ func (c *Client) Refund(params RefundParams) (*RefundResponse, error) {
 		"vnp_TxnRef":          params.TxnRef,
 		"vnp_Amount":          fmt.Sprintf("%d", params.Amount*100),
 		"vnp_OrderInfo":       params.OrderInfo,
-		"vnp_TransactionNo":   params.TransactionNo,
+		"vnp_TransactionNo":   fmt.Sprintf("%d", params.TransactionNo),
 		"vnp_TransactionDate": params.TransDate,
 		"vnp_CreateDate":      createDate,
 		"vnp_CreateBy":        "system",

@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-const _OrderStatusName = "UNSPECIFIEDPENDINGCONFIRMEDPACKINGHANDED_TO_CARRIERDELIVERINGCOMPLETEDCANCELLEDRETURNEDREFUNDED"
+const _OrderStatusName = "PENDINGCONFIRMEDPACKINGHANDED_TO_CARRIERDELIVERINGCOMPLETEDCANCELLEDRETURNEDREFUNDED"
 
-var _OrderStatusIndex = [...]uint8{0, 11, 18, 27, 34, 51, 61, 70, 79, 87, 95}
+var _OrderStatusIndex = [...]uint8{0, 7, 16, 23, 40, 50, 59, 68, 76, 84}
 
-const _OrderStatusLowerName = "unspecifiedpendingconfirmedpackinghanded_to_carrierdeliveringcompletedcancelledreturnedrefunded"
+const _OrderStatusLowerName = "pendingconfirmedpackinghanded_to_carrierdeliveringcompletedcancelledreturnedrefunded"
 
 func (i OrderStatus) String() string {
 	if i < 0 || i >= OrderStatus(len(_OrderStatusIndex)-1) {
@@ -27,54 +27,50 @@ func (i OrderStatus) String() string {
 // Re-run the stringer command to generate them again.
 func _OrderStatusNoOp() {
 	var x [1]struct{}
-	_ = x[OrderStatusUNSPECIFIED-(0)]
-	_ = x[OrderStatusPENDING-(1)]
-	_ = x[OrderStatusCONFIRMED-(2)]
-	_ = x[OrderStatusPACKING-(3)]
-	_ = x[OrderStatusHANDED_TO_CARRIER-(4)]
-	_ = x[OrderStatusDELIVERING-(5)]
-	_ = x[OrderStatusCOMPLETED-(6)]
-	_ = x[OrderStatusCANCELLED-(7)]
-	_ = x[OrderStatusRETURNED-(8)]
-	_ = x[OrderStatusREFUNDED-(9)]
+	_ = x[OrderStatusPENDING-(0)]
+	_ = x[OrderStatusCONFIRMED-(1)]
+	_ = x[OrderStatusPACKING-(2)]
+	_ = x[OrderStatusHANDED_TO_CARRIER-(3)]
+	_ = x[OrderStatusDELIVERING-(4)]
+	_ = x[OrderStatusCOMPLETED-(5)]
+	_ = x[OrderStatusCANCELLED-(6)]
+	_ = x[OrderStatusRETURNED-(7)]
+	_ = x[OrderStatusREFUNDED-(8)]
 }
 
-var _OrderStatusValues = []OrderStatus{OrderStatusUNSPECIFIED, OrderStatusPENDING, OrderStatusCONFIRMED, OrderStatusPACKING, OrderStatusHANDED_TO_CARRIER, OrderStatusDELIVERING, OrderStatusCOMPLETED, OrderStatusCANCELLED, OrderStatusRETURNED, OrderStatusREFUNDED}
+var _OrderStatusValues = []OrderStatus{OrderStatusPENDING, OrderStatusCONFIRMED, OrderStatusPACKING, OrderStatusHANDED_TO_CARRIER, OrderStatusDELIVERING, OrderStatusCOMPLETED, OrderStatusCANCELLED, OrderStatusRETURNED, OrderStatusREFUNDED}
 
 var _OrderStatusNameToValueMap = map[string]OrderStatus{
-	_OrderStatusName[0:11]:       OrderStatusUNSPECIFIED,
-	_OrderStatusLowerName[0:11]:  OrderStatusUNSPECIFIED,
-	_OrderStatusName[11:18]:      OrderStatusPENDING,
-	_OrderStatusLowerName[11:18]: OrderStatusPENDING,
-	_OrderStatusName[18:27]:      OrderStatusCONFIRMED,
-	_OrderStatusLowerName[18:27]: OrderStatusCONFIRMED,
-	_OrderStatusName[27:34]:      OrderStatusPACKING,
-	_OrderStatusLowerName[27:34]: OrderStatusPACKING,
-	_OrderStatusName[34:51]:      OrderStatusHANDED_TO_CARRIER,
-	_OrderStatusLowerName[34:51]: OrderStatusHANDED_TO_CARRIER,
-	_OrderStatusName[51:61]:      OrderStatusDELIVERING,
-	_OrderStatusLowerName[51:61]: OrderStatusDELIVERING,
-	_OrderStatusName[61:70]:      OrderStatusCOMPLETED,
-	_OrderStatusLowerName[61:70]: OrderStatusCOMPLETED,
-	_OrderStatusName[70:79]:      OrderStatusCANCELLED,
-	_OrderStatusLowerName[70:79]: OrderStatusCANCELLED,
-	_OrderStatusName[79:87]:      OrderStatusRETURNED,
-	_OrderStatusLowerName[79:87]: OrderStatusRETURNED,
-	_OrderStatusName[87:95]:      OrderStatusREFUNDED,
-	_OrderStatusLowerName[87:95]: OrderStatusREFUNDED,
+	_OrderStatusName[0:7]:        OrderStatusPENDING,
+	_OrderStatusLowerName[0:7]:   OrderStatusPENDING,
+	_OrderStatusName[7:16]:       OrderStatusCONFIRMED,
+	_OrderStatusLowerName[7:16]:  OrderStatusCONFIRMED,
+	_OrderStatusName[16:23]:      OrderStatusPACKING,
+	_OrderStatusLowerName[16:23]: OrderStatusPACKING,
+	_OrderStatusName[23:40]:      OrderStatusHANDED_TO_CARRIER,
+	_OrderStatusLowerName[23:40]: OrderStatusHANDED_TO_CARRIER,
+	_OrderStatusName[40:50]:      OrderStatusDELIVERING,
+	_OrderStatusLowerName[40:50]: OrderStatusDELIVERING,
+	_OrderStatusName[50:59]:      OrderStatusCOMPLETED,
+	_OrderStatusLowerName[50:59]: OrderStatusCOMPLETED,
+	_OrderStatusName[59:68]:      OrderStatusCANCELLED,
+	_OrderStatusLowerName[59:68]: OrderStatusCANCELLED,
+	_OrderStatusName[68:76]:      OrderStatusRETURNED,
+	_OrderStatusLowerName[68:76]: OrderStatusRETURNED,
+	_OrderStatusName[76:84]:      OrderStatusREFUNDED,
+	_OrderStatusLowerName[76:84]: OrderStatusREFUNDED,
 }
 
 var _OrderStatusNames = []string{
-	_OrderStatusName[0:11],
-	_OrderStatusName[11:18],
-	_OrderStatusName[18:27],
-	_OrderStatusName[27:34],
-	_OrderStatusName[34:51],
-	_OrderStatusName[51:61],
-	_OrderStatusName[61:70],
-	_OrderStatusName[70:79],
-	_OrderStatusName[79:87],
-	_OrderStatusName[87:95],
+	_OrderStatusName[0:7],
+	_OrderStatusName[7:16],
+	_OrderStatusName[16:23],
+	_OrderStatusName[23:40],
+	_OrderStatusName[40:50],
+	_OrderStatusName[50:59],
+	_OrderStatusName[59:68],
+	_OrderStatusName[68:76],
+	_OrderStatusName[76:84],
 }
 
 // OrderStatusString retrieves an enum value from the enum constants string name.
@@ -142,11 +138,11 @@ func (i *OrderStatus) Scan(value interface{}) error {
 	return nil
 }
 
-const _OrderTypeName = "UNSPECIFIEDSTANDARDEXCHANGERETURN"
+const _OrderTypeName = "STANDARDEXCHANGERETURN"
 
-var _OrderTypeIndex = [...]uint8{0, 11, 19, 27, 33}
+var _OrderTypeIndex = [...]uint8{0, 8, 16, 22}
 
-const _OrderTypeLowerName = "unspecifiedstandardexchangereturn"
+const _OrderTypeLowerName = "standardexchangereturn"
 
 func (i OrderType) String() string {
 	if i < 0 || i >= OrderType(len(_OrderTypeIndex)-1) {
@@ -159,30 +155,26 @@ func (i OrderType) String() string {
 // Re-run the stringer command to generate them again.
 func _OrderTypeNoOp() {
 	var x [1]struct{}
-	_ = x[OrderTypeUNSPECIFIED-(0)]
-	_ = x[OrderTypeSTANDARD-(1)]
-	_ = x[OrderTypeEXCHANGE-(2)]
-	_ = x[OrderTypeRETURN-(3)]
+	_ = x[OrderTypeSTANDARD-(0)]
+	_ = x[OrderTypeEXCHANGE-(1)]
+	_ = x[OrderTypeRETURN-(2)]
 }
 
-var _OrderTypeValues = []OrderType{OrderTypeUNSPECIFIED, OrderTypeSTANDARD, OrderTypeEXCHANGE, OrderTypeRETURN}
+var _OrderTypeValues = []OrderType{OrderTypeSTANDARD, OrderTypeEXCHANGE, OrderTypeRETURN}
 
 var _OrderTypeNameToValueMap = map[string]OrderType{
-	_OrderTypeName[0:11]:       OrderTypeUNSPECIFIED,
-	_OrderTypeLowerName[0:11]:  OrderTypeUNSPECIFIED,
-	_OrderTypeName[11:19]:      OrderTypeSTANDARD,
-	_OrderTypeLowerName[11:19]: OrderTypeSTANDARD,
-	_OrderTypeName[19:27]:      OrderTypeEXCHANGE,
-	_OrderTypeLowerName[19:27]: OrderTypeEXCHANGE,
-	_OrderTypeName[27:33]:      OrderTypeRETURN,
-	_OrderTypeLowerName[27:33]: OrderTypeRETURN,
+	_OrderTypeName[0:8]:        OrderTypeSTANDARD,
+	_OrderTypeLowerName[0:8]:   OrderTypeSTANDARD,
+	_OrderTypeName[8:16]:       OrderTypeEXCHANGE,
+	_OrderTypeLowerName[8:16]:  OrderTypeEXCHANGE,
+	_OrderTypeName[16:22]:      OrderTypeRETURN,
+	_OrderTypeLowerName[16:22]: OrderTypeRETURN,
 }
 
 var _OrderTypeNames = []string{
-	_OrderTypeName[0:11],
-	_OrderTypeName[11:19],
-	_OrderTypeName[19:27],
-	_OrderTypeName[27:33],
+	_OrderTypeName[0:8],
+	_OrderTypeName[8:16],
+	_OrderTypeName[16:22],
 }
 
 // OrderTypeString retrieves an enum value from the enum constants string name.
@@ -250,11 +242,11 @@ func (i *OrderType) Scan(value interface{}) error {
 	return nil
 }
 
-const _RelationTypeName = "UNSPECIFIEDEXCHANGERETURNSPLITMERGE"
+const _RelationTypeName = "EXCHANGERETURNSPLITMERGE"
 
-var _RelationTypeIndex = [...]uint8{0, 11, 19, 25, 30, 35}
+var _RelationTypeIndex = [...]uint8{0, 8, 14, 19, 24}
 
-const _RelationTypeLowerName = "unspecifiedexchangereturnsplitmerge"
+const _RelationTypeLowerName = "exchangereturnsplitmerge"
 
 func (i RelationType) String() string {
 	if i < 0 || i >= RelationType(len(_RelationTypeIndex)-1) {
@@ -267,34 +259,30 @@ func (i RelationType) String() string {
 // Re-run the stringer command to generate them again.
 func _RelationTypeNoOp() {
 	var x [1]struct{}
-	_ = x[RelationTypeUNSPECIFIED-(0)]
-	_ = x[RelationTypeEXCHANGE-(1)]
-	_ = x[RelationTypeRETURN-(2)]
-	_ = x[RelationTypeSPLIT-(3)]
-	_ = x[RelationTypeMERGE-(4)]
+	_ = x[RelationTypeEXCHANGE-(0)]
+	_ = x[RelationTypeRETURN-(1)]
+	_ = x[RelationTypeSPLIT-(2)]
+	_ = x[RelationTypeMERGE-(3)]
 }
 
-var _RelationTypeValues = []RelationType{RelationTypeUNSPECIFIED, RelationTypeEXCHANGE, RelationTypeRETURN, RelationTypeSPLIT, RelationTypeMERGE}
+var _RelationTypeValues = []RelationType{RelationTypeEXCHANGE, RelationTypeRETURN, RelationTypeSPLIT, RelationTypeMERGE}
 
 var _RelationTypeNameToValueMap = map[string]RelationType{
-	_RelationTypeName[0:11]:       RelationTypeUNSPECIFIED,
-	_RelationTypeLowerName[0:11]:  RelationTypeUNSPECIFIED,
-	_RelationTypeName[11:19]:      RelationTypeEXCHANGE,
-	_RelationTypeLowerName[11:19]: RelationTypeEXCHANGE,
-	_RelationTypeName[19:25]:      RelationTypeRETURN,
-	_RelationTypeLowerName[19:25]: RelationTypeRETURN,
-	_RelationTypeName[25:30]:      RelationTypeSPLIT,
-	_RelationTypeLowerName[25:30]: RelationTypeSPLIT,
-	_RelationTypeName[30:35]:      RelationTypeMERGE,
-	_RelationTypeLowerName[30:35]: RelationTypeMERGE,
+	_RelationTypeName[0:8]:        RelationTypeEXCHANGE,
+	_RelationTypeLowerName[0:8]:   RelationTypeEXCHANGE,
+	_RelationTypeName[8:14]:       RelationTypeRETURN,
+	_RelationTypeLowerName[8:14]:  RelationTypeRETURN,
+	_RelationTypeName[14:19]:      RelationTypeSPLIT,
+	_RelationTypeLowerName[14:19]: RelationTypeSPLIT,
+	_RelationTypeName[19:24]:      RelationTypeMERGE,
+	_RelationTypeLowerName[19:24]: RelationTypeMERGE,
 }
 
 var _RelationTypeNames = []string{
-	_RelationTypeName[0:11],
-	_RelationTypeName[11:19],
-	_RelationTypeName[19:25],
-	_RelationTypeName[25:30],
-	_RelationTypeName[30:35],
+	_RelationTypeName[0:8],
+	_RelationTypeName[8:14],
+	_RelationTypeName[14:19],
+	_RelationTypeName[19:24],
 }
 
 // RelationTypeString retrieves an enum value from the enum constants string name.
@@ -362,11 +350,11 @@ func (i *RelationType) Scan(value interface{}) error {
 	return nil
 }
 
-const _ItemTypeName = "UNSPECIFIEDSALERETURNEXCHANGE"
+const _ItemTypeName = "SALERETURNEXCHANGE"
 
-var _ItemTypeIndex = [...]uint8{0, 11, 15, 21, 29}
+var _ItemTypeIndex = [...]uint8{0, 4, 10, 18}
 
-const _ItemTypeLowerName = "unspecifiedsalereturnexchange"
+const _ItemTypeLowerName = "salereturnexchange"
 
 func (i ItemType) String() string {
 	if i < 0 || i >= ItemType(len(_ItemTypeIndex)-1) {
@@ -379,30 +367,26 @@ func (i ItemType) String() string {
 // Re-run the stringer command to generate them again.
 func _ItemTypeNoOp() {
 	var x [1]struct{}
-	_ = x[ItemTypeUNSPECIFIED-(0)]
-	_ = x[ItemTypeSALE-(1)]
-	_ = x[ItemTypeRETURN-(2)]
-	_ = x[ItemTypeEXCHANGE-(3)]
+	_ = x[ItemTypeSALE-(0)]
+	_ = x[ItemTypeRETURN-(1)]
+	_ = x[ItemTypeEXCHANGE-(2)]
 }
 
-var _ItemTypeValues = []ItemType{ItemTypeUNSPECIFIED, ItemTypeSALE, ItemTypeRETURN, ItemTypeEXCHANGE}
+var _ItemTypeValues = []ItemType{ItemTypeSALE, ItemTypeRETURN, ItemTypeEXCHANGE}
 
 var _ItemTypeNameToValueMap = map[string]ItemType{
-	_ItemTypeName[0:11]:       ItemTypeUNSPECIFIED,
-	_ItemTypeLowerName[0:11]:  ItemTypeUNSPECIFIED,
-	_ItemTypeName[11:15]:      ItemTypeSALE,
-	_ItemTypeLowerName[11:15]: ItemTypeSALE,
-	_ItemTypeName[15:21]:      ItemTypeRETURN,
-	_ItemTypeLowerName[15:21]: ItemTypeRETURN,
-	_ItemTypeName[21:29]:      ItemTypeEXCHANGE,
-	_ItemTypeLowerName[21:29]: ItemTypeEXCHANGE,
+	_ItemTypeName[0:4]:        ItemTypeSALE,
+	_ItemTypeLowerName[0:4]:   ItemTypeSALE,
+	_ItemTypeName[4:10]:       ItemTypeRETURN,
+	_ItemTypeLowerName[4:10]:  ItemTypeRETURN,
+	_ItemTypeName[10:18]:      ItemTypeEXCHANGE,
+	_ItemTypeLowerName[10:18]: ItemTypeEXCHANGE,
 }
 
 var _ItemTypeNames = []string{
-	_ItemTypeName[0:11],
-	_ItemTypeName[11:15],
-	_ItemTypeName[15:21],
-	_ItemTypeName[21:29],
+	_ItemTypeName[0:4],
+	_ItemTypeName[4:10],
+	_ItemTypeName[10:18],
 }
 
 // ItemTypeString retrieves an enum value from the enum constants string name.

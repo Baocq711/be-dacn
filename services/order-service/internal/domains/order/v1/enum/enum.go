@@ -5,8 +5,7 @@ package enum
 type OrderStatus int
 
 const (
-	OrderStatusUNSPECIFIED OrderStatus = iota
-	OrderStatusPENDING
+	OrderStatusPENDING OrderStatus = iota
 	OrderStatusCONFIRMED
 	OrderStatusPACKING
 	OrderStatusHANDED_TO_CARRIER
@@ -20,8 +19,7 @@ const (
 type OrderType int
 
 const (
-	OrderTypeUNSPECIFIED OrderType = iota
-	OrderTypeSTANDARD
+	OrderTypeSTANDARD OrderType = iota
 	OrderTypeEXCHANGE
 	OrderTypeRETURN
 )
@@ -29,8 +27,7 @@ const (
 type RelationType int
 
 const (
-	RelationTypeUNSPECIFIED RelationType = iota
-	RelationTypeEXCHANGE
+	RelationTypeEXCHANGE RelationType = iota
 	RelationTypeRETURN
 	RelationTypeSPLIT
 	RelationTypeMERGE
@@ -39,8 +36,7 @@ const (
 type ItemType int
 
 const (
-	ItemTypeUNSPECIFIED ItemType = iota
-	ItemTypeSALE
+	ItemTypeSALE ItemType = iota
 	ItemTypeRETURN
 	ItemTypeEXCHANGE
 )

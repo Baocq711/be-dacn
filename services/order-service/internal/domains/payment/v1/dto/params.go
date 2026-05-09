@@ -61,14 +61,14 @@ type UpdatePaymentStatusByIdParams struct {
 }
 
 type UpdatePaymentVnpayFieldsByOrderIdParams struct {
-	TransactionNo          *string
+	TransactionNo          *int64
 	BankCode               *string
 	CardType               *string
 	TxnRef                 *string
-	VnpayResponseCode      *string
 	Status                 *paymentEnumV1.PaymentStatus
-	VnpayPayDate           *string
-	VnpayTransactionStatus *string
+	VnpayResponseCode      *int64
+	VnpayPayDate           *time.Time
+	VnpayTransactionStatus *int64
 	OrderId                uuid.UUID
 }
 

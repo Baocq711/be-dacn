@@ -8,23 +8,23 @@ import (
 func ProtoToEnumFlashSaleStatus(s productv1.FlashSaleStatus) flashSaleEnumV1.FlashSaleStatus {
 	switch s {
 	case productv1.FlashSaleStatus_FLASH_SALE_STATUS_SCHEDULED:
-		return flashSaleEnumV1.FlashSaleStatus_SCHEDULED
+		return flashSaleEnumV1.FlashSaleStatusSCHEDULED
 	case productv1.FlashSaleStatus_FLASH_SALE_STATUS_ACTIVE:
-		return flashSaleEnumV1.FlashSaleStatus_ACTIVE
+		return flashSaleEnumV1.FlashSaleStatusACTIVE
 	case productv1.FlashSaleStatus_FLASH_SALE_STATUS_ENDED:
-		return flashSaleEnumV1.FlashSaleStatus_ENDED
+		return flashSaleEnumV1.FlashSaleStatusENDED
 	default:
-		return flashSaleEnumV1.FlashSaleStatus_UNSPECIFIED
+		return -1
 	}
 }
 
 func EnumToProtoFlashSaleStatus(s flashSaleEnumV1.FlashSaleStatus) productv1.FlashSaleStatus {
 	switch s {
-	case flashSaleEnumV1.FlashSaleStatus_SCHEDULED:
+	case flashSaleEnumV1.FlashSaleStatusSCHEDULED:
 		return productv1.FlashSaleStatus_FLASH_SALE_STATUS_SCHEDULED
-	case flashSaleEnumV1.FlashSaleStatus_ACTIVE:
+	case flashSaleEnumV1.FlashSaleStatusACTIVE:
 		return productv1.FlashSaleStatus_FLASH_SALE_STATUS_ACTIVE
-	case flashSaleEnumV1.FlashSaleStatus_ENDED:
+	case flashSaleEnumV1.FlashSaleStatusENDED:
 		return productv1.FlashSaleStatus_FLASH_SALE_STATUS_ENDED
 	default:
 		return productv1.FlashSaleStatus_FLASH_SALE_STATUS_UNSPECIFIED

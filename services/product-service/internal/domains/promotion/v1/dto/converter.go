@@ -8,23 +8,23 @@ import (
 func ProtoToEnumPromotionTargetType(t productv1.PromotionTargetType) enum.PromotionTargetType {
 	switch t {
 	case productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_PRODUCT:
-		return enum.PromotionTargetType_PRODUCT
+		return enum.PromotionTargetTypePRODUCT
 	case productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_ORDER:
-		return enum.PromotionTargetType_ORDER
+		return enum.PromotionTargetTypeORDER
 	case productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_CATEGORY:
-		return enum.PromotionTargetType_CATEGORY
+		return enum.PromotionTargetTypeCATEGORY
 	default:
-		return enum.PromotionTargetType_UNSPECIFIED
+		return -1
 	}
 }
 
 func EnumToProtoPromotionTargetType(t enum.PromotionTargetType) productv1.PromotionTargetType {
 	switch t {
-	case enum.PromotionTargetType_PRODUCT:
+	case enum.PromotionTargetTypePRODUCT:
 		return productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_PRODUCT
-	case enum.PromotionTargetType_ORDER:
+	case enum.PromotionTargetTypeORDER:
 		return productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_ORDER
-	case enum.PromotionTargetType_CATEGORY:
+	case enum.PromotionTargetTypeCATEGORY:
 		return productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_CATEGORY
 	default:
 		return productv1.PromotionTargetType_PROMOTION_TARGET_TYPE_UNSPECIFIED
@@ -34,19 +34,19 @@ func EnumToProtoPromotionTargetType(t enum.PromotionTargetType) productv1.Promot
 func ProtoToEnumDiscountType(t productv1.DiscountType) enum.DiscountType {
 	switch t {
 	case productv1.DiscountType_DISCOUNT_TYPE_PERCENTAGE:
-		return enum.DiscountType_PERCENTAGE
+		return enum.DiscountTypePERCENTAGE
 	case productv1.DiscountType_DISCOUNT_TYPE_FIXED_AMOUNT:
-		return enum.DiscountType_FIXED_AMOUNT
+		return enum.DiscountTypeFIXED_AMOUNT
 	default:
-		return enum.DiscountType_UNSPECIFIED
+		return -1
 	}
 }
 
 func EnumToProtoDiscountType(t enum.DiscountType) productv1.DiscountType {
 	switch t {
-	case enum.DiscountType_PERCENTAGE:
+	case enum.DiscountTypePERCENTAGE:
 		return productv1.DiscountType_DISCOUNT_TYPE_PERCENTAGE
-	case enum.DiscountType_FIXED_AMOUNT:
+	case enum.DiscountTypeFIXED_AMOUNT:
 		return productv1.DiscountType_DISCOUNT_TYPE_FIXED_AMOUNT
 	default:
 		return productv1.DiscountType_DISCOUNT_TYPE_UNSPECIFIED

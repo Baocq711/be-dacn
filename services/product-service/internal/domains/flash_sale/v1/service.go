@@ -60,13 +60,13 @@ func (s *service) CreateFlashSale(ctx context.Context, input *dto.CreateFlashSal
 		return nil, s.grpc.InvalidArgument("Thời gian kết thúc phải sau thời gian bắt đầu")
 	}
 
-	statusValue := flashSaleEnumV1.FlashSaleStatus_SCHEDULED
+	statusValue := flashSaleEnumV1.FlashSaleStatusSCHEDULED
 	now := time.Now()
 	if !input.StartTime.After(now) && input.EndTime.After(now) {
-		statusValue = flashSaleEnumV1.FlashSaleStatus_ACTIVE
+		statusValue = flashSaleEnumV1.FlashSaleStatusACTIVE
 	}
 	if !input.EndTime.After(now) {
-		statusValue = flashSaleEnumV1.FlashSaleStatus_ENDED
+		statusValue = flashSaleEnumV1.FlashSaleStatusENDED
 	}
 
 	var flashSale *dto.CreateFlashSaleResult

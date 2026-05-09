@@ -58,6 +58,10 @@ type HandlerMapper interface {
 	// goverter:autoMap Uri
 	// goverter:autoMap Body
 	ToRefundPaymentInput(*RefundPaymentRequest) *RefundPaymentInput
+	// goverter:autoMap Query
+	ToVnpayReturnInput(*VnpayReturnRequest) *VnpayReturnInput
+	// goverter:autoMap Query
+	ToVnpayIpnInput(*VnpayIpnRequest) *VnpayIpnInput
 
 	ToGetPaymentResponse(*GetPaymentResult) *GetPaymentResponse
 	ToGetPaymentByOrderIdResponse(*GetPaymentByOrderIdResult) *GetPaymentByOrderIdResponse
@@ -108,6 +112,8 @@ type ClientMapper interface {
 	ToSoftDeletePaymentRequest(*SoftDeletePaymentInput) *orderv1.SoftDeletePaymentRequest
 	ToRestorePaymentRequest(*RestorePaymentInput) *orderv1.RestorePaymentRequest
 	ToRefundPaymentRequest(*RefundPaymentInput) *orderv1.RefundPaymentRequest
+	ToVnpayReturnRequest(*VnpayReturnInput) *orderv1.VnpayReturnRequest
+	ToVnpayIpnRequest(*VnpayIpnInput) *orderv1.VnpayIpnRequest
 
 	ToGetPaymentResult(*orderv1.GetPaymentResponse) *GetPaymentResult
 	ToGetPaymentByOrderIdResult(*orderv1.GetPaymentByOrderIdResponse) *GetPaymentByOrderIdResult
@@ -119,9 +125,6 @@ type ClientMapper interface {
 	ToSoftDeletePaymentResult(*orderv1.SoftDeletePaymentResponse) *SoftDeletePaymentResult
 	ToRestorePaymentResult(*orderv1.RestorePaymentResponse) *RestorePaymentResult
 	ToRefundPaymentResult(*orderv1.RefundPaymentResponse) *RefundPaymentResult
-
-	ToHandleVnpayIpnRequest(*VnpayIpnInput) *orderv1.VnpayIpnRequest
-	ToHandleVnpayIpnResult(*orderv1.VnpayIpnResponse) *VnpayIpnResult
-	ToHandleVnpayReturnRequest(*VnpayReturnInput) *orderv1.VnpayReturnRequest
-	ToHandleVnpayReturnResult(*orderv1.VnpayReturnResponse) *VnpayReturnResult
+	ToVnpayIpnResult(*orderv1.VnpayIpnResponse) *VnpayIpnResult
+	ToVnpayReturnResult(*orderv1.VnpayReturnResponse) *VnpayReturnResult
 }

@@ -305,6 +305,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			Note:               input.Note,
 		})
 		if err != nil {
+			println(1)
 			return err
 		}
 
@@ -315,6 +316,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 				ExpiresAt:      expiresAt,
 			})
 			if err != nil {
+				println(2)
 				return err
 			}
 		}
@@ -327,6 +329,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			RequestId: requestId,
 		})
 		if err != nil {
+			println(3)
 			return err
 		}
 
@@ -335,6 +338,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			Items:   stockItems,
 		})
 		if err != nil {
+			println(4)
 			return err
 		}
 		stockReserved = true
@@ -358,6 +362,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 				ItemType:        orderEnum.ItemTypeSALE,
 			})
 			if err != nil {
+				println(5)
 				_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
 					OrderId: orderResult.OrderId,
 					Items:   stockItems,
@@ -376,6 +381,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			Amount:  finalAmount,
 		})
 		if err != nil {
+			println(6)
 			_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
 				OrderId: orderResult.OrderId,
 				Items:   stockItems,
@@ -389,6 +395,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			Status:  shipmentEnumV1.ShipmentStatus_PENDING,
 		})
 		if err != nil {
+			println(7)
 			_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
 				OrderId: orderResult.OrderId,
 				Items:   stockItems,
@@ -405,6 +412,7 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 				DiscountAmount: voucherDiscount,
 			})
 			if err != nil {
+				println(8)
 				_ = s.inventoryClient.ReleaseStock(ctx, &inventoryV1.ReleaseStockRequest{
 					OrderId: orderResult.OrderId,
 					Items:   stockItems,

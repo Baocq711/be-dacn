@@ -5,8 +5,7 @@ package enum
 type PaymentMethod int
 
 const (
-	PaymentMethodUNSPECIFIED PaymentMethod = iota
-	PaymentMethodCOD
+	PaymentMethodCOD PaymentMethod = iota
 	PaymentMethodBANK_TRANSFER
 	PaymentMethodCREDIT_CARD
 	PaymentMethodE_WALLET
@@ -16,8 +15,7 @@ const (
 type PaymentStatus int
 
 const (
-	PaymentStatusUNSPECIFIED PaymentStatus = iota
-	PaymentStatusPENDING
+	PaymentStatusPENDING PaymentStatus = iota
 	PaymentStatusPAID
 	PaymentStatusFAILED
 	PaymentStatusREFUNDED

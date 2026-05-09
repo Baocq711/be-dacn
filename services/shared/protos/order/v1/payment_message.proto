@@ -33,14 +33,14 @@ message Payment {
   optional google.protobuf.Timestamp paid_at                  = 6;
   google.protobuf.Timestamp          created_at               = 7;
   google.protobuf.Timestamp          updated_at               = 8;
-  optional string                    transaction_no           = 9;
+  optional int64                     transaction_no           = 9;
   optional string                    bank_code                = 10;
   optional string                    card_type                = 11;
   optional string                    txn_ref                  = 12;
-  optional string                    vnpay_response_code      = 13;
-  optional google.protobuf.Timestamp deleted_at               = 14;
-  optional string                    vnpay_pay_date           = 15;
-  optional string                    vnpay_transaction_status = 16;
+  optional google.protobuf.Timestamp deleted_at               = 13;
+  optional int64                     vnpay_response_code      = 14;
+  optional google.protobuf.Timestamp vnpay_pay_date           = 15;
+  optional int64                    vnpay_transaction_status = 16;
   optional google.protobuf.Timestamp url_expires_at           = 17;
 }
 
@@ -77,8 +77,8 @@ message ListPaymentsResponse {
 }
 
 message UpdatePaymentMethodRequest {
-  string        order_id        = 1;
-  PaymentMethod payment_method  = 2;
+  string        order_id       = 1;
+  PaymentMethod payment_method = 2;
 }
 
 message UpdatePaymentMethodResponse {
@@ -95,8 +95,8 @@ message UpdatePaymentStatusResponse {
 }
 
 message RetryPaymentRequest {
-  string                 order_id        = 1;
-  optional PaymentMethod payment_method  = 2;
+  string                 order_id       = 1;
+  optional PaymentMethod payment_method = 2;
 }
 
 message RetryPaymentResponse {
@@ -130,7 +130,18 @@ message CreatePaymentUrlResponse {
 }
 
 message VnpayIpnRequest {
-  map<string, string> params = 1;
+  int64                     amount             = 1;
+  string                    bank_code          = 2;
+  string                    bank_tran_no       = 3;
+  string                    card_type          = 4;
+  string                    order_info         = 5;
+  google.protobuf.Timestamp pay_date           = 6;
+  int64                     response_code      = 7;
+  string                    secure_hash        = 8;
+  string                    tmn_code           = 9;
+  int64                     transaction_no     = 10;
+  int64                     transaction_status = 11;
+  string                    txn_ref            = 12;
 }
 
 message VnpayIpnResponse {
@@ -139,7 +150,18 @@ message VnpayIpnResponse {
 }
 
 message VnpayReturnRequest {
-  map<string, string> params = 1;
+  int64                     amount             = 1;
+  string                    bank_code          = 2;
+  string                    bank_tran_no       = 3;
+  string                    card_type          = 4;
+  string                    order_info         = 5;
+  google.protobuf.Timestamp pay_date           = 6;
+  int64                     response_code      = 7;
+  string                    secure_hash        = 8;
+  string                    tmn_code           = 9;
+  int64                     transaction_no     = 10;
+  int64                     transaction_status = 11;
+  string                    txn_ref            = 12;
 }
 
 message VnpayReturnResponse {

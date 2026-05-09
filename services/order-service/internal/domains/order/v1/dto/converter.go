@@ -51,7 +51,7 @@ func ProtoToEnumOrderStatus(os orderv1.OrderStatus) enum.OrderStatus {
 	case orderv1.OrderStatus_ORDER_STATUS_REFUNDED:
 		return enum.OrderStatusREFUNDED
 	default:
-		return enum.OrderStatusUNSPECIFIED
+		return -1
 	}
 }
 
@@ -77,7 +77,7 @@ func ProtoToEnumOrderType(ot orderv1.OrderType) enum.OrderType {
 	case orderv1.OrderType_ORDER_TYPE_RETURN:
 		return enum.OrderTypeRETURN
 	default:
-		return enum.OrderTypeUNSPECIFIED
+		return -1
 	}
 }
 
@@ -107,7 +107,7 @@ func ProtoToEnumRelationType(rt orderv1.RelationType) enum.RelationType {
 	case orderv1.RelationType_RELATION_TYPE_MERGE:
 		return enum.RelationTypeMERGE
 	default:
-		return enum.RelationTypeUNSPECIFIED
+		return -1
 	}
 }
 
@@ -133,6 +133,6 @@ func ProtoToEnumItemType(it orderv1.ItemType) enum.ItemType {
 	case orderv1.ItemType_ITEM_TYPE_EXCHANGE:
 		return enum.ItemTypeEXCHANGE
 	default:
-		return enum.ItemTypeUNSPECIFIED
+		return -1
 	}
 }

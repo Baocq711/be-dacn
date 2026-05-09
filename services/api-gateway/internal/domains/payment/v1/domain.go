@@ -62,6 +62,36 @@ type RefundPaymentInput struct {
 	Amount    *int64
 }
 
+type VnpayReturnInput struct {
+	Amount            int64
+	BankCode          string
+	BankTranNo        string
+	CardType          string
+	OrderInfo         string
+	PayDate           time.Time
+	ResponseCode      int64
+	SecureHash        string
+	TmnCode           string
+	TransactionNo     int64
+	TransactionStatus int64
+	TxnRef            string
+}
+
+type VnpayIpnInput struct {
+	Amount            int64
+	BankCode          string
+	BankTranNo        string
+	CardType          string
+	OrderInfo         string
+	PayDate           *time.Time
+	ResponseCode      int64
+	SecureHash        string
+	TmnCode           string
+	TransactionNo     int64
+	TransactionStatus int64
+	TxnRef            string
+}
+
 type GetPaymentResult struct {
 	Payment *PaymentResult
 }
@@ -103,17 +133,9 @@ type RefundPaymentResult struct {
 	Payment *PaymentResult
 }
 
-type VnpayIpnInput struct {
-	Params map[string]string
-}
-
 type VnpayIpnResult struct {
 	RspCode string
 	Message string
-}
-
-type VnpayReturnInput struct {
-	Params map[string]string
 }
 
 type VnpayReturnResult struct {
@@ -132,13 +154,13 @@ type PaymentResult struct {
 	PaidAt                 *time.Time
 	CreatedAt              *time.Time
 	UpdatedAt              *time.Time
-	TransactionNo          *string
+	TransactionNo          *int64
 	BankCode               *string
 	CardType               *string
 	TxnRef                 *string
-	VnpayResponseCode      *string
-	VnpayPayDate           *string
-	VnpayTransactionStatus *string
+	VnpayResponseCode      *int64
+	VnpayPayDate           *time.Time
+	VnpayTransactionStatus *int64
 	UrlExpiresAt           *time.Time
 	DeletedAt              *time.Time
 }

@@ -348,8 +348,6 @@ func (c *HandlerMapperImpl) enumShipmentStatusToEnumShipmentStatus(source enum.S
 		enumShipmentStatus = enum.ShipmentStatus_RETURNED
 	case enum.ShipmentStatus_SHIPPED:
 		enumShipmentStatus = enum.ShipmentStatus_SHIPPED
-	case enum.ShipmentStatus_UNSPECIFIED:
-		enumShipmentStatus = enum.ShipmentStatus_UNSPECIFIED
 	default: // ignored
 	}
 	return enumShipmentStatus
@@ -774,8 +772,6 @@ func (c *RepositoryMapperImpl) enumShipmentStatusToEnumShipmentStatus2(source en
 		enumShipmentStatus = enum.ShipmentStatus_RETURNED
 	case enum.ShipmentStatus_SHIPPED:
 		enumShipmentStatus = enum.ShipmentStatus_SHIPPED
-	case enum.ShipmentStatus_UNSPECIFIED:
-		enumShipmentStatus = enum.ShipmentStatus_UNSPECIFIED
 	default: // ignored
 	}
 	return enumShipmentStatus

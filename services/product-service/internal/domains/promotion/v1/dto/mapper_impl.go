@@ -500,12 +500,10 @@ func (c *HandlerMapperImpl) dtoOrderToDtoOrder(source dto.Order) dto.Order {
 func (c *HandlerMapperImpl) enumDiscountTypeToEnumDiscountType(source enum.DiscountType) enum.DiscountType {
 	var enumDiscountType enum.DiscountType
 	switch source {
-	case enum.DiscountType_FIXED_AMOUNT:
-		enumDiscountType = enum.DiscountType_FIXED_AMOUNT
-	case enum.DiscountType_PERCENTAGE:
-		enumDiscountType = enum.DiscountType_PERCENTAGE
-	case enum.DiscountType_UNSPECIFIED:
-		enumDiscountType = enum.DiscountType_UNSPECIFIED
+	case enum.DiscountTypeFIXED_AMOUNT:
+		enumDiscountType = enum.DiscountTypeFIXED_AMOUNT
+	case enum.DiscountTypePERCENTAGE:
+		enumDiscountType = enum.DiscountTypePERCENTAGE
 	default: // ignored
 	}
 	return enumDiscountType
@@ -513,14 +511,12 @@ func (c *HandlerMapperImpl) enumDiscountTypeToEnumDiscountType(source enum.Disco
 func (c *HandlerMapperImpl) enumPromotionTargetTypeToEnumPromotionTargetType(source enum.PromotionTargetType) enum.PromotionTargetType {
 	var enumPromotionTargetType enum.PromotionTargetType
 	switch source {
-	case enum.PromotionTargetType_CATEGORY:
-		enumPromotionTargetType = enum.PromotionTargetType_CATEGORY
-	case enum.PromotionTargetType_ORDER:
-		enumPromotionTargetType = enum.PromotionTargetType_ORDER
-	case enum.PromotionTargetType_PRODUCT:
-		enumPromotionTargetType = enum.PromotionTargetType_PRODUCT
-	case enum.PromotionTargetType_UNSPECIFIED:
-		enumPromotionTargetType = enum.PromotionTargetType_UNSPECIFIED
+	case enum.PromotionTargetTypeCATEGORY:
+		enumPromotionTargetType = enum.PromotionTargetTypeCATEGORY
+	case enum.PromotionTargetTypeORDER:
+		enumPromotionTargetType = enum.PromotionTargetTypeORDER
+	case enum.PromotionTargetTypePRODUCT:
+		enumPromotionTargetType = enum.PromotionTargetTypePRODUCT
 	default: // ignored
 	}
 	return enumPromotionTargetType
@@ -1177,12 +1173,10 @@ func (c *RepositoryMapperImpl) ToUpdatePromotionResult(source *sqlc.UpdatePromot
 func (c *RepositoryMapperImpl) enumDiscountTypeToEnumDiscountType2(source enum.DiscountType) enum.DiscountType {
 	var enumDiscountType enum.DiscountType
 	switch source {
-	case enum.DiscountType_FIXED_AMOUNT:
-		enumDiscountType = enum.DiscountType_FIXED_AMOUNT
-	case enum.DiscountType_PERCENTAGE:
-		enumDiscountType = enum.DiscountType_PERCENTAGE
-	case enum.DiscountType_UNSPECIFIED:
-		enumDiscountType = enum.DiscountType_UNSPECIFIED
+	case enum.DiscountTypeFIXED_AMOUNT:
+		enumDiscountType = enum.DiscountTypeFIXED_AMOUNT
+	case enum.DiscountTypePERCENTAGE:
+		enumDiscountType = enum.DiscountTypePERCENTAGE
 	default: // ignored
 	}
 	return enumDiscountType
@@ -1190,14 +1184,12 @@ func (c *RepositoryMapperImpl) enumDiscountTypeToEnumDiscountType2(source enum.D
 func (c *RepositoryMapperImpl) enumPromotionTargetTypeToEnumPromotionTargetType2(source enum.PromotionTargetType) enum.PromotionTargetType {
 	var enumPromotionTargetType enum.PromotionTargetType
 	switch source {
-	case enum.PromotionTargetType_CATEGORY:
-		enumPromotionTargetType = enum.PromotionTargetType_CATEGORY
-	case enum.PromotionTargetType_ORDER:
-		enumPromotionTargetType = enum.PromotionTargetType_ORDER
-	case enum.PromotionTargetType_PRODUCT:
-		enumPromotionTargetType = enum.PromotionTargetType_PRODUCT
-	case enum.PromotionTargetType_UNSPECIFIED:
-		enumPromotionTargetType = enum.PromotionTargetType_UNSPECIFIED
+	case enum.PromotionTargetTypeCATEGORY:
+		enumPromotionTargetType = enum.PromotionTargetTypeCATEGORY
+	case enum.PromotionTargetTypeORDER:
+		enumPromotionTargetType = enum.PromotionTargetTypeORDER
+	case enum.PromotionTargetTypePRODUCT:
+		enumPromotionTargetType = enum.PromotionTargetTypePRODUCT
 	default: // ignored
 	}
 	return enumPromotionTargetType

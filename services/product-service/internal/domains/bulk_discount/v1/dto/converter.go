@@ -12,7 +12,7 @@ func ProtoToEnumBulkDiscountTargetType(t productv1.BulkDiscountTargetType) enum.
 	case productv1.BulkDiscountTargetType_BULK_DISCOUNT_TARGET_TYPE_CATEGORY:
 		return enum.BulkDiscountTargetTypeCATEGORY
 	default:
-		return enum.BulkDiscountTargetTypeUNSPECIFIED
+		return -1
 	}
 }
 

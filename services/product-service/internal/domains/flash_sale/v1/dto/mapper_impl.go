@@ -330,14 +330,12 @@ func (c *HandlerMapperImpl) dtoOrderToDtoOrder(source dto.Order) dto.Order {
 func (c *HandlerMapperImpl) enumFlashSaleStatusToEnumFlashSaleStatus(source enum.FlashSaleStatus) enum.FlashSaleStatus {
 	var enumFlashSaleStatus enum.FlashSaleStatus
 	switch source {
-	case enum.FlashSaleStatus_ACTIVE:
-		enumFlashSaleStatus = enum.FlashSaleStatus_ACTIVE
-	case enum.FlashSaleStatus_ENDED:
-		enumFlashSaleStatus = enum.FlashSaleStatus_ENDED
-	case enum.FlashSaleStatus_SCHEDULED:
-		enumFlashSaleStatus = enum.FlashSaleStatus_SCHEDULED
-	case enum.FlashSaleStatus_UNSPECIFIED:
-		enumFlashSaleStatus = enum.FlashSaleStatus_UNSPECIFIED
+	case enum.FlashSaleStatusACTIVE:
+		enumFlashSaleStatus = enum.FlashSaleStatusACTIVE
+	case enum.FlashSaleStatusENDED:
+		enumFlashSaleStatus = enum.FlashSaleStatusENDED
+	case enum.FlashSaleStatusSCHEDULED:
+		enumFlashSaleStatus = enum.FlashSaleStatusSCHEDULED
 	default: // ignored
 	}
 	return enumFlashSaleStatus

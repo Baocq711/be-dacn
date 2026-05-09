@@ -380,12 +380,18 @@ func (c *HandlerMapperImpl) ToVnpayIpnInput(source *VnpayIpnRequest) *VnpayIpnIn
 	var pDtoVnpayIpnInput *VnpayIpnInput
 	if source != nil {
 		var dtoVnpayIpnInput VnpayIpnInput
-		if (*source).Params != nil {
-			dtoVnpayIpnInput.Params = make(map[string]string, len((*source).Params))
-			for key, value := range (*source).Params {
-				dtoVnpayIpnInput.Params[key] = value
-			}
-		}
+		dtoVnpayIpnInput.Amount = (*source).Amount
+		dtoVnpayIpnInput.BankCode = (*source).BankCode
+		dtoVnpayIpnInput.BankTranNo = (*source).BankTranNo
+		dtoVnpayIpnInput.CardType = (*source).CardType
+		dtoVnpayIpnInput.OrderInfo = (*source).OrderInfo
+		dtoVnpayIpnInput.PayDate = converter.TimeToTime((*source).PayDate)
+		dtoVnpayIpnInput.ResponseCode = (*source).ResponseCode
+		dtoVnpayIpnInput.SecureHash = (*source).SecureHash
+		dtoVnpayIpnInput.TmnCode = (*source).TmnCode
+		dtoVnpayIpnInput.TransactionNo = (*source).TransactionNo
+		dtoVnpayIpnInput.TransactionStatus = (*source).TransactionStatus
+		dtoVnpayIpnInput.TxnRef = (*source).TxnRef
 		pDtoVnpayIpnInput = &dtoVnpayIpnInput
 	}
 	return pDtoVnpayIpnInput
@@ -394,12 +400,18 @@ func (c *HandlerMapperImpl) ToVnpayIpnRequest(source *v1.VnpayIpnRequest) *Vnpay
 	var pDtoVnpayIpnRequest *VnpayIpnRequest
 	if source != nil {
 		var dtoVnpayIpnRequest VnpayIpnRequest
-		if (*source).Params != nil {
-			dtoVnpayIpnRequest.Params = make(map[string]string, len((*source).Params))
-			for key, value := range (*source).Params {
-				dtoVnpayIpnRequest.Params[key] = value
-			}
-		}
+		dtoVnpayIpnRequest.Amount = (*source).Amount
+		dtoVnpayIpnRequest.BankCode = (*source).BankCode
+		dtoVnpayIpnRequest.BankTranNo = (*source).BankTranNo
+		dtoVnpayIpnRequest.CardType = (*source).CardType
+		dtoVnpayIpnRequest.OrderInfo = (*source).OrderInfo
+		dtoVnpayIpnRequest.PayDate = converter.TimestampToTime((*source).PayDate)
+		dtoVnpayIpnRequest.ResponseCode = (*source).ResponseCode
+		dtoVnpayIpnRequest.SecureHash = (*source).SecureHash
+		dtoVnpayIpnRequest.TmnCode = (*source).TmnCode
+		dtoVnpayIpnRequest.TransactionNo = (*source).TransactionNo
+		dtoVnpayIpnRequest.TransactionStatus = (*source).TransactionStatus
+		dtoVnpayIpnRequest.TxnRef = (*source).TxnRef
 		pDtoVnpayIpnRequest = &dtoVnpayIpnRequest
 	}
 	return pDtoVnpayIpnRequest
@@ -418,12 +430,18 @@ func (c *HandlerMapperImpl) ToVnpayReturnInput(source *VnpayReturnRequest) *Vnpa
 	var pDtoVnpayReturnInput *VnpayReturnInput
 	if source != nil {
 		var dtoVnpayReturnInput VnpayReturnInput
-		if (*source).Params != nil {
-			dtoVnpayReturnInput.Params = make(map[string]string, len((*source).Params))
-			for key, value := range (*source).Params {
-				dtoVnpayReturnInput.Params[key] = value
-			}
-		}
+		dtoVnpayReturnInput.Amount = (*source).Amount
+		dtoVnpayReturnInput.BankCode = (*source).BankCode
+		dtoVnpayReturnInput.BankTranNo = (*source).BankTranNo
+		dtoVnpayReturnInput.CardType = (*source).CardType
+		dtoVnpayReturnInput.OrderInfo = (*source).OrderInfo
+		dtoVnpayReturnInput.PayDate = converter.TimeToTime((*source).PayDate)
+		dtoVnpayReturnInput.ResponseCode = (*source).ResponseCode
+		dtoVnpayReturnInput.SecureHash = (*source).SecureHash
+		dtoVnpayReturnInput.TmnCode = (*source).TmnCode
+		dtoVnpayReturnInput.TransactionNo = (*source).TransactionNo
+		dtoVnpayReturnInput.TransactionStatus = (*source).TransactionStatus
+		dtoVnpayReturnInput.TxnRef = (*source).TxnRef
 		pDtoVnpayReturnInput = &dtoVnpayReturnInput
 	}
 	return pDtoVnpayReturnInput
@@ -432,12 +450,18 @@ func (c *HandlerMapperImpl) ToVnpayReturnRequest(source *v1.VnpayReturnRequest) 
 	var pDtoVnpayReturnRequest *VnpayReturnRequest
 	if source != nil {
 		var dtoVnpayReturnRequest VnpayReturnRequest
-		if (*source).Params != nil {
-			dtoVnpayReturnRequest.Params = make(map[string]string, len((*source).Params))
-			for key, value := range (*source).Params {
-				dtoVnpayReturnRequest.Params[key] = value
-			}
-		}
+		dtoVnpayReturnRequest.Amount = (*source).Amount
+		dtoVnpayReturnRequest.BankCode = (*source).BankCode
+		dtoVnpayReturnRequest.BankTranNo = (*source).BankTranNo
+		dtoVnpayReturnRequest.CardType = (*source).CardType
+		dtoVnpayReturnRequest.OrderInfo = (*source).OrderInfo
+		dtoVnpayReturnRequest.PayDate = converter.TimestampToTime((*source).PayDate)
+		dtoVnpayReturnRequest.ResponseCode = (*source).ResponseCode
+		dtoVnpayReturnRequest.SecureHash = (*source).SecureHash
+		dtoVnpayReturnRequest.TmnCode = (*source).TmnCode
+		dtoVnpayReturnRequest.TransactionNo = (*source).TransactionNo
+		dtoVnpayReturnRequest.TransactionStatus = (*source).TransactionStatus
+		dtoVnpayReturnRequest.TxnRef = (*source).TxnRef
 		pDtoVnpayReturnRequest = &dtoVnpayReturnRequest
 	}
 	return pDtoVnpayReturnRequest
@@ -476,8 +500,6 @@ func (c *HandlerMapperImpl) enumPaymentMethodToEnumPaymentMethod(source enum.Pay
 		enumPaymentMethod = enum.PaymentMethodCREDIT_CARD
 	case enum.PaymentMethodE_WALLET:
 		enumPaymentMethod = enum.PaymentMethodE_WALLET
-	case enum.PaymentMethodUNSPECIFIED:
-		enumPaymentMethod = enum.PaymentMethodUNSPECIFIED
 	case enum.PaymentMethodVNPAY:
 		enumPaymentMethod = enum.PaymentMethodVNPAY
 	default: // ignored
@@ -495,8 +517,6 @@ func (c *HandlerMapperImpl) enumPaymentStatusToEnumPaymentStatus(source enum.Pay
 		enumPaymentStatus = enum.PaymentStatusPENDING
 	case enum.PaymentStatusREFUNDED:
 		enumPaymentStatus = enum.PaymentStatusREFUNDED
-	case enum.PaymentStatusUNSPECIFIED:
-		enumPaymentStatus = enum.PaymentStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumPaymentStatus
@@ -540,33 +560,30 @@ func (c *HandlerMapperImpl) pDtoPaymentResponseToPOrderv1Payment(source *Payment
 		orderv1Payment.CreatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).CreatedAt)
 		orderv1Payment.UpdatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			orderv1Payment.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			orderv1Payment.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			orderv1Payment.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			orderv1Payment.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			orderv1Payment.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			orderv1Payment.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			orderv1Payment.TxnRef = &xstring4
-		}
-		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			orderv1Payment.VnpayResponseCode = &xstring5
+			xstring3 := *(*source).TxnRef
+			orderv1Payment.TxnRef = &xstring3
 		}
 		orderv1Payment.DeletedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).DeletedAt)
-		if (*source).VnpayPayDate != nil {
-			xstring6 := *(*source).VnpayPayDate
-			orderv1Payment.VnpayPayDate = &xstring6
+		if (*source).VnpayResponseCode != nil {
+			xint642 := *(*source).VnpayResponseCode
+			orderv1Payment.VnpayResponseCode = &xint642
 		}
+		orderv1Payment.VnpayPayDate = c.pTimeTimeToPTimestamppbTimestamp((*source).VnpayPayDate)
 		if (*source).VnpayTransactionStatus != nil {
-			xstring7 := *(*source).VnpayTransactionStatus
-			orderv1Payment.VnpayTransactionStatus = &xstring7
+			xint643 := *(*source).VnpayTransactionStatus
+			orderv1Payment.VnpayTransactionStatus = &xint643
 		}
 		orderv1Payment.UrlExpiresAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UrlExpiresAt)
 		pOrderv1Payment = &orderv1Payment
@@ -633,24 +650,24 @@ func (c *RepositoryMapperImpl) ToCreatePaymentResult(source *sqlc.CreatePaymentR
 		dtoCreatePaymentResult.Amount = (*source).Amount
 		dtoCreatePaymentResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoCreatePaymentResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoCreatePaymentResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoCreatePaymentResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoCreatePaymentResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoCreatePaymentResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoCreatePaymentResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoCreatePaymentResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoCreatePaymentResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoCreatePaymentResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoCreatePaymentResult.VnpayResponseCode = &xint642
 		}
 		dtoCreatePaymentResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoCreatePaymentResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -680,24 +697,24 @@ func (c *RepositoryMapperImpl) ToGetPaymentByIdResult(source *sqlc.GetPaymentByI
 		dtoGetPaymentByIdResult.Amount = (*source).Amount
 		dtoGetPaymentByIdResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoGetPaymentByIdResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoGetPaymentByIdResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoGetPaymentByIdResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoGetPaymentByIdResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoGetPaymentByIdResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoGetPaymentByIdResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoGetPaymentByIdResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoGetPaymentByIdResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoGetPaymentByIdResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoGetPaymentByIdResult.VnpayResponseCode = &xint642
 		}
 		dtoGetPaymentByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoGetPaymentByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -727,29 +744,26 @@ func (c *RepositoryMapperImpl) ToGetPaymentByOrderIdResult(source *sqlc.GetPayme
 		dtoGetPaymentByOrderIdResult.Amount = (*source).Amount
 		dtoGetPaymentByOrderIdResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoGetPaymentByOrderIdResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoGetPaymentByOrderIdResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoGetPaymentByOrderIdResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoGetPaymentByOrderIdResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoGetPaymentByOrderIdResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoGetPaymentByOrderIdResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoGetPaymentByOrderIdResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoGetPaymentByOrderIdResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoGetPaymentByOrderIdResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoGetPaymentByOrderIdResult.VnpayResponseCode = &xint642
 		}
-		if (*source).VnpayPayDate != nil {
-			xstring6 := *(*source).VnpayPayDate
-			dtoGetPaymentByOrderIdResult.VnpayPayDate = &xstring6
-		}
+		dtoGetPaymentByOrderIdResult.VnpayPayDate = c.timeTimeToPString((*source).VnpayPayDate)
 		dtoGetPaymentByOrderIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoGetPaymentByOrderIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		dtoGetPaymentByOrderIdResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
@@ -778,29 +792,26 @@ func (c *RepositoryMapperImpl) ToGetPaymentByTxnRefResult(source *sqlc.GetPaymen
 		dtoGetPaymentByTxnRefResult.Amount = (*source).Amount
 		dtoGetPaymentByTxnRefResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoGetPaymentByTxnRefResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoGetPaymentByTxnRefResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoGetPaymentByTxnRefResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoGetPaymentByTxnRefResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoGetPaymentByTxnRefResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoGetPaymentByTxnRefResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoGetPaymentByTxnRefResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoGetPaymentByTxnRefResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoGetPaymentByTxnRefResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoGetPaymentByTxnRefResult.VnpayResponseCode = &xint642
 		}
-		if (*source).VnpayPayDate != nil {
-			xstring6 := *(*source).VnpayPayDate
-			dtoGetPaymentByTxnRefResult.VnpayPayDate = &xstring6
-		}
+		dtoGetPaymentByTxnRefResult.VnpayPayDate = c.timeTimeToPString((*source).VnpayPayDate)
 		dtoGetPaymentByTxnRefResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoGetPaymentByTxnRefResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		dtoGetPaymentByTxnRefResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
@@ -860,24 +871,24 @@ func (c *RepositoryMapperImpl) ToRestorePaymentByIdResult(source *sqlc.RestorePa
 		dtoRestorePaymentByIdResult.Amount = (*source).Amount
 		dtoRestorePaymentByIdResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoRestorePaymentByIdResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoRestorePaymentByIdResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoRestorePaymentByIdResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoRestorePaymentByIdResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoRestorePaymentByIdResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoRestorePaymentByIdResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoRestorePaymentByIdResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoRestorePaymentByIdResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoRestorePaymentByIdResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoRestorePaymentByIdResult.VnpayResponseCode = &xint642
 		}
 		dtoRestorePaymentByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoRestorePaymentByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -909,24 +920,24 @@ func (c *RepositoryMapperImpl) ToSetPaymentTxnRefAndExpiryResult(source *sqlc.Se
 		dtoSetPaymentTxnRefAndExpiryResult.Amount = (*source).Amount
 		dtoSetPaymentTxnRefAndExpiryResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoSetPaymentTxnRefAndExpiryResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoSetPaymentTxnRefAndExpiryResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoSetPaymentTxnRefAndExpiryResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoSetPaymentTxnRefAndExpiryResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoSetPaymentTxnRefAndExpiryResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoSetPaymentTxnRefAndExpiryResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoSetPaymentTxnRefAndExpiryResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoSetPaymentTxnRefAndExpiryResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoSetPaymentTxnRefAndExpiryResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoSetPaymentTxnRefAndExpiryResult.VnpayResponseCode = &xint642
 		}
 		dtoSetPaymentTxnRefAndExpiryResult.UrlExpiresAt = c.pTimeTimeToPTimeTime2((*source).UrlExpiresAt)
 		dtoSetPaymentTxnRefAndExpiryResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
@@ -956,24 +967,24 @@ func (c *RepositoryMapperImpl) ToSoftDeletePaymentByIdResult(source *sqlc.SoftDe
 		dtoSoftDeletePaymentByIdResult.Amount = (*source).Amount
 		dtoSoftDeletePaymentByIdResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoSoftDeletePaymentByIdResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoSoftDeletePaymentByIdResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoSoftDeletePaymentByIdResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoSoftDeletePaymentByIdResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoSoftDeletePaymentByIdResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoSoftDeletePaymentByIdResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoSoftDeletePaymentByIdResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoSoftDeletePaymentByIdResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoSoftDeletePaymentByIdResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoSoftDeletePaymentByIdResult.VnpayResponseCode = &xint642
 		}
 		dtoSoftDeletePaymentByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoSoftDeletePaymentByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -1003,24 +1014,24 @@ func (c *RepositoryMapperImpl) ToUpdatePaymentMethodByOrderIdResult(source *sqlc
 		dtoUpdatePaymentMethodByOrderIdResult.Amount = (*source).Amount
 		dtoUpdatePaymentMethodByOrderIdResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoUpdatePaymentMethodByOrderIdResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoUpdatePaymentMethodByOrderIdResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoUpdatePaymentMethodByOrderIdResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoUpdatePaymentMethodByOrderIdResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoUpdatePaymentMethodByOrderIdResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoUpdatePaymentMethodByOrderIdResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoUpdatePaymentMethodByOrderIdResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoUpdatePaymentMethodByOrderIdResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoUpdatePaymentMethodByOrderIdResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoUpdatePaymentMethodByOrderIdResult.VnpayResponseCode = &xint642
 		}
 		dtoUpdatePaymentMethodByOrderIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoUpdatePaymentMethodByOrderIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -1050,24 +1061,24 @@ func (c *RepositoryMapperImpl) ToUpdatePaymentStatusByIdResult(source *sqlc.Upda
 		dtoUpdatePaymentStatusByIdResult.Amount = (*source).Amount
 		dtoUpdatePaymentStatusByIdResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoUpdatePaymentStatusByIdResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoUpdatePaymentStatusByIdResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoUpdatePaymentStatusByIdResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoUpdatePaymentStatusByIdResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoUpdatePaymentStatusByIdResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoUpdatePaymentStatusByIdResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoUpdatePaymentStatusByIdResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoUpdatePaymentStatusByIdResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoUpdatePaymentStatusByIdResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoUpdatePaymentStatusByIdResult.VnpayResponseCode = &xint642
 		}
 		dtoUpdatePaymentStatusByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoUpdatePaymentStatusByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -1081,36 +1092,33 @@ func (c *RepositoryMapperImpl) ToUpdatePaymentVnpayFieldsByOrderIdParams(source 
 	if source != nil {
 		var sqlcUpdatePaymentVnpayFieldsByOrderIdParams sqlc.UpdatePaymentVnpayFieldsByOrderIdParams
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.VnpayResponseCode = &xint642
 		}
 		if (*source).Status != nil {
 			enumPaymentStatus := c.enumPaymentStatusToEnumPaymentStatus2(*(*source).Status)
 			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.Status = &enumPaymentStatus
 		}
-		if (*source).VnpayPayDate != nil {
-			xstring6 := *(*source).VnpayPayDate
-			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.VnpayPayDate = &xstring6
-		}
+		sqlcUpdatePaymentVnpayFieldsByOrderIdParams.VnpayPayDate = c.pTimeTimeToPTimeTime2((*source).VnpayPayDate)
 		if (*source).VnpayTransactionStatus != nil {
-			xstring7 := *(*source).VnpayTransactionStatus
-			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.VnpayTransactionStatus = &xstring7
+			xint643 := *(*source).VnpayTransactionStatus
+			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.VnpayTransactionStatus = &xint643
 		}
 		sqlcUpdatePaymentVnpayFieldsByOrderIdParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
 		pSqlcUpdatePaymentVnpayFieldsByOrderIdParams = &sqlcUpdatePaymentVnpayFieldsByOrderIdParams
@@ -1128,32 +1136,29 @@ func (c *RepositoryMapperImpl) ToUpdatePaymentVnpayFieldsByOrderIdResult(source 
 		dtoUpdatePaymentVnpayFieldsByOrderIdResult.Amount = (*source).Amount
 		dtoUpdatePaymentVnpayFieldsByOrderIdResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoUpdatePaymentVnpayFieldsByOrderIdResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoUpdatePaymentVnpayFieldsByOrderIdResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoUpdatePaymentVnpayFieldsByOrderIdResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoUpdatePaymentVnpayFieldsByOrderIdResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoUpdatePaymentVnpayFieldsByOrderIdResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoUpdatePaymentVnpayFieldsByOrderIdResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoUpdatePaymentVnpayFieldsByOrderIdResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoUpdatePaymentVnpayFieldsByOrderIdResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayResponseCode = &xint642
 		}
-		if (*source).VnpayPayDate != nil {
-			xstring6 := *(*source).VnpayPayDate
-			dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayPayDate = &xstring6
-		}
+		dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayPayDate = converter.TimeToTime((*source).VnpayPayDate)
 		if (*source).VnpayTransactionStatus != nil {
-			xstring7 := *(*source).VnpayTransactionStatus
-			dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayTransactionStatus = &xstring7
+			xint643 := *(*source).VnpayTransactionStatus
+			dtoUpdatePaymentVnpayFieldsByOrderIdResult.VnpayTransactionStatus = &xint643
 		}
 		dtoUpdatePaymentVnpayFieldsByOrderIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoUpdatePaymentVnpayFieldsByOrderIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -1173,8 +1178,6 @@ func (c *RepositoryMapperImpl) enumPaymentMethodToEnumPaymentMethod2(source enum
 		enumPaymentMethod = enum.PaymentMethodCREDIT_CARD
 	case enum.PaymentMethodE_WALLET:
 		enumPaymentMethod = enum.PaymentMethodE_WALLET
-	case enum.PaymentMethodUNSPECIFIED:
-		enumPaymentMethod = enum.PaymentMethodUNSPECIFIED
 	case enum.PaymentMethodVNPAY:
 		enumPaymentMethod = enum.PaymentMethodVNPAY
 	default: // ignored
@@ -1192,8 +1195,6 @@ func (c *RepositoryMapperImpl) enumPaymentStatusToEnumPaymentStatus2(source enum
 		enumPaymentStatus = enum.PaymentStatusPENDING
 	case enum.PaymentStatusREFUNDED:
 		enumPaymentStatus = enum.PaymentStatusREFUNDED
-	case enum.PaymentStatusUNSPECIFIED:
-		enumPaymentStatus = enum.PaymentStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumPaymentStatus
@@ -1209,24 +1210,24 @@ func (c *RepositoryMapperImpl) pSqlcListPaymentsRowToPDtoListPaymentsResult(sour
 		dtoListPaymentsResult.Amount = (*source).Amount
 		dtoListPaymentsResult.PaidAt = c.pTimeTimeToPTimeTime2((*source).PaidAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			dtoListPaymentsResult.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			dtoListPaymentsResult.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			dtoListPaymentsResult.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			dtoListPaymentsResult.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			dtoListPaymentsResult.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			dtoListPaymentsResult.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			dtoListPaymentsResult.TxnRef = &xstring4
+			xstring3 := *(*source).TxnRef
+			dtoListPaymentsResult.TxnRef = &xstring3
 		}
 		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			dtoListPaymentsResult.VnpayResponseCode = &xstring5
+			xint642 := *(*source).VnpayResponseCode
+			dtoListPaymentsResult.VnpayResponseCode = &xint642
 		}
 		dtoListPaymentsResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoListPaymentsResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
@@ -1250,6 +1251,10 @@ func (c *RepositoryMapperImpl) pUuidUUIDToPUuidUUID(source *uuid.UUID) *uuid.UUI
 		pUuidUUID = &uuidUUID
 	}
 	return pUuidUUID
+}
+func (c *RepositoryMapperImpl) timeTimeToPString(source time.Time) *string {
+	xstring := converter.TimeToString(source)
+	return &xstring
 }
 func (c *RepositoryMapperImpl) timeTimeToPTimeTime(source time.Time) *time.Time {
 	timeTime := converter.TimeToTime(source)

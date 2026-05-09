@@ -120,11 +120,11 @@ type CreatePaymentRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -221,11 +221,11 @@ type GetPaymentByIdRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -317,12 +317,12 @@ type GetPaymentByOrderIdRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
-	VnpayPayDate      *string                     `db:"vnpay_pay_date"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
+	VnpayPayDate      time.Time                   `db:"vnpay_pay_date"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -412,12 +412,12 @@ type GetPaymentByTxnRefRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
-	VnpayPayDate      *string                     `db:"vnpay_pay_date"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
+	VnpayPayDate      time.Time                   `db:"vnpay_pay_date"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -546,11 +546,11 @@ type ListPaymentsRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -692,11 +692,11 @@ type RestorePaymentByIdRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -785,11 +785,11 @@ type SetPaymentTxnRefAndExpiryRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
 	UrlExpiresAt      *time.Time                  `db:"url_expires_at"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
@@ -878,11 +878,11 @@ type SoftDeletePaymentByIdRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -970,11 +970,11 @@ type UpdatePaymentMethodByOrderIdRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -1067,11 +1067,11 @@ type UpdatePaymentStatusByIdRow struct {
 	Status            paymentEnumV1.PaymentStatus `db:"status"`
 	Amount            int64                       `db:"amount"`
 	PaidAt            *time.Time                  `db:"paid_at"`
-	TransactionNo     *string                     `db:"transaction_no"`
+	TransactionNo     *int64                      `db:"transaction_no"`
 	BankCode          *string                     `db:"bank_code"`
 	CardType          *string                     `db:"card_type"`
 	TxnRef            *string                     `db:"txn_ref"`
-	VnpayResponseCode *string                     `db:"vnpay_response_code"`
+	VnpayResponseCode *int64                      `db:"vnpay_response_code"`
 	CreatedAt         time.Time                   `db:"created_at"`
 	UpdatedAt         time.Time                   `db:"updated_at"`
 	DeletedAt         *time.Time                  `db:"deleted_at"`
@@ -1130,14 +1130,14 @@ const updatePaymentVnpayFieldsByOrderId = `-- name: UpdatePaymentVnpayFieldsByOr
 UPDATE payments
 SET
   transaction_no = COALESCE(
-    $1::VARCHAR,
+    $1::BIGINT,
     transaction_no
   ),
   bank_code = COALESCE($2::VARCHAR, bank_code),
   card_type = COALESCE($3::VARCHAR, card_type),
   txn_ref = COALESCE($4::VARCHAR, txn_ref),
   vnpay_response_code = COALESCE(
-    $5::VARCHAR,
+    $5::BIGINT,
     vnpay_response_code
   ),
   status = COALESCE($6::payment_status, status),
@@ -1146,11 +1146,11 @@ SET
     ELSE paid_at
   END,
   vnpay_pay_date = COALESCE(
-    $7::VARCHAR,
+    $7::TIMESTAMPTZ,
     vnpay_pay_date
   ),
   vnpay_transaction_status = COALESCE(
-    $8::VARCHAR,
+    $8::BIGINT,
     vnpay_transaction_status
   )
 WHERE
@@ -1176,14 +1176,14 @@ RETURNING
 `
 
 type UpdatePaymentVnpayFieldsByOrderIdParams struct {
-	TransactionNo          *string                      `db:"transaction_no"`
+	TransactionNo          *int64                       `db:"transaction_no"`
 	BankCode               *string                      `db:"bank_code"`
 	CardType               *string                      `db:"card_type"`
 	TxnRef                 *string                      `db:"txn_ref"`
-	VnpayResponseCode      *string                      `db:"vnpay_response_code"`
+	VnpayResponseCode      *int64                       `db:"vnpay_response_code"`
 	Status                 *paymentEnumV1.PaymentStatus `db:"status"`
-	VnpayPayDate           *string                      `db:"vnpay_pay_date"`
-	VnpayTransactionStatus *string                      `db:"vnpay_transaction_status"`
+	VnpayPayDate           *time.Time                   `db:"vnpay_pay_date"`
+	VnpayTransactionStatus *int64                       `db:"vnpay_transaction_status"`
 	OrderId                uuid.UUID                    `db:"order_id"`
 }
 
@@ -1194,13 +1194,13 @@ type UpdatePaymentVnpayFieldsByOrderIdRow struct {
 	Status                 paymentEnumV1.PaymentStatus `db:"status"`
 	Amount                 int64                       `db:"amount"`
 	PaidAt                 *time.Time                  `db:"paid_at"`
-	TransactionNo          *string                     `db:"transaction_no"`
+	TransactionNo          *int64                      `db:"transaction_no"`
 	BankCode               *string                     `db:"bank_code"`
 	CardType               *string                     `db:"card_type"`
 	TxnRef                 *string                     `db:"txn_ref"`
-	VnpayResponseCode      *string                     `db:"vnpay_response_code"`
-	VnpayPayDate           *string                     `db:"vnpay_pay_date"`
-	VnpayTransactionStatus *string                     `db:"vnpay_transaction_status"`
+	VnpayResponseCode      *int64                      `db:"vnpay_response_code"`
+	VnpayPayDate           time.Time                   `db:"vnpay_pay_date"`
+	VnpayTransactionStatus *int64                      `db:"vnpay_transaction_status"`
 	CreatedAt              time.Time                   `db:"created_at"`
 	UpdatedAt              time.Time                   `db:"updated_at"`
 	DeletedAt              *time.Time                  `db:"deleted_at"`
@@ -1211,14 +1211,14 @@ type UpdatePaymentVnpayFieldsByOrderIdRow struct {
 //	UPDATE payments
 //	SET
 //	  transaction_no = COALESCE(
-//	    $1::VARCHAR,
+//	    $1::BIGINT,
 //	    transaction_no
 //	  ),
 //	  bank_code = COALESCE($2::VARCHAR, bank_code),
 //	  card_type = COALESCE($3::VARCHAR, card_type),
 //	  txn_ref = COALESCE($4::VARCHAR, txn_ref),
 //	  vnpay_response_code = COALESCE(
-//	    $5::VARCHAR,
+//	    $5::BIGINT,
 //	    vnpay_response_code
 //	  ),
 //	  status = COALESCE($6::payment_status, status),
@@ -1227,11 +1227,11 @@ type UpdatePaymentVnpayFieldsByOrderIdRow struct {
 //	    ELSE paid_at
 //	  END,
 //	  vnpay_pay_date = COALESCE(
-//	    $7::VARCHAR,
+//	    $7::TIMESTAMPTZ,
 //	    vnpay_pay_date
 //	  ),
 //	  vnpay_transaction_status = COALESCE(
-//	    $8::VARCHAR,
+//	    $8::BIGINT,
 //	    vnpay_transaction_status
 //	  )
 //	WHERE

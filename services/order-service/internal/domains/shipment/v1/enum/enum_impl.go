@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-const _ShipmentStatusName = "UNSPECIFIEDPENDINGSHIPPEDIN_TRANSITDELIVEREDRETURNED"
+const _ShipmentStatusName = "PENDINGSHIPPEDIN_TRANSITDELIVEREDRETURNED"
 
-var _ShipmentStatusIndex = [...]uint8{0, 11, 18, 25, 35, 44, 52}
+var _ShipmentStatusIndex = [...]uint8{0, 7, 14, 24, 33, 41}
 
-const _ShipmentStatusLowerName = "unspecifiedpendingshippedin_transitdeliveredreturned"
+const _ShipmentStatusLowerName = "pendingshippedin_transitdeliveredreturned"
 
 func (i ShipmentStatus) String() string {
 	if i < 0 || i >= ShipmentStatus(len(_ShipmentStatusIndex)-1) {
@@ -27,38 +27,34 @@ func (i ShipmentStatus) String() string {
 // Re-run the stringer command to generate them again.
 func _ShipmentStatusNoOp() {
 	var x [1]struct{}
-	_ = x[ShipmentStatus_UNSPECIFIED-(0)]
-	_ = x[ShipmentStatus_PENDING-(1)]
-	_ = x[ShipmentStatus_SHIPPED-(2)]
-	_ = x[ShipmentStatus_IN_TRANSIT-(3)]
-	_ = x[ShipmentStatus_DELIVERED-(4)]
-	_ = x[ShipmentStatus_RETURNED-(5)]
+	_ = x[ShipmentStatus_PENDING-(0)]
+	_ = x[ShipmentStatus_SHIPPED-(1)]
+	_ = x[ShipmentStatus_IN_TRANSIT-(2)]
+	_ = x[ShipmentStatus_DELIVERED-(3)]
+	_ = x[ShipmentStatus_RETURNED-(4)]
 }
 
-var _ShipmentStatusValues = []ShipmentStatus{ShipmentStatus_UNSPECIFIED, ShipmentStatus_PENDING, ShipmentStatus_SHIPPED, ShipmentStatus_IN_TRANSIT, ShipmentStatus_DELIVERED, ShipmentStatus_RETURNED}
+var _ShipmentStatusValues = []ShipmentStatus{ShipmentStatus_PENDING, ShipmentStatus_SHIPPED, ShipmentStatus_IN_TRANSIT, ShipmentStatus_DELIVERED, ShipmentStatus_RETURNED}
 
 var _ShipmentStatusNameToValueMap = map[string]ShipmentStatus{
-	_ShipmentStatusName[0:11]:       ShipmentStatus_UNSPECIFIED,
-	_ShipmentStatusLowerName[0:11]:  ShipmentStatus_UNSPECIFIED,
-	_ShipmentStatusName[11:18]:      ShipmentStatus_PENDING,
-	_ShipmentStatusLowerName[11:18]: ShipmentStatus_PENDING,
-	_ShipmentStatusName[18:25]:      ShipmentStatus_SHIPPED,
-	_ShipmentStatusLowerName[18:25]: ShipmentStatus_SHIPPED,
-	_ShipmentStatusName[25:35]:      ShipmentStatus_IN_TRANSIT,
-	_ShipmentStatusLowerName[25:35]: ShipmentStatus_IN_TRANSIT,
-	_ShipmentStatusName[35:44]:      ShipmentStatus_DELIVERED,
-	_ShipmentStatusLowerName[35:44]: ShipmentStatus_DELIVERED,
-	_ShipmentStatusName[44:52]:      ShipmentStatus_RETURNED,
-	_ShipmentStatusLowerName[44:52]: ShipmentStatus_RETURNED,
+	_ShipmentStatusName[0:7]:        ShipmentStatus_PENDING,
+	_ShipmentStatusLowerName[0:7]:   ShipmentStatus_PENDING,
+	_ShipmentStatusName[7:14]:       ShipmentStatus_SHIPPED,
+	_ShipmentStatusLowerName[7:14]:  ShipmentStatus_SHIPPED,
+	_ShipmentStatusName[14:24]:      ShipmentStatus_IN_TRANSIT,
+	_ShipmentStatusLowerName[14:24]: ShipmentStatus_IN_TRANSIT,
+	_ShipmentStatusName[24:33]:      ShipmentStatus_DELIVERED,
+	_ShipmentStatusLowerName[24:33]: ShipmentStatus_DELIVERED,
+	_ShipmentStatusName[33:41]:      ShipmentStatus_RETURNED,
+	_ShipmentStatusLowerName[33:41]: ShipmentStatus_RETURNED,
 }
 
 var _ShipmentStatusNames = []string{
-	_ShipmentStatusName[0:11],
-	_ShipmentStatusName[11:18],
-	_ShipmentStatusName[18:25],
-	_ShipmentStatusName[25:35],
-	_ShipmentStatusName[35:44],
-	_ShipmentStatusName[44:52],
+	_ShipmentStatusName[0:7],
+	_ShipmentStatusName[7:14],
+	_ShipmentStatusName[14:24],
+	_ShipmentStatusName[24:33],
+	_ShipmentStatusName[33:41],
 }
 
 // ShipmentStatusString retrieves an enum value from the enum constants string name.

@@ -35,6 +35,6 @@ func ProtoToEnumShipmentStatus(ss orderv1.ShipmentStatus) enum.ShipmentStatus {
 	case orderv1.ShipmentStatus_SHIPMENT_STATUS_RETURNED:
 		return enum.ShipmentStatus_RETURNED
 	default:
-		return enum.ShipmentStatus_UNSPECIFIED
+		return -1
 	}
 }

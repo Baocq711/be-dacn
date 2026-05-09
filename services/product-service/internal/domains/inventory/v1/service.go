@@ -170,7 +170,7 @@ func (s *service) ReserveStock(ctx context.Context, input *dto.ReserveStockInput
 
 		_, err = s.repository.InsertStockMovement(ctx, &dto.InsertStockMovementParams{
 			VariantId:           item.VariantId,
-			Type:                inventoryEnumV1.StockMovementType_RESERVE,
+			Type:                inventoryEnumV1.StockMovementTypeRESERVE,
 			Delta:               item.Quantity,
 			StockBefore:         infoBefore.Stock,
 			StockAfter:          result.Stock,
@@ -268,7 +268,7 @@ func (s *service) ReleaseStock(ctx context.Context, input *dto.ReleaseStockInput
 
 		_, err = s.repository.InsertStockMovement(ctx, &dto.InsertStockMovementParams{
 			VariantId:           item.VariantId,
-			Type:                inventoryEnumV1.StockMovementType_RELEASE,
+			Type:                inventoryEnumV1.StockMovementTypeRELEASE,
 			Delta:               -item.Quantity,
 			StockBefore:         infoBefore.Stock,
 			StockAfter:          result.Stock,
@@ -366,7 +366,7 @@ func (s *service) DeductStock(ctx context.Context, input *dto.DeductStockInput, 
 
 		_, err = s.repository.InsertStockMovement(ctx, &dto.InsertStockMovementParams{
 			VariantId:           item.VariantId,
-			Type:                inventoryEnumV1.StockMovementType_DEDUCT,
+			Type:                inventoryEnumV1.StockMovementTypeDEDUCT,
 			Delta:               -item.Quantity,
 			StockBefore:         infoBefore.Stock,
 			StockAfter:          result.Stock,
@@ -464,7 +464,7 @@ func (s *service) ReturnStock(ctx context.Context, input *dto.ReturnStockInput, 
 
 		_, err = s.repository.InsertStockMovement(ctx, &dto.InsertStockMovementParams{
 			VariantId:           item.VariantId,
-			Type:                inventoryEnumV1.StockMovementType_RETURN,
+			Type:                inventoryEnumV1.StockMovementTypeRETURN,
 			Delta:               item.Quantity,
 			StockBefore:         infoBefore.Stock,
 			StockAfter:          result.Stock,
@@ -603,7 +603,7 @@ func (s *service) UpdateStock(ctx context.Context, input *dto.UpdateStockInput, 
 
 	_, err = s.repository.InsertStockMovement(ctx, &dto.InsertStockMovementParams{
 		VariantId:           input.VariantId,
-		Type:                inventoryEnumV1.StockMovementType_ADJUSTMENT,
+		Type:                inventoryEnumV1.StockMovementTypeADJUSTMENT,
 		Delta:               input.Stock - infoBefore.Stock,
 		StockBefore:         infoBefore.Stock,
 		StockAfter:          result.Stock,

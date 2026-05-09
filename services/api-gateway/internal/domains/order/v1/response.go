@@ -66,13 +66,13 @@ type PaymentResponse struct {
 	Status            string     `json:"status"`
 	Amount            int64      `json:"amount"`
 	PaidAt            *time.Time `json:"paidAt,omitempty"`
-	CreatedAt         *time.Time `json:"createdAt,omitempty"`
-	UpdatedAt         *time.Time `json:"updatedAt,omitempty"`
-	TransactionNo     *string    `json:"transactionNo,omitempty"`
+	TransactionNo     *int64     `json:"transactionNo,omitempty"`
 	BankCode          *string    `json:"bankCode,omitempty"`
 	CardType          *string    `json:"cardType,omitempty"`
 	TxnRef            *string    `json:"txnRef,omitempty"`
-	VnpayResponseCode *string    `json:"vnpayResponseCode,omitempty"`
+	VnpayResponseCode *int64     `json:"vnpayResponseCode,omitempty"`
+	CreatedAt         *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt         *time.Time `json:"updatedAt,omitempty"`
 	DeletedAt         *time.Time `json:"deletedAt,omitempty"`
 }
 

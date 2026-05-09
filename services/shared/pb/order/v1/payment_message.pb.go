@@ -146,14 +146,14 @@ type Payment struct {
 	PaidAt                 *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=paid_at,json=paidAt,proto3,oneof" json:"paid_at,omitempty"`
 	CreatedAt              *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt              *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	TransactionNo          *string                `protobuf:"bytes,9,opt,name=transaction_no,json=transactionNo,proto3,oneof" json:"transaction_no,omitempty"`
+	TransactionNo          *int64                 `protobuf:"varint,9,opt,name=transaction_no,json=transactionNo,proto3,oneof" json:"transaction_no,omitempty"`
 	BankCode               *string                `protobuf:"bytes,10,opt,name=bank_code,json=bankCode,proto3,oneof" json:"bank_code,omitempty"`
 	CardType               *string                `protobuf:"bytes,11,opt,name=card_type,json=cardType,proto3,oneof" json:"card_type,omitempty"`
 	TxnRef                 *string                `protobuf:"bytes,12,opt,name=txn_ref,json=txnRef,proto3,oneof" json:"txn_ref,omitempty"`
-	VnpayResponseCode      *string                `protobuf:"bytes,13,opt,name=vnpay_response_code,json=vnpayResponseCode,proto3,oneof" json:"vnpay_response_code,omitempty"`
-	DeletedAt              *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=deleted_at,json=deletedAt,proto3,oneof" json:"deleted_at,omitempty"`
-	VnpayPayDate           *string                `protobuf:"bytes,15,opt,name=vnpay_pay_date,json=vnpayPayDate,proto3,oneof" json:"vnpay_pay_date,omitempty"`
-	VnpayTransactionStatus *string                `protobuf:"bytes,16,opt,name=vnpay_transaction_status,json=vnpayTransactionStatus,proto3,oneof" json:"vnpay_transaction_status,omitempty"`
+	DeletedAt              *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=deleted_at,json=deletedAt,proto3,oneof" json:"deleted_at,omitempty"`
+	VnpayResponseCode      *int64                 `protobuf:"varint,14,opt,name=vnpay_response_code,json=vnpayResponseCode,proto3,oneof" json:"vnpay_response_code,omitempty"`
+	VnpayPayDate           *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=vnpay_pay_date,json=vnpayPayDate,proto3,oneof" json:"vnpay_pay_date,omitempty"`
+	VnpayTransactionStatus *int64                 `protobuf:"varint,16,opt,name=vnpay_transaction_status,json=vnpayTransactionStatus,proto3,oneof" json:"vnpay_transaction_status,omitempty"`
 	UrlExpiresAt           *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=url_expires_at,json=urlExpiresAt,proto3,oneof" json:"url_expires_at,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
@@ -245,11 +245,11 @@ func (x *Payment) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Payment) GetTransactionNo() string {
+func (x *Payment) GetTransactionNo() int64 {
 	if x != nil && x.TransactionNo != nil {
 		return *x.TransactionNo
 	}
-	return ""
+	return 0
 }
 
 func (x *Payment) GetBankCode() string {
@@ -273,13 +273,6 @@ func (x *Payment) GetTxnRef() string {
 	return ""
 }
 
-func (x *Payment) GetVnpayResponseCode() string {
-	if x != nil && x.VnpayResponseCode != nil {
-		return *x.VnpayResponseCode
-	}
-	return ""
-}
-
 func (x *Payment) GetDeletedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.DeletedAt
@@ -287,18 +280,25 @@ func (x *Payment) GetDeletedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Payment) GetVnpayPayDate() string {
-	if x != nil && x.VnpayPayDate != nil {
-		return *x.VnpayPayDate
+func (x *Payment) GetVnpayResponseCode() int64 {
+	if x != nil && x.VnpayResponseCode != nil {
+		return *x.VnpayResponseCode
 	}
-	return ""
+	return 0
 }
 
-func (x *Payment) GetVnpayTransactionStatus() string {
+func (x *Payment) GetVnpayPayDate() *timestamppb.Timestamp {
+	if x != nil {
+		return x.VnpayPayDate
+	}
+	return nil
+}
+
+func (x *Payment) GetVnpayTransactionStatus() int64 {
 	if x != nil && x.VnpayTransactionStatus != nil {
 		return *x.VnpayTransactionStatus
 	}
-	return ""
+	return 0
 }
 
 func (x *Payment) GetUrlExpiresAt() *timestamppb.Timestamp {
@@ -1205,10 +1205,21 @@ func (x *CreatePaymentUrlResponse) GetPaymentUrl() string {
 }
 
 type VnpayIpnRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Params        map[string]string      `protobuf:"bytes,1,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Amount            int64                  `protobuf:"varint,1,opt,name=amount,proto3" json:"amount,omitempty"`
+	BankCode          string                 `protobuf:"bytes,2,opt,name=bank_code,json=bankCode,proto3" json:"bank_code,omitempty"`
+	BankTranNo        string                 `protobuf:"bytes,3,opt,name=bank_tran_no,json=bankTranNo,proto3" json:"bank_tran_no,omitempty"`
+	CardType          string                 `protobuf:"bytes,4,opt,name=card_type,json=cardType,proto3" json:"card_type,omitempty"`
+	OrderInfo         string                 `protobuf:"bytes,5,opt,name=order_info,json=orderInfo,proto3" json:"order_info,omitempty"`
+	PayDate           *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=pay_date,json=payDate,proto3" json:"pay_date,omitempty"`
+	ResponseCode      int64                  `protobuf:"varint,7,opt,name=response_code,json=responseCode,proto3" json:"response_code,omitempty"`
+	SecureHash        string                 `protobuf:"bytes,8,opt,name=secure_hash,json=secureHash,proto3" json:"secure_hash,omitempty"`
+	TmnCode           string                 `protobuf:"bytes,9,opt,name=tmn_code,json=tmnCode,proto3" json:"tmn_code,omitempty"`
+	TransactionNo     int64                  `protobuf:"varint,10,opt,name=transaction_no,json=transactionNo,proto3" json:"transaction_no,omitempty"`
+	TransactionStatus int64                  `protobuf:"varint,11,opt,name=transaction_status,json=transactionStatus,proto3" json:"transaction_status,omitempty"`
+	TxnRef            string                 `protobuf:"bytes,12,opt,name=txn_ref,json=txnRef,proto3" json:"txn_ref,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *VnpayIpnRequest) Reset() {
@@ -1241,11 +1252,88 @@ func (*VnpayIpnRequest) Descriptor() ([]byte, []int) {
 	return file_order_v1_payment_message_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *VnpayIpnRequest) GetParams() map[string]string {
+func (x *VnpayIpnRequest) GetAmount() int64 {
 	if x != nil {
-		return x.Params
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *VnpayIpnRequest) GetBankCode() string {
+	if x != nil {
+		return x.BankCode
+	}
+	return ""
+}
+
+func (x *VnpayIpnRequest) GetBankTranNo() string {
+	if x != nil {
+		return x.BankTranNo
+	}
+	return ""
+}
+
+func (x *VnpayIpnRequest) GetCardType() string {
+	if x != nil {
+		return x.CardType
+	}
+	return ""
+}
+
+func (x *VnpayIpnRequest) GetOrderInfo() string {
+	if x != nil {
+		return x.OrderInfo
+	}
+	return ""
+}
+
+func (x *VnpayIpnRequest) GetPayDate() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PayDate
 	}
 	return nil
+}
+
+func (x *VnpayIpnRequest) GetResponseCode() int64 {
+	if x != nil {
+		return x.ResponseCode
+	}
+	return 0
+}
+
+func (x *VnpayIpnRequest) GetSecureHash() string {
+	if x != nil {
+		return x.SecureHash
+	}
+	return ""
+}
+
+func (x *VnpayIpnRequest) GetTmnCode() string {
+	if x != nil {
+		return x.TmnCode
+	}
+	return ""
+}
+
+func (x *VnpayIpnRequest) GetTransactionNo() int64 {
+	if x != nil {
+		return x.TransactionNo
+	}
+	return 0
+}
+
+func (x *VnpayIpnRequest) GetTransactionStatus() int64 {
+	if x != nil {
+		return x.TransactionStatus
+	}
+	return 0
+}
+
+func (x *VnpayIpnRequest) GetTxnRef() string {
+	if x != nil {
+		return x.TxnRef
+	}
+	return ""
 }
 
 type VnpayIpnResponse struct {
@@ -1301,10 +1389,21 @@ func (x *VnpayIpnResponse) GetMessage() string {
 }
 
 type VnpayReturnRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Params        map[string]string      `protobuf:"bytes,1,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Amount            int64                  `protobuf:"varint,1,opt,name=amount,proto3" json:"amount,omitempty"`
+	BankCode          string                 `protobuf:"bytes,2,opt,name=bank_code,json=bankCode,proto3" json:"bank_code,omitempty"`
+	BankTranNo        string                 `protobuf:"bytes,3,opt,name=bank_tran_no,json=bankTranNo,proto3" json:"bank_tran_no,omitempty"`
+	CardType          string                 `protobuf:"bytes,4,opt,name=card_type,json=cardType,proto3" json:"card_type,omitempty"`
+	OrderInfo         string                 `protobuf:"bytes,5,opt,name=order_info,json=orderInfo,proto3" json:"order_info,omitempty"`
+	PayDate           *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=pay_date,json=payDate,proto3" json:"pay_date,omitempty"`
+	ResponseCode      int64                  `protobuf:"varint,7,opt,name=response_code,json=responseCode,proto3" json:"response_code,omitempty"`
+	SecureHash        string                 `protobuf:"bytes,8,opt,name=secure_hash,json=secureHash,proto3" json:"secure_hash,omitempty"`
+	TmnCode           string                 `protobuf:"bytes,9,opt,name=tmn_code,json=tmnCode,proto3" json:"tmn_code,omitempty"`
+	TransactionNo     int64                  `protobuf:"varint,10,opt,name=transaction_no,json=transactionNo,proto3" json:"transaction_no,omitempty"`
+	TransactionStatus int64                  `protobuf:"varint,11,opt,name=transaction_status,json=transactionStatus,proto3" json:"transaction_status,omitempty"`
+	TxnRef            string                 `protobuf:"bytes,12,opt,name=txn_ref,json=txnRef,proto3" json:"txn_ref,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *VnpayReturnRequest) Reset() {
@@ -1337,11 +1436,88 @@ func (*VnpayReturnRequest) Descriptor() ([]byte, []int) {
 	return file_order_v1_payment_message_proto_rawDescGZIP(), []int{21}
 }
 
-func (x *VnpayReturnRequest) GetParams() map[string]string {
+func (x *VnpayReturnRequest) GetAmount() int64 {
 	if x != nil {
-		return x.Params
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *VnpayReturnRequest) GetBankCode() string {
+	if x != nil {
+		return x.BankCode
+	}
+	return ""
+}
+
+func (x *VnpayReturnRequest) GetBankTranNo() string {
+	if x != nil {
+		return x.BankTranNo
+	}
+	return ""
+}
+
+func (x *VnpayReturnRequest) GetCardType() string {
+	if x != nil {
+		return x.CardType
+	}
+	return ""
+}
+
+func (x *VnpayReturnRequest) GetOrderInfo() string {
+	if x != nil {
+		return x.OrderInfo
+	}
+	return ""
+}
+
+func (x *VnpayReturnRequest) GetPayDate() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PayDate
 	}
 	return nil
+}
+
+func (x *VnpayReturnRequest) GetResponseCode() int64 {
+	if x != nil {
+		return x.ResponseCode
+	}
+	return 0
+}
+
+func (x *VnpayReturnRequest) GetSecureHash() string {
+	if x != nil {
+		return x.SecureHash
+	}
+	return ""
+}
+
+func (x *VnpayReturnRequest) GetTmnCode() string {
+	if x != nil {
+		return x.TmnCode
+	}
+	return ""
+}
+
+func (x *VnpayReturnRequest) GetTransactionNo() int64 {
+	if x != nil {
+		return x.TransactionNo
+	}
+	return 0
+}
+
+func (x *VnpayReturnRequest) GetTransactionStatus() int64 {
+	if x != nil {
+		return x.TransactionStatus
+	}
+	return 0
+}
+
+func (x *VnpayReturnRequest) GetTxnRef() string {
+	if x != nil {
+		return x.TxnRef
+	}
+	return ""
 }
 
 type VnpayReturnResponse struct {
@@ -1528,7 +1704,7 @@ var File_order_v1_payment_message_proto protoreflect.FileDescriptor
 
 const file_order_v1_payment_message_proto_rawDesc = "" +
 	"\n" +
-	"\x1eorder/v1/payment_message.proto\x12\border.v1\x1a\x1acommon/v1/pagination.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe1\a\n" +
+	"\x1eorder/v1/payment_message.proto\x12\border.v1\x1a\x1acommon/v1/pagination.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfd\a\n" +
 	"\aPayment\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\tR\tpaymentId\x12\x19\n" +
@@ -1541,16 +1717,16 @@ const file_order_v1_payment_message_proto_rawDesc = "" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12*\n" +
-	"\x0etransaction_no\x18\t \x01(\tH\x01R\rtransactionNo\x88\x01\x01\x12 \n" +
+	"\x0etransaction_no\x18\t \x01(\x03H\x01R\rtransactionNo\x88\x01\x01\x12 \n" +
 	"\tbank_code\x18\n" +
 	" \x01(\tH\x02R\bbankCode\x88\x01\x01\x12 \n" +
 	"\tcard_type\x18\v \x01(\tH\x03R\bcardType\x88\x01\x01\x12\x1c\n" +
-	"\atxn_ref\x18\f \x01(\tH\x04R\x06txnRef\x88\x01\x01\x123\n" +
-	"\x13vnpay_response_code\x18\r \x01(\tH\x05R\x11vnpayResponseCode\x88\x01\x01\x12>\n" +
+	"\atxn_ref\x18\f \x01(\tH\x04R\x06txnRef\x88\x01\x01\x12>\n" +
 	"\n" +
-	"deleted_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampH\x06R\tdeletedAt\x88\x01\x01\x12)\n" +
-	"\x0evnpay_pay_date\x18\x0f \x01(\tH\aR\fvnpayPayDate\x88\x01\x01\x12=\n" +
-	"\x18vnpay_transaction_status\x18\x10 \x01(\tH\bR\x16vnpayTransactionStatus\x88\x01\x01\x12E\n" +
+	"deleted_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampH\x05R\tdeletedAt\x88\x01\x01\x123\n" +
+	"\x13vnpay_response_code\x18\x0e \x01(\x03H\x06R\x11vnpayResponseCode\x88\x01\x01\x12E\n" +
+	"\x0evnpay_pay_date\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampH\aR\fvnpayPayDate\x88\x01\x01\x12=\n" +
+	"\x18vnpay_transaction_status\x18\x10 \x01(\x03H\bR\x16vnpayTransactionStatus\x88\x01\x01\x12E\n" +
 	"\x0eurl_expires_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampH\tR\furlExpiresAt\x88\x01\x01B\n" +
 	"\n" +
 	"\b_paid_atB\x11\n" +
@@ -1560,9 +1736,9 @@ const file_order_v1_payment_message_proto_rawDesc = "" +
 	"\n" +
 	"_card_typeB\n" +
 	"\n" +
-	"\b_txn_refB\x16\n" +
-	"\x14_vnpay_response_codeB\r\n" +
-	"\v_deleted_atB\x11\n" +
+	"\b_txn_refB\r\n" +
+	"\v_deleted_atB\x16\n" +
+	"\x14_vnpay_response_codeB\x11\n" +
 	"\x0f_vnpay_pay_dateB\x1b\n" +
 	"\x19_vnpay_transaction_statusB\x11\n" +
 	"\x0f_url_expires_at\"t\n" +
@@ -1628,20 +1804,44 @@ const file_order_v1_payment_message_proto_rawDesc = "" +
 	"\x06locale\x18\x03 \x01(\tR\x06locale\";\n" +
 	"\x18CreatePaymentUrlResponse\x12\x1f\n" +
 	"\vpayment_url\x18\x01 \x01(\tR\n" +
-	"paymentUrl\"\x8b\x01\n" +
-	"\x0fVnpayIpnRequest\x12=\n" +
-	"\x06params\x18\x01 \x03(\v2%.order.v1.VnpayIpnRequest.ParamsEntryR\x06params\x1a9\n" +
-	"\vParamsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"G\n" +
+	"paymentUrl\"\xab\x03\n" +
+	"\x0fVnpayIpnRequest\x12\x16\n" +
+	"\x06amount\x18\x01 \x01(\x03R\x06amount\x12\x1b\n" +
+	"\tbank_code\x18\x02 \x01(\tR\bbankCode\x12 \n" +
+	"\fbank_tran_no\x18\x03 \x01(\tR\n" +
+	"bankTranNo\x12\x1b\n" +
+	"\tcard_type\x18\x04 \x01(\tR\bcardType\x12\x1d\n" +
+	"\n" +
+	"order_info\x18\x05 \x01(\tR\torderInfo\x125\n" +
+	"\bpay_date\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\apayDate\x12#\n" +
+	"\rresponse_code\x18\a \x01(\x03R\fresponseCode\x12\x1f\n" +
+	"\vsecure_hash\x18\b \x01(\tR\n" +
+	"secureHash\x12\x19\n" +
+	"\btmn_code\x18\t \x01(\tR\atmnCode\x12%\n" +
+	"\x0etransaction_no\x18\n" +
+	" \x01(\x03R\rtransactionNo\x12-\n" +
+	"\x12transaction_status\x18\v \x01(\x03R\x11transactionStatus\x12\x17\n" +
+	"\atxn_ref\x18\f \x01(\tR\x06txnRef\"G\n" +
 	"\x10VnpayIpnResponse\x12\x19\n" +
 	"\brsp_code\x18\x01 \x01(\tR\arspCode\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\x91\x01\n" +
-	"\x12VnpayReturnRequest\x12@\n" +
-	"\x06params\x18\x01 \x03(\v2(.order.v1.VnpayReturnRequest.ParamsEntryR\x06params\x1a9\n" +
-	"\vParamsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"z\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\xae\x03\n" +
+	"\x12VnpayReturnRequest\x12\x16\n" +
+	"\x06amount\x18\x01 \x01(\x03R\x06amount\x12\x1b\n" +
+	"\tbank_code\x18\x02 \x01(\tR\bbankCode\x12 \n" +
+	"\fbank_tran_no\x18\x03 \x01(\tR\n" +
+	"bankTranNo\x12\x1b\n" +
+	"\tcard_type\x18\x04 \x01(\tR\bcardType\x12\x1d\n" +
+	"\n" +
+	"order_info\x18\x05 \x01(\tR\torderInfo\x125\n" +
+	"\bpay_date\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\apayDate\x12#\n" +
+	"\rresponse_code\x18\a \x01(\x03R\fresponseCode\x12\x1f\n" +
+	"\vsecure_hash\x18\b \x01(\tR\n" +
+	"secureHash\x12\x19\n" +
+	"\btmn_code\x18\t \x01(\tR\atmnCode\x12%\n" +
+	"\x0etransaction_no\x18\n" +
+	" \x01(\x03R\rtransactionNo\x12-\n" +
+	"\x12transaction_status\x18\v \x01(\x03R\x11transactionStatus\x12\x17\n" +
+	"\atxn_ref\x18\f \x01(\tR\x06txnRef\"z\n" +
 	"\x13VnpayReturnResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12\x16\n" +
@@ -1683,7 +1883,7 @@ func file_order_v1_payment_message_proto_rawDescGZIP() []byte {
 }
 
 var file_order_v1_payment_message_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_order_v1_payment_message_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_order_v1_payment_message_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_order_v1_payment_message_proto_goTypes = []any{
 	(PaymentMethod)(0),                  // 0: order.v1.PaymentMethod
 	(PaymentStatus)(0),                  // 1: order.v1.PaymentStatus
@@ -1712,43 +1912,42 @@ var file_order_v1_payment_message_proto_goTypes = []any{
 	(*VnpayReturnResponse)(nil),         // 24: order.v1.VnpayReturnResponse
 	(*RefundPaymentRequest)(nil),        // 25: order.v1.RefundPaymentRequest
 	(*RefundPaymentResponse)(nil),       // 26: order.v1.RefundPaymentResponse
-	nil,                                 // 27: order.v1.VnpayIpnRequest.ParamsEntry
-	nil,                                 // 28: order.v1.VnpayReturnRequest.ParamsEntry
-	(*timestamppb.Timestamp)(nil),       // 29: google.protobuf.Timestamp
-	(*v1.PaginationRequest)(nil),        // 30: common.v1.PaginationRequest
-	(*v1.PaginationResponse)(nil),       // 31: common.v1.PaginationResponse
+	(*timestamppb.Timestamp)(nil),       // 27: google.protobuf.Timestamp
+	(*v1.PaginationRequest)(nil),        // 28: common.v1.PaginationRequest
+	(*v1.PaginationResponse)(nil),       // 29: common.v1.PaginationResponse
 }
 var file_order_v1_payment_message_proto_depIdxs = []int32{
 	0,  // 0: order.v1.Payment.payment_method:type_name -> order.v1.PaymentMethod
 	1,  // 1: order.v1.Payment.status:type_name -> order.v1.PaymentStatus
-	29, // 2: order.v1.Payment.paid_at:type_name -> google.protobuf.Timestamp
-	29, // 3: order.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
-	29, // 4: order.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
-	29, // 5: order.v1.Payment.deleted_at:type_name -> google.protobuf.Timestamp
-	29, // 6: order.v1.Payment.url_expires_at:type_name -> google.protobuf.Timestamp
-	2,  // 7: order.v1.GetPaymentResponse.payment:type_name -> order.v1.Payment
-	2,  // 8: order.v1.GetPaymentByOrderIdResponse.payment:type_name -> order.v1.Payment
-	30, // 9: order.v1.ListPaymentsRequest.pagination_request:type_name -> common.v1.PaginationRequest
-	1,  // 10: order.v1.ListPaymentsRequest.status:type_name -> order.v1.PaymentStatus
-	0,  // 11: order.v1.ListPaymentsRequest.payment_method:type_name -> order.v1.PaymentMethod
-	31, // 12: order.v1.ListPaymentsResponse.pagination_response:type_name -> common.v1.PaginationResponse
-	2,  // 13: order.v1.ListPaymentsResponse.payments:type_name -> order.v1.Payment
-	0,  // 14: order.v1.UpdatePaymentMethodRequest.payment_method:type_name -> order.v1.PaymentMethod
-	2,  // 15: order.v1.UpdatePaymentMethodResponse.payment:type_name -> order.v1.Payment
-	1,  // 16: order.v1.UpdatePaymentStatusRequest.status:type_name -> order.v1.PaymentStatus
-	2,  // 17: order.v1.UpdatePaymentStatusResponse.payment:type_name -> order.v1.Payment
-	0,  // 18: order.v1.RetryPaymentRequest.payment_method:type_name -> order.v1.PaymentMethod
-	2,  // 19: order.v1.RetryPaymentResponse.payment:type_name -> order.v1.Payment
-	2,  // 20: order.v1.SoftDeletePaymentResponse.payment:type_name -> order.v1.Payment
-	2,  // 21: order.v1.RestorePaymentResponse.payment:type_name -> order.v1.Payment
-	27, // 22: order.v1.VnpayIpnRequest.params:type_name -> order.v1.VnpayIpnRequest.ParamsEntry
-	28, // 23: order.v1.VnpayReturnRequest.params:type_name -> order.v1.VnpayReturnRequest.ParamsEntry
-	2,  // 24: order.v1.RefundPaymentResponse.payment:type_name -> order.v1.Payment
-	25, // [25:25] is the sub-list for method output_type
-	25, // [25:25] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	27, // 2: order.v1.Payment.paid_at:type_name -> google.protobuf.Timestamp
+	27, // 3: order.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
+	27, // 4: order.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
+	27, // 5: order.v1.Payment.deleted_at:type_name -> google.protobuf.Timestamp
+	27, // 6: order.v1.Payment.vnpay_pay_date:type_name -> google.protobuf.Timestamp
+	27, // 7: order.v1.Payment.url_expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 8: order.v1.GetPaymentResponse.payment:type_name -> order.v1.Payment
+	2,  // 9: order.v1.GetPaymentByOrderIdResponse.payment:type_name -> order.v1.Payment
+	28, // 10: order.v1.ListPaymentsRequest.pagination_request:type_name -> common.v1.PaginationRequest
+	1,  // 11: order.v1.ListPaymentsRequest.status:type_name -> order.v1.PaymentStatus
+	0,  // 12: order.v1.ListPaymentsRequest.payment_method:type_name -> order.v1.PaymentMethod
+	29, // 13: order.v1.ListPaymentsResponse.pagination_response:type_name -> common.v1.PaginationResponse
+	2,  // 14: order.v1.ListPaymentsResponse.payments:type_name -> order.v1.Payment
+	0,  // 15: order.v1.UpdatePaymentMethodRequest.payment_method:type_name -> order.v1.PaymentMethod
+	2,  // 16: order.v1.UpdatePaymentMethodResponse.payment:type_name -> order.v1.Payment
+	1,  // 17: order.v1.UpdatePaymentStatusRequest.status:type_name -> order.v1.PaymentStatus
+	2,  // 18: order.v1.UpdatePaymentStatusResponse.payment:type_name -> order.v1.Payment
+	0,  // 19: order.v1.RetryPaymentRequest.payment_method:type_name -> order.v1.PaymentMethod
+	2,  // 20: order.v1.RetryPaymentResponse.payment:type_name -> order.v1.Payment
+	2,  // 21: order.v1.SoftDeletePaymentResponse.payment:type_name -> order.v1.Payment
+	2,  // 22: order.v1.RestorePaymentResponse.payment:type_name -> order.v1.Payment
+	27, // 23: order.v1.VnpayIpnRequest.pay_date:type_name -> google.protobuf.Timestamp
+	27, // 24: order.v1.VnpayReturnRequest.pay_date:type_name -> google.protobuf.Timestamp
+	2,  // 25: order.v1.RefundPaymentResponse.payment:type_name -> order.v1.Payment
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_order_v1_payment_message_proto_init() }
@@ -1768,7 +1967,7 @@ func file_order_v1_payment_message_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_order_v1_payment_message_proto_rawDesc), len(file_order_v1_payment_message_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   27,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

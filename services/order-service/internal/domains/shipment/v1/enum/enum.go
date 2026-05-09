@@ -5,8 +5,7 @@ package enum
 type ShipmentStatus int
 
 const (
-	ShipmentStatus_UNSPECIFIED ShipmentStatus = iota
-	ShipmentStatus_PENDING
+	ShipmentStatus_PENDING ShipmentStatus = iota
 	ShipmentStatus_SHIPPED
 	ShipmentStatus_IN_TRANSIT
 	ShipmentStatus_DELIVERED

@@ -1,6 +1,8 @@
 package dto
 
 import (
+	"time"
+
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 )
@@ -53,17 +55,39 @@ type CreatePaymentUrlRequest struct {
 	Locale    string `field:"locale" validate:"omitempty,oneof=vn en" mod:"trim"`
 }
 
-type VnpayIpnRequest struct {
-	Params map[string]string `field:"params" validate:"required"`
-}
-
-type VnpayReturnRequest struct {
-	Params map[string]string `field:"params" validate:"required"`
-}
-
 type RefundPaymentRequest struct {
 	OrderId   string `field:"orderId" validate:"required,uuidv7" mod:"trim"`
 	IpAddress string `field:"ipAddress" validate:"required" mod:"trim"`
 	Reason    string `field:"reason" validate:"required,min=1,max=500" mod:"trim"`
 	Amount    *int64 `field:"amount" validate:"omitempty,gt=0"`
+}
+
+type VnpayIpnRequest struct {
+	Amount            int64     `field:"amount,required" validate:"required,min=0"`
+	BankCode          string    `field:"bankCode,required" validate:"required"`
+	BankTranNo        string    `field:"bankTranNo,required" validate:"required"`
+	CardType          string    `field:"cardType,required" validate:"required"`
+	OrderInfo         string    `field:"orderInfo,required" validate:"required"`
+	PayDate           time.Time `field:"payDate,required" validate:"required"`
+	ResponseCode      int64     `field:"responseCode,required" validate:"gte=0"`
+	SecureHash        string    `field:"secureHash,required" validate:"required"`
+	TmnCode           string    `field:"tmnCode,required" validate:"required"`
+	TransactionNo     int64     `field:"transactionNo,required" validate:"required"`
+	TransactionStatus int64     `field:"transactionStatus,required" validate:"gte=0"`
+	TxnRef            string    `field:"txnRef,required" validate:"required,uuidv7" mod:"uuid"`
+}
+
+type VnpayReturnRequest struct {
+	Amount            int64     `field:"amount,required" validate:"required,min=0"`
+	BankCode          string    `field:"bankCode,required" validate:"required"`
+	BankTranNo        string    `field:"bankTranNo,required" validate:"required"`
+	CardType          string    `field:"cardType,required" validate:"required"`
+	OrderInfo         string    `field:"orderInfo,required" validate:"required"`
+	PayDate           time.Time `field:"payDate,required" validate:"required"`
+	ResponseCode      int64     `field:"responseCode,required" validate:"gte=0"`
+	SecureHash        string    `field:"secureHash,required" validate:"required"`
+	TmnCode           string    `field:"tmnCode,required" validate:"required"`
+	TransactionNo     int64     `field:"transactionNo,required" validate:"required"`
+	TransactionStatus int64     `field:"transactionStatus,required" validate:"gte=0"`
+	TxnRef            string    `field:"txnRef,required" validate:"required,uuidv7" mod:"uuid"`
 }

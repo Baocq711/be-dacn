@@ -297,12 +297,10 @@ func (c *HandlerMapperImpl) dtoOrderToDtoOrder(source dto1.Order) dto1.Order {
 func (c *HandlerMapperImpl) enumDiscountTypeToEnumDiscountType(source enum.DiscountType) enum.DiscountType {
 	var enumDiscountType enum.DiscountType
 	switch source {
-	case enum.DiscountType_FIXED_AMOUNT:
-		enumDiscountType = enum.DiscountType_FIXED_AMOUNT
-	case enum.DiscountType_PERCENTAGE:
-		enumDiscountType = enum.DiscountType_PERCENTAGE
-	case enum.DiscountType_UNSPECIFIED:
-		enumDiscountType = enum.DiscountType_UNSPECIFIED
+	case enum.DiscountTypeFIXED_AMOUNT:
+		enumDiscountType = enum.DiscountTypeFIXED_AMOUNT
+	case enum.DiscountTypePERCENTAGE:
+		enumDiscountType = enum.DiscountTypePERCENTAGE
 	default: // ignored
 	}
 	return enumDiscountType
@@ -592,12 +590,10 @@ func (c *RepositoryMapperImpl) ToUpdateBulkDiscountTierResult(source *sqlc.Updat
 func (c *RepositoryMapperImpl) enumDiscountTypeToEnumDiscountType2(source enum.DiscountType) enum.DiscountType {
 	var enumDiscountType enum.DiscountType
 	switch source {
-	case enum.DiscountType_FIXED_AMOUNT:
-		enumDiscountType = enum.DiscountType_FIXED_AMOUNT
-	case enum.DiscountType_PERCENTAGE:
-		enumDiscountType = enum.DiscountType_PERCENTAGE
-	case enum.DiscountType_UNSPECIFIED:
-		enumDiscountType = enum.DiscountType_UNSPECIFIED
+	case enum.DiscountTypeFIXED_AMOUNT:
+		enumDiscountType = enum.DiscountTypeFIXED_AMOUNT
+	case enum.DiscountTypePERCENTAGE:
+		enumDiscountType = enum.DiscountTypePERCENTAGE
 	default: // ignored
 	}
 	return enumDiscountType

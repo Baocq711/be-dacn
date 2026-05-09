@@ -15,6 +15,7 @@ type Handler interface {
 	RetryPayment(*gin.Context)
 	CreatePaymentUrl(*gin.Context)
 }
+
 type ManagementHandler interface {
 	GetPayment(*gin.Context)
 	GetPaymentByOrderId(*gin.Context)
@@ -26,6 +27,7 @@ type ManagementHandler interface {
 	RestorePayment(*gin.Context)
 	RefundPayment(*gin.Context)
 }
+
 type InternalHandler interface {
 	VnpayIpn(*gin.Context)
 	VnpayReturn(*gin.Context)
@@ -36,22 +38,31 @@ type handler struct {
 	mapper     HandlerMapper
 	validation *validation.Validation
 }
+
 type managementHandler struct {
 	service    Service
 	mapper     HandlerMapper
 	validation *validation.Validation
 }
+
 type internalHandler struct {
-	service           Service
+	service    Service
+	mapper     HandlerMapper
+	validation *validation.Validation
+
 	frontendReturnUrl string
 }
+
 type HandlerDeps struct {
 	Service    Service
 	Mapper     HandlerMapper
 	Validation *validation.Validation
 }
+
 type InternalHandlerDeps struct {
 	Service           Service
+	Mapper            HandlerMapper
+	Validation        *validation.Validation
 	FrontendReturnUrl string
 }
 
@@ -72,6 +83,8 @@ func NewManagementHandler(deps HandlerDeps) ManagementHandler {
 func NewInternalHandler(deps InternalHandlerDeps) InternalHandler {
 	return &internalHandler{
 		service:           deps.Service,
+		mapper:            deps.Mapper,
+		validation:        deps.Validation,
 		frontendReturnUrl: deps.FrontendReturnUrl,
 	}
 }
@@ -289,13 +302,13 @@ func (h *managementHandler) RefundPayment(c *gin.Context) {
 }
 
 func (h *internalHandler) VnpayIpn(c *gin.Context) {
-	params := make(map[string]string)
-	for k, v := range c.Request.URL.Query() {
-		if len(v) > 0 {
-			params[k] = v[0]
-		}
+	query, err := validate.Query[VnpayIpnQuery](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
 	}
-	res, err := h.service.HandleVnpayIpn(c.Request.Context(), &VnpayIpnInput{Params: params})
+	req := &VnpayIpnRequest{Query: *query}
+	res, err := h.service.VnpayIpn(c.Request.Context(), h.mapper.ToVnpayIpnInput(req))
 	if err != nil {
 		c.Error(err)
 		return
@@ -304,13 +317,13 @@ func (h *internalHandler) VnpayIpn(c *gin.Context) {
 }
 
 func (h *internalHandler) VnpayReturn(c *gin.Context) {
-	params := make(map[string]string)
-	for k, v := range c.Request.URL.Query() {
-		if len(v) > 0 {
-			params[k] = v[0]
-		}
+	query, err := validate.Query[VnpayReturnQuery](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
 	}
-	res, err := h.service.HandleVnpayReturn(c.Request.Context(), &VnpayReturnInput{Params: params})
+	req := &VnpayReturnRequest{Query: *query}
+	res, err := h.service.VnpayReturn(c.Request.Context(), h.mapper.ToVnpayReturnInput(req))
 	if err != nil {
 		c.Error(err)
 		return

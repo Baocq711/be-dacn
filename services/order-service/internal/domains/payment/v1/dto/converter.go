@@ -35,7 +35,7 @@ func ProtoToEnumPaymentMethod(pm orderv1.PaymentMethod) enum.PaymentMethod {
 	case orderv1.PaymentMethod_PAYMENT_METHOD_VNPAY:
 		return enum.PaymentMethodVNPAY
 	default:
-		return enum.PaymentMethodUNSPECIFIED
+		return -1
 	}
 }
 
@@ -65,6 +65,6 @@ func ProtoToEnumPaymentStatus(ps orderv1.PaymentStatus) enum.PaymentStatus {
 	case orderv1.PaymentStatus_PAYMENT_STATUS_REFUNDED:
 		return enum.PaymentStatusREFUNDED
 	default:
-		return enum.PaymentStatusUNSPECIFIED
+		return -1
 	}
 }

@@ -212,14 +212,14 @@ RETURNING
 UPDATE payments
 SET
   transaction_no = COALESCE(
-    sqlc.narg ('transaction_no')::VARCHAR,
+    sqlc.narg ('transaction_no')::BIGINT,
     transaction_no
   ),
   bank_code = COALESCE(sqlc.narg ('bank_code')::VARCHAR, bank_code),
   card_type = COALESCE(sqlc.narg ('card_type')::VARCHAR, card_type),
   txn_ref = COALESCE(sqlc.narg ('txn_ref')::VARCHAR, txn_ref),
   vnpay_response_code = COALESCE(
-    sqlc.narg ('vnpay_response_code')::VARCHAR,
+    sqlc.narg ('vnpay_response_code')::BIGINT,
     vnpay_response_code
   ),
   status = COALESCE(sqlc.narg ('status')::payment_status, status),
@@ -228,11 +228,11 @@ SET
     ELSE paid_at
   END,
   vnpay_pay_date = COALESCE(
-    sqlc.narg ('vnpay_pay_date')::VARCHAR,
+    sqlc.narg ('vnpay_pay_date')::TIMESTAMPTZ,
     vnpay_pay_date
   ),
   vnpay_transaction_status = COALESCE(
-    sqlc.narg ('vnpay_transaction_status')::VARCHAR,
+    sqlc.narg ('vnpay_transaction_status')::BIGINT,
     vnpay_transaction_status
   )
 WHERE

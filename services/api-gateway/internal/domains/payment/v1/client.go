@@ -28,8 +28,8 @@ type Client interface {
 	SoftDeletePayment(context.Context, *SoftDeletePaymentInput) (*SoftDeletePaymentResult, error)
 	RestorePayment(context.Context, *RestorePaymentInput) (*RestorePaymentResult, error)
 	RefundPayment(context.Context, *RefundPaymentInput) (*RefundPaymentResult, error)
-	HandleVnpayIpn(context.Context, *VnpayIpnInput) (*VnpayIpnResult, error)
-	HandleVnpayReturn(context.Context, *VnpayReturnInput) (*VnpayReturnResult, error)
+	VnpayIpn(context.Context, *VnpayIpnInput) (*VnpayIpnResult, error)
+	VnpayReturn(context.Context, *VnpayReturnInput) (*VnpayReturnResult, error)
 }
 
 type ClientDeps struct {
@@ -236,11 +236,11 @@ func (c *client) RefundPayment(ctx context.Context, input *RefundPaymentInput) (
 	}
 	return c.mapper.ToRefundPaymentResult(resp), nil
 }
-func (c *client) HandleVnpayIpn(ctx context.Context, input *VnpayIpnInput) (*VnpayIpnResult, error) {
+func (c *client) VnpayIpn(ctx context.Context, input *VnpayIpnInput) (*VnpayIpnResult, error) {
 	var resp *orderv1.VnpayIpnResponse
 	err := c.grpcCall(ctx, c.timeout.HandleVnpayIpn, c.timeWait.HandleVnpayIpn, func(grpcCtx context.Context) error {
 		var err error
-		resp, err = c.internal.HandleVnpayIpn(grpcCtx, c.mapper.ToHandleVnpayIpnRequest(input))
+		resp, err = c.internal.HandleVnpayIpn(grpcCtx, c.mapper.ToVnpayIpnRequest(input))
 		return err
 	})
 	if err != nil {
@@ -249,13 +249,13 @@ func (c *client) HandleVnpayIpn(ctx context.Context, input *VnpayIpnInput) (*Vnp
 	if resp == nil {
 		return nil, c.nilResponseError()
 	}
-	return c.mapper.ToHandleVnpayIpnResult(resp), nil
+	return c.mapper.ToVnpayIpnResult(resp), nil
 }
-func (c *client) HandleVnpayReturn(ctx context.Context, input *VnpayReturnInput) (*VnpayReturnResult, error) {
+func (c *client) VnpayReturn(ctx context.Context, input *VnpayReturnInput) (*VnpayReturnResult, error) {
 	var resp *orderv1.VnpayReturnResponse
 	err := c.grpcCall(ctx, c.timeout.HandleVnpayReturn, c.timeWait.HandleVnpayReturn, func(grpcCtx context.Context) error {
 		var err error
-		resp, err = c.internal.HandleVnpayReturn(grpcCtx, c.mapper.ToHandleVnpayReturnRequest(input))
+		resp, err = c.internal.HandleVnpayReturn(grpcCtx, c.mapper.ToVnpayReturnRequest(input))
 		return err
 	})
 	if err != nil {
@@ -264,7 +264,7 @@ func (c *client) HandleVnpayReturn(ctx context.Context, input *VnpayReturnInput)
 	if resp == nil {
 		return nil, c.nilResponseError()
 	}
-	return c.mapper.ToHandleVnpayReturnResult(resp), nil
+	return c.mapper.ToVnpayReturnResult(resp), nil
 }
 
 func (c *client) nilResponseError() error {

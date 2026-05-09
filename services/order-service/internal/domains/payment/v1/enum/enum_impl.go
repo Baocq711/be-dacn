@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-const _PaymentMethodName = "UNSPECIFIEDCODBANK_TRANSFERCREDIT_CARDE_WALLETVNPAY"
+const _PaymentMethodName = "CODBANK_TRANSFERCREDIT_CARDE_WALLETVNPAY"
 
-var _PaymentMethodIndex = [...]uint8{0, 11, 14, 27, 38, 46, 51}
+var _PaymentMethodIndex = [...]uint8{0, 3, 16, 27, 35, 40}
 
-const _PaymentMethodLowerName = "unspecifiedcodbank_transfercredit_carde_walletvnpay"
+const _PaymentMethodLowerName = "codbank_transfercredit_carde_walletvnpay"
 
 func (i PaymentMethod) String() string {
 	if i < 0 || i >= PaymentMethod(len(_PaymentMethodIndex)-1) {
@@ -27,38 +27,34 @@ func (i PaymentMethod) String() string {
 // Re-run the stringer command to generate them again.
 func _PaymentMethodNoOp() {
 	var x [1]struct{}
-	_ = x[PaymentMethodUNSPECIFIED-(0)]
-	_ = x[PaymentMethodCOD-(1)]
-	_ = x[PaymentMethodBANK_TRANSFER-(2)]
-	_ = x[PaymentMethodCREDIT_CARD-(3)]
-	_ = x[PaymentMethodE_WALLET-(4)]
-	_ = x[PaymentMethodVNPAY-(5)]
+	_ = x[PaymentMethodCOD-(0)]
+	_ = x[PaymentMethodBANK_TRANSFER-(1)]
+	_ = x[PaymentMethodCREDIT_CARD-(2)]
+	_ = x[PaymentMethodE_WALLET-(3)]
+	_ = x[PaymentMethodVNPAY-(4)]
 }
 
-var _PaymentMethodValues = []PaymentMethod{PaymentMethodUNSPECIFIED, PaymentMethodCOD, PaymentMethodBANK_TRANSFER, PaymentMethodCREDIT_CARD, PaymentMethodE_WALLET, PaymentMethodVNPAY}
+var _PaymentMethodValues = []PaymentMethod{PaymentMethodCOD, PaymentMethodBANK_TRANSFER, PaymentMethodCREDIT_CARD, PaymentMethodE_WALLET, PaymentMethodVNPAY}
 
 var _PaymentMethodNameToValueMap = map[string]PaymentMethod{
-	_PaymentMethodName[0:11]:       PaymentMethodUNSPECIFIED,
-	_PaymentMethodLowerName[0:11]:  PaymentMethodUNSPECIFIED,
-	_PaymentMethodName[11:14]:      PaymentMethodCOD,
-	_PaymentMethodLowerName[11:14]: PaymentMethodCOD,
-	_PaymentMethodName[14:27]:      PaymentMethodBANK_TRANSFER,
-	_PaymentMethodLowerName[14:27]: PaymentMethodBANK_TRANSFER,
-	_PaymentMethodName[27:38]:      PaymentMethodCREDIT_CARD,
-	_PaymentMethodLowerName[27:38]: PaymentMethodCREDIT_CARD,
-	_PaymentMethodName[38:46]:      PaymentMethodE_WALLET,
-	_PaymentMethodLowerName[38:46]: PaymentMethodE_WALLET,
-	_PaymentMethodName[46:51]:      PaymentMethodVNPAY,
-	_PaymentMethodLowerName[46:51]: PaymentMethodVNPAY,
+	_PaymentMethodName[0:3]:        PaymentMethodCOD,
+	_PaymentMethodLowerName[0:3]:   PaymentMethodCOD,
+	_PaymentMethodName[3:16]:       PaymentMethodBANK_TRANSFER,
+	_PaymentMethodLowerName[3:16]:  PaymentMethodBANK_TRANSFER,
+	_PaymentMethodName[16:27]:      PaymentMethodCREDIT_CARD,
+	_PaymentMethodLowerName[16:27]: PaymentMethodCREDIT_CARD,
+	_PaymentMethodName[27:35]:      PaymentMethodE_WALLET,
+	_PaymentMethodLowerName[27:35]: PaymentMethodE_WALLET,
+	_PaymentMethodName[35:40]:      PaymentMethodVNPAY,
+	_PaymentMethodLowerName[35:40]: PaymentMethodVNPAY,
 }
 
 var _PaymentMethodNames = []string{
-	_PaymentMethodName[0:11],
-	_PaymentMethodName[11:14],
-	_PaymentMethodName[14:27],
-	_PaymentMethodName[27:38],
-	_PaymentMethodName[38:46],
-	_PaymentMethodName[46:51],
+	_PaymentMethodName[0:3],
+	_PaymentMethodName[3:16],
+	_PaymentMethodName[16:27],
+	_PaymentMethodName[27:35],
+	_PaymentMethodName[35:40],
 }
 
 // PaymentMethodString retrieves an enum value from the enum constants string name.
@@ -126,11 +122,11 @@ func (i *PaymentMethod) Scan(value interface{}) error {
 	return nil
 }
 
-const _PaymentStatusName = "UNSPECIFIEDPENDINGPAIDFAILEDREFUNDED"
+const _PaymentStatusName = "PENDINGPAIDFAILEDREFUNDED"
 
-var _PaymentStatusIndex = [...]uint8{0, 11, 18, 22, 28, 36}
+var _PaymentStatusIndex = [...]uint8{0, 7, 11, 17, 25}
 
-const _PaymentStatusLowerName = "unspecifiedpendingpaidfailedrefunded"
+const _PaymentStatusLowerName = "pendingpaidfailedrefunded"
 
 func (i PaymentStatus) String() string {
 	if i < 0 || i >= PaymentStatus(len(_PaymentStatusIndex)-1) {
@@ -143,34 +139,30 @@ func (i PaymentStatus) String() string {
 // Re-run the stringer command to generate them again.
 func _PaymentStatusNoOp() {
 	var x [1]struct{}
-	_ = x[PaymentStatusUNSPECIFIED-(0)]
-	_ = x[PaymentStatusPENDING-(1)]
-	_ = x[PaymentStatusPAID-(2)]
-	_ = x[PaymentStatusFAILED-(3)]
-	_ = x[PaymentStatusREFUNDED-(4)]
+	_ = x[PaymentStatusPENDING-(0)]
+	_ = x[PaymentStatusPAID-(1)]
+	_ = x[PaymentStatusFAILED-(2)]
+	_ = x[PaymentStatusREFUNDED-(3)]
 }
 
-var _PaymentStatusValues = []PaymentStatus{PaymentStatusUNSPECIFIED, PaymentStatusPENDING, PaymentStatusPAID, PaymentStatusFAILED, PaymentStatusREFUNDED}
+var _PaymentStatusValues = []PaymentStatus{PaymentStatusPENDING, PaymentStatusPAID, PaymentStatusFAILED, PaymentStatusREFUNDED}
 
 var _PaymentStatusNameToValueMap = map[string]PaymentStatus{
-	_PaymentStatusName[0:11]:       PaymentStatusUNSPECIFIED,
-	_PaymentStatusLowerName[0:11]:  PaymentStatusUNSPECIFIED,
-	_PaymentStatusName[11:18]:      PaymentStatusPENDING,
-	_PaymentStatusLowerName[11:18]: PaymentStatusPENDING,
-	_PaymentStatusName[18:22]:      PaymentStatusPAID,
-	_PaymentStatusLowerName[18:22]: PaymentStatusPAID,
-	_PaymentStatusName[22:28]:      PaymentStatusFAILED,
-	_PaymentStatusLowerName[22:28]: PaymentStatusFAILED,
-	_PaymentStatusName[28:36]:      PaymentStatusREFUNDED,
-	_PaymentStatusLowerName[28:36]: PaymentStatusREFUNDED,
+	_PaymentStatusName[0:7]:        PaymentStatusPENDING,
+	_PaymentStatusLowerName[0:7]:   PaymentStatusPENDING,
+	_PaymentStatusName[7:11]:       PaymentStatusPAID,
+	_PaymentStatusLowerName[7:11]:  PaymentStatusPAID,
+	_PaymentStatusName[11:17]:      PaymentStatusFAILED,
+	_PaymentStatusLowerName[11:17]: PaymentStatusFAILED,
+	_PaymentStatusName[17:25]:      PaymentStatusREFUNDED,
+	_PaymentStatusLowerName[17:25]: PaymentStatusREFUNDED,
 }
 
 var _PaymentStatusNames = []string{
-	_PaymentStatusName[0:11],
-	_PaymentStatusName[11:18],
-	_PaymentStatusName[18:22],
-	_PaymentStatusName[22:28],
-	_PaymentStatusName[28:36],
+	_PaymentStatusName[0:7],
+	_PaymentStatusName[7:11],
+	_PaymentStatusName[11:17],
+	_PaymentStatusName[17:25],
 }
 
 // PaymentStatusString retrieves an enum value from the enum constants string name.

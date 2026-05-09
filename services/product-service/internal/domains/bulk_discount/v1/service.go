@@ -66,7 +66,7 @@ func (s *service) CreateBulkDiscountTier(ctx context.Context, input *dto.CreateB
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo bulk discount tier")
 	}
 
-	targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+	var targetType bulkDiscountEnumV1.BulkDiscountTargetType = -1
 	if result.ProductId != nil {
 		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
 	}
@@ -120,7 +120,7 @@ func (s *service) UpdateBulkDiscountTier(ctx context.Context, input *dto.UpdateB
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi cập nhật bulk discount tier")
 	}
 
-	targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+	var targetType bulkDiscountEnumV1.BulkDiscountTargetType = -1
 	if result.ProductId != nil {
 		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
 	}
@@ -167,7 +167,7 @@ func (s *service) GetBulkDiscountTierById(ctx context.Context, input *dto.GetBul
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy bulk discount tier")
 	}
 
-	targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+	var targetType bulkDiscountEnumV1.BulkDiscountTargetType = -1
 	if result.ProductId != nil {
 		targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
 	}
@@ -248,7 +248,7 @@ func (s *service) ListBulkDiscountTiers(ctx context.Context, input *dto.ListBulk
 
 	bulkDiscountTiers := make([]*dto.BulkDiscountTier, len(results))
 	for i, result := range results {
-		targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+		var targetType bulkDiscountEnumV1.BulkDiscountTargetType = -1
 		if result.ProductId != nil {
 			targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
 		}
@@ -320,7 +320,7 @@ func (s *service) GetBulkDiscountTiersForProduct(ctx context.Context, input *dto
 
 	bulkDiscountTiers := make([]*dto.BulkDiscountTier, len(results))
 	for i, result := range results {
-		targetType := bulkDiscountEnumV1.BulkDiscountTargetTypeUNSPECIFIED
+		var targetType bulkDiscountEnumV1.BulkDiscountTargetType = -1
 		if result.ProductId != nil {
 			targetType = bulkDiscountEnumV1.BulkDiscountTargetTypePRODUCT
 		}
@@ -379,9 +379,9 @@ func (s *service) CalculateBulkDiscount(ctx context.Context, input *dto.Calculat
 			totalPrice := item.UnitPrice * item.Quantity
 
 			switch tier.DiscountType {
-			case promotionEnumV1.DiscountType_PERCENTAGE:
+			case promotionEnumV1.DiscountTypePERCENTAGE:
 				discountAmount = totalPrice * tier.DiscountValue / 100
-			case promotionEnumV1.DiscountType_FIXED_AMOUNT:
+			case promotionEnumV1.DiscountTypeFIXED_AMOUNT:
 				discountAmount = min(tier.DiscountValue*item.Quantity, totalPrice)
 			default:
 				discountAmount = 0

@@ -1,6 +1,8 @@
 package dto
 
 import (
+	"time"
+
 	paymentEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/enum"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	uuid "github.com/google/uuid"
@@ -55,11 +57,33 @@ type CreatePaymentUrlInput struct {
 }
 
 type VnpayIpnInput struct {
-	Params map[string]string
+	Amount            int64
+	BankCode          string
+	BankTranNo        string
+	CardType          string
+	OrderInfo         string
+	PayDate           time.Time
+	ResponseCode      int64
+	SecureHash        string
+	TmnCode           string
+	TransactionNo     int64
+	TransactionStatus int64
+	TxnRef            string
 }
 
 type VnpayReturnInput struct {
-	Params map[string]string
+	Amount            int64
+	BankCode          string
+	BankTranNo        string
+	CardType          string
+	OrderInfo         string
+	PayDate           time.Time
+	ResponseCode      int64
+	SecureHash        string
+	TmnCode           string
+	TransactionNo     int64
+	TransactionStatus int64
+	TxnRef            string
 }
 
 type RefundPaymentInput struct {

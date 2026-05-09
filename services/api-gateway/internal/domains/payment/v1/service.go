@@ -15,8 +15,8 @@ type Service interface {
 	SoftDeletePayment(context.Context, *SoftDeletePaymentInput) (*SoftDeletePaymentResult, error)
 	RestorePayment(context.Context, *RestorePaymentInput) (*RestorePaymentResult, error)
 	RefundPayment(context.Context, *RefundPaymentInput) (*RefundPaymentResult, error)
-	HandleVnpayIpn(context.Context, *VnpayIpnInput) (*VnpayIpnResult, error)
-	HandleVnpayReturn(context.Context, *VnpayReturnInput) (*VnpayReturnResult, error)
+	VnpayIpn(context.Context, *VnpayIpnInput) (*VnpayIpnResult, error)
+	VnpayReturn(context.Context, *VnpayReturnInput) (*VnpayReturnResult, error)
 }
 
 type service struct{ client Client }
@@ -59,9 +59,9 @@ func (s *service) RestorePayment(ctx context.Context, input *RestorePaymentInput
 func (s *service) RefundPayment(ctx context.Context, input *RefundPaymentInput) (*RefundPaymentResult, error) {
 	return s.client.RefundPayment(ctx, input)
 }
-func (s *service) HandleVnpayIpn(ctx context.Context, input *VnpayIpnInput) (*VnpayIpnResult, error) {
-	return s.client.HandleVnpayIpn(ctx, input)
+func (s *service) VnpayIpn(ctx context.Context, input *VnpayIpnInput) (*VnpayIpnResult, error) {
+	return s.client.VnpayIpn(ctx, input)
 }
-func (s *service) HandleVnpayReturn(ctx context.Context, input *VnpayReturnInput) (*VnpayReturnResult, error) {
-	return s.client.HandleVnpayReturn(ctx, input)
+func (s *service) VnpayReturn(ctx context.Context, input *VnpayReturnInput) (*VnpayReturnResult, error) {
+	return s.client.VnpayReturn(ctx, input)
 }

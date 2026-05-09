@@ -71,13 +71,13 @@ type PaymentResponse struct {
 	PaidAt                 *time.Time
 	CreatedAt              *time.Time
 	UpdatedAt              *time.Time
-	TransactionNo          *string
+	TransactionNo          *int64
 	BankCode               *string
 	CardType               *string
 	TxnRef                 *string
-	VnpayResponseCode      *string
-	VnpayPayDate           *string
-	VnpayTransactionStatus *string
+	VnpayResponseCode      *int64
+	VnpayPayDate           *time.Time
+	VnpayTransactionStatus *int64
 	UrlExpiresAt           *time.Time
 	DeletedAt              *time.Time
 }

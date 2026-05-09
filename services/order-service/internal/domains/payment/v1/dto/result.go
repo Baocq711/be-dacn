@@ -14,11 +14,11 @@ type CreatePaymentResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -31,11 +31,11 @@ type GetPaymentByIdResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -48,11 +48,11 @@ type GetPaymentByOrderIdResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	VnpayPayDate      *string
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
@@ -66,11 +66,11 @@ type ListPaymentsResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -83,11 +83,11 @@ type RestorePaymentByIdResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -100,11 +100,11 @@ type SoftDeletePaymentByIdResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -117,11 +117,11 @@ type UpdatePaymentMethodByOrderIdResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -134,11 +134,11 @@ type UpdatePaymentStatusByIdResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
@@ -151,13 +151,13 @@ type UpdatePaymentVnpayFieldsByOrderIdResult struct {
 	Status                 paymentEnumV1.PaymentStatus
 	Amount                 int64
 	PaidAt                 *time.Time
-	TransactionNo          *string
+	TransactionNo          *int64
 	BankCode               *string
 	CardType               *string
 	TxnRef                 *string
-	VnpayResponseCode      *string
-	VnpayPayDate           *string
-	VnpayTransactionStatus *string
+	VnpayResponseCode      *int64
+	VnpayPayDate           time.Time
+	VnpayTransactionStatus *int64
 	CreatedAt              time.Time
 	UpdatedAt              time.Time
 	DeletedAt              *time.Time
@@ -170,11 +170,11 @@ type GetPaymentByTxnRefResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	VnpayPayDate      *string
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
@@ -188,11 +188,11 @@ type SetPaymentTxnRefAndExpiryResult struct {
 	Status            paymentEnumV1.PaymentStatus
 	Amount            int64
 	PaidAt            *time.Time
-	TransactionNo     *string
+	TransactionNo     *int64
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
-	VnpayResponseCode *string
+	VnpayResponseCode *int64
 	UrlExpiresAt      *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time

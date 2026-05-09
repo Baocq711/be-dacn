@@ -609,8 +609,6 @@ func (c *HandlerMapperImpl) enumOrderStatusToEnumOrderStatus(source enum.OrderSt
 		enumOrderStatus = enum.OrderStatusREFUNDED
 	case enum.OrderStatusRETURNED:
 		enumOrderStatus = enum.OrderStatusRETURNED
-	case enum.OrderStatusUNSPECIFIED:
-		enumOrderStatus = enum.OrderStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumOrderStatus
@@ -624,8 +622,6 @@ func (c *HandlerMapperImpl) enumOrderTypeToEnumOrderType(source enum.OrderType) 
 		enumOrderType = enum.OrderTypeRETURN
 	case enum.OrderTypeSTANDARD:
 		enumOrderType = enum.OrderTypeSTANDARD
-	case enum.OrderTypeUNSPECIFIED:
-		enumOrderType = enum.OrderTypeUNSPECIFIED
 	default: // ignored
 	}
 	return enumOrderType
@@ -641,8 +637,6 @@ func (c *HandlerMapperImpl) enumPaymentMethodToEnumPaymentMethod(source enum1.Pa
 		enumPaymentMethod = enum1.PaymentMethodCREDIT_CARD
 	case enum1.PaymentMethodE_WALLET:
 		enumPaymentMethod = enum1.PaymentMethodE_WALLET
-	case enum1.PaymentMethodUNSPECIFIED:
-		enumPaymentMethod = enum1.PaymentMethodUNSPECIFIED
 	case enum1.PaymentMethodVNPAY:
 		enumPaymentMethod = enum1.PaymentMethodVNPAY
 	default: // ignored
@@ -660,8 +654,6 @@ func (c *HandlerMapperImpl) enumPaymentStatusToEnumPaymentStatus(source enum1.Pa
 		enumPaymentStatus = enum1.PaymentStatusPENDING
 	case enum1.PaymentStatusREFUNDED:
 		enumPaymentStatus = enum1.PaymentStatusREFUNDED
-	case enum1.PaymentStatusUNSPECIFIED:
-		enumPaymentStatus = enum1.PaymentStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumPaymentStatus
@@ -679,8 +671,6 @@ func (c *HandlerMapperImpl) enumShipmentStatusToEnumShipmentStatus(source enum2.
 		enumShipmentStatus = enum2.ShipmentStatus_RETURNED
 	case enum2.ShipmentStatus_SHIPPED:
 		enumShipmentStatus = enum2.ShipmentStatus_SHIPPED
-	case enum2.ShipmentStatus_UNSPECIFIED:
-		enumShipmentStatus = enum2.ShipmentStatus_UNSPECIFIED
 	default: // ignored
 	}
 	return enumShipmentStatus
@@ -848,33 +838,30 @@ func (c *HandlerMapperImpl) pDtoPaymentResponseToPOrderv1Payment(source *dto.Pay
 		orderv1Payment.CreatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).CreatedAt)
 		orderv1Payment.UpdatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
 		if (*source).TransactionNo != nil {
-			xstring := *(*source).TransactionNo
-			orderv1Payment.TransactionNo = &xstring
+			xint64 := *(*source).TransactionNo
+			orderv1Payment.TransactionNo = &xint64
 		}
 		if (*source).BankCode != nil {
-			xstring2 := *(*source).BankCode
-			orderv1Payment.BankCode = &xstring2
+			xstring := *(*source).BankCode
+			orderv1Payment.BankCode = &xstring
 		}
 		if (*source).CardType != nil {
-			xstring3 := *(*source).CardType
-			orderv1Payment.CardType = &xstring3
+			xstring2 := *(*source).CardType
+			orderv1Payment.CardType = &xstring2
 		}
 		if (*source).TxnRef != nil {
-			xstring4 := *(*source).TxnRef
-			orderv1Payment.TxnRef = &xstring4
-		}
-		if (*source).VnpayResponseCode != nil {
-			xstring5 := *(*source).VnpayResponseCode
-			orderv1Payment.VnpayResponseCode = &xstring5
+			xstring3 := *(*source).TxnRef
+			orderv1Payment.TxnRef = &xstring3
 		}
 		orderv1Payment.DeletedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).DeletedAt)
-		if (*source).VnpayPayDate != nil {
-			xstring6 := *(*source).VnpayPayDate
-			orderv1Payment.VnpayPayDate = &xstring6
+		if (*source).VnpayResponseCode != nil {
+			xint642 := *(*source).VnpayResponseCode
+			orderv1Payment.VnpayResponseCode = &xint642
 		}
+		orderv1Payment.VnpayPayDate = c.pTimeTimeToPTimestamppbTimestamp((*source).VnpayPayDate)
 		if (*source).VnpayTransactionStatus != nil {
-			xstring7 := *(*source).VnpayTransactionStatus
-			orderv1Payment.VnpayTransactionStatus = &xstring7
+			xint643 := *(*source).VnpayTransactionStatus
+			orderv1Payment.VnpayTransactionStatus = &xint643
 		}
 		orderv1Payment.UrlExpiresAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UrlExpiresAt)
 		pOrderv1Payment = &orderv1Payment
@@ -1679,8 +1666,6 @@ func (c *RepositoryMapperImpl) enumItemTypeToEnumItemType(source enum.ItemType) 
 		enumItemType = enum.ItemTypeRETURN
 	case enum.ItemTypeSALE:
 		enumItemType = enum.ItemTypeSALE
-	case enum.ItemTypeUNSPECIFIED:
-		enumItemType = enum.ItemTypeUNSPECIFIED
 	default: // ignored
 	}
 	return enumItemType
@@ -1706,8 +1691,6 @@ func (c *RepositoryMapperImpl) enumOrderStatusToEnumOrderStatus2(source enum.Ord
 		enumOrderStatus = enum.OrderStatusREFUNDED
 	case enum.OrderStatusRETURNED:
 		enumOrderStatus = enum.OrderStatusRETURNED
-	case enum.OrderStatusUNSPECIFIED:
-		enumOrderStatus = enum.OrderStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumOrderStatus
@@ -1721,8 +1704,6 @@ func (c *RepositoryMapperImpl) enumOrderTypeToEnumOrderType2(source enum.OrderTy
 		enumOrderType = enum.OrderTypeRETURN
 	case enum.OrderTypeSTANDARD:
 		enumOrderType = enum.OrderTypeSTANDARD
-	case enum.OrderTypeUNSPECIFIED:
-		enumOrderType = enum.OrderTypeUNSPECIFIED
 	default: // ignored
 	}
 	return enumOrderType
@@ -1738,8 +1719,6 @@ func (c *RepositoryMapperImpl) enumPaymentMethodToEnumPaymentMethod2(source enum
 		enumPaymentMethod = enum1.PaymentMethodCREDIT_CARD
 	case enum1.PaymentMethodE_WALLET:
 		enumPaymentMethod = enum1.PaymentMethodE_WALLET
-	case enum1.PaymentMethodUNSPECIFIED:
-		enumPaymentMethod = enum1.PaymentMethodUNSPECIFIED
 	case enum1.PaymentMethodVNPAY:
 		enumPaymentMethod = enum1.PaymentMethodVNPAY
 	default: // ignored
@@ -1757,8 +1736,6 @@ func (c *RepositoryMapperImpl) enumPaymentStatusToEnumPaymentStatus2(source enum
 		enumPaymentStatus = enum1.PaymentStatusPENDING
 	case enum1.PaymentStatusREFUNDED:
 		enumPaymentStatus = enum1.PaymentStatusREFUNDED
-	case enum1.PaymentStatusUNSPECIFIED:
-		enumPaymentStatus = enum1.PaymentStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumPaymentStatus
@@ -1774,8 +1751,6 @@ func (c *RepositoryMapperImpl) enumRelationTypeToEnumRelationType(source enum.Re
 		enumRelationType = enum.RelationTypeRETURN
 	case enum.RelationTypeSPLIT:
 		enumRelationType = enum.RelationTypeSPLIT
-	case enum.RelationTypeUNSPECIFIED:
-		enumRelationType = enum.RelationTypeUNSPECIFIED
 	default: // ignored
 	}
 	return enumRelationType
@@ -1793,8 +1768,6 @@ func (c *RepositoryMapperImpl) enumShipmentStatusToEnumShipmentStatus2(source en
 		enumShipmentStatus = enum2.ShipmentStatus_RETURNED
 	case enum2.ShipmentStatus_SHIPPED:
 		enumShipmentStatus = enum2.ShipmentStatus_SHIPPED
-	case enum2.ShipmentStatus_UNSPECIFIED:
-		enumShipmentStatus = enum2.ShipmentStatus_UNSPECIFIED
 	default: // ignored
 	}
 	return enumShipmentStatus

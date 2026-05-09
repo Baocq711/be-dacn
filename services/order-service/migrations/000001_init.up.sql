@@ -1,4 +1,3 @@
-
 CREATE OR REPLACE FUNCTION update_modified_column () RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = NOW();
@@ -158,13 +157,13 @@ CREATE TABLE IF NOT EXISTS payments (
   status payment_status NOT NULL DEFAULT 'PENDING',
   amount BIGINT NOT NULL,
   paid_at TIMESTAMPTZ,
-  transaction_no VARCHAR(255),
+  transaction_no BIGINT,
   bank_code VARCHAR(50),
   card_type VARCHAR(50),
   txn_ref VARCHAR(255),
-  vnpay_response_code VARCHAR(10),
-  vnpay_pay_date VARCHAR(14),
-  vnpay_transaction_status VARCHAR(10),
+  vnpay_response_code BIGINT,
+  vnpay_pay_date TIMESTAMPTZ NOT NULL,
+  vnpay_transaction_status BIGINT,
   url_expires_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -251,4 +250,3 @@ CREATE TABLE IF NOT EXISTS order_relations (
 CREATE INDEX IF NOT EXISTS idx_order_relations__source_order_id ON order_relations (source_order_id);
 
 CREATE INDEX IF NOT EXISTS idx_order_relations__target_order_id ON order_relations (target_order_id);
-

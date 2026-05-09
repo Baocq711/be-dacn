@@ -60,7 +60,7 @@ func (s *service) CreatePromotion(ctx context.Context, input *dto.CreatePromotio
 		return nil, s.grpc.InvalidArgument("Thời gian kết thúc phải sau thời gian bắt đầu")
 	}
 
-	if input.DiscountType == enum.DiscountType_PERCENTAGE && input.DiscountValue > 100 {
+	if input.DiscountType == enum.DiscountTypePERCENTAGE && input.DiscountValue > 100 {
 		return nil, s.grpc.InvalidArgument("Giá trị giảm giá phần trăm không được lớn hơn 100")
 	}
 
@@ -234,7 +234,7 @@ func (s *service) UpdatePromotion(ctx context.Context, input *dto.UpdatePromotio
 		return nil, s.grpc.InvalidArgument("Thời gian kết thúc phải sau thời gian bắt đầu")
 	}
 
-	if input.DiscountValue != nil && existing.DiscountType == enum.DiscountType_PERCENTAGE && *input.DiscountValue > 100 {
+	if input.DiscountValue != nil && existing.DiscountType == enum.DiscountTypePERCENTAGE && *input.DiscountValue > 100 {
 		return nil, s.grpc.InvalidArgument("Giá trị giảm giá phần trăm không được lớn hơn 100")
 	}
 
@@ -1067,19 +1067,19 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 		}, nil
 	}
 
-	applies := promotion.TargetType == enum.PromotionTargetType_ORDER
+	applies := promotion.TargetType == enum.PromotionTargetTypeORDER
 	if !applies {
 		for _, item := range input.Items {
 			var itemApplies bool
 			var err error
 
 			switch promotion.TargetType {
-			case enum.PromotionTargetType_PRODUCT:
+			case enum.PromotionTargetTypePRODUCT:
 				itemApplies, err = s.repository.CheckPromotionAppliesToProduct(ctx, &dto.CheckPromotionAppliesToProductParams{
 					PromotionId: promotion.PromotionId,
 					ProductId:   item.ProductId,
 				})
-			case enum.PromotionTargetType_CATEGORY:
+			case enum.PromotionTargetTypeCATEGORY:
 				itemApplies, err = s.repository.CheckPromotionAppliesToCategory(ctx, &dto.CheckPromotionAppliesToCategoryParams{
 					PromotionId: promotion.PromotionId,
 					ProductId:   item.ProductId,
@@ -1128,7 +1128,7 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 	}
 
 	discountAmount := promotion.DiscountValue
-	if promotion.DiscountType == enum.DiscountType_PERCENTAGE {
+	if promotion.DiscountType == enum.DiscountTypePERCENTAGE {
 		discountAmount = orderAmount * promotion.DiscountValue / 100
 		if promotion.MaxDiscountAmount != nil && discountAmount > *promotion.MaxDiscountAmount {
 			discountAmount = *promotion.MaxDiscountAmount

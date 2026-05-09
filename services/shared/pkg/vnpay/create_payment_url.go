@@ -6,14 +6,14 @@ import (
 	"encoding/hex"
 	"fmt"
 	"net/url"
-	"sort"
+	"regexp"
 	"strings"
 	"time"
 )
 
 // CreatePaymentUrlParams holds parameters for creating a Vnpay payment Url.
 type CreatePaymentUrlParams struct {
-	Amount    int64  // Amount in VND (not multiplied)
+	Amount    int64  // Amount in VND, not multiplied
 	OrderId   string // Order reference for display
 	TxnRef    string // Unique transaction reference
 	IpAddr    string // Client IP address
@@ -23,48 +23,83 @@ type CreatePaymentUrlParams struct {
 
 // CreatePaymentUrl generates a Vnpay redirect Url with HMAC-SHA512 signature.
 func (c *Client) CreatePaymentUrl(params CreatePaymentUrlParams) string {
-	loc, _ := time.LoadLocation("Asia/Ho_Chi_Minh")
+	loc, err := time.LoadLocation("Asia/Ho_Chi_Minh")
+	if err != nil {
+		loc = time.FixedZone("GMT+7", 7*60*60)
+	}
+
 	now := time.Now().In(loc)
 
-	vnpParams := map[string]string{
-		"vnp_Version":    "2.1.0",
-		"vnp_Command":    "pay",
-		"vnp_TmnCode":    c.cfg.TmnCode,
-		"vnp_Amount":     fmt.Sprintf("%d", params.Amount*100), // Vnpay requires amount * 100
-		"vnp_CurrCode":   "VND",
-		"vnp_TxnRef":     params.TxnRef,
-		"vnp_OrderInfo":  params.OrderInfo,
-		"vnp_OrderType":  "other",
-		"vnp_Locale":     params.Locale,
-		"vnp_ReturnUrl":  c.cfg.ReturnUrl,
-		"vnp_IpAddr":     params.IpAddr,
-		"vnp_CreateDate": now.Format("20060102150405"),
-		"vnp_ExpireDate": now.Add(15 * time.Minute).Format("20060102150405"),
+	locale := strings.ToLower(strings.TrimSpace(params.Locale))
+	if locale != "vn" && locale != "en" {
+		locale = "vn"
 	}
 
-	// Sort keys alphabetically
-	keys := make([]string, 0, len(vnpParams))
-	for k := range vnpParams {
-		keys = append(keys, k)
+	txnRef := normalizeVnpTxnRef(params.TxnRef)
+	if txnRef == "" {
+		txnRef = normalizeVnpTxnRef(params.OrderId)
 	}
-	sort.Strings(keys)
 
-	// Build query string for signing
-	var signParts []string
-	for _, k := range keys {
-		signParts = append(signParts, fmt.Sprintf("%s=%s", k, url.QueryEscape(vnpParams[k])))
+	if txnRef == "" {
+		txnRef = now.Format("20060102150405")
 	}
-	signData := strings.Join(signParts, "&")
 
-	// Compute HMAC-SHA512
-	hash := computeHMACSHA512(c.cfg.HashSecret, signData)
+	orderInfo := normalizeVnpOrderInfo(params.OrderInfo)
+	if orderInfo == "" {
+		orderInfo = "Thanh toan don hang " + txnRef
+	}
 
-	// Build final Url
-	return fmt.Sprintf("%s?%s&vnp_SecureHash=%s", c.cfg.PayUrl, signData, hash)
+	ipAddr := strings.TrimSpace(params.IpAddr)
+	if ipAddr == "" {
+		ipAddr = "127.0.0.1"
+	}
+
+	vnpParams := url.Values{}
+
+	vnpParams.Set("vnp_Version", "2.1.0")
+	vnpParams.Set("vnp_Command", "pay")
+	vnpParams.Set("vnp_TmnCode", strings.TrimSpace(c.cfg.TmnCode))
+	vnpParams.Set("vnp_Amount", fmt.Sprintf("%d", params.Amount*100))
+	vnpParams.Set("vnp_CurrCode", "VND")
+	vnpParams.Set("vnp_TxnRef", txnRef)
+	vnpParams.Set("vnp_OrderInfo", orderInfo)
+	vnpParams.Set("vnp_OrderType", "other")
+	vnpParams.Set("vnp_Locale", locale)
+	vnpParams.Set("vnp_ReturnUrl", strings.TrimSpace(c.cfg.ReturnUrl))
+	vnpParams.Set("vnp_IpAddr", ipAddr)
+	vnpParams.Set("vnp_CreateDate", now.Format("20060102150405"))
+	vnpParams.Set("vnp_ExpireDate", now.Add(15*time.Minute).Format("20060102150405"))
+
+	signData := vnpParams.Encode()
+	secureHash := computeHMACSHA512(strings.TrimSpace(c.cfg.HashSecret), signData)
+
+	vnpParams.Set("vnp_SecureHash", secureHash)
+
+	return strings.TrimRight(c.cfg.PayUrl, "?") + "?" + vnpParams.Encode()
 }
 
 func computeHMACSHA512(key, data string) string {
-	h := hmac.New(sha512.New, []byte(key))
-	h.Write([]byte(data))
-	return hex.EncodeToString(h.Sum(nil))
+	hash := hmac.New(sha512.New, []byte(key))
+
+	_, _ = hash.Write([]byte(data))
+
+	return hex.EncodeToString(hash.Sum(nil))
+}
+
+func normalizeVnpTxnRef(value string) string {
+	value = strings.TrimSpace(value)
+
+	re := regexp.MustCompile(`[^a-zA-Z0-9]`)
+
+	return re.ReplaceAllString(value, "")
+}
+
+func normalizeVnpOrderInfo(value string) string {
+	value = strings.TrimSpace(value)
+
+	re := regexp.MustCompile(`[^a-zA-Z0-9 ]`)
+
+	value = re.ReplaceAllString(value, " ")
+
+	return strings.Join(strings.Fields(value), " ")
 }
