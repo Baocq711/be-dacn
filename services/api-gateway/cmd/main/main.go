@@ -26,7 +26,6 @@ func main() {
 		slog.Error("Lỗi khi tải biến môi trường", logger.Attr("error", err))
 		return
 	}
-	slog.Info("Biến môi trường đã được tải thành công")
 
 	loggerCfg := logger.Config{
 		ServiceName: serviceName,
@@ -54,6 +53,7 @@ func main() {
 	defer rootLog.Close()
 
 	log := rootLog.WithComponent("Main")
+	log.Info("Biến môi trường đã được tải thành công")
 	log.Info("Starting API Gateway...")
 
 	pasetoConfig := paseto.VerifierConfig{

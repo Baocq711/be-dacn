@@ -96,8 +96,8 @@ func (s *service) UpdateMe(ctx context.Context, input *dto.UpdateMeInput, md met
 }
 
 func (s *service) UploadAvatar(ctx context.Context, input *dto.UploadAvatarInput, md metadata.RequestMetadata) (*dto.UploadAvatarResponse, error) {
-	// TODO: Upload to Cloudinary and get Url
-	// For now, store as base64 data Url or implement Cloudinary later
+	// Avatar upload is not wired here yet; keep returning a deterministic placeholder
+	// until this service receives an uploader dependency.
 	var builder strings.Builder
 
 	builder.WriteString("https://placehold.co/200x200/0891B2/FFF/WebP?text=")

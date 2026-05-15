@@ -22,7 +22,7 @@ func createConnection(addr string) (*grpc.ClientConn, error) {
 
 	configMap := map[string]any{
 		"loadBalancingPolicy": "round_robin",
-		"methodConfig": []map[string]interface{}{
+		"methodConfig": []map[string]any{
 			{
 				"name":         []map[string]string{{"service": ""}},
 				"waitForReady": true,

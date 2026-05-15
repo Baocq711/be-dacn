@@ -3,7 +3,6 @@ package v1
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/Baocq711/be-dacn/product-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1/dto"
@@ -159,7 +158,6 @@ func (r *repository) CountLowStockVariants(ctx context.Context) (int64, error) {
 
 func (r *repository) InsertStockMovement(ctx context.Context, params *dto.InsertStockMovementParams) (*dto.InsertStockMovementResult, error) {
 	row, err := r.q.InsertStockMovement(ctx, r.mapper.ToInsertStockMovementParams(params))
-	fmt.Printf("%+v\n", err)
 	if dbError := db.HandleDBError(err); dbError != nil {
 		return nil, dbError
 	}

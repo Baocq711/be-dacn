@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log/slog"
 	"strings"
 
 	"github.com/Baocq711/be-dacn/product-service/generated/sqlc"
@@ -405,8 +404,6 @@ func (s *service) GetProductById(ctx context.Context, input *dto.GetProductByIdI
 			}
 		}
 	}
-
-	slog.Info("GetProductById", "input", input)
 
 	result, err := s.repository.GetProductById(ctx, &dto.GetProductByIdParams{ProductId: input.ProductId})
 	if err != nil {

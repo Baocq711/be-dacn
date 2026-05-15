@@ -112,7 +112,7 @@ func stripPrefix(s string) string {
 
 var httpClient = &http.Client{Timeout: 30 * time.Second}
 
-func fetchJSON(url string, headers map[string]string, target interface{}) error {
+func fetchJSON(url string, headers map[string]string, target any) error {
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return err

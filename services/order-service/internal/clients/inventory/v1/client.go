@@ -2,7 +2,6 @@ package v1
 
 import (
 	"context"
-	"fmt"
 
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/google/uuid"
@@ -89,7 +88,6 @@ func (c *client) ReserveStock(ctx context.Context, request *ReserveStockRequest)
 		Items:   items,
 	})
 	if err != nil {
-		fmt.Printf("%+v\n", err)
 		return ErrReserveStockFailed
 	}
 	return nil
