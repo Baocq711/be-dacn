@@ -47,17 +47,17 @@ type SetAllowPreOrderResponse struct {
 }
 
 type StockMovement struct {
-	MovementId  uuid.UUID
-	VariantId   uuid.UUID
-	Type        enum.StockMovementType
+	MovementId          uuid.UUID
+	VariantId           uuid.UUID
+	Type                enum.StockMovementType
 	Delta               int64
 	StockBefore         int64
 	StockAfter          int64
 	ReservedStockBefore int64
 	ReservedStockAfter  int64
-	OrderId     *uuid.UUID
-	Note        *string
-	CreatedAt   time.Time
+	OrderId             *uuid.UUID
+	Note                *string
+	CreatedAt           time.Time
 }
 
 type ListLowStockVariantsResponse struct {

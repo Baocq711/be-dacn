@@ -102,9 +102,9 @@ var staffExtraPermissionCodes = map[string]bool{
 }
 
 var adminExtraPermissionCodes = map[string]bool{
-	"role:read":       true,
-	"role:list":       true,
-	"role:list_users": true,
+	"role:read":        true,
+	"role:list":        true,
+	"role:list_users":  true,
 	"user:list":        true,
 	"user:assign_role": true,
 	"order:delete":     true,

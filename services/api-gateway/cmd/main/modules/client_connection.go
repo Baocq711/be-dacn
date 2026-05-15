@@ -65,4 +65,3 @@ func closeConnection(conn *grpc.ClientConn, l *logger.Logger) {
 		l.Error("Lỗi đóng kết nối gRPC", logger.Attr("error", err))
 	}
 }
-
