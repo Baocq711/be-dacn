@@ -3,3 +3,4 @@ uvicorn[standard]==0.47.0
 pydantic==2.12.5
 gradio-client==2.5.0
 python-dotenv==1.2.2
+cloudinary==1.44.2
