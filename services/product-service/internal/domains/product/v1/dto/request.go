@@ -48,10 +48,13 @@ type GetProductsByIdsRequest struct {
 }
 
 type VirtualTryOnRequest struct {
-	PersonImageUrl    string `field:"personImageUrl" validate:"required,url" mod:"trim"`
-	ClothImageUrl     string `field:"clothImageUrl" validate:"required,url" mod:"trim"`
-	ClothType         string `field:"clothType" validate:"omitempty,oneof=upper lower overall" mod:"trim"`
-	NumInferenceSteps int64  `field:"numInferenceSteps" validate:"omitempty,gte=1,lte=100"`
+	PersonImageUrl     string `field:"personImageUrl" validate:"required,url" mod:"trim"`
+	ClothImageUrl      string `field:"clothImageUrl" validate:"required,url" mod:"trim"`
+	GarmentDescription string `field:"garmentDescription" validate:"required,min=1,max=500" mod:"trim"`
+	IsChecked          *bool  `field:"isChecked" validate:"omitempty"`
+	IsCheckedCrop      *bool  `field:"isCheckedCrop" validate:"omitempty"`
+	DenoiseSteps       int64  `field:"denoiseSteps" validate:"omitempty,gte=1,lte=40"`
+	Seed               int64  `field:"seed" validate:"omitempty,gte=0"`
 }
 
 type CreateProductRequest_Variant struct {

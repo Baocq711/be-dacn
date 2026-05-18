@@ -81,10 +81,13 @@ type DeleteProductRequest struct {
 }
 
 type VirtualTryOnBody struct {
-	PersonImageUrl    string `json:"personImageUrl" validate:"required,url"`
-	ClothImageUrl     string `json:"clothImageUrl" validate:"required,url"`
-	ClothType         string `json:"clothType" validate:"omitempty,oneof=upper overall"`
-	NumInferenceSteps int64  `json:"numInferenceSteps" validate:"omitempty,min=10,max=100"`
+	PersonImageUrl     string `json:"personImageUrl" validate:"required,url"`
+	ClothImageUrl      string `json:"clothImageUrl" validate:"required,url"`
+	GarmentDescription string `json:"garmentDescription" validate:"required,min=1,max=500"`
+	IsChecked          *bool  `json:"isChecked" validate:"omitempty"`
+	IsCheckedCrop      *bool  `json:"isCheckedCrop" validate:"omitempty"`
+	DenoiseSteps       int64  `json:"denoiseSteps" validate:"omitempty,min=1,max=40"`
+	Seed               int64  `json:"seed" validate:"omitempty,gte=0"`
 }
 
 type VirtualTryOnRequest struct {

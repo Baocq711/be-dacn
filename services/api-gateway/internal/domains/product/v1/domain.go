@@ -79,10 +79,13 @@ type DeleteProductInput struct {
 }
 
 type VirtualTryOnInput struct {
-	PersonImageUrl    string
-	ClothImageUrl     string
-	ClothType         string
-	NumInferenceSteps int64
+	PersonImageUrl     string
+	ClothImageUrl      string
+	GarmentDescription string
+	IsChecked          *bool
+	IsCheckedCrop      *bool
+	DenoiseSteps       int64
+	Seed               int64
 }
 
 type VirtualTryOnResult struct {
@@ -90,6 +93,7 @@ type VirtualTryOnResult struct {
 	PersonImageUrl string
 	ClothImageUrl  string
 	ResultImageUrl string
+	MaskImageUrl   string
 	ProcessingTime float64
 	CreatedAt      time.Time
 }

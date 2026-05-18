@@ -16,10 +16,13 @@ func NewTryOnAdapter(client *tryon.Client) TryOnClient {
 
 func (a *tryOnAdapter) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, error) {
 	tryonReq := &tryon.TryOnRequest{
-		PersonImageUrl:    req.PersonImageUrl,
-		ClothImageUrl:     req.ClothImageUrl,
-		ClothType:         req.ClothType,
-		NumInferenceSteps: req.NumInferenceSteps,
+		PersonImageUrl:     req.PersonImageUrl,
+		ClothImageUrl:      req.ClothImageUrl,
+		GarmentDescription: req.GarmentDescription,
+		IsChecked:          req.IsChecked,
+		IsCheckedCrop:      req.IsCheckedCrop,
+		DenoiseSteps:       req.DenoiseSteps,
+		Seed:               req.Seed,
 	}
 
 	tryonResp, err := a.client.TryOn(ctx, tryonReq)
@@ -28,9 +31,10 @@ func (a *tryOnAdapter) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResp
 	}
 
 	return &TryOnResponse{
-		PersonImageUrl:  tryonResp.PersonImageUrl,
-		ClothImageUrl:   tryonResp.ClothImageUrl,
-		ResultImagePath: tryonResp.ResultImagePath,
-		ProcessingTime:  tryonResp.ProcessingTime,
+		PersonImageUrl: tryonResp.PersonImageUrl,
+		ClothImageUrl:  tryonResp.ClothImageUrl,
+		ResultImageUrl: tryonResp.ResultImageUrl,
+		MaskImageUrl:   tryonResp.MaskImageUrl,
+		ProcessingTime: tryonResp.ProcessingTime,
 	}, nil
 }

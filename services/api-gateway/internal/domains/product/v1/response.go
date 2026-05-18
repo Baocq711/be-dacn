@@ -83,6 +83,7 @@ type VirtualTryOnResponse struct {
 	PersonImageUrl string    `json:"personImageUrl"`
 	ClothImageUrl  string    `json:"clothImageUrl"`
 	ResultImageUrl string    `json:"resultImageUrl"`
+	MaskImageUrl   string    `json:"maskImageUrl"`
 	ProcessingTime float64   `json:"processingTime"`
 	CreatedAt      time.Time `json:"createdAt"`
 }

@@ -124,17 +124,21 @@ message GetProductsByIdsResponse {
 }
 
 message VirtualTryOnRequest {
-  string person_image_url    = 1;
-  string cloth_image_url     = 2;
-  string cloth_type          = 3;
-  int64  num_inference_steps = 4;
+  string         person_image_url    = 1;
+  string         cloth_image_url     = 2;
+  string         garment_description = 3;
+  optional bool  is_checked          = 4;
+  optional bool  is_checked_crop     = 5;
+  int64          denoise_steps       = 6;
+  int64          seed                = 7;
 }
 
 message VirtualTryOnResponse {
   string                    virtual_try_on_id = 1;
   string                    result_image_url  = 2;
-  double                    processing_time   = 3;
-  string                    person_image_url  = 4;
-  string                    cloth_image_url   = 5;
-  google.protobuf.Timestamp created_at        = 6;
+  string                    mask_image_url    = 3;
+  double                    processing_time   = 4;
+  string                    person_image_url  = 5;
+  string                    cloth_image_url   = 6;
+  google.protobuf.Timestamp created_at        = 7;
 }

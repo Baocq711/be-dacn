@@ -424,8 +424,17 @@ func (c *HandlerMapperImpl) ToVirtualTryOnInput(source *VirtualTryOnRequest) *Vi
 		var dtoVirtualTryOnInput VirtualTryOnInput
 		dtoVirtualTryOnInput.PersonImageUrl = (*source).PersonImageUrl
 		dtoVirtualTryOnInput.ClothImageUrl = (*source).ClothImageUrl
-		dtoVirtualTryOnInput.ClothType = (*source).ClothType
-		dtoVirtualTryOnInput.NumInferenceSteps = (*source).NumInferenceSteps
+		dtoVirtualTryOnInput.GarmentDescription = (*source).GarmentDescription
+		if (*source).IsChecked != nil {
+			xbool := *(*source).IsChecked
+			dtoVirtualTryOnInput.IsChecked = &xbool
+		}
+		if (*source).IsCheckedCrop != nil {
+			xbool2 := *(*source).IsCheckedCrop
+			dtoVirtualTryOnInput.IsCheckedCrop = &xbool2
+		}
+		dtoVirtualTryOnInput.DenoiseSteps = (*source).DenoiseSteps
+		dtoVirtualTryOnInput.Seed = (*source).Seed
 		pDtoVirtualTryOnInput = &dtoVirtualTryOnInput
 	}
 	return pDtoVirtualTryOnInput
@@ -436,8 +445,17 @@ func (c *HandlerMapperImpl) ToVirtualTryOnRequest(source *v1.VirtualTryOnRequest
 		var dtoVirtualTryOnRequest VirtualTryOnRequest
 		dtoVirtualTryOnRequest.PersonImageUrl = (*source).PersonImageUrl
 		dtoVirtualTryOnRequest.ClothImageUrl = (*source).ClothImageUrl
-		dtoVirtualTryOnRequest.ClothType = (*source).ClothType
-		dtoVirtualTryOnRequest.NumInferenceSteps = (*source).NumInferenceSteps
+		dtoVirtualTryOnRequest.GarmentDescription = (*source).GarmentDescription
+		if (*source).IsChecked != nil {
+			xbool := *(*source).IsChecked
+			dtoVirtualTryOnRequest.IsChecked = &xbool
+		}
+		if (*source).IsCheckedCrop != nil {
+			xbool2 := *(*source).IsCheckedCrop
+			dtoVirtualTryOnRequest.IsCheckedCrop = &xbool2
+		}
+		dtoVirtualTryOnRequest.DenoiseSteps = (*source).DenoiseSteps
+		dtoVirtualTryOnRequest.Seed = (*source).Seed
 		pDtoVirtualTryOnRequest = &dtoVirtualTryOnRequest
 	}
 	return pDtoVirtualTryOnRequest
@@ -448,6 +466,7 @@ func (c *HandlerMapperImpl) ToVirtualTryOnResponse(source *VirtualTryOnResponse)
 		var productv1VirtualTryOnResponse v1.VirtualTryOnResponse
 		productv1VirtualTryOnResponse.VirtualTryOnId = converter.UUIDToString((*source).VirtualTryOnId)
 		productv1VirtualTryOnResponse.ResultImageUrl = (*source).ResultImageUrl
+		productv1VirtualTryOnResponse.MaskImageUrl = (*source).MaskImageUrl
 		productv1VirtualTryOnResponse.ProcessingTime = (*source).ProcessingTime
 		productv1VirtualTryOnResponse.PersonImageUrl = (*source).PersonImageUrl
 		productv1VirtualTryOnResponse.ClothImageUrl = (*source).ClothImageUrl
@@ -839,8 +858,12 @@ func (c *RepositoryMapperImpl) ToCreateVirtualTryOn(source *sqlc.CreateVirtualTr
 		dtoCreateVirtualTryOnResult.PersonImageUrl = (*source).PersonImageUrl
 		dtoCreateVirtualTryOnResult.ClothImageUrl = (*source).ClothImageUrl
 		dtoCreateVirtualTryOnResult.ResultImageUrl = (*source).ResultImageUrl
-		dtoCreateVirtualTryOnResult.ClothType = (*source).ClothType
-		dtoCreateVirtualTryOnResult.NumInferenceSteps = (*source).NumInferenceSteps
+		dtoCreateVirtualTryOnResult.MaskImageUrl = (*source).MaskImageUrl
+		dtoCreateVirtualTryOnResult.GarmentDescription = (*source).GarmentDescription
+		dtoCreateVirtualTryOnResult.IsChecked = (*source).IsChecked
+		dtoCreateVirtualTryOnResult.IsCheckedCrop = (*source).IsCheckedCrop
+		dtoCreateVirtualTryOnResult.DenoiseSteps = (*source).DenoiseSteps
+		dtoCreateVirtualTryOnResult.Seed = (*source).Seed
 		dtoCreateVirtualTryOnResult.ProcessingTime = (*source).ProcessingTime
 		dtoCreateVirtualTryOnResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		pDtoCreateVirtualTryOnResult = &dtoCreateVirtualTryOnResult
@@ -855,8 +878,12 @@ func (c *RepositoryMapperImpl) ToCreateVirtualTryOnParams(source *CreateVirtualT
 		sqlcCreateVirtualTryOnParams.PersonImageUrl = (*source).PersonImageUrl
 		sqlcCreateVirtualTryOnParams.ClothImageUrl = (*source).ClothImageUrl
 		sqlcCreateVirtualTryOnParams.ResultImageUrl = (*source).ResultImageUrl
-		sqlcCreateVirtualTryOnParams.ClothType = (*source).ClothType
-		sqlcCreateVirtualTryOnParams.NumInferenceSteps = (*source).NumInferenceSteps
+		sqlcCreateVirtualTryOnParams.MaskImageUrl = (*source).MaskImageUrl
+		sqlcCreateVirtualTryOnParams.GarmentDescription = (*source).GarmentDescription
+		sqlcCreateVirtualTryOnParams.IsChecked = (*source).IsChecked
+		sqlcCreateVirtualTryOnParams.IsCheckedCrop = (*source).IsCheckedCrop
+		sqlcCreateVirtualTryOnParams.DenoiseSteps = (*source).DenoiseSteps
+		sqlcCreateVirtualTryOnParams.Seed = (*source).Seed
 		sqlcCreateVirtualTryOnParams.ProcessingTime = (*source).ProcessingTime
 		pSqlcCreateVirtualTryOnParams = &sqlcCreateVirtualTryOnParams
 	}

@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+# Thư mục gốc chứa cả các service
+WORKDIR /app
+
+# Copy requirements.txt từ vton-service và cài đặt dependencies
+COPY vton-service/requirements.txt ./vton-service/
+WORKDIR /app/vton-service
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Install watchfiles for hot reload in development
+RUN pip install --no-cache-dir watchfiles
+
+# Copy service code
+COPY vton-service/ .
+
+# Expose port (FastAPI mặc định 8000)
+EXPOSE 8000
+
+# Run với uvicorn + auto-reload cho development
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

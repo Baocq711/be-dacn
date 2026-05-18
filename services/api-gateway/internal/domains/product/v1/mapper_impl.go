@@ -245,8 +245,17 @@ func (c *ClientMapperImpl) ToVirtualTryOnRequest(source *VirtualTryOnInput) *v1.
 		var productv1VirtualTryOnRequest v1.VirtualTryOnRequest
 		productv1VirtualTryOnRequest.PersonImageUrl = (*source).PersonImageUrl
 		productv1VirtualTryOnRequest.ClothImageUrl = (*source).ClothImageUrl
-		productv1VirtualTryOnRequest.ClothType = (*source).ClothType
-		productv1VirtualTryOnRequest.NumInferenceSteps = (*source).NumInferenceSteps
+		productv1VirtualTryOnRequest.GarmentDescription = (*source).GarmentDescription
+		if (*source).IsChecked != nil {
+			xbool := *(*source).IsChecked
+			productv1VirtualTryOnRequest.IsChecked = &xbool
+		}
+		if (*source).IsCheckedCrop != nil {
+			xbool2 := *(*source).IsCheckedCrop
+			productv1VirtualTryOnRequest.IsCheckedCrop = &xbool2
+		}
+		productv1VirtualTryOnRequest.DenoiseSteps = (*source).DenoiseSteps
+		productv1VirtualTryOnRequest.Seed = (*source).Seed
 		pProductv1VirtualTryOnRequest = &productv1VirtualTryOnRequest
 	}
 	return pProductv1VirtualTryOnRequest
@@ -259,6 +268,7 @@ func (c *ClientMapperImpl) ToVirtualTryOnResult(source *v1.VirtualTryOnResponse)
 		v1VirtualTryOnResult.PersonImageUrl = (*source).PersonImageUrl
 		v1VirtualTryOnResult.ClothImageUrl = (*source).ClothImageUrl
 		v1VirtualTryOnResult.ResultImageUrl = (*source).ResultImageUrl
+		v1VirtualTryOnResult.MaskImageUrl = (*source).MaskImageUrl
 		v1VirtualTryOnResult.ProcessingTime = (*source).ProcessingTime
 		v1VirtualTryOnResult.CreatedAt = converter.TimestampToTime((*source).CreatedAt)
 		pV1VirtualTryOnResult = &v1VirtualTryOnResult
@@ -659,8 +669,17 @@ func (c *HandlerMapperImpl) ToVirtualTryOnInput(source *VirtualTryOnRequest) *Vi
 		var v1VirtualTryOnInput VirtualTryOnInput
 		v1VirtualTryOnInput.PersonImageUrl = (*source).Body.PersonImageUrl
 		v1VirtualTryOnInput.ClothImageUrl = (*source).Body.ClothImageUrl
-		v1VirtualTryOnInput.ClothType = (*source).Body.ClothType
-		v1VirtualTryOnInput.NumInferenceSteps = (*source).Body.NumInferenceSteps
+		v1VirtualTryOnInput.GarmentDescription = (*source).Body.GarmentDescription
+		if (*source).Body.IsChecked != nil {
+			xbool := *(*source).Body.IsChecked
+			v1VirtualTryOnInput.IsChecked = &xbool
+		}
+		if (*source).Body.IsCheckedCrop != nil {
+			xbool2 := *(*source).Body.IsCheckedCrop
+			v1VirtualTryOnInput.IsCheckedCrop = &xbool2
+		}
+		v1VirtualTryOnInput.DenoiseSteps = (*source).Body.DenoiseSteps
+		v1VirtualTryOnInput.Seed = (*source).Body.Seed
 		pV1VirtualTryOnInput = &v1VirtualTryOnInput
 	}
 	return pV1VirtualTryOnInput
@@ -673,6 +692,7 @@ func (c *HandlerMapperImpl) ToVirtualTryOnResponse(source *VirtualTryOnResult) *
 		v1VirtualTryOnResponse.PersonImageUrl = (*source).PersonImageUrl
 		v1VirtualTryOnResponse.ClothImageUrl = (*source).ClothImageUrl
 		v1VirtualTryOnResponse.ResultImageUrl = (*source).ResultImageUrl
+		v1VirtualTryOnResponse.MaskImageUrl = (*source).MaskImageUrl
 		v1VirtualTryOnResponse.ProcessingTime = (*source).ProcessingTime
 		v1VirtualTryOnResponse.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		pV1VirtualTryOnResponse = &v1VirtualTryOnResponse

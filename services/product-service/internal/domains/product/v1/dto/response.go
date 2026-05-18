@@ -50,6 +50,7 @@ type VirtualTryOnResponse struct {
 	PersonImageUrl string
 	ClothImageUrl  string
 	ResultImageUrl string
+	MaskImageUrl   string
 	ProcessingTime float64
 	CreatedAt      time.Time
 }

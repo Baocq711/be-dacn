@@ -64,17 +64,21 @@ type TryOnClient interface {
 }
 
 type TryOnRequest struct {
-	PersonImageUrl    string
-	ClothImageUrl     string
-	ClothType         string
-	NumInferenceSteps int64
+	PersonImageUrl     string
+	ClothImageUrl      string
+	GarmentDescription string
+	IsChecked          bool
+	IsCheckedCrop      bool
+	DenoiseSteps       int64
+	Seed               int64
 }
 
 type TryOnResponse struct {
-	PersonImageUrl  string
-	ClothImageUrl   string
-	ResultImagePath string
-	ProcessingTime  float64
+	PersonImageUrl string
+	ClothImageUrl  string
+	ResultImageUrl string
+	MaskImageUrl   string
+	ProcessingTime float64
 }
 
 type ServiceDeps struct {
@@ -1002,11 +1006,31 @@ func (s *service) VirtualTryOn(ctx context.Context, input *dto.VirtualTryOnInput
 		return nil, s.grpc.Unavailable("virtual try-on service is not configured")
 	}
 
+	isChecked := true
+	if input.IsChecked != nil {
+		isChecked = *input.IsChecked
+	}
+	isCheckedCrop := false
+	if input.IsCheckedCrop != nil {
+		isCheckedCrop = *input.IsCheckedCrop
+	}
+	denoiseSteps := input.DenoiseSteps
+	if denoiseSteps <= 0 {
+		denoiseSteps = 30
+	}
+	seed := input.Seed
+	if seed <= 0 {
+		seed = 42
+	}
+
 	req := &TryOnRequest{
-		PersonImageUrl:    input.PersonImageUrl,
-		ClothImageUrl:     input.ClothImageUrl,
-		ClothType:         input.ClothType,
-		NumInferenceSteps: input.NumInferenceSteps,
+		PersonImageUrl:     input.PersonImageUrl,
+		ClothImageUrl:      input.ClothImageUrl,
+		GarmentDescription: input.GarmentDescription,
+		IsChecked:          isChecked,
+		IsCheckedCrop:      isCheckedCrop,
+		DenoiseSteps:       denoiseSteps,
+		Seed:               seed,
 	}
 
 	resp, err := s.tryOnClient.TryOn(ctx, req)
@@ -1019,13 +1043,17 @@ func (s *service) VirtualTryOn(ctx context.Context, input *dto.VirtualTryOnInput
 	}
 
 	record, err := s.repository.CreateVirtualTryOn(ctx, &dto.CreateVirtualTryOnParams{
-		UserId:            md.UserId,
-		PersonImageUrl:    resp.PersonImageUrl,
-		ClothImageUrl:     resp.ClothImageUrl,
-		ResultImageUrl:    resp.ResultImagePath,
-		ClothType:         input.ClothType,
-		NumInferenceSteps: input.NumInferenceSteps,
-		ProcessingTime:    resp.ProcessingTime,
+		UserId:             md.UserId,
+		PersonImageUrl:     resp.PersonImageUrl,
+		ClothImageUrl:      resp.ClothImageUrl,
+		ResultImageUrl:     resp.ResultImageUrl,
+		MaskImageUrl:       resp.MaskImageUrl,
+		GarmentDescription: input.GarmentDescription,
+		IsChecked:          isChecked,
+		IsCheckedCrop:      isCheckedCrop,
+		DenoiseSteps:       denoiseSteps,
+		Seed:               seed,
+		ProcessingTime:     resp.ProcessingTime,
 	})
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lưu kết quả virtual try-on")
@@ -1036,6 +1064,7 @@ func (s *service) VirtualTryOn(ctx context.Context, input *dto.VirtualTryOnInput
 		PersonImageUrl: record.PersonImageUrl,
 		ClothImageUrl:  record.ClothImageUrl,
 		ResultImageUrl: record.ResultImageUrl,
+		MaskImageUrl:   record.MaskImageUrl,
 		ProcessingTime: record.ProcessingTime,
 		CreatedAt:      record.CreatedAt,
 	}, nil

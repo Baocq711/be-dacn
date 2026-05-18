@@ -43,6 +43,8 @@ services:
       - ./services/shared:/app/shared
     env_file:
       - ./services/product-service/.env
+    depends_on:
+      - vton_service
   address_service:
     build:
       context: ./services
@@ -70,3 +72,14 @@ services:
       - ./services/shared:/app/shared
     env_file:
       - ./services/order-service/.env
+  vton_service:
+    build:
+      context: ./services
+      dockerfile: vton-service/Dockerfile.dev
+    volumes:
+      - ./services/vton-service:/app/vton-service
+      - ./services/shared:/app/shared
+    env_file:
+      - ./services/vton-service/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

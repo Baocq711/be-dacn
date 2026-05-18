@@ -67,11 +67,15 @@ type UpdateProductParams struct {
 }
 
 type CreateVirtualTryOnParams struct {
-	UserId            uuid.UUID
-	PersonImageUrl    string
-	ClothImageUrl     string
-	ResultImageUrl    string
-	ClothType         string
-	NumInferenceSteps int64
-	ProcessingTime    float64
+	UserId             uuid.UUID
+	PersonImageUrl     string
+	ClothImageUrl      string
+	ResultImageUrl     string
+	MaskImageUrl       string
+	GarmentDescription string
+	IsChecked          bool
+	IsCheckedCrop      bool
+	DenoiseSteps       int64
+	Seed               int64
+	ProcessingTime     float64
 }

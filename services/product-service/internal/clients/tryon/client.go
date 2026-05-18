@@ -1,7 +1,6 @@
 package tryon
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -9,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
@@ -17,10 +17,9 @@ import (
 )
 
 const (
-	maxResultBytes    = 50 << 20 // 50 MiB
-	maxImageBytes     = 10 << 20 // 10 MiB
-	submitTimeout     = 30 * time.Second
-	streamTimeout     = 5 * time.Minute
+	maxResultBytes    = 50 << 20
+	maxImageBytes     = 10 << 20
+	tryOnTimeout      = 10 * time.Minute
 	cloudinaryTimeout = 60 * time.Second
 )
 
@@ -37,18 +36,75 @@ func NewClient(baseUrl string, cld *cloudinary.Client) *Client {
 }
 
 type TryOnRequest struct {
-	PersonImageUrl    string
-	ClothImageUrl     string
-	ClothType         string
-	NumInferenceSteps int64
+	PersonImageUrl     string
+	ClothImageUrl      string
+	GarmentDescription string
+	IsChecked          bool
+	IsCheckedCrop      bool
+	DenoiseSteps       int64
+	Seed               int64
 }
 
 type TryOnResponse struct {
-	PersonImageUrl  string
-	ClothImageUrl   string
-	ResultImagePath string
-	ProcessingTime  float64
-	RawOutput       string
+	PersonImageUrl string
+	ClothImageUrl  string
+	ResultImageUrl string
+	MaskImageUrl   string
+	ProcessingTime float64
+	RawOutput      string
+}
+
+type tryOnRequestBody struct {
+	HumanImgUrl   string `json:"human_img_url"`
+	GarmentImgUrl string `json:"garment_img_url"`
+	GarmentDes    string `json:"garment_des"`
+	IsChecked     bool   `json:"is_checked"`
+	IsCheckedCrop bool   `json:"is_checked_crop"`
+	DenoiseSteps  int64  `json:"denoise_steps"`
+	Seed          int64  `json:"seed"`
+}
+
+type tryOnFileRef struct {
+	URL  string
+	Path string
+}
+
+func (r *tryOnFileRef) UnmarshalJSON(data []byte) error {
+	trimmed := bytes.TrimSpace(data)
+	if len(trimmed) == 0 || bytes.Equal(trimmed, []byte("null")) {
+		return nil
+	}
+	if trimmed[0] == '"' {
+		var s string
+		if err := json.Unmarshal(trimmed, &s); err != nil {
+			return err
+		}
+		if strings.HasPrefix(s, "http://") || strings.HasPrefix(s, "https://") {
+			r.URL = s
+		} else {
+			r.Path = s
+		}
+		return nil
+	}
+	var obj struct {
+		URL  string `json:"url"`
+		Path string `json:"path"`
+	}
+	if err := json.Unmarshal(trimmed, &obj); err != nil {
+		return err
+	}
+	r.URL = obj.URL
+	r.Path = obj.Path
+	return nil
+}
+
+type tryOnResponseBody struct {
+	Status string `json:"status"`
+	Detail string `json:"detail"`
+	Data   struct {
+		OutputImage tryOnFileRef `json:"output_image"`
+		MaskedImage tryOnFileRef `json:"masked_image"`
+	} `json:"data"`
 }
 
 func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, error) {
@@ -61,6 +117,9 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 	if strings.TrimSpace(req.ClothImageUrl) == "" {
 		return nil, fmt.Errorf("cloth image url is empty")
 	}
+	if strings.TrimSpace(req.GarmentDescription) == "" {
+		return nil, fmt.Errorf("garment description is empty")
+	}
 	if c.Cloudinary == nil {
 		return nil, fmt.Errorf("cloudinary client is not configured")
 	}
@@ -71,16 +130,8 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 		return nil, fmt.Errorf("invalid cloth image url: %s", req.ClothImageUrl)
 	}
 
-	if req.ClothType == "" {
-		req.ClothType = "upper"
-	}
-	if req.NumInferenceSteps <= 0 {
-		req.NumInferenceSteps = 50
-	}
-
 	startedAt := time.Now()
 
-	// ---- download + upload person image to Cloudinary ----
 	imgDownloadClient := &http.Client{Timeout: 30 * time.Second}
 
 	personBytes, err := downloadImage(ctx, imgDownloadClient, req.PersonImageUrl)
@@ -94,7 +145,6 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 		return nil, fmt.Errorf("upload person image to cloudinary failed: %w", err)
 	}
 
-	// ---- download + upload cloth image to Cloudinary ----
 	clothBytes, err := downloadImage(ctx, imgDownloadClient, req.ClothImageUrl)
 	if err != nil {
 		return nil, fmt.Errorf("download cloth image failed: %w", err)
@@ -106,176 +156,106 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 		return nil, fmt.Errorf("upload cloth image to cloudinary failed: %w", err)
 	}
 
-	// ---- submit phase ----
-	submitPayload := map[string]any{
-		"data": []any{
-			map[string]string{"path": personCloudURL},
-			map[string]string{"path": clothCloudURL},
-			req.ClothType,
-			req.NumInferenceSteps,
-		},
-	}
-	submitBody, err := json.Marshal(submitPayload)
+	reqBody, err := json.Marshal(tryOnRequestBody{
+		HumanImgUrl:   personCloudURL,
+		GarmentImgUrl: clothCloudURL,
+		GarmentDes:    req.GarmentDescription,
+		IsChecked:     req.IsChecked,
+		IsCheckedCrop: req.IsCheckedCrop,
+		DenoiseSteps:  req.DenoiseSteps,
+		Seed:          req.Seed,
+	})
 	if err != nil {
-		return nil, fmt.Errorf("marshal submit payload failed: %w", err)
-	}
-	submitURL := c.BaseUrl + "/call/submit_function"
-	submitReq, err := http.NewRequestWithContext(ctx, http.MethodPost, submitURL, bytes.NewReader(submitBody))
-	if err != nil {
-		return nil, fmt.Errorf("build submit request failed: %w", err)
-	}
-	submitReq.Header.Set("Content-Type", "application/json")
-	submitClient := &http.Client{Timeout: submitTimeout}
-	submitResp, err := submitClient.Do(submitReq)
-	if err != nil {
-		return nil, fmt.Errorf("submit_function request failed: %w", err)
-	}
-	defer submitResp.Body.Close()
-	if submitResp.StatusCode != http.StatusOK {
-		raw, _ := io.ReadAll(io.LimitReader(submitResp.Body, 4<<10))
-		return nil, fmt.Errorf("submit_function failed: status %d, body=%s", submitResp.StatusCode, strings.TrimSpace(string(raw)))
-	}
-	var submitOut struct {
-		EventID string `json:"event_id"`
-	}
-	if err := json.NewDecoder(submitResp.Body).Decode(&submitOut); err != nil {
-		return nil, fmt.Errorf("decode submit_function response failed: %w", err)
-	}
-	if submitOut.EventID == "" {
-		return nil, fmt.Errorf("submit_function returned empty event_id")
+		return nil, fmt.Errorf("marshal tryon payload failed: %w", err)
 	}
 
-	// ---- stream phase ----
-	streamURL := c.BaseUrl + "/call/submit_function/" + submitOut.EventID
-	streamCtx, streamCancel := context.WithTimeout(ctx, streamTimeout)
-	defer streamCancel()
-	streamReq, err := http.NewRequestWithContext(streamCtx, http.MethodGet, streamURL, nil)
+	tryonCtx, tryonCancel := context.WithTimeout(ctx, tryOnTimeout)
+	defer tryonCancel()
+	httpReq, err := http.NewRequestWithContext(tryonCtx, http.MethodPost, c.BaseUrl+"/api/tryon", bytes.NewReader(reqBody))
 	if err != nil {
-		return nil, fmt.Errorf("build stream request failed: %w", err)
+		return nil, fmt.Errorf("build tryon request failed: %w", err)
 	}
-	streamReq.Header.Set("Accept", "text/event-stream")
-	streamClient := &http.Client{Timeout: streamTimeout}
-	streamResp, err := streamClient.Do(streamReq)
+	httpReq.Header.Set("Content-Type", "application/json")
+	httpClient := &http.Client{Timeout: tryOnTimeout}
+	httpResp, err := httpClient.Do(httpReq)
 	if err != nil {
-		return nil, fmt.Errorf("stream request failed: %w", err)
+		return nil, fmt.Errorf("tryon request failed: %w", err)
 	}
-	defer streamResp.Body.Close()
-	if streamResp.StatusCode != http.StatusOK {
-		raw, _ := io.ReadAll(io.LimitReader(streamResp.Body, 4<<10))
-		return nil, fmt.Errorf("stream failed: status %d, body=%s", streamResp.StatusCode, strings.TrimSpace(string(raw)))
+	defer httpResp.Body.Close()
+
+	respBytes, err := io.ReadAll(io.LimitReader(httpResp.Body, maxResultBytes+1))
+	if err != nil {
+		return nil, fmt.Errorf("read tryon response failed: %w", err)
+	}
+	if len(respBytes) > maxResultBytes {
+		return nil, fmt.Errorf("tryon response exceeds %d bytes", maxResultBytes)
+	}
+	if httpResp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("tryon failed: status %d, body=%s", httpResp.StatusCode, strings.TrimSpace(string(respBytes)))
 	}
 
-	scanner := bufio.NewScanner(streamResp.Body)
-	scanner.Buffer(make([]byte, 64<<10), 1<<20)
-	var currentEvent string
-	var completeData string
-	var streamErrData string
-	done := false
-	for scanner.Scan() {
-		line := scanner.Text()
-		if line == "" {
-			currentEvent = ""
-			continue
-		}
-		if after, ok := strings.CutPrefix(line, "event:"); ok {
-			currentEvent = strings.TrimSpace(after)
-			continue
-		}
-		if after, ok := strings.CutPrefix(line, "data:"); ok {
-			data := strings.TrimSpace(after)
-			switch currentEvent {
-			case "complete":
-				completeData = data
-				done = true
-			case "heartbeat":
-			}
-			if done {
-				break
-			}
-		}
+	var parsed tryOnResponseBody
+	if err := json.Unmarshal(respBytes, &parsed); err != nil {
+		return nil, fmt.Errorf("parse tryon response failed: %w, raw=%s", err, string(respBytes))
 	}
-	if err := scanner.Err(); err != nil {
-		return nil, fmt.Errorf("read stream failed: %w", err)
-	}
-	if streamErrData != "" {
-		return nil, fmt.Errorf("gradio stream error: %s", streamErrData)
-	}
-	if completeData == "" {
-		return nil, fmt.Errorf("stream ended without complete event")
+	if parsed.Status != "success" {
+		return nil, fmt.Errorf("tryon status not success, raw=%s", string(respBytes))
 	}
 
-	// ---- parse complete payload ----
-	var items []json.RawMessage
-	if err := json.Unmarshal([]byte(completeData), &items); err != nil {
-		return nil, fmt.Errorf("parse complete payload failed: %w, raw=%s", err, completeData)
+	resultBytes, err := loadFileRef(ctx, httpClient, parsed.Data.OutputImage, maxResultBytes)
+	if err != nil {
+		return nil, fmt.Errorf("load result image failed: %w (raw=%s)", err, string(respBytes))
 	}
-	if len(items) < 1 {
-		return nil, fmt.Errorf("complete payload is empty, raw=%s", completeData)
-	}
-	var fileData struct {
-		Path     string `json:"path"`
-		URL      string `json:"url"`
-		OrigName string `json:"orig_name"`
-	}
-	if err := json.Unmarshal(items[0], &fileData); err != nil {
-		return nil, fmt.Errorf("parse file data failed: %w, raw=%s", err, string(items[0]))
-	}
-	var fileURL string
-	switch {
-	case fileData.Path != "":
-		fileURL = c.BaseUrl + "/file=" + fileData.Path
-	case fileData.URL != "":
-		// Strip the "/call/<fn>" prefix and rebuild against BaseUrl per gradio quirk.
-		if idx := strings.Index(fileData.URL, "/file="); idx >= 0 {
-			fileURL = c.BaseUrl + fileData.URL[idx:]
-		} else {
-			fileURL = fileData.URL
-		}
-	default:
-		return nil, fmt.Errorf("no file path/url in result, raw=%s", string(items[0]))
+	maskBytes, err := loadFileRef(ctx, httpClient, parsed.Data.MaskedImage, maxResultBytes)
+	if err != nil {
+		return nil, fmt.Errorf("load mask image failed: %w (raw=%s)", err, string(respBytes))
 	}
 
-	// ---- download result ----
-	resReq, err := http.NewRequestWithContext(ctx, http.MethodGet, fileURL, nil)
+	resultUploadCtx, resultCancel := context.WithTimeout(ctx, cloudinaryTimeout)
+	defer resultCancel()
+	resultPublicURL, err := c.Cloudinary.Upload(resultUploadCtx, resultBytes, "vton-results", uuid.NewString())
 	if err != nil {
-		return nil, fmt.Errorf("build result request failed: %w", err)
+		return nil, fmt.Errorf("upload result image to cloudinary failed: %w", err)
 	}
-	resResp, err := streamClient.Do(resReq)
+	maskUploadCtx, maskCancel := context.WithTimeout(ctx, cloudinaryTimeout)
+	defer maskCancel()
+	maskPublicURL, err := c.Cloudinary.Upload(maskUploadCtx, maskBytes, "vton-masks", uuid.NewString())
 	if err != nil {
-		return nil, fmt.Errorf("download result image failed: %w", err)
-	}
-	defer resResp.Body.Close()
-	if resResp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("download result image failed: status %d", resResp.StatusCode)
-	}
-	resultBytes, err := io.ReadAll(io.LimitReader(resResp.Body, maxResultBytes+1))
-	if err != nil {
-		return nil, fmt.Errorf("read result body failed: %w", err)
-	}
-	if len(resultBytes) > maxResultBytes {
-		return nil, fmt.Errorf("result image exceeds %d bytes", maxResultBytes)
-	}
-
-	// ---- upload to cloudinary ----
-	uploadCtx, cancel := context.WithTimeout(ctx, cloudinaryTimeout)
-	defer cancel()
-	publicURL, err := c.Cloudinary.Upload(uploadCtx, resultBytes, "vton-results", uuid.NewString())
-	if err != nil {
-		return nil, fmt.Errorf("upload result to cloudinary failed: %w", err)
+		return nil, fmt.Errorf("upload mask image to cloudinary failed: %w", err)
 	}
 
 	return &TryOnResponse{
-		PersonImageUrl:  personCloudURL,
-		ClothImageUrl:   clothCloudURL,
-		ResultImagePath: publicURL,
-		ProcessingTime:  time.Since(startedAt).Seconds(),
-		RawOutput:       completeData,
+		PersonImageUrl: personCloudURL,
+		ClothImageUrl:  clothCloudURL,
+		ResultImageUrl: resultPublicURL,
+		MaskImageUrl:   maskPublicURL,
+		ProcessingTime: time.Since(startedAt).Seconds(),
+		RawOutput:      string(respBytes),
 	}, nil
 }
 
-// downloadImage fetches a remote image and returns its bytes.
-// Returns an error if the response is not 2xx, content-type is not image/*,
-// or the body exceeds maxImageBytes.
+func loadFileRef(ctx context.Context, client *http.Client, ref tryOnFileRef, limit int) ([]byte, error) {
+	if ref.URL != "" {
+		return downloadBinary(ctx, client, ref.URL, limit)
+	}
+	if ref.Path != "" {
+		info, err := os.Stat(ref.Path)
+		if err != nil {
+			return nil, fmt.Errorf("stat local file %q: %w", ref.Path, err)
+		}
+		if info.Size() > int64(limit) {
+			return nil, fmt.Errorf("local file %q exceeds %d bytes", ref.Path, limit)
+		}
+		data, err := os.ReadFile(ref.Path)
+		if err != nil {
+			return nil, fmt.Errorf("read local file %q: %w", ref.Path, err)
+		}
+		_ = ctx
+		return data, nil
+	}
+	return nil, fmt.Errorf("file reference is empty")
+}
+
 func downloadImage(ctx context.Context, client *http.Client, rawURL string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
@@ -299,6 +279,29 @@ func downloadImage(ctx context.Context, client *http.Client, rawURL string) ([]b
 	}
 	if len(data) > maxImageBytes {
 		return nil, fmt.Errorf("image exceeds %d bytes", maxImageBytes)
+	}
+	return data, nil
+}
+
+func downloadBinary(ctx context.Context, client *http.Client, rawURL string, limit int) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("build request: %w", err)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("request failed: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("status %d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, int64(limit+1)))
+	if err != nil {
+		return nil, fmt.Errorf("read body: %w", err)
+	}
+	if len(data) > limit {
+		return nil, fmt.Errorf("file exceeds %d bytes", limit)
 	}
 	return data, nil
 }
