@@ -61,6 +61,7 @@ SELECT
   bank_code,
   card_type,
   txn_ref,
+  url_expires_at,
   vnpay_response_code,
   vnpay_pay_date,
   created_at,

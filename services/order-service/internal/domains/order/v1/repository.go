@@ -127,8 +127,13 @@ func (r *repository) CountOrders(ctx context.Context, params *dto.CountOrdersPar
 func (r *repository) UpdateOrderStatusById(ctx context.Context, params *dto.UpdateOrderStatusByIdParams) (*dto.UpdateOrderStatusByIdResult, error) {
 	res, err := r.querier.UpdateOrderStatusById(ctx, r.mapper.ToUpdateOrderStatusByIdParams(params))
 	if dbError := db.HandleDBError(err); dbError != nil {
+		// 0 rows here means EITHER the order doesn't exist OR another
+		// transaction transitioned it away from from_status. In both
+		// callers (CancelOrder, UpdateOrderStatus, VnpayIpn), the row is
+		// known to exist from a prior GetOrderById within the same tx, so
+		// in practice this signals a concurrent transition.
 		if errors.Is(dbError, db.ErrNotFound) {
-			return nil, ErrOrderNotFound
+			return nil, ErrInvalidStatusTransition
 		}
 		return nil, dbError
 	}

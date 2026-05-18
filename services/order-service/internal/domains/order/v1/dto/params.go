@@ -126,9 +126,10 @@ type SoftDeleteOrderByIdParams struct {
 }
 
 type UpdateOrderStatusByIdParams struct {
-	Status  enum.OrderStatus
-	Reason  *string
-	OrderId uuid.UUID
+	Status     enum.OrderStatus
+	FromStatus enum.OrderStatus
+	Reason     *string
+	OrderId    uuid.UUID
 }
 
 type GetOrderByIdempotencyKeyParams struct {

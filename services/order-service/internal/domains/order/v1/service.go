@@ -221,19 +221,9 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		})
 	}
 
-	stockResponse, err := s.inventoryClient.CheckStock(ctx, &inventoryV1.CheckStockRequest{Items: stockItems})
-	if err != nil {
-		if errors.Is(err, inventoryV1.ErrInvalidStockRequest) {
-			return nil, s.grpc.Internal("Dữ liệu tồn kho không hợp lệ")
-		}
-		if errors.Is(err, inventoryV1.ErrCheckStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể kiểm tra tồn kho")
-		}
-		return nil, s.grpc.Unavailable("Không thể kết nối inventory-service")
-	}
-	if stockResponse == nil || !stockResponse.AllAvailable {
-		return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để tạo đơn hàng")
-	}
+	// Stock availability is enforced atomically by ReserveStock's conditional
+	// SQL update inside its own DB transaction. A separate pre-check would only
+	// reintroduce a race window between the check and the reservation.
 
 	var voucherDiscount int64
 	var promotionId *uuid.UUID
@@ -339,11 +329,45 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		}
 		stockReserved = true
 
+		// Allocate voucherDiscount across order items proportionally to each
+		// line's contribution to totalProductsPrice. The last non-nil item
+		// absorbs any rounding residue so that
+		//   SUM(line.appliedDiscount * line.quantity) == voucherDiscount.
+		nonNilCount := 0
+		for _, it := range orderItems {
+			if it != nil {
+				nonNilCount++
+			}
+		}
+		remainingDiscount := voucherDiscount
+		processed := 0
+
 		for _, item := range orderItems {
 			if item == nil {
 				continue
 			}
 			variant := variantMap[item.VariantId]
+
+			var lineDiscount int64
+			if voucherDiscount > 0 && totalProductsPrice > 0 {
+				if processed == nonNilCount-1 {
+					lineDiscount = remainingDiscount
+				} else {
+					lineDiscount = voucherDiscount * (variant.Price * item.Quantity) / totalProductsPrice
+					remainingDiscount -= lineDiscount
+				}
+			}
+			processed++
+
+			var perUnitDiscount int64
+			if item.Quantity > 0 {
+				perUnitDiscount = lineDiscount / item.Quantity
+			}
+			finalPrice := variant.Price - perUnitDiscount
+			if finalPrice < 0 {
+				finalPrice = 0
+			}
+
 			createdItem, err := repository.CreateOrderItem(ctx, &dto.CreateOrderItemParams{
 				OrderId:         orderResult.OrderId,
 				ProductId:       variant.ProductId,
@@ -352,8 +376,8 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 				Sku:             variant.Sku,
 				Images:          variant.Images,
 				OriginalPrice:   variant.Price,
-				AppliedDiscount: 0,
-				FinalPrice:      variant.Price,
+				AppliedDiscount: perUnitDiscount,
+				FinalPrice:      finalPrice,
 				Quantity:        item.Quantity,
 				ItemType:        orderEnum.ItemTypeSALE,
 			})
@@ -1112,9 +1136,10 @@ func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, 
 		}
 
 		updatedOrder, err = repository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
-			OrderId: orderId,
-			Status:  orderEnum.OrderStatusCANCELLED,
-			Reason:  input.Reason,
+			OrderId:    orderId,
+			Status:     orderEnum.OrderStatusCANCELLED,
+			FromStatus: existingOrder.Status,
+			Reason:     input.Reason,
 		})
 		if err != nil {
 			return err
@@ -1146,6 +1171,9 @@ func (s *service) CancelOrder(ctx context.Context, input *dto.CancelOrderInput, 
 	if err != nil {
 		if errors.Is(err, ErrOrderNotFound) {
 			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		if errors.Is(err, ErrInvalidStatusTransition) {
+			return nil, s.grpc.FailedPrecondition("Đơn hàng đã được cập nhật trạng thái bởi tiến trình khác")
 		}
 		if errors.Is(err, ErrOrderCannotCancel) {
 			return nil, s.grpc.FailedPrecondition("Chỉ có thể huỷ đơn hàng đang chờ xác nhận")
@@ -1333,9 +1361,10 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 		}
 
 		updatedOrder, err = repository.UpdateOrderStatusById(ctx, &dto.UpdateOrderStatusByIdParams{
-			OrderId: orderId,
-			Status:  input.Status,
-			Reason:  input.Reason,
+			OrderId:    orderId,
+			Status:     input.Status,
+			FromStatus: existingOrder.Status,
+			Reason:     input.Reason,
 		})
 		if err != nil {
 			return err
@@ -1397,6 +1426,9 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 	if err != nil {
 		if errors.Is(err, ErrOrderNotFound) {
 			return nil, s.grpc.NotFound("Đơn hàng không tồn tại")
+		}
+		if errors.Is(err, ErrInvalidStatusTransition) {
+			return nil, s.grpc.FailedPrecondition("Đơn hàng đã được cập nhật trạng thái bởi tiến trình khác")
 		}
 		if errors.Is(err, ErrOrderCannotCancel) {
 			return nil, s.grpc.FailedPrecondition("Chỉ có thể huỷ đơn hàng đang chờ xác nhận")

@@ -1618,6 +1618,7 @@ func (c *RepositoryMapperImpl) ToUpdateOrderStatusByIdParams(source *UpdateOrder
 			sqlcUpdateOrderStatusByIdParams.Reason = &xstring
 		}
 		sqlcUpdateOrderStatusByIdParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		sqlcUpdateOrderStatusByIdParams.FromStatus = c.enumOrderStatusToEnumOrderStatus2((*source).FromStatus)
 		pSqlcUpdateOrderStatusByIdParams = &sqlcUpdateOrderStatusByIdParams
 	}
 	return pSqlcUpdateOrderStatusByIdParams

@@ -463,14 +463,33 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 		return nil, s.grpc.FailedPrecondition("Thanh toán không ở trạng thái chờ xử lý")
 	}
 
-	txnRef, err := uuid.NewV7()
-	if err != nil {
-		return nil, s.grpc.Internal("Không thể tạo transaction reference")
-	}
-
 	locale := input.Locale
 	if locale == "" {
 		locale = "vn"
+	}
+
+	// Idempotent: if a TxnRef was issued and is still within its expiry window,
+	// re-derive the VNPay URL from it instead of generating a new one. Two
+	// concurrent "Pay" clicks must produce the same URL — otherwise paying via
+	// the first URL would leave the DB pointing at the second TxnRef and the
+	// IPN would fail to look up the payment.
+	now := time.Now()
+	if payment.TxnRef != nil && payment.UrlExpiresAt != nil && payment.UrlExpiresAt.After(now) {
+		reusedUrl := s.vnpayClient.CreatePaymentUrl(vnpay.CreatePaymentUrlParams{
+			Amount:    payment.Amount,
+			OrderId:   payment.OrderId.String(),
+			TxnRef:    *payment.TxnRef,
+			IpAddr:    md.IP,
+			Locale:    locale,
+			OrderInfo: fmt.Sprintf("Thanh toan don hang %s", payment.OrderId.String()),
+			ReturnUrl: input.ReturnUrl,
+		})
+		return &dto.CreatePaymentUrlResponse{PaymentUrl: reusedUrl}, nil
+	}
+
+	txnRef, err := uuid.NewV7()
+	if err != nil {
+		return nil, s.grpc.Internal("Không thể tạo transaction reference")
 	}
 
 	paymentUrl := s.vnpayClient.CreatePaymentUrl(vnpay.CreatePaymentUrlParams{
@@ -483,7 +502,7 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 		ReturnUrl: input.ReturnUrl,
 	})
 
-	expiresAt := time.Now().Add(15 * time.Minute)
+	expiresAt := now.Add(15 * time.Minute)
 	_, err = s.repository.SetPaymentTxnRefAndExpiry(ctx, &dto.SetPaymentTxnRefAndExpiryParams{
 		OrderId:      input.OrderId,
 		TxnRef:       txnRef.String(),
@@ -547,8 +566,9 @@ func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md met
 
 				confirmedStatus := orderEnumV1.OrderStatusCONFIRMED
 				_, err = orderRepository.UpdateOrderStatusById(ctx, &orderDtoV1.UpdateOrderStatusByIdParams{
-					OrderId: payment.OrderId,
-					Status:  confirmedStatus,
+					OrderId:    payment.OrderId,
+					Status:     confirmedStatus,
+					FromStatus: order.Status,
 				})
 				if err != nil {
 					return err
@@ -608,8 +628,9 @@ func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md met
 
 			confirmedStatus := orderEnumV1.OrderStatusCONFIRMED
 			_, err = orderRepository.UpdateOrderStatusById(ctx, &orderDtoV1.UpdateOrderStatusByIdParams{
-				OrderId: payment.OrderId,
-				Status:  confirmedStatus,
+				OrderId:    payment.OrderId,
+				Status:     confirmedStatus,
+				FromStatus: order.Status,
 			})
 			if err != nil {
 				return err

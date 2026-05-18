@@ -434,12 +434,17 @@ WHERE
   );
 
 -- name: UpdateOrderStatusById :one
+-- Optimistic concurrency: only updates the row if its current status matches
+-- the expected from_status. Returns 0 rows if another transaction already
+-- moved the order to a different status, preventing double side-effects
+-- (e.g., double DeductStock when two CONFIRM requests race).
 UPDATE orders
 SET
   status = sqlc.arg ('status'),
   reason = COALESCE(sqlc.narg ('reason')::TEXT, reason)
 WHERE
   id = sqlc.arg ('order_id')
+  AND status = sqlc.arg ('from_status')
   AND deleted_at IS NULL
 RETURNING
   id AS order_id,

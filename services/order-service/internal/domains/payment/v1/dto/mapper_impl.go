@@ -763,6 +763,7 @@ func (c *RepositoryMapperImpl) ToGetPaymentByOrderIdResult(source *sqlc.GetPayme
 			xstring3 := *(*source).TxnRef
 			dtoGetPaymentByOrderIdResult.TxnRef = &xstring3
 		}
+		dtoGetPaymentByOrderIdResult.UrlExpiresAt = c.pTimeTimeToPTimeTime2((*source).UrlExpiresAt)
 		if (*source).VnpayResponseCode != nil {
 			xint642 := *(*source).VnpayResponseCode
 			dtoGetPaymentByOrderIdResult.VnpayResponseCode = &xint642

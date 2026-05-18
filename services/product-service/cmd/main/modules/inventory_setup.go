@@ -3,15 +3,18 @@ package modules
 import (
 	inventoryV1 "github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1"
 	inventoryDto "github.com/Baocq711/be-dacn/product-service/internal/domains/inventory/v1/dto"
+	"github.com/Baocq711/be-dacn/product-service/internal/platform/db"
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 )
 
 type InventoryModuleDeps struct {
-	InventoryRepository inventoryV1.Repository
-	Grpc                *grpc.Error
-	Validation          *validation.Validation
+	InventoryRepository       inventoryV1.Repository
+	InventoryRepositoryMapper inventoryDto.RepositoryMapper
+	Tx                        db.TxManager
+	Grpc                      *grpc.Error
+	Validation                *validation.Validation
 }
 
 type InventoryModuleResult struct {
@@ -22,8 +25,10 @@ type InventoryModuleResult struct {
 
 func InitInventoryModule(deps InventoryModuleDeps) InventoryModuleResult {
 	service := inventoryV1.NewService(inventoryV1.ServiceDeps{
-		Repository: deps.InventoryRepository,
-		Grpc:       deps.Grpc,
+		Repository:       deps.InventoryRepository,
+		RepositoryMapper: deps.InventoryRepositoryMapper,
+		Tx:               deps.Tx,
+		Grpc:             deps.Grpc,
 	})
 
 	handlerDeps := inventoryV1.HandlerDeps{

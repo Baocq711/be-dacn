@@ -123,9 +123,11 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	})
 
 	inventoryModule := InitInventoryModule(InventoryModuleDeps{
-		InventoryRepository: inventoryRepository,
-		Grpc:                grpc,
-		Validation:          deps.Validation,
+		InventoryRepository:       inventoryRepository,
+		InventoryRepositoryMapper: &inventoryDtoV1.RepositoryMapperImpl{},
+		Tx:                        txManager,
+		Grpc:                      grpc,
+		Validation:                deps.Validation,
 	})
 
 	flashSaleModule := InitFlashSaleModule(FlashSaleModuleDeps{

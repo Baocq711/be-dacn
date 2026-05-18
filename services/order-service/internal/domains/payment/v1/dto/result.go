@@ -52,6 +52,7 @@ type GetPaymentByOrderIdResult struct {
 	BankCode          *string
 	CardType          *string
 	TxnRef            *string
+	UrlExpiresAt      *time.Time
 	VnpayResponseCode *int64
 	VnpayPayDate      *time.Time
 	CreatedAt         time.Time
