@@ -199,3 +199,13 @@ type SetPaymentTxnRefAndExpiryResult struct {
 	UpdatedAt         time.Time
 	DeletedAt         *time.Time
 }
+
+type InsertVnpayIpnLogResult struct {
+	LogId           uuid.UUID
+	TxnRef          *string
+	RawPayload      []byte
+	SignatureValid  bool
+	ProcessedStatus string
+	RspCode         string
+	ReceivedAt      time.Time
+}

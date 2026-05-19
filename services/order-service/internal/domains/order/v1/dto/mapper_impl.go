@@ -1509,6 +1509,25 @@ func (c *RepositoryMapperImpl) ToListOrdersResult(source []*sqlc.ListOrdersRow) 
 	}
 	return pDtoListOrdersResultList
 }
+func (c *RepositoryMapperImpl) ToListOrdersStuckPendingWithPaidPaymentParams(source *ListOrdersStuckPendingWithPaidPaymentParams) *sqlc.ListOrdersStuckPendingWithPaidPaymentParams {
+	var pSqlcListOrdersStuckPendingWithPaidPaymentParams *sqlc.ListOrdersStuckPendingWithPaidPaymentParams
+	if source != nil {
+		var sqlcListOrdersStuckPendingWithPaidPaymentParams sqlc.ListOrdersStuckPendingWithPaidPaymentParams
+		sqlcListOrdersStuckPendingWithPaidPaymentParams.Limit = (*source).Limit
+		pSqlcListOrdersStuckPendingWithPaidPaymentParams = &sqlcListOrdersStuckPendingWithPaidPaymentParams
+	}
+	return pSqlcListOrdersStuckPendingWithPaidPaymentParams
+}
+func (c *RepositoryMapperImpl) ToListOrdersStuckPendingWithPaidPaymentResult(source []*sqlc.ListOrdersStuckPendingWithPaidPaymentRow) []*ListOrdersStuckPendingWithPaidPaymentResult {
+	var pDtoListOrdersStuckPendingWithPaidPaymentResultList []*ListOrdersStuckPendingWithPaidPaymentResult
+	if source != nil {
+		pDtoListOrdersStuckPendingWithPaidPaymentResultList = make([]*ListOrdersStuckPendingWithPaidPaymentResult, len(source))
+		for i := 0; i < len(source); i++ {
+			pDtoListOrdersStuckPendingWithPaidPaymentResultList[i] = c.pSqlcListOrdersStuckPendingWithPaidPaymentRowToPDtoListOrdersStuckPendingWithPaidPaymentResult(source[i])
+		}
+	}
+	return pDtoListOrdersStuckPendingWithPaidPaymentResultList
+}
 func (c *RepositoryMapperImpl) ToRestoreOrderByIdParams(source *RestoreOrderByIdParams) *sqlc.RestoreOrderByIdParams {
 	var pSqlcRestoreOrderByIdParams *sqlc.RestoreOrderByIdParams
 	if source != nil {
@@ -1917,6 +1936,17 @@ func (c *RepositoryMapperImpl) pSqlcListOrdersRowToPDtoListOrdersResult(source *
 		pDtoListOrdersResult = &dtoListOrdersResult
 	}
 	return pDtoListOrdersResult
+}
+func (c *RepositoryMapperImpl) pSqlcListOrdersStuckPendingWithPaidPaymentRowToPDtoListOrdersStuckPendingWithPaidPaymentResult(source *sqlc.ListOrdersStuckPendingWithPaidPaymentRow) *ListOrdersStuckPendingWithPaidPaymentResult {
+	var pDtoListOrdersStuckPendingWithPaidPaymentResult *ListOrdersStuckPendingWithPaidPaymentResult
+	if source != nil {
+		var dtoListOrdersStuckPendingWithPaidPaymentResult ListOrdersStuckPendingWithPaidPaymentResult
+		dtoListOrdersStuckPendingWithPaidPaymentResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		dtoListOrdersStuckPendingWithPaidPaymentResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoListOrdersStuckPendingWithPaidPaymentResult.OrderStatus = c.enumOrderStatusToEnumOrderStatus2((*source).OrderStatus)
+		pDtoListOrdersStuckPendingWithPaidPaymentResult = &dtoListOrdersStuckPendingWithPaidPaymentResult
+	}
+	return pDtoListOrdersStuckPendingWithPaidPaymentResult
 }
 func (c *RepositoryMapperImpl) pTimeTimeToPTimeTime2(source *time.Time) *time.Time {
 	var pTimeTime *time.Time

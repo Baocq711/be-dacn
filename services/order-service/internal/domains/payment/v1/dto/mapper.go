@@ -105,6 +105,7 @@ type RepositoryMapper interface {
 	ToUpdatePaymentVnpayFieldsByOrderIdParams(*UpdatePaymentVnpayFieldsByOrderIdParams) *sqlc.UpdatePaymentVnpayFieldsByOrderIdParams
 	ToGetPaymentByTxnRefParams(*GetPaymentByTxnRefParams) *sqlc.GetPaymentByTxnRefParams
 	ToSetPaymentTxnRefAndExpiryParams(*SetPaymentTxnRefAndExpiryParams) *sqlc.SetPaymentTxnRefAndExpiryParams
+	ToInsertVnpayIpnLogParams(*InsertVnpayIpnLogParams) *sqlc.InsertVnpayIpnLogParams
 
 	ToCreatePaymentResult(*sqlc.CreatePaymentRow) *CreatePaymentResult
 	ToGetPaymentByIdResult(*sqlc.GetPaymentByIdRow) *GetPaymentByIdResult
@@ -117,4 +118,5 @@ type RepositoryMapper interface {
 	ToUpdatePaymentVnpayFieldsByOrderIdResult(*sqlc.UpdatePaymentVnpayFieldsByOrderIdRow) *UpdatePaymentVnpayFieldsByOrderIdResult
 	ToGetPaymentByTxnRefResult(*sqlc.GetPaymentByTxnRefRow) *GetPaymentByTxnRefResult
 	ToSetPaymentTxnRefAndExpiryResult(*sqlc.SetPaymentTxnRefAndExpiryRow) *SetPaymentTxnRefAndExpiryResult
+	ToInsertVnpayIpnLogResult(*sqlc.InsertVnpayIpnLogRow) *InsertVnpayIpnLogResult
 }

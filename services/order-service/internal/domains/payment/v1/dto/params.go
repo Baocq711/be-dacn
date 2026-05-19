@@ -56,8 +56,9 @@ type UpdatePaymentMethodByOrderIdParams struct {
 }
 
 type UpdatePaymentStatusByIdParams struct {
-	Status    paymentEnumV1.PaymentStatus
-	PaymentId uuid.UUID
+	Status     paymentEnumV1.PaymentStatus
+	FromStatus paymentEnumV1.PaymentStatus
+	PaymentId  uuid.UUID
 }
 
 type UpdatePaymentVnpayFieldsByOrderIdParams struct {
@@ -66,6 +67,7 @@ type UpdatePaymentVnpayFieldsByOrderIdParams struct {
 	CardType               *string
 	TxnRef                 *string
 	Status                 *paymentEnumV1.PaymentStatus
+	FromStatus             paymentEnumV1.PaymentStatus
 	VnpayResponseCode      *int64
 	VnpayPayDate           *time.Time
 	VnpayTransactionStatus *int64
@@ -80,4 +82,12 @@ type SetPaymentTxnRefAndExpiryParams struct {
 	OrderId      uuid.UUID
 	TxnRef       string
 	UrlExpiresAt time.Time
+}
+
+type InsertVnpayIpnLogParams struct {
+	TxnRef          *string
+	RawPayload      []byte
+	SignatureValid  bool
+	ProcessedStatus string
+	RspCode         string
 }

@@ -156,3 +156,7 @@ type ExpirePendingOrdersBeforeParams struct {
 	ExpiredBefore time.Time
 	Reason        *string
 }
+
+type ListOrdersStuckPendingWithPaidPaymentParams struct {
+	Limit int64
+}

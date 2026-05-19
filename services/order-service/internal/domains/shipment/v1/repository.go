@@ -94,8 +94,9 @@ func (r *repository) CountShipments(ctx context.Context, params *dto.CountShipme
 func (r *repository) UpdateShipmentStatusById(ctx context.Context, params *dto.UpdateShipmentStatusByIdParams) (*dto.UpdateShipmentStatusByIdResult, error) {
 	res, err := r.querier.UpdateShipmentStatusById(ctx, r.mapper.ToUpdateShipmentStatusByIdParams(params))
 	if dbError := db.HandleDBError(err); dbError != nil {
+		// 0 rows means concurrent update raced us past from_status.
 		if errors.Is(dbError, db.ErrNotFound) {
-			return nil, ErrShipmentNotFound
+			return nil, ErrInvalidStatusTransition
 		}
 		return nil, dbError
 	}

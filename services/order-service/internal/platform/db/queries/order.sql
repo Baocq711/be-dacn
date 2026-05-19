@@ -593,3 +593,24 @@ RETURNING
   created_at,
   updated_at,
   deleted_at;
+
+-- name: ListOrdersStuckPendingWithPaidPayment :many
+-- Reconciliation worker scans for orders whose payment has been recorded
+-- as PAID but the order itself never advanced past PENDING (e.g., the IPN
+-- tx aborted between updating the payment row and updating the order).
+-- Window is bounded so the scan is cheap; older rows go to manual review.
+SELECT
+  o.id AS order_id,
+  o.user_id,
+  o.status AS order_status
+FROM
+  orders o
+  JOIN payments p ON p.order_id = o.id
+    AND p.deleted_at IS NULL
+WHERE
+  o.status = 'PENDING'
+  AND p.status = 'PAID'
+  AND o.created_at > NOW() - INTERVAL '24 hours'
+  AND o.deleted_at IS NULL
+LIMIT
+  sqlc.arg('limit')::BIGINT;

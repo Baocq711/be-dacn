@@ -29,6 +29,7 @@ type Repository interface {
 	SetOrderIdempotencyAndExpiry(context.Context, *dto.SetOrderIdempotencyAndExpiryParams) error
 	CreateOrderStatusHistory(context.Context, *dto.CreateOrderStatusHistoryParams) error
 	ExpirePendingOrdersBefore(context.Context, *dto.ExpirePendingOrdersBeforeParams) ([]*dto.GetOrderByIdResult, error)
+	ListOrdersStuckPendingWithPaidPayment(context.Context, *dto.ListOrdersStuckPendingWithPaidPaymentParams) ([]*dto.ListOrdersStuckPendingWithPaidPaymentResult, error)
 }
 
 type repository struct {
@@ -189,4 +190,12 @@ func (r *repository) ExpirePendingOrdersBefore(ctx context.Context, params *dto.
 		return nil, dbError
 	}
 	return r.mapper.ToExpirePendingOrdersBeforeResult(rows), nil
+}
+
+func (r *repository) ListOrdersStuckPendingWithPaidPayment(ctx context.Context, params *dto.ListOrdersStuckPendingWithPaidPaymentParams) ([]*dto.ListOrdersStuckPendingWithPaidPaymentResult, error) {
+	rows, err := r.querier.ListOrdersStuckPendingWithPaidPayment(ctx, r.mapper.ToListOrdersStuckPendingWithPaidPaymentParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+	return r.mapper.ToListOrdersStuckPendingWithPaidPaymentResult(rows), nil
 }

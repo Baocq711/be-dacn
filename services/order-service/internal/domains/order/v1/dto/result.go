@@ -209,3 +209,9 @@ type UpdateOrderStatusByIdResult struct {
 	UpdatedAt          time.Time
 	DeletedAt          *time.Time
 }
+
+type ListOrdersStuckPendingWithPaidPaymentResult struct {
+	OrderId     uuid.UUID
+	UserId      uuid.UUID
+	OrderStatus enum.OrderStatus
+}

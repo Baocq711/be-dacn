@@ -115,6 +115,7 @@ type RepositoryMapper interface {
 	ToSetOrderIdempotencyAndExpiryParams(*SetOrderIdempotencyAndExpiryParams) *sqlc.SetOrderIdempotencyAndExpiryParams
 	ToCreateOrderStatusHistoryParams(*CreateOrderStatusHistoryParams) *sqlc.CreateOrderStatusHistoryParams
 	ToExpirePendingOrdersBeforeParams(*ExpirePendingOrdersBeforeParams) *sqlc.ExpirePendingOrdersBeforeParams
+	ToListOrdersStuckPendingWithPaidPaymentParams(*ListOrdersStuckPendingWithPaidPaymentParams) *sqlc.ListOrdersStuckPendingWithPaidPaymentParams
 
 	ToCreateOrderResult(*sqlc.CreateOrderRow) *CreateOrderResult
 	ToCreateOrderItemResult(*sqlc.CreateOrderItemRow) *CreateOrderItemResult
@@ -130,4 +131,5 @@ type RepositoryMapper interface {
 	ToUpdateOrderStatusByIdResult(*sqlc.UpdateOrderStatusByIdRow) *UpdateOrderStatusByIdResult
 	ToGetOrderByIdResultFromIdempotency(*sqlc.GetOrderByIdempotencyKeyRow) *GetOrderByIdResult
 	ToExpirePendingOrdersBeforeResult([]*sqlc.ExpirePendingOrdersBeforeRow) []*GetOrderByIdResult
+	ToListOrdersStuckPendingWithPaidPaymentResult([]*sqlc.ListOrdersStuckPendingWithPaidPaymentRow) []*ListOrdersStuckPendingWithPaidPaymentResult
 }

@@ -156,6 +156,7 @@ WHERE
   );
 
 -- name: UpdateShipmentStatusById :one
+-- Optimistic concurrency: only updates if the current status equals from_status.
 UPDATE shipments
 SET
   status = sqlc.arg ('status'),
@@ -174,6 +175,7 @@ SET
   END
 WHERE
   id = sqlc.arg ('shipment_id')
+  AND status = sqlc.arg ('from_status')
   AND deleted_at IS NULL
 RETURNING
   id AS shipment_id,

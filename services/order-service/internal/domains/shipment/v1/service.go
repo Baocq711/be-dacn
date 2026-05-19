@@ -3,8 +3,10 @@ package v1
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1/dto"
+	shipmentEnum "github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1/enum"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
@@ -199,15 +201,30 @@ func (s *service) ListShipments(ctx context.Context, input *dto.ListShipmentsInp
 }
 
 func (s *service) UpdateShipmentStatus(ctx context.Context, input *dto.UpdateShipmentStatusInput, md metadata.RequestMetadata) (*dto.UpdateShipmentStatusResponse, error) {
+	existing, err := s.repository.GetShipmentById(ctx, &dto.GetShipmentByIdParams{ShipmentId: input.ShipmentId})
+	if err != nil {
+		if errors.Is(err, ErrShipmentNotFound) {
+			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
+	}
+	if !shipmentEnum.CanTransitionShipment(existing.Status, input.Status) {
+		return nil, s.grpc.FailedPrecondition(fmt.Sprintf("Không thể chuyển trạng thái vận chuyển %s → %s", existing.Status, input.Status))
+	}
+
 	shipment, err := s.repository.UpdateShipmentStatusById(ctx, &dto.UpdateShipmentStatusByIdParams{
 		ShipmentId:     input.ShipmentId,
 		Status:         input.Status,
+		FromStatus:     existing.Status,
 		Carrier:        input.Carrier,
 		TrackingNumber: input.TrackingNumber,
 	})
 	if err != nil {
 		if errors.Is(err, ErrShipmentNotFound) {
 			return nil, s.grpc.NotFound("Vận chuyển không tồn tại")
+		}
+		if errors.Is(err, ErrInvalidStatusTransition) {
+			return nil, s.grpc.FailedPrecondition("Vận chuyển đã được cập nhật trạng thái bởi tiến trình khác")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý vận chuyển")
 	}

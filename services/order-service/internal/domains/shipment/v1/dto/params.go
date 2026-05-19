@@ -53,6 +53,7 @@ type SoftDeleteShipmentByIdParams struct {
 
 type UpdateShipmentStatusByIdParams struct {
 	Status         enum.ShipmentStatus
+	FromStatus     enum.ShipmentStatus
 	Carrier        *string
 	TrackingNumber *string
 	ShipmentId     uuid.UUID

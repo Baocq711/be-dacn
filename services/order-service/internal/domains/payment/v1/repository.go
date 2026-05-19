@@ -22,6 +22,7 @@ type Repository interface {
 	UpdatePaymentVnpayFieldsByOrderId(context.Context, *dto.UpdatePaymentVnpayFieldsByOrderIdParams) (*dto.UpdatePaymentVnpayFieldsByOrderIdResult, error)
 	GetPaymentByTxnRef(context.Context, *dto.GetPaymentByTxnRefParams) (*dto.GetPaymentByTxnRefResult, error)
 	SetPaymentTxnRefAndExpiry(context.Context, *dto.SetPaymentTxnRefAndExpiryParams) (*dto.SetPaymentTxnRefAndExpiryResult, error)
+	InsertVnpayIpnLog(context.Context, *dto.InsertVnpayIpnLogParams) (*dto.InsertVnpayIpnLogResult, error)
 }
 
 type repository struct {
@@ -93,8 +94,11 @@ func (r *repository) UpdatePaymentMethodByOrderId(ctx context.Context, params *d
 func (r *repository) UpdatePaymentStatusById(ctx context.Context, params *dto.UpdatePaymentStatusByIdParams) (*dto.UpdatePaymentStatusByIdResult, error) {
 	res, err := r.querier.UpdatePaymentStatusById(ctx, r.mapper.ToUpdatePaymentStatusByIdParams(params))
 	if dbError := db.HandleDBError(err); dbError != nil {
+		// 0 rows means another tx already advanced the payment past
+		// from_status. Caller has just read the payment, so a true
+		// "not found" here is highly unlikely.
 		if errors.Is(dbError, db.ErrNotFound) {
-			return nil, ErrPaymentNotFound
+			return nil, ErrInvalidStatusTransition
 		}
 		return nil, dbError
 	}
@@ -105,7 +109,7 @@ func (r *repository) UpdatePaymentVnpayFieldsByOrderId(ctx context.Context, para
 	res, err := r.querier.UpdatePaymentVnpayFieldsByOrderId(ctx, r.mapper.ToUpdatePaymentVnpayFieldsByOrderIdParams(params))
 	if dbError := db.HandleDBError(err); dbError != nil {
 		if errors.Is(dbError, db.ErrNotFound) {
-			return nil, ErrPaymentNotFound
+			return nil, ErrInvalidStatusTransition
 		}
 		return nil, dbError
 	}
@@ -154,4 +158,12 @@ func (r *repository) SetPaymentTxnRefAndExpiry(ctx context.Context, params *dto.
 		return nil, dbError
 	}
 	return r.mapper.ToSetPaymentTxnRefAndExpiryResult(res), nil
+}
+
+func (r *repository) InsertVnpayIpnLog(ctx context.Context, params *dto.InsertVnpayIpnLogParams) (*dto.InsertVnpayIpnLogResult, error) {
+	res, err := r.querier.InsertVnpayIpnLog(ctx, r.mapper.ToInsertVnpayIpnLogParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+	return r.mapper.ToInsertVnpayIpnLogResult(res), nil
 }

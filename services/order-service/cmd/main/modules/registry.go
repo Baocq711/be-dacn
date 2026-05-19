@@ -48,7 +48,11 @@ type services struct {
 	ShipmentService shipmentV1.Service
 }
 
-func RegisterAllServices(deps RegisterAllServicesDeps) {
+// RegisterAllServices wires every domain service onto the gRPC server.
+// It also returns the OrderService so the caller can plug it into a
+// background worker (e.g., the reconciliation loop) that runs alongside
+// the gRPC server.
+func RegisterAllServices(deps RegisterAllServicesDeps) orderV1.Service {
 	querier := sqlc.New(deps.Pool)
 	mappers := newRepositoryMappers()
 	repositories := newRepositories(querier, mappers)
@@ -69,6 +73,8 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 		Service:    services.ShipmentService,
 		Validation: deps.Validation,
 	})
+
+	return services.OrderService
 }
 
 func newRepositoryMappers() repositoryMappers {

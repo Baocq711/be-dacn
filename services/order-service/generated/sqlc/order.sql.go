@@ -1759,6 +1759,74 @@ func (q *Queries) ListOrders(ctx context.Context, arg *ListOrdersParams) ([]*Lis
 	return items, nil
 }
 
+const listOrdersStuckPendingWithPaidPayment = `-- name: ListOrdersStuckPendingWithPaidPayment :many
+SELECT
+  o.id AS order_id,
+  o.user_id,
+  o.status AS order_status
+FROM
+  orders o
+  JOIN payments p ON p.order_id = o.id
+    AND p.deleted_at IS NULL
+WHERE
+  o.status = 'PENDING'
+  AND p.status = 'PAID'
+  AND o.created_at > NOW() - INTERVAL '24 hours'
+  AND o.deleted_at IS NULL
+LIMIT
+  $1::BIGINT
+`
+
+type ListOrdersStuckPendingWithPaidPaymentParams struct {
+	Limit int64 `db:"limit"`
+}
+
+type ListOrdersStuckPendingWithPaidPaymentRow struct {
+	OrderId     uuid.UUID               `db:"order_id"`
+	UserId      uuid.UUID               `db:"user_id"`
+	OrderStatus orderEnumV1.OrderStatus `db:"order_status"`
+}
+
+// Reconciliation worker scans for orders whose payment has been recorded
+// as PAID but the order itself never advanced past PENDING (e.g., the IPN
+// tx aborted between updating the payment row and updating the order).
+// Window is bounded so the scan is cheap; older rows go to manual review.
+//
+//	SELECT
+//	  o.id AS order_id,
+//	  o.user_id,
+//	  o.status AS order_status
+//	FROM
+//	  orders o
+//	  JOIN payments p ON p.order_id = o.id
+//	    AND p.deleted_at IS NULL
+//	WHERE
+//	  o.status = 'PENDING'
+//	  AND p.status = 'PAID'
+//	  AND o.created_at > NOW() - INTERVAL '24 hours'
+//	  AND o.deleted_at IS NULL
+//	LIMIT
+//	  $1::BIGINT
+func (q *Queries) ListOrdersStuckPendingWithPaidPayment(ctx context.Context, arg *ListOrdersStuckPendingWithPaidPaymentParams) ([]*ListOrdersStuckPendingWithPaidPaymentRow, error) {
+	rows, err := q.db.Query(ctx, listOrdersStuckPendingWithPaidPayment, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*ListOrdersStuckPendingWithPaidPaymentRow{}
+	for rows.Next() {
+		var i ListOrdersStuckPendingWithPaidPaymentRow
+		if err := rows.Scan(&i.OrderId, &i.UserId, &i.OrderStatus); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const restoreOrderById = `-- name: RestoreOrderById :one
 UPDATE orders
 SET

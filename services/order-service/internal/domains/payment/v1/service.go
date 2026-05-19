@@ -2,6 +2,7 @@ package v1
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -253,13 +254,28 @@ func (s *service) UpdatePaymentMethod(ctx context.Context, input *dto.UpdatePaym
 }
 
 func (s *service) UpdatePaymentStatus(ctx context.Context, input *dto.UpdatePaymentStatusInput, md metadata.RequestMetadata) (*dto.UpdatePaymentStatusResponse, error) {
+	existing, err := s.repository.GetPaymentById(ctx, &dto.GetPaymentByIdParams{PaymentId: input.PaymentId})
+	if err != nil {
+		if errors.Is(err, ErrPaymentNotFound) {
+			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
+	}
+	if !enum.CanTransitionPayment(existing.Status, input.Status) {
+		return nil, s.grpc.FailedPrecondition(fmt.Sprintf("Không thể chuyển trạng thái thanh toán %s → %s", existing.Status, input.Status))
+	}
+
 	payment, err := s.repository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
-		PaymentId: input.PaymentId,
-		Status:    input.Status,
+		PaymentId:  input.PaymentId,
+		Status:     input.Status,
+		FromStatus: existing.Status,
 	})
 	if err != nil {
 		if errors.Is(err, ErrPaymentNotFound) {
 			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		if errors.Is(err, ErrInvalidStatusTransition) {
+			return nil, s.grpc.FailedPrecondition("Thanh toán đã được cập nhật trạng thái bởi tiến trình khác")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
@@ -329,13 +345,20 @@ func (s *service) RetryPayment(ctx context.Context, input *dto.RetryPaymentInput
 	}
 
 	if payment.Status != enum.PaymentStatusPENDING {
+		if !enum.CanTransitionPayment(payment.Status, enum.PaymentStatusPENDING) {
+			return nil, s.grpc.FailedPrecondition(fmt.Sprintf("Không thể chuyển trạng thái thanh toán %s → PENDING", payment.Status))
+		}
 		payment, err := s.repository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
-			PaymentId: payment.PaymentId,
-			Status:    enum.PaymentStatusPENDING,
+			PaymentId:  payment.PaymentId,
+			Status:     enum.PaymentStatusPENDING,
+			FromStatus: payment.Status,
 		})
 		if err != nil {
 			if errors.Is(err, ErrPaymentNotFound) {
 				return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+			}
+			if errors.Is(err, ErrInvalidStatusTransition) {
+				return nil, s.grpc.FailedPrecondition("Thanh toán đã được cập nhật trạng thái bởi tiến trình khác")
 			}
 			return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 		}
@@ -518,7 +541,52 @@ func (s *service) CreatePaymentUrl(ctx context.Context, input *dto.CreatePayment
 	return &dto.CreatePaymentUrlResponse{PaymentUrl: paymentUrl}, nil
 }
 
-func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md metadata.RequestMetadata) (*dto.VnpayIpnResponse, error) {
+// ipnProcessedStatus maps a VNPay IPN response code to a stable string we
+// store in vnpay_ipn_logs.processed_status for later debugging.
+func ipnProcessedStatus(rspCode string) string {
+	switch rspCode {
+	case vnpay.IpnSuccess.FormatNumber():
+		return "Success"
+	case vnpay.IpnOrderNotFound.FormatNumber():
+		return "OrderNotFound"
+	case vnpay.IpnAlreadyUpdated.FormatNumber():
+		return "AlreadyUpdated"
+	case vnpay.IpnInvalidAmount.FormatNumber():
+		return "InvalidAmount"
+	case vnpay.IpnInvalidHash.FormatNumber():
+		return "InvalidHash"
+	default:
+		return "InternalError"
+	}
+}
+
+func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md metadata.RequestMetadata) (resp *dto.VnpayIpnResponse, err error) {
+	sigValid := false
+	defer func() {
+		// Best-effort audit log. Failure to write the log must not
+		// affect the IPN response — VNPay will retry on a non-`00` rsp.
+		payload, marshalErr := json.Marshal(input)
+		if marshalErr != nil {
+			payload = []byte(`{"_marshal_error":true}`)
+		}
+		var txnRefPtr *string
+		if input.TxnRef != "" {
+			v := input.TxnRef
+			txnRefPtr = &v
+		}
+		rspCode := ""
+		if resp != nil {
+			rspCode = resp.RspCode
+		}
+		_, _ = s.repository.InsertVnpayIpnLog(ctx, &dto.InsertVnpayIpnLogParams{
+			TxnRef:          txnRefPtr,
+			RawPayload:      payload,
+			SignatureValid:  sigValid,
+			ProcessedStatus: ipnProcessedStatus(rspCode),
+			RspCode:         rspCode,
+		})
+	}()
+
 	if s.vnpayClient == nil {
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnUnknownError.FormatNumber(), Message: "Vnpay client not configured"}, nil
 	}
@@ -538,6 +606,15 @@ func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md met
 		TxnRef:            strings.ReplaceAll(input.TxnRef, "-", ""),
 	}) {
 		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnInvalidHash.FormatNumber(), Message: "Invalid signature"}, nil
+	}
+	sigValid = true
+
+	// Reject non-positive amounts before any DB lookup. Without this, a
+	// $0 payment record paired with a $0 IPN would silently confirm an
+	// order for free. Also defends against negative values from a
+	// malformed or spoofed payload that somehow passed signature check.
+	if input.Amount <= 0 {
+		return &dto.VnpayIpnResponse{RspCode: vnpay.IpnInvalidAmount.FormatNumber(), Message: "Invalid amount"}, nil
 	}
 
 	payment, err := s.repository.GetPaymentByTxnRef(ctx, &dto.GetPaymentByTxnRefParams{TxnRef: input.TxnRef})
@@ -595,6 +672,9 @@ func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md met
 
 		if vnpay.ResponseCode(input.ResponseCode) == vnpay.ResponseCodeSuccess && vnpay.ResponseCode(input.TransactionStatus) == vnpay.ResponseCodeSuccess {
 			paidStatus := enum.PaymentStatusPAID
+			if !enum.CanTransitionPayment(payment.Status, paidStatus) {
+				return ErrInvalidStatusTransition
+			}
 			transactionNo := input.TransactionNo
 			bankCode := input.BankCode
 			cardType := input.CardType
@@ -602,6 +682,7 @@ func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md met
 			_, err = paymentRepository.UpdatePaymentVnpayFieldsByOrderId(ctx, &dto.UpdatePaymentVnpayFieldsByOrderIdParams{
 				OrderId:                payment.OrderId,
 				Status:                 &paidStatus,
+				FromStatus:             payment.Status,
 				TransactionNo:          &transactionNo,
 				BankCode:               &bankCode,
 				CardType:               &cardType,
@@ -647,9 +728,13 @@ func (s *service) VnpayIpn(ctx context.Context, input *dto.VnpayIpnInput, md met
 		}
 
 		failedStatus := enum.PaymentStatusFAILED
+		if !enum.CanTransitionPayment(payment.Status, failedStatus) {
+			return ErrInvalidStatusTransition
+		}
 		_, err = paymentRepository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
-			PaymentId: payment.PaymentId,
-			Status:    failedStatus,
+			PaymentId:  payment.PaymentId,
+			Status:     failedStatus,
+			FromStatus: payment.Status,
 		})
 		return err
 	})
@@ -684,6 +769,13 @@ func (s *service) VnpayReturn(ctx context.Context, input *dto.VnpayReturnInput, 
 		return &dto.VnpayReturnResponse{
 			Status:  enum.PaymentStatusFAILED.String(),
 			Message: "Invalid signature",
+		}, nil
+	}
+
+	if input.Amount <= 0 {
+		return &dto.VnpayReturnResponse{
+			Status:  enum.PaymentStatusFAILED.String(),
+			Message: "Invalid amount",
 		}, nil
 	}
 
@@ -756,12 +848,16 @@ func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInp
 	}
 
 	updated, err := s.repository.UpdatePaymentStatusById(ctx, &dto.UpdatePaymentStatusByIdParams{
-		PaymentId: payment.PaymentId,
-		Status:    enum.PaymentStatusREFUNDED,
+		PaymentId:  payment.PaymentId,
+		Status:     enum.PaymentStatusREFUNDED,
+		FromStatus: payment.Status, // validated to be PAID above
 	})
 	if err != nil {
 		if errors.Is(err, ErrPaymentNotFound) {
 			return nil, s.grpc.NotFound("Thanh toán không tồn tại")
+		}
+		if errors.Is(err, ErrInvalidStatusTransition) {
+			return nil, s.grpc.FailedPrecondition("Thanh toán đã được cập nhật trạng thái bởi tiến trình khác")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}

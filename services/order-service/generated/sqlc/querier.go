@@ -624,6 +624,27 @@ type Querier interface {
 	//      OR deleted_at IS NULL
 	//    )
 	GetShipmentByTrackingNumber(ctx context.Context, arg *GetShipmentByTrackingNumberParams) (*GetShipmentByTrackingNumberRow, error)
+	//InsertVnpayIpnLog
+	//
+	//  INSERT INTO
+	//    vnpay_ipn_logs (
+	//      txn_ref,
+	//      raw_payload,
+	//      signature_valid,
+	//      processed_status,
+	//      rsp_code
+	//    )
+	//  VALUES
+	//    ($1, $2, $3, $4, $5)
+	//  RETURNING
+	//    id AS log_id,
+	//    txn_ref,
+	//    raw_payload,
+	//    signature_valid,
+	//    processed_status,
+	//    rsp_code,
+	//    received_at
+	InsertVnpayIpnLog(ctx context.Context, arg *InsertVnpayIpnLogParams) (*InsertVnpayIpnLogRow, error)
 	//ListMyOrders
 	//
 	//  SELECT
@@ -768,6 +789,27 @@ type Querier interface {
 	//  OFFSET
 	//    $10::BIGINT
 	ListOrders(ctx context.Context, arg *ListOrdersParams) ([]*ListOrdersRow, error)
+	// Reconciliation worker scans for orders whose payment has been recorded
+	// as PAID but the order itself never advanced past PENDING (e.g., the IPN
+	// tx aborted between updating the payment row and updating the order).
+	// Window is bounded so the scan is cheap; older rows go to manual review.
+	//
+	//  SELECT
+	//    o.id AS order_id,
+	//    o.user_id,
+	//    o.status AS order_status
+	//  FROM
+	//    orders o
+	//    JOIN payments p ON p.order_id = o.id
+	//      AND p.deleted_at IS NULL
+	//  WHERE
+	//    o.status = 'PENDING'
+	//    AND p.status = 'PAID'
+	//    AND o.created_at > NOW() - INTERVAL '24 hours'
+	//    AND o.deleted_at IS NULL
+	//  LIMIT
+	//    $1::BIGINT
+	ListOrdersStuckPendingWithPaidPayment(ctx context.Context, arg *ListOrdersStuckPendingWithPaidPaymentParams) ([]*ListOrdersStuckPendingWithPaidPaymentRow, error)
 	//ListPayments
 	//
 	//  SELECT
@@ -1109,7 +1151,8 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	UpdatePaymentMethodByOrderId(ctx context.Context, arg *UpdatePaymentMethodByOrderIdParams) (*UpdatePaymentMethodByOrderIdRow, error)
-	//UpdatePaymentStatusById
+	// Optimistic concurrency: only updates if the current status equals
+	// from_status. Returns 0 rows on a stale read or concurrent update.
 	//
 	//  UPDATE payments
 	//  SET
@@ -1120,6 +1163,7 @@ type Querier interface {
 	//    END
 	//  WHERE
 	//    id = $2
+	//    AND status = $3
 	//    AND deleted_at IS NULL
 	//  RETURNING
 	//    id AS payment_id,
@@ -1137,7 +1181,10 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	UpdatePaymentStatusById(ctx context.Context, arg *UpdatePaymentStatusByIdParams) (*UpdatePaymentStatusByIdRow, error)
-	//UpdatePaymentVnpayFieldsByOrderId
+	// Optimistic concurrency: when status is being changed (sqlc.narg('status')
+	// IS NOT NULL), the current status must equal from_status. Updates that
+	// only touch ancillary fields (transaction_no, bank_code, ...) bypass the
+	// CAS check by passing status=NULL.
 	//
 	//  UPDATE payments
 	//  SET
@@ -1168,6 +1215,10 @@ type Querier interface {
 	//  WHERE
 	//    order_id = $9
 	//    AND deleted_at IS NULL
+	//    AND (
+	//      $6::payment_status IS NULL
+	//      OR status = $10
+	//    )
 	//  RETURNING
 	//    id AS payment_id,
 	//    order_id,
@@ -1186,7 +1237,7 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	UpdatePaymentVnpayFieldsByOrderId(ctx context.Context, arg *UpdatePaymentVnpayFieldsByOrderIdParams) (*UpdatePaymentVnpayFieldsByOrderIdRow, error)
-	//UpdateShipmentStatusById
+	// Optimistic concurrency: only updates if the current status equals from_status.
 	//
 	//  UPDATE shipments
 	//  SET
@@ -1206,6 +1257,7 @@ type Querier interface {
 	//    END
 	//  WHERE
 	//    id = $4
+	//    AND status = $5
 	//    AND deleted_at IS NULL
 	//  RETURNING
 	//    id AS shipment_id,

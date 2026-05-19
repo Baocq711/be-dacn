@@ -183,6 +183,8 @@ RETURNING
   deleted_at;
 
 -- name: UpdatePaymentStatusById :one
+-- Optimistic concurrency: only updates if the current status equals
+-- from_status. Returns 0 rows on a stale read or concurrent update.
 UPDATE payments
 SET
   status = sqlc.arg ('status'),
@@ -192,6 +194,7 @@ SET
   END
 WHERE
   id = sqlc.arg ('payment_id')
+  AND status = sqlc.arg ('from_status')
   AND deleted_at IS NULL
 RETURNING
   id AS payment_id,
@@ -210,6 +213,10 @@ RETURNING
   deleted_at;
 
 -- name: UpdatePaymentVnpayFieldsByOrderId :one
+-- Optimistic concurrency: when status is being changed (sqlc.narg('status')
+-- IS NOT NULL), the current status must equal from_status. Updates that
+-- only touch ancillary fields (transaction_no, bank_code, ...) bypass the
+-- CAS check by passing status=NULL.
 UPDATE payments
 SET
   transaction_no = COALESCE(
@@ -239,6 +246,10 @@ SET
 WHERE
   order_id = sqlc.arg ('order_id')
   AND deleted_at IS NULL
+  AND (
+    sqlc.narg ('status')::payment_status IS NULL
+    OR status = sqlc.arg ('from_status')
+  )
 RETURNING
   id AS payment_id,
   order_id,
@@ -348,3 +359,23 @@ RETURNING
   created_at,
   updated_at,
   deleted_at;
+
+-- name: InsertVnpayIpnLog :one
+INSERT INTO
+  vnpay_ipn_logs (
+    txn_ref,
+    raw_payload,
+    signature_valid,
+    processed_status,
+    rsp_code
+  )
+VALUES
+  ($1, $2, $3, $4, $5)
+RETURNING
+  id AS log_id,
+  txn_ref,
+  raw_payload,
+  signature_valid,
+  processed_status,
+  rsp_code,
+  received_at;

@@ -690,6 +690,7 @@ func (c *RepositoryMapperImpl) ToUpdateShipmentStatusByIdParams(source *UpdateSh
 			sqlcUpdateShipmentStatusByIdParams.TrackingNumber = &xstring2
 		}
 		sqlcUpdateShipmentStatusByIdParams.ShipmentId = c.uuidUUIDToUuidUUID((*source).ShipmentId)
+		sqlcUpdateShipmentStatusByIdParams.FromStatus = c.enumShipmentStatusToEnumShipmentStatus2((*source).FromStatus)
 		pSqlcUpdateShipmentStatusByIdParams = &sqlcUpdateShipmentStatusByIdParams
 	}
 	return pSqlcUpdateShipmentStatusByIdParams

@@ -824,6 +824,50 @@ func (c *RepositoryMapperImpl) ToGetPaymentByTxnRefResult(source *sqlc.GetPaymen
 	}
 	return pDtoGetPaymentByTxnRefResult
 }
+func (c *RepositoryMapperImpl) ToInsertVnpayIpnLogParams(source *InsertVnpayIpnLogParams) *sqlc.InsertVnpayIpnLogParams {
+	var pSqlcInsertVnpayIpnLogParams *sqlc.InsertVnpayIpnLogParams
+	if source != nil {
+		var sqlcInsertVnpayIpnLogParams sqlc.InsertVnpayIpnLogParams
+		if (*source).TxnRef != nil {
+			xstring := *(*source).TxnRef
+			sqlcInsertVnpayIpnLogParams.TxnRef = &xstring
+		}
+		if (*source).RawPayload != nil {
+			sqlcInsertVnpayIpnLogParams.RawPayload = make([]uint8, len((*source).RawPayload))
+			for i := 0; i < len((*source).RawPayload); i++ {
+				sqlcInsertVnpayIpnLogParams.RawPayload[i] = (*source).RawPayload[i]
+			}
+		}
+		sqlcInsertVnpayIpnLogParams.SignatureValid = (*source).SignatureValid
+		sqlcInsertVnpayIpnLogParams.ProcessedStatus = (*source).ProcessedStatus
+		sqlcInsertVnpayIpnLogParams.RspCode = (*source).RspCode
+		pSqlcInsertVnpayIpnLogParams = &sqlcInsertVnpayIpnLogParams
+	}
+	return pSqlcInsertVnpayIpnLogParams
+}
+func (c *RepositoryMapperImpl) ToInsertVnpayIpnLogResult(source *sqlc.InsertVnpayIpnLogRow) *InsertVnpayIpnLogResult {
+	var pDtoInsertVnpayIpnLogResult *InsertVnpayIpnLogResult
+	if source != nil {
+		var dtoInsertVnpayIpnLogResult InsertVnpayIpnLogResult
+		dtoInsertVnpayIpnLogResult.LogId = c.uuidUUIDToUuidUUID((*source).LogId)
+		if (*source).TxnRef != nil {
+			xstring := *(*source).TxnRef
+			dtoInsertVnpayIpnLogResult.TxnRef = &xstring
+		}
+		if (*source).RawPayload != nil {
+			dtoInsertVnpayIpnLogResult.RawPayload = make([]uint8, len((*source).RawPayload))
+			for i := 0; i < len((*source).RawPayload); i++ {
+				dtoInsertVnpayIpnLogResult.RawPayload[i] = (*source).RawPayload[i]
+			}
+		}
+		dtoInsertVnpayIpnLogResult.SignatureValid = (*source).SignatureValid
+		dtoInsertVnpayIpnLogResult.ProcessedStatus = (*source).ProcessedStatus
+		dtoInsertVnpayIpnLogResult.RspCode = (*source).RspCode
+		dtoInsertVnpayIpnLogResult.ReceivedAt = converter.TimeToTime((*source).ReceivedAt)
+		pDtoInsertVnpayIpnLogResult = &dtoInsertVnpayIpnLogResult
+	}
+	return pDtoInsertVnpayIpnLogResult
+}
 func (c *RepositoryMapperImpl) ToListPaymentsParams(source *ListPaymentsParams) *sqlc.ListPaymentsParams {
 	var pSqlcListPaymentsParams *sqlc.ListPaymentsParams
 	if source != nil {
@@ -1051,6 +1095,7 @@ func (c *RepositoryMapperImpl) ToUpdatePaymentStatusByIdParams(source *UpdatePay
 		var sqlcUpdatePaymentStatusByIdParams sqlc.UpdatePaymentStatusByIdParams
 		sqlcUpdatePaymentStatusByIdParams.Status = c.enumPaymentStatusToEnumPaymentStatus2((*source).Status)
 		sqlcUpdatePaymentStatusByIdParams.PaymentId = c.uuidUUIDToUuidUUID((*source).PaymentId)
+		sqlcUpdatePaymentStatusByIdParams.FromStatus = c.enumPaymentStatusToEnumPaymentStatus2((*source).FromStatus)
 		pSqlcUpdatePaymentStatusByIdParams = &sqlcUpdatePaymentStatusByIdParams
 	}
 	return pSqlcUpdatePaymentStatusByIdParams
@@ -1126,6 +1171,7 @@ func (c *RepositoryMapperImpl) ToUpdatePaymentVnpayFieldsByOrderIdParams(source 
 			sqlcUpdatePaymentVnpayFieldsByOrderIdParams.VnpayTransactionStatus = &xint643
 		}
 		sqlcUpdatePaymentVnpayFieldsByOrderIdParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		sqlcUpdatePaymentVnpayFieldsByOrderIdParams.FromStatus = c.enumPaymentStatusToEnumPaymentStatus2((*source).FromStatus)
 		pSqlcUpdatePaymentVnpayFieldsByOrderIdParams = &sqlcUpdatePaymentVnpayFieldsByOrderIdParams
 	}
 	return pSqlcUpdatePaymentVnpayFieldsByOrderIdParams

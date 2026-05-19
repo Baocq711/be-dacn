@@ -65,6 +65,7 @@ type Service interface {
 	UpdateOrderStatus(context.Context, *dto.UpdateOrderStatusInput, metadata.RequestMetadata) (*dto.UpdateOrderStatusResponse, error)
 	SoftDeleteOrder(context.Context, *dto.SoftDeleteOrderInput, metadata.RequestMetadata) (*dto.SoftDeleteOrderResponse, error)
 	RestoreOrder(context.Context, *dto.RestoreOrderInput, metadata.RequestMetadata) (*dto.RestoreOrderResponse, error)
+	ReconcilePendingWithPaid(ctx context.Context, limit int64) (int, error)
 }
 
 type service struct {
@@ -1341,6 +1342,10 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 			return err
 		}
 
+		if !orderEnum.CanTransitionOrder(existingOrder.Status, input.Status) {
+			return ErrInvalidStatusTransition
+		}
+
 		items, err := repository.GetOrderItemsByOrderId(ctx, &dto.GetOrderItemsByOrderIdParams{OrderId: orderId})
 		if err != nil {
 			return err
@@ -1553,4 +1558,40 @@ func (s *service) RestoreOrder(ctx context.Context, input *dto.RestoreOrderInput
 		UpdatedAt:          &restoredOrder.UpdatedAt,
 		DeletedAt:          restoredOrder.DeletedAt,
 	}}, nil
+}
+
+// ReconcilePendingWithPaid fixes orders left in PENDING after their payment
+// row was already moved to PAID (typically because the IPN tx aborted
+// between the two writes). Called periodically by the reconciliation
+// worker — see internal/jobs/reconciliation.
+//
+// Each fix goes through UpdateOrderStatus so it benefits from the same
+// state-machine validation, CAS, DeductStock, and history insertion as a
+// normal CONFIRM transition. Errors on individual orders are swallowed
+// (logged would be nicer but the service has no logger here) so one bad
+// row doesn't stop the rest of the batch.
+func (s *service) ReconcilePendingWithPaid(ctx context.Context, limit int64) (int, error) {
+	if limit <= 0 {
+		limit = 100
+	}
+	stuck, err := s.repository.ListOrdersStuckPendingWithPaidPayment(ctx, &dto.ListOrdersStuckPendingWithPaidPaymentParams{Limit: limit})
+	if err != nil {
+		return 0, err
+	}
+	reason := "Reconciliation: payment đã PAID nhưng đơn vẫn PENDING"
+	reconciled := 0
+	for _, o := range stuck {
+		if o == nil {
+			continue
+		}
+		if _, err := s.UpdateOrderStatus(ctx, &dto.UpdateOrderStatusInput{
+			OrderId: o.OrderId,
+			Status:  orderEnum.OrderStatusCONFIRMED,
+			Reason:  &reason,
+		}, metadata.RequestMetadata{}); err != nil {
+			continue
+		}
+		reconciled++
+	}
+	return reconciled, nil
 }

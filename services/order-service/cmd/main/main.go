@@ -3,10 +3,14 @@ package main
 import (
 	"context"
 	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/cmd/main/modules"
 	"github.com/Baocq711/be-dacn/order-service/config"
+	"github.com/Baocq711/be-dacn/order-service/internal/jobs/reconciliation"
 	"github.com/Baocq711/be-dacn/order-service/internal/platform/db"
 	"github.com/Baocq711/be-dacn/shared/pkg/logger"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
@@ -68,7 +72,7 @@ func main() {
 	}
 	defer cartConn.Close()
 
-	modules.RegisterAllServices(modules.RegisterAllServicesDeps{
+	orderService := modules.RegisterAllServices(modules.RegisterAllServicesDeps{
 		Server:      s,
 		Pool:        pool,
 		ProductConn: productConn,
@@ -76,6 +80,23 @@ func main() {
 		Validation:  v,
 		Env:         env,
 	})
+
+	// Background reconciliation worker — closes payment/order desync gaps.
+	// Run with a cancellable context so SIGINT/SIGTERM stops it cleanly.
+	workerCtx, stopWorkers := context.WithCancel(context.Background())
+	defer stopWorkers()
+	reconciler := reconciliation.NewReconciler(orderService, rootLog)
+	go reconciler.Run(workerCtx, 5*time.Minute)
+
+	// Listen for OS signals to gracefully stop the gRPC server + workers.
+	stopSignal := make(chan os.Signal, 1)
+	signal.Notify(stopSignal, syscall.SIGINT, syscall.SIGTERM)
+	go func() {
+		sig := <-stopSignal
+		log.Info("Received signal, shutting down", logger.Attr("signal", sig.String()))
+		stopWorkers()
+		s.GracefulStop()
+	}()
 
 	log.Info("gRPC server started on port " + env.ServerPort)
 	if err := s.Serve(lis); err != nil {

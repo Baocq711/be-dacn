@@ -723,6 +723,7 @@ SET
   END
 WHERE
   id = $4
+  AND status = $5
   AND deleted_at IS NULL
 RETURNING
   id AS shipment_id,
@@ -742,6 +743,7 @@ type UpdateShipmentStatusByIdParams struct {
 	Carrier        *string                       `db:"carrier"`
 	TrackingNumber *string                       `db:"tracking_number"`
 	ShipmentId     uuid.UUID                     `db:"shipment_id"`
+	FromStatus     shipmentEnumV1.ShipmentStatus `db:"from_status"`
 }
 
 type UpdateShipmentStatusByIdRow struct {
@@ -757,7 +759,7 @@ type UpdateShipmentStatusByIdRow struct {
 	DeletedAt      *time.Time                    `db:"deleted_at"`
 }
 
-// UpdateShipmentStatusById
+// Optimistic concurrency: only updates if the current status equals from_status.
 //
 //	UPDATE shipments
 //	SET
@@ -777,6 +779,7 @@ type UpdateShipmentStatusByIdRow struct {
 //	  END
 //	WHERE
 //	  id = $4
+//	  AND status = $5
 //	  AND deleted_at IS NULL
 //	RETURNING
 //	  id AS shipment_id,
@@ -795,6 +798,7 @@ func (q *Queries) UpdateShipmentStatusById(ctx context.Context, arg *UpdateShipm
 		arg.Carrier,
 		arg.TrackingNumber,
 		arg.ShipmentId,
+		arg.FromStatus,
 	)
 	var i UpdateShipmentStatusByIdRow
 	err := row.Scan(

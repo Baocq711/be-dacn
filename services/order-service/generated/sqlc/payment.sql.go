@@ -473,6 +473,86 @@ func (q *Queries) GetPaymentByTxnRef(ctx context.Context, arg *GetPaymentByTxnRe
 	return &i, err
 }
 
+const insertVnpayIpnLog = `-- name: InsertVnpayIpnLog :one
+INSERT INTO
+  vnpay_ipn_logs (
+    txn_ref,
+    raw_payload,
+    signature_valid,
+    processed_status,
+    rsp_code
+  )
+VALUES
+  ($1, $2, $3, $4, $5)
+RETURNING
+  id AS log_id,
+  txn_ref,
+  raw_payload,
+  signature_valid,
+  processed_status,
+  rsp_code,
+  received_at
+`
+
+type InsertVnpayIpnLogParams struct {
+	TxnRef          *string `db:"txn_ref"`
+	RawPayload      []byte  `db:"raw_payload"`
+	SignatureValid  bool    `db:"signature_valid"`
+	ProcessedStatus string  `db:"processed_status"`
+	RspCode         string  `db:"rsp_code"`
+}
+
+type InsertVnpayIpnLogRow struct {
+	LogId           uuid.UUID `db:"log_id"`
+	TxnRef          *string   `db:"txn_ref"`
+	RawPayload      []byte    `db:"raw_payload"`
+	SignatureValid  bool      `db:"signature_valid"`
+	ProcessedStatus string    `db:"processed_status"`
+	RspCode         string    `db:"rsp_code"`
+	ReceivedAt      time.Time `db:"received_at"`
+}
+
+// InsertVnpayIpnLog
+//
+//	INSERT INTO
+//	  vnpay_ipn_logs (
+//	    txn_ref,
+//	    raw_payload,
+//	    signature_valid,
+//	    processed_status,
+//	    rsp_code
+//	  )
+//	VALUES
+//	  ($1, $2, $3, $4, $5)
+//	RETURNING
+//	  id AS log_id,
+//	  txn_ref,
+//	  raw_payload,
+//	  signature_valid,
+//	  processed_status,
+//	  rsp_code,
+//	  received_at
+func (q *Queries) InsertVnpayIpnLog(ctx context.Context, arg *InsertVnpayIpnLogParams) (*InsertVnpayIpnLogRow, error) {
+	row := q.db.QueryRow(ctx, insertVnpayIpnLog,
+		arg.TxnRef,
+		arg.RawPayload,
+		arg.SignatureValid,
+		arg.ProcessedStatus,
+		arg.RspCode,
+	)
+	var i InsertVnpayIpnLogRow
+	err := row.Scan(
+		&i.LogId,
+		&i.TxnRef,
+		&i.RawPayload,
+		&i.SignatureValid,
+		&i.ProcessedStatus,
+		&i.RspCode,
+		&i.ReceivedAt,
+	)
+	return &i, err
+}
+
 const listPayments = `-- name: ListPayments :many
 SELECT
   id AS payment_id,
@@ -1041,6 +1121,7 @@ SET
   END
 WHERE
   id = $2
+  AND status = $3
   AND deleted_at IS NULL
 RETURNING
   id AS payment_id,
@@ -1060,8 +1141,9 @@ RETURNING
 `
 
 type UpdatePaymentStatusByIdParams struct {
-	Status    paymentEnumV1.PaymentStatus `db:"status"`
-	PaymentId uuid.UUID                   `db:"payment_id"`
+	Status     paymentEnumV1.PaymentStatus `db:"status"`
+	PaymentId  uuid.UUID                   `db:"payment_id"`
+	FromStatus paymentEnumV1.PaymentStatus `db:"from_status"`
 }
 
 type UpdatePaymentStatusByIdRow struct {
@@ -1081,7 +1163,8 @@ type UpdatePaymentStatusByIdRow struct {
 	DeletedAt         *time.Time                  `db:"deleted_at"`
 }
 
-// UpdatePaymentStatusById
+// Optimistic concurrency: only updates if the current status equals
+// from_status. Returns 0 rows on a stale read or concurrent update.
 //
 //	UPDATE payments
 //	SET
@@ -1092,6 +1175,7 @@ type UpdatePaymentStatusByIdRow struct {
 //	  END
 //	WHERE
 //	  id = $2
+//	  AND status = $3
 //	  AND deleted_at IS NULL
 //	RETURNING
 //	  id AS payment_id,
@@ -1109,7 +1193,7 @@ type UpdatePaymentStatusByIdRow struct {
 //	  updated_at,
 //	  deleted_at
 func (q *Queries) UpdatePaymentStatusById(ctx context.Context, arg *UpdatePaymentStatusByIdParams) (*UpdatePaymentStatusByIdRow, error) {
-	row := q.db.QueryRow(ctx, updatePaymentStatusById, arg.Status, arg.PaymentId)
+	row := q.db.QueryRow(ctx, updatePaymentStatusById, arg.Status, arg.PaymentId, arg.FromStatus)
 	var i UpdatePaymentStatusByIdRow
 	err := row.Scan(
 		&i.PaymentId,
@@ -1160,6 +1244,10 @@ SET
 WHERE
   order_id = $9
   AND deleted_at IS NULL
+  AND (
+    $6::payment_status IS NULL
+    OR status = $10
+  )
 RETURNING
   id AS payment_id,
   order_id,
@@ -1189,6 +1277,7 @@ type UpdatePaymentVnpayFieldsByOrderIdParams struct {
 	VnpayPayDate           *time.Time                   `db:"vnpay_pay_date"`
 	VnpayTransactionStatus *int64                       `db:"vnpay_transaction_status"`
 	OrderId                uuid.UUID                    `db:"order_id"`
+	FromStatus             paymentEnumV1.PaymentStatus  `db:"from_status"`
 }
 
 type UpdatePaymentVnpayFieldsByOrderIdRow struct {
@@ -1210,7 +1299,10 @@ type UpdatePaymentVnpayFieldsByOrderIdRow struct {
 	DeletedAt              *time.Time                  `db:"deleted_at"`
 }
 
-// UpdatePaymentVnpayFieldsByOrderId
+// Optimistic concurrency: when status is being changed (sqlc.narg('status')
+// IS NOT NULL), the current status must equal from_status. Updates that
+// only touch ancillary fields (transaction_no, bank_code, ...) bypass the
+// CAS check by passing status=NULL.
 //
 //	UPDATE payments
 //	SET
@@ -1241,6 +1333,10 @@ type UpdatePaymentVnpayFieldsByOrderIdRow struct {
 //	WHERE
 //	  order_id = $9
 //	  AND deleted_at IS NULL
+//	  AND (
+//	    $6::payment_status IS NULL
+//	    OR status = $10
+//	  )
 //	RETURNING
 //	  id AS payment_id,
 //	  order_id,
@@ -1269,6 +1365,7 @@ func (q *Queries) UpdatePaymentVnpayFieldsByOrderId(ctx context.Context, arg *Up
 		arg.VnpayPayDate,
 		arg.VnpayTransactionStatus,
 		arg.OrderId,
+		arg.FromStatus,
 	)
 	var i UpdatePaymentVnpayFieldsByOrderIdRow
 	err := row.Scan(
