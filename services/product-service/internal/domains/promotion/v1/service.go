@@ -1146,47 +1146,25 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 }
 
 func (s *service) RecordPromotionUsage(ctx context.Context, input *dto.RecordPromotionUsageInput, md metadata.RequestMetadata) error {
-	err := s.tx.ExecTx(ctx, func(q sqlc.Querier) error {
-		repository := NewRepository(q, s.repositoryMapper)
-
-		_, txErr := repository.CreatePromotionUsage(ctx, &dto.CreatePromotionUsageParams{
-			PromotionId:    input.PromotionId,
-			UserId:         input.UserId,
-			OrderId:        input.OrderId,
-			DiscountAmount: input.DiscountAmount,
-		})
-		if txErr != nil {
-			return txErr
-		}
-
-		return repository.IncrementPromotionUsageCount(ctx, &dto.IncrementPromotionUsageCountParams{
-			PromotionId: input.PromotionId,
-		})
+	// One atomic SQL statement does the check-and-insert: it locks the
+	// promotion row, verifies usage_limit + per_user_limit, increments
+	// usage_count, and inserts the promotion_usages row. If a limit is
+	// hit, `reserved` returns 0 and we surface ErrUsageLimitReached so
+	// two concurrent callers can never both squeeze past the boundary.
+	reserved, err := s.repository.ReservePromotionUsage(ctx, &dto.ReservePromotionUsageParams{
+		PromotionId:    input.PromotionId,
+		UserId:         input.UserId,
+		OrderId:        input.OrderId,
+		DiscountAmount: input.DiscountAmount,
 	})
 	if err != nil {
 		if errors.Is(err, ErrPromotionNotFound) {
 			return s.grpc.NotFound("Khuyến mãi không tồn tại")
 		}
-		if errors.Is(err, ErrCouponCodeAlreadyExists) {
-			return s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return s.grpc.MapDBToGRPC(err, "Lỗi ghi nhận sử dụng khuyến mãi")
 	}
-
+	if reserved == 0 {
+		return s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
+	}
 	return nil
 }

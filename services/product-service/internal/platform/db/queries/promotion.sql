@@ -287,6 +287,48 @@ WHERE
   id = sqlc.arg ('promotion_id')
   AND deleted_at IS NULL;
 
+-- name: ReservePromotionUsage :one
+-- Atomically check usage_limit + per_user_limit, then increment counter
+-- and insert the usage row, all in one statement so two concurrent
+-- callers can never both squeeze past a usage_limit boundary.
+-- FOR UPDATE on the promotion row serializes contention; returns the
+-- number of rows actually inserted (0 = limit exceeded, 1 = reserved).
+WITH locked AS (
+  SELECT promotions.id, promotions.usage_count, promotions.usage_limit, promotions.per_user_limit
+  FROM promotions
+  WHERE promotions.id = sqlc.arg ('promotion_id')
+    AND promotions.deleted_at IS NULL
+  FOR UPDATE
+),
+user_usage AS (
+  SELECT COUNT(*)::BIGINT AS cnt
+  FROM promotion_usages
+  WHERE promotion_usages.promotion_id = sqlc.arg ('promotion_id')
+    AND promotion_usages.user_id = sqlc.arg ('user_id')
+),
+limits_ok AS (
+  SELECT l.id
+  FROM locked l, user_usage u
+  WHERE (l.usage_limit IS NULL OR l.usage_count < l.usage_limit)
+    AND (l.per_user_limit IS NULL OR u.cnt < l.per_user_limit)
+),
+inc AS (
+  UPDATE promotions
+     SET usage_count = promotions.usage_count + 1
+   WHERE promotions.id IN (SELECT id FROM limits_ok)
+   RETURNING promotions.id
+),
+ins AS (
+  INSERT INTO promotion_usages (promotion_id, user_id, order_id, discount_amount)
+  SELECT sqlc.arg ('promotion_id'),
+         sqlc.arg ('user_id'),
+         sqlc.arg ('order_id'),
+         sqlc.arg ('discount_amount')
+  FROM inc
+  RETURNING promotion_usages.id
+)
+SELECT COUNT(*)::BIGINT AS reserved FROM ins;
+
 -- name: AddPromotionProduct :exec
 INSERT INTO
   promotion_products (promotion_id, product_id)

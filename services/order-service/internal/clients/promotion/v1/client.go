@@ -6,6 +6,8 @@ import (
 	productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 	"github.com/google/uuid"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type Client interface {
@@ -84,6 +86,13 @@ func (c *client) RecordPromotionUsage(ctx context.Context, request *RecordPromot
 		DiscountAmount: request.DiscountAmount,
 	})
 	if err != nil {
+		// FailedPrecondition from product-service signals that a usage
+		// limit (global or per-user) was hit. Surface it as a typed
+		// error so order-service can return a user-friendly message
+		// instead of a generic "ghi nhận thất bại".
+		if st, ok := status.FromError(err); ok && st.Code() == codes.FailedPrecondition {
+			return ErrPromotionLimitExceeded
+		}
 		return ErrRecordPromotionUsageFailed
 	}
 	return nil

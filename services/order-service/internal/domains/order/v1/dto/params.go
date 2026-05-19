@@ -152,11 +152,10 @@ type CreateOrderStatusHistoryParams struct {
 	RequestId  *uuid.UUID
 }
 
-type ExpirePendingOrdersBeforeParams struct {
-	ExpiredBefore time.Time
-	Reason        *string
+type ListOrdersStuckPendingWithPaidPaymentParams struct {
+	Limit int64
 }
 
-type ListOrdersStuckPendingWithPaidPaymentParams struct {
+type ListPendingOrdersExpiredBeforeParams struct {
 	Limit int64
 }

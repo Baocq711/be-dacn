@@ -28,8 +28,8 @@ type Repository interface {
 	GetOrderByIdempotencyKey(context.Context, *dto.GetOrderByIdempotencyKeyParams) (*dto.GetOrderByIdResult, error)
 	SetOrderIdempotencyAndExpiry(context.Context, *dto.SetOrderIdempotencyAndExpiryParams) error
 	CreateOrderStatusHistory(context.Context, *dto.CreateOrderStatusHistoryParams) error
-	ExpirePendingOrdersBefore(context.Context, *dto.ExpirePendingOrdersBeforeParams) ([]*dto.GetOrderByIdResult, error)
 	ListOrdersStuckPendingWithPaidPayment(context.Context, *dto.ListOrdersStuckPendingWithPaidPaymentParams) ([]*dto.ListOrdersStuckPendingWithPaidPaymentResult, error)
+	ListPendingOrdersExpiredBefore(context.Context, *dto.ListPendingOrdersExpiredBeforeParams) ([]*dto.ListPendingOrdersExpiredBeforeResult, error)
 }
 
 type repository struct {
@@ -184,18 +184,18 @@ func (r *repository) CreateOrderStatusHistory(ctx context.Context, params *dto.C
 	return db.HandleDBError(err)
 }
 
-func (r *repository) ExpirePendingOrdersBefore(ctx context.Context, params *dto.ExpirePendingOrdersBeforeParams) ([]*dto.GetOrderByIdResult, error) {
-	rows, err := r.querier.ExpirePendingOrdersBefore(ctx, r.mapper.ToExpirePendingOrdersBeforeParams(params))
-	if dbError := db.HandleDBError(err); dbError != nil {
-		return nil, dbError
-	}
-	return r.mapper.ToExpirePendingOrdersBeforeResult(rows), nil
-}
-
 func (r *repository) ListOrdersStuckPendingWithPaidPayment(ctx context.Context, params *dto.ListOrdersStuckPendingWithPaidPaymentParams) ([]*dto.ListOrdersStuckPendingWithPaidPaymentResult, error) {
 	rows, err := r.querier.ListOrdersStuckPendingWithPaidPayment(ctx, r.mapper.ToListOrdersStuckPendingWithPaidPaymentParams(params))
 	if dbError := db.HandleDBError(err); dbError != nil {
 		return nil, dbError
 	}
 	return r.mapper.ToListOrdersStuckPendingWithPaidPaymentResult(rows), nil
+}
+
+func (r *repository) ListPendingOrdersExpiredBefore(ctx context.Context, params *dto.ListPendingOrdersExpiredBeforeParams) ([]*dto.ListPendingOrdersExpiredBeforeResult, error) {
+	rows, err := r.querier.ListPendingOrdersExpiredBefore(ctx, r.mapper.ToListPendingOrdersExpiredBeforeParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+	return r.mapper.ToListPendingOrdersExpiredBeforeResult(rows), nil
 }

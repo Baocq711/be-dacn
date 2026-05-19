@@ -215,3 +215,9 @@ type ListOrdersStuckPendingWithPaidPaymentResult struct {
 	UserId      uuid.UUID
 	OrderStatus enum.OrderStatus
 }
+
+type ListPendingOrdersExpiredBeforeResult struct {
+	OrderId     uuid.UUID
+	UserId      uuid.UUID
+	OrderStatus enum.OrderStatus
+}

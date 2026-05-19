@@ -1399,6 +1399,104 @@ func (q *Queries) RemovePromotionProducts(ctx context.Context, arg *RemovePromot
 	return err
 }
 
+const reservePromotionUsage = `-- name: ReservePromotionUsage :one
+WITH locked AS (
+  SELECT promotions.id, promotions.usage_count, promotions.usage_limit, promotions.per_user_limit
+  FROM promotions
+  WHERE promotions.id = $1
+    AND promotions.deleted_at IS NULL
+  FOR UPDATE
+),
+user_usage AS (
+  SELECT COUNT(*)::BIGINT AS cnt
+  FROM promotion_usages
+  WHERE promotion_usages.promotion_id = $1
+    AND promotion_usages.user_id = $2
+),
+limits_ok AS (
+  SELECT l.id
+  FROM locked l, user_usage u
+  WHERE (l.usage_limit IS NULL OR l.usage_count < l.usage_limit)
+    AND (l.per_user_limit IS NULL OR u.cnt < l.per_user_limit)
+),
+inc AS (
+  UPDATE promotions
+     SET usage_count = promotions.usage_count + 1
+   WHERE promotions.id IN (SELECT id FROM limits_ok)
+   RETURNING promotions.id
+),
+ins AS (
+  INSERT INTO promotion_usages (promotion_id, user_id, order_id, discount_amount)
+  SELECT $1,
+         $2,
+         $3,
+         $4
+  FROM inc
+  RETURNING promotion_usages.id
+)
+SELECT COUNT(*)::BIGINT AS reserved FROM ins
+`
+
+type ReservePromotionUsageParams struct {
+	PromotionId    uuid.UUID `db:"promotion_id"`
+	UserId         uuid.UUID `db:"user_id"`
+	OrderId        uuid.UUID `db:"order_id"`
+	DiscountAmount int64     `db:"discount_amount"`
+}
+
+// Atomically check usage_limit + per_user_limit, then increment counter
+// and insert the usage row, all in one statement so two concurrent
+// callers can never both squeeze past a usage_limit boundary.
+// FOR UPDATE on the promotion row serializes contention; returns the
+// number of rows actually inserted (0 = limit exceeded, 1 = reserved).
+//
+//	WITH locked AS (
+//	  SELECT promotions.id, promotions.usage_count, promotions.usage_limit, promotions.per_user_limit
+//	  FROM promotions
+//	  WHERE promotions.id = $1
+//	    AND promotions.deleted_at IS NULL
+//	  FOR UPDATE
+//	),
+//	user_usage AS (
+//	  SELECT COUNT(*)::BIGINT AS cnt
+//	  FROM promotion_usages
+//	  WHERE promotion_usages.promotion_id = $1
+//	    AND promotion_usages.user_id = $2
+//	),
+//	limits_ok AS (
+//	  SELECT l.id
+//	  FROM locked l, user_usage u
+//	  WHERE (l.usage_limit IS NULL OR l.usage_count < l.usage_limit)
+//	    AND (l.per_user_limit IS NULL OR u.cnt < l.per_user_limit)
+//	),
+//	inc AS (
+//	  UPDATE promotions
+//	     SET usage_count = promotions.usage_count + 1
+//	   WHERE promotions.id IN (SELECT id FROM limits_ok)
+//	   RETURNING promotions.id
+//	),
+//	ins AS (
+//	  INSERT INTO promotion_usages (promotion_id, user_id, order_id, discount_amount)
+//	  SELECT $1,
+//	         $2,
+//	         $3,
+//	         $4
+//	  FROM inc
+//	  RETURNING promotion_usages.id
+//	)
+//	SELECT COUNT(*)::BIGINT AS reserved FROM ins
+func (q *Queries) ReservePromotionUsage(ctx context.Context, arg *ReservePromotionUsageParams) (int64, error) {
+	row := q.db.QueryRow(ctx, reservePromotionUsage,
+		arg.PromotionId,
+		arg.UserId,
+		arg.OrderId,
+		arg.DiscountAmount,
+	)
+	var reserved int64
+	err := row.Scan(&reserved)
+	return reserved, err
+}
+
 const updatePromotion = `-- name: UpdatePromotion :one
 UPDATE promotions
 SET

@@ -1,7 +1,12 @@
-// Package reconciliation runs a periodic worker that closes the gap between
-// payments.status=PAID and orders.status=PENDING — a desync that happens
-// when the IPN tx aborts between the two writes. Without this loop, the
-// customer sees a successful payment but a stuck order.
+// Package reconciliation runs a periodic worker that performs two passes:
+//
+//  1. Reconcile: fix orders left in PENDING after their payment was
+//     already recorded as PAID (IPN tx aborted between the two writes).
+//  2. Expire: cancel PENDING VNPay orders whose `expires_at` has elapsed
+//     and release the reserved stock they were holding.
+//
+// Both passes run from the same ticker so we don't multiply goroutines
+// or schedules.
 package reconciliation
 
 import (
@@ -31,12 +36,12 @@ func NewReconciler(orderService orderV1.Service, log *logger.Logger) *Reconciler
 	}
 }
 
-// Run blocks until ctx is cancelled, firing one reconciliation pass every
-// `interval`. The first pass runs immediately on start so we don't have to
-// wait a full interval after a service restart.
+// Run blocks until ctx is cancelled, firing one reconciliation+expire pass
+// every `interval`. The first pass runs immediately on start so we don't
+// have to wait a full interval after a service restart.
 func (r *Reconciler) Run(ctx context.Context, interval time.Duration) {
 	r.logger.Info("Reconciler started", logger.Attr("interval", interval.String()))
-	r.tick(ctx)
+	r.runPass(ctx)
 
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
@@ -47,12 +52,19 @@ func (r *Reconciler) Run(ctx context.Context, interval time.Duration) {
 			r.logger.Info("Reconciler stopped")
 			return
 		case <-ticker.C:
-			r.tick(ctx)
+			r.runPass(ctx)
 		}
 	}
 }
 
-func (r *Reconciler) tick(ctx context.Context) {
+// runPass executes both background passes sequentially under a single
+// per-tick deadline.
+func (r *Reconciler) runPass(ctx context.Context) {
+	r.tickReconcile(ctx)
+	r.tickExpire(ctx)
+}
+
+func (r *Reconciler) tickReconcile(ctx context.Context) {
 	tickCtx, cancel := context.WithTimeout(ctx, tickTimeout)
 	defer cancel()
 
@@ -63,5 +75,19 @@ func (r *Reconciler) tick(ctx context.Context) {
 	}
 	if n > 0 {
 		r.logger.Info("Reconciled orders PENDING→CONFIRMED", logger.Attr("count", n))
+	}
+}
+
+func (r *Reconciler) tickExpire(ctx context.Context) {
+	tickCtx, cancel := context.WithTimeout(ctx, tickTimeout)
+	defer cancel()
+
+	n, err := r.orderService.ExpirePendingOrders(tickCtx, defaultBatchLimit)
+	if err != nil {
+		r.logger.Error("Expire pass failed", logger.Attr("error", err))
+		return
+	}
+	if n > 0 {
+		r.logger.Info("Expired PENDING orders + released stock", logger.Attr("count", n))
 	}
 }

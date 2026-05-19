@@ -94,6 +94,7 @@ type RepositoryMapper interface {
 	ToListProductIdsByPromotionIdParams(*ListProductIdsByPromotionIdParams) *sqlc.ListProductIdsByPromotionIdParams
 	ToCheckPromotionAppliesToProductParams(*CheckPromotionAppliesToProductParams) *sqlc.CheckPromotionAppliesToProductParams
 	ToCreatePromotionUsageParams(*CreatePromotionUsageParams) *sqlc.CreatePromotionUsageParams
+	ToReservePromotionUsageParams(*ReservePromotionUsageParams) *sqlc.ReservePromotionUsageParams
 	ToGetPromotionUsageStatsParams(*GetPromotionUsageStatsParams) *sqlc.GetPromotionUsageStatsParams
 	ToListRecentPromotionUsagesParams(*ListRecentPromotionUsagesParams) *sqlc.ListRecentPromotionUsagesParams
 	ToCountUserPromotionUsagesParams(*CountUserPromotionUsagesParams) *sqlc.CountUserPromotionUsagesParams

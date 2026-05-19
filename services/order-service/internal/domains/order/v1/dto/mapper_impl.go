@@ -1221,29 +1221,6 @@ func (c *RepositoryMapperImpl) ToCreateOrderStatusHistoryParams(source *CreateOr
 	}
 	return pSqlcCreateOrderStatusHistoryParams
 }
-func (c *RepositoryMapperImpl) ToExpirePendingOrdersBeforeParams(source *ExpirePendingOrdersBeforeParams) *sqlc.ExpirePendingOrdersBeforeParams {
-	var pSqlcExpirePendingOrdersBeforeParams *sqlc.ExpirePendingOrdersBeforeParams
-	if source != nil {
-		var sqlcExpirePendingOrdersBeforeParams sqlc.ExpirePendingOrdersBeforeParams
-		if (*source).Reason != nil {
-			xstring := *(*source).Reason
-			sqlcExpirePendingOrdersBeforeParams.Reason = &xstring
-		}
-		sqlcExpirePendingOrdersBeforeParams.ExpiredBefore = converter.TimeToTime((*source).ExpiredBefore)
-		pSqlcExpirePendingOrdersBeforeParams = &sqlcExpirePendingOrdersBeforeParams
-	}
-	return pSqlcExpirePendingOrdersBeforeParams
-}
-func (c *RepositoryMapperImpl) ToExpirePendingOrdersBeforeResult(source []*sqlc.ExpirePendingOrdersBeforeRow) []*GetOrderByIdResult {
-	var pDtoGetOrderByIdResultList []*GetOrderByIdResult
-	if source != nil {
-		pDtoGetOrderByIdResultList = make([]*GetOrderByIdResult, len(source))
-		for i := 0; i < len(source); i++ {
-			pDtoGetOrderByIdResultList[i] = c.pSqlcExpirePendingOrdersBeforeRowToPDtoGetOrderByIdResult(source[i])
-		}
-	}
-	return pDtoGetOrderByIdResultList
-}
 func (c *RepositoryMapperImpl) ToGetOrderByIdAndUserIdParams(source *GetOrderByIdAndUserIdParams) *sqlc.GetOrderByIdAndUserIdParams {
 	var pSqlcGetOrderByIdAndUserIdParams *sqlc.GetOrderByIdAndUserIdParams
 	if source != nil {
@@ -1528,6 +1505,25 @@ func (c *RepositoryMapperImpl) ToListOrdersStuckPendingWithPaidPaymentResult(sou
 	}
 	return pDtoListOrdersStuckPendingWithPaidPaymentResultList
 }
+func (c *RepositoryMapperImpl) ToListPendingOrdersExpiredBeforeParams(source *ListPendingOrdersExpiredBeforeParams) *sqlc.ListPendingOrdersExpiredBeforeParams {
+	var pSqlcListPendingOrdersExpiredBeforeParams *sqlc.ListPendingOrdersExpiredBeforeParams
+	if source != nil {
+		var sqlcListPendingOrdersExpiredBeforeParams sqlc.ListPendingOrdersExpiredBeforeParams
+		sqlcListPendingOrdersExpiredBeforeParams.Limit = (*source).Limit
+		pSqlcListPendingOrdersExpiredBeforeParams = &sqlcListPendingOrdersExpiredBeforeParams
+	}
+	return pSqlcListPendingOrdersExpiredBeforeParams
+}
+func (c *RepositoryMapperImpl) ToListPendingOrdersExpiredBeforeResult(source []*sqlc.ListPendingOrdersExpiredBeforeRow) []*ListPendingOrdersExpiredBeforeResult {
+	var pDtoListPendingOrdersExpiredBeforeResultList []*ListPendingOrdersExpiredBeforeResult
+	if source != nil {
+		pDtoListPendingOrdersExpiredBeforeResultList = make([]*ListPendingOrdersExpiredBeforeResult, len(source))
+		for i := 0; i < len(source); i++ {
+			pDtoListPendingOrdersExpiredBeforeResultList[i] = c.pSqlcListPendingOrdersExpiredBeforeRowToPDtoListPendingOrdersExpiredBeforeResult(source[i])
+		}
+	}
+	return pDtoListPendingOrdersExpiredBeforeResultList
+}
 func (c *RepositoryMapperImpl) ToRestoreOrderByIdParams(source *RestoreOrderByIdParams) *sqlc.RestoreOrderByIdParams {
 	var pSqlcRestoreOrderByIdParams *sqlc.RestoreOrderByIdParams
 	if source != nil {
@@ -1792,41 +1788,6 @@ func (c *RepositoryMapperImpl) enumShipmentStatusToEnumShipmentStatus2(source en
 	}
 	return enumShipmentStatus
 }
-func (c *RepositoryMapperImpl) pSqlcExpirePendingOrdersBeforeRowToPDtoGetOrderByIdResult(source *sqlc.ExpirePendingOrdersBeforeRow) *GetOrderByIdResult {
-	var pDtoGetOrderByIdResult *GetOrderByIdResult
-	if source != nil {
-		var dtoGetOrderByIdResult GetOrderByIdResult
-		dtoGetOrderByIdResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
-		dtoGetOrderByIdResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
-		dtoGetOrderByIdResult.Status = c.enumOrderStatusToEnumOrderStatus2((*source).Status)
-		dtoGetOrderByIdResult.OrderType = c.enumOrderTypeToEnumOrderType2((*source).OrderType)
-		dtoGetOrderByIdResult.TotalProductsPrice = (*source).TotalProductsPrice
-		dtoGetOrderByIdResult.ShipmentFee = (*source).ShipmentFee
-		dtoGetOrderByIdResult.VoucherDiscount = (*source).VoucherDiscount
-		dtoGetOrderByIdResult.PointDiscount = (*source).PointDiscount
-		dtoGetOrderByIdResult.FinalAmount = (*source).FinalAmount
-		if (*source).ShipmentAddress != nil {
-			dtoGetOrderByIdResult.ShipmentAddress = make([]uint8, len((*source).ShipmentAddress))
-			for i := 0; i < len((*source).ShipmentAddress); i++ {
-				dtoGetOrderByIdResult.ShipmentAddress[i] = (*source).ShipmentAddress[i]
-			}
-		}
-		dtoGetOrderByIdResult.PaymentMethod = c.enumPaymentMethodToEnumPaymentMethod2((*source).PaymentMethod)
-		if (*source).Note != nil {
-			xstring := *(*source).Note
-			dtoGetOrderByIdResult.Note = &xstring
-		}
-		if (*source).Reason != nil {
-			xstring2 := *(*source).Reason
-			dtoGetOrderByIdResult.Reason = &xstring2
-		}
-		dtoGetOrderByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
-		dtoGetOrderByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
-		dtoGetOrderByIdResult.DeletedAt = c.pTimeTimeToPTimeTime2((*source).DeletedAt)
-		pDtoGetOrderByIdResult = &dtoGetOrderByIdResult
-	}
-	return pDtoGetOrderByIdResult
-}
 func (c *RepositoryMapperImpl) pSqlcGetOrderItemsByOrderIdRowToPDtoGetOrderItemsByOrderIdResult(source *sqlc.GetOrderItemsByOrderIdRow) *GetOrderItemsByOrderIdResult {
 	var pDtoGetOrderItemsByOrderIdResult *GetOrderItemsByOrderIdResult
 	if source != nil {
@@ -1947,6 +1908,17 @@ func (c *RepositoryMapperImpl) pSqlcListOrdersStuckPendingWithPaidPaymentRowToPD
 		pDtoListOrdersStuckPendingWithPaidPaymentResult = &dtoListOrdersStuckPendingWithPaidPaymentResult
 	}
 	return pDtoListOrdersStuckPendingWithPaidPaymentResult
+}
+func (c *RepositoryMapperImpl) pSqlcListPendingOrdersExpiredBeforeRowToPDtoListPendingOrdersExpiredBeforeResult(source *sqlc.ListPendingOrdersExpiredBeforeRow) *ListPendingOrdersExpiredBeforeResult {
+	var pDtoListPendingOrdersExpiredBeforeResult *ListPendingOrdersExpiredBeforeResult
+	if source != nil {
+		var dtoListPendingOrdersExpiredBeforeResult ListPendingOrdersExpiredBeforeResult
+		dtoListPendingOrdersExpiredBeforeResult.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		dtoListPendingOrdersExpiredBeforeResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoListPendingOrdersExpiredBeforeResult.OrderStatus = c.enumOrderStatusToEnumOrderStatus2((*source).OrderStatus)
+		pDtoListPendingOrdersExpiredBeforeResult = &dtoListPendingOrdersExpiredBeforeResult
+	}
+	return pDtoListPendingOrdersExpiredBeforeResult
 }
 func (c *RepositoryMapperImpl) pTimeTimeToPTimeTime2(source *time.Time) *time.Time {
 	var pTimeTime *time.Time

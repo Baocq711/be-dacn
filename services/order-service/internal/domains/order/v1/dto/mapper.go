@@ -114,8 +114,8 @@ type RepositoryMapper interface {
 	ToGetOrderByIdempotencyKeyParams(*GetOrderByIdempotencyKeyParams) *sqlc.GetOrderByIdempotencyKeyParams
 	ToSetOrderIdempotencyAndExpiryParams(*SetOrderIdempotencyAndExpiryParams) *sqlc.SetOrderIdempotencyAndExpiryParams
 	ToCreateOrderStatusHistoryParams(*CreateOrderStatusHistoryParams) *sqlc.CreateOrderStatusHistoryParams
-	ToExpirePendingOrdersBeforeParams(*ExpirePendingOrdersBeforeParams) *sqlc.ExpirePendingOrdersBeforeParams
 	ToListOrdersStuckPendingWithPaidPaymentParams(*ListOrdersStuckPendingWithPaidPaymentParams) *sqlc.ListOrdersStuckPendingWithPaidPaymentParams
+	ToListPendingOrdersExpiredBeforeParams(*ListPendingOrdersExpiredBeforeParams) *sqlc.ListPendingOrdersExpiredBeforeParams
 
 	ToCreateOrderResult(*sqlc.CreateOrderRow) *CreateOrderResult
 	ToCreateOrderItemResult(*sqlc.CreateOrderItemRow) *CreateOrderItemResult
@@ -130,6 +130,6 @@ type RepositoryMapper interface {
 	ToSoftDeleteOrderByIdResult(*sqlc.SoftDeleteOrderByIdRow) *SoftDeleteOrderByIdResult
 	ToUpdateOrderStatusByIdResult(*sqlc.UpdateOrderStatusByIdRow) *UpdateOrderStatusByIdResult
 	ToGetOrderByIdResultFromIdempotency(*sqlc.GetOrderByIdempotencyKeyRow) *GetOrderByIdResult
-	ToExpirePendingOrdersBeforeResult([]*sqlc.ExpirePendingOrdersBeforeRow) []*GetOrderByIdResult
 	ToListOrdersStuckPendingWithPaidPaymentResult([]*sqlc.ListOrdersStuckPendingWithPaidPaymentRow) []*ListOrdersStuckPendingWithPaidPaymentResult
+	ToListPendingOrdersExpiredBeforeResult([]*sqlc.ListPendingOrdersExpiredBeforeRow) []*ListPendingOrdersExpiredBeforeResult
 }

@@ -1087,6 +1087,18 @@ func (c *RepositoryMapperImpl) ToRemovePromotionProductsParams(source *RemovePro
 	}
 	return pSqlcRemovePromotionProductsParams
 }
+func (c *RepositoryMapperImpl) ToReservePromotionUsageParams(source *ReservePromotionUsageParams) *sqlc.ReservePromotionUsageParams {
+	var pSqlcReservePromotionUsageParams *sqlc.ReservePromotionUsageParams
+	if source != nil {
+		var sqlcReservePromotionUsageParams sqlc.ReservePromotionUsageParams
+		sqlcReservePromotionUsageParams.PromotionId = c.uuidUUIDToUuidUUID((*source).PromotionId)
+		sqlcReservePromotionUsageParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		sqlcReservePromotionUsageParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		sqlcReservePromotionUsageParams.DiscountAmount = (*source).DiscountAmount
+		pSqlcReservePromotionUsageParams = &sqlcReservePromotionUsageParams
+	}
+	return pSqlcReservePromotionUsageParams
+}
 func (c *RepositoryMapperImpl) ToUpdatePromotionParams(source *UpdatePromotionParams) *sqlc.UpdatePromotionParams {
 	var pSqlcUpdatePromotionParams *sqlc.UpdatePromotionParams
 	if source != nil {

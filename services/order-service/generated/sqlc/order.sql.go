@@ -679,124 +679,6 @@ func (q *Queries) CreateOrderStatusHistory(ctx context.Context, arg *CreateOrder
 	return err
 }
 
-const expirePendingOrdersBefore = `-- name: ExpirePendingOrdersBefore :many
-UPDATE orders
-SET
-  status = 'CANCELLED',
-  reason = COALESCE($1::TEXT, reason)
-WHERE
-  status = 'PENDING'
-  AND expires_at IS NOT NULL
-  AND expires_at <= $2::TIMESTAMPTZ
-  AND deleted_at IS NULL
-RETURNING
-  id AS order_id,
-  user_id,
-  status,
-  order_type,
-  total_products_price,
-  shipment_fee,
-  voucher_discount,
-  point_discount,
-  final_amount,
-  shipment_address,
-  payment_method,
-  note,
-  reason,
-  created_at,
-  updated_at,
-  deleted_at
-`
-
-type ExpirePendingOrdersBeforeParams struct {
-	Reason        *string   `db:"reason"`
-	ExpiredBefore time.Time `db:"expired_before"`
-}
-
-type ExpirePendingOrdersBeforeRow struct {
-	OrderId            uuid.UUID                   `db:"order_id"`
-	UserId             uuid.UUID                   `db:"user_id"`
-	Status             orderEnumV1.OrderStatus     `db:"status"`
-	OrderType          orderEnumV1.OrderType       `db:"order_type"`
-	TotalProductsPrice int64                       `db:"total_products_price"`
-	ShipmentFee        int64                       `db:"shipment_fee"`
-	VoucherDiscount    int64                       `db:"voucher_discount"`
-	PointDiscount      int64                       `db:"point_discount"`
-	FinalAmount        int64                       `db:"final_amount"`
-	ShipmentAddress    []byte                      `db:"shipment_address"`
-	PaymentMethod      paymentEnumV1.PaymentMethod `db:"payment_method"`
-	Note               *string                     `db:"note"`
-	Reason             *string                     `db:"reason"`
-	CreatedAt          time.Time                   `db:"created_at"`
-	UpdatedAt          time.Time                   `db:"updated_at"`
-	DeletedAt          *time.Time                  `db:"deleted_at"`
-}
-
-// ExpirePendingOrdersBefore
-//
-//	UPDATE orders
-//	SET
-//	  status = 'CANCELLED',
-//	  reason = COALESCE($1::TEXT, reason)
-//	WHERE
-//	  status = 'PENDING'
-//	  AND expires_at IS NOT NULL
-//	  AND expires_at <= $2::TIMESTAMPTZ
-//	  AND deleted_at IS NULL
-//	RETURNING
-//	  id AS order_id,
-//	  user_id,
-//	  status,
-//	  order_type,
-//	  total_products_price,
-//	  shipment_fee,
-//	  voucher_discount,
-//	  point_discount,
-//	  final_amount,
-//	  shipment_address,
-//	  payment_method,
-//	  note,
-//	  reason,
-//	  created_at,
-//	  updated_at,
-//	  deleted_at
-func (q *Queries) ExpirePendingOrdersBefore(ctx context.Context, arg *ExpirePendingOrdersBeforeParams) ([]*ExpirePendingOrdersBeforeRow, error) {
-	rows, err := q.db.Query(ctx, expirePendingOrdersBefore, arg.Reason, arg.ExpiredBefore)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []*ExpirePendingOrdersBeforeRow{}
-	for rows.Next() {
-		var i ExpirePendingOrdersBeforeRow
-		if err := rows.Scan(
-			&i.OrderId,
-			&i.UserId,
-			&i.Status,
-			&i.OrderType,
-			&i.TotalProductsPrice,
-			&i.ShipmentFee,
-			&i.VoucherDiscount,
-			&i.PointDiscount,
-			&i.FinalAmount,
-			&i.ShipmentAddress,
-			&i.PaymentMethod,
-			&i.Note,
-			&i.Reason,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.DeletedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, &i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const getOrderById = `-- name: GetOrderById :one
 SELECT
   id AS order_id,
@@ -1816,6 +1698,69 @@ func (q *Queries) ListOrdersStuckPendingWithPaidPayment(ctx context.Context, arg
 	items := []*ListOrdersStuckPendingWithPaidPaymentRow{}
 	for rows.Next() {
 		var i ListOrdersStuckPendingWithPaidPaymentRow
+		if err := rows.Scan(&i.OrderId, &i.UserId, &i.OrderStatus); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPendingOrdersExpiredBefore = `-- name: ListPendingOrdersExpiredBefore :many
+SELECT
+  id AS order_id,
+  user_id,
+  status AS order_status
+FROM
+  orders
+WHERE
+  status = 'PENDING'
+  AND expires_at IS NOT NULL
+  AND expires_at <= NOW()
+  AND deleted_at IS NULL
+LIMIT
+  $1::BIGINT
+`
+
+type ListPendingOrdersExpiredBeforeParams struct {
+	Limit int64 `db:"limit"`
+}
+
+type ListPendingOrdersExpiredBeforeRow struct {
+	OrderId     uuid.UUID               `db:"order_id"`
+	UserId      uuid.UUID               `db:"user_id"`
+	OrderStatus orderEnumV1.OrderStatus `db:"order_status"`
+}
+
+// Reservation TTL worker: SELECT (not UPDATE) so the caller can fetch
+// order items and release reserved stock before transitioning each order
+// to CANCELLED through UpdateOrderStatus (which holds the CAS path).
+//
+//	SELECT
+//	  id AS order_id,
+//	  user_id,
+//	  status AS order_status
+//	FROM
+//	  orders
+//	WHERE
+//	  status = 'PENDING'
+//	  AND expires_at IS NOT NULL
+//	  AND expires_at <= NOW()
+//	  AND deleted_at IS NULL
+//	LIMIT
+//	  $1::BIGINT
+func (q *Queries) ListPendingOrdersExpiredBefore(ctx context.Context, arg *ListPendingOrdersExpiredBeforeParams) ([]*ListPendingOrdersExpiredBeforeRow, error) {
+	rows, err := q.db.Query(ctx, listPendingOrdersExpiredBefore, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*ListPendingOrdersExpiredBeforeRow{}
+	for rows.Next() {
+		var i ListPendingOrdersExpiredBeforeRow
 		if err := rows.Scan(&i.OrderId, &i.UserId, &i.OrderStatus); err != nil {
 			return nil, err
 		}

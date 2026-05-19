@@ -566,33 +566,23 @@ VALUES
     sqlc.narg('request_id')::UUID
   );
 
--- name: ExpirePendingOrdersBefore :many
-UPDATE orders
-SET
-  status = 'CANCELLED',
-  reason = COALESCE(sqlc.narg('reason')::TEXT, reason)
+-- name: ListPendingOrdersExpiredBefore :many
+-- Reservation TTL worker: SELECT (not UPDATE) so the caller can fetch
+-- order items and release reserved stock before transitioning each order
+-- to CANCELLED through UpdateOrderStatus (which holds the CAS path).
+SELECT
+  id AS order_id,
+  user_id,
+  status AS order_status
+FROM
+  orders
 WHERE
   status = 'PENDING'
   AND expires_at IS NOT NULL
-  AND expires_at <= sqlc.arg('expired_before')::TIMESTAMPTZ
+  AND expires_at <= NOW()
   AND deleted_at IS NULL
-RETURNING
-  id AS order_id,
-  user_id,
-  status,
-  order_type,
-  total_products_price,
-  shipment_fee,
-  voucher_discount,
-  point_discount,
-  final_amount,
-  shipment_address,
-  payment_method,
-  note,
-  reason,
-  created_at,
-  updated_at,
-  deleted_at;
+LIMIT
+  sqlc.arg('limit')::BIGINT;
 
 -- name: ListOrdersStuckPendingWithPaidPayment :many
 -- Reconciliation worker scans for orders whose payment has been recorded

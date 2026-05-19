@@ -100,6 +100,13 @@ type CreatePromotionUsageParams struct {
 	DiscountAmount int64
 }
 
+type ReservePromotionUsageParams struct {
+	PromotionId    uuid.UUID
+	UserId         uuid.UUID
+	OrderId        uuid.UUID
+	DiscountAmount int64
+}
+
 type GetPromotionUsageStatsParams struct {
 	PromotionId uuid.UUID
 }

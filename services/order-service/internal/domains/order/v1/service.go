@@ -66,6 +66,7 @@ type Service interface {
 	SoftDeleteOrder(context.Context, *dto.SoftDeleteOrderInput, metadata.RequestMetadata) (*dto.SoftDeleteOrderResponse, error)
 	RestoreOrder(context.Context, *dto.RestoreOrderInput, metadata.RequestMetadata) (*dto.RestoreOrderResponse, error)
 	ReconcilePendingWithPaid(ctx context.Context, limit int64) (int, error)
+	ExpirePendingOrders(ctx context.Context, limit int64) (int, error)
 }
 
 type service struct {
@@ -459,6 +460,9 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 		}
 		if errors.Is(err, inventoryV1.ErrReleaseStockFailed) {
 			return nil, s.grpc.FailedPrecondition("Không thể hoàn tác tồn kho sau lỗi tạo đơn hàng")
+		}
+		if errors.Is(err, promotionV1.ErrPromotionLimitExceeded) {
+			return nil, s.grpc.FailedPrecondition("Mã giảm giá đã đạt giới hạn sử dụng")
 		}
 		if errors.Is(err, promotionV1.ErrRecordPromotionUsageFailed) {
 			return nil, s.grpc.FailedPrecondition("Không thể ghi nhận lượt sử dụng mã giảm giá")
@@ -1594,4 +1598,35 @@ func (s *service) ReconcilePendingWithPaid(ctx context.Context, limit int64) (in
 		reconciled++
 	}
 	return reconciled, nil
+}
+
+// ExpirePendingOrders sweeps PENDING orders whose expires_at has elapsed
+// (VNPay orders that the user never paid). Each order is cancelled via
+// UpdateOrderStatus so the same CAS + ReleaseStock side-effect that an
+// admin cancel goes through gets invoked — keeping reserved_stock from
+// being held forever.
+func (s *service) ExpirePendingOrders(ctx context.Context, limit int64) (int, error) {
+	if limit <= 0 {
+		limit = 100
+	}
+	expired, err := s.repository.ListPendingOrdersExpiredBefore(ctx, &dto.ListPendingOrdersExpiredBeforeParams{Limit: limit})
+	if err != nil {
+		return 0, err
+	}
+	reason := "Hết hạn thanh toán"
+	cancelled := 0
+	for _, o := range expired {
+		if o == nil {
+			continue
+		}
+		if _, err := s.UpdateOrderStatus(ctx, &dto.UpdateOrderStatusInput{
+			OrderId: o.OrderId,
+			Status:  orderEnum.OrderStatusCANCELLED,
+			Reason:  &reason,
+		}, metadata.RequestMetadata{}); err != nil {
+			continue
+		}
+		cancelled++
+	}
+	return cancelled, nil
 }

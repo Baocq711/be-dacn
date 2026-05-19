@@ -26,6 +26,7 @@ type Repository interface {
 	ListProductIdsByPromotionId(context.Context, *dto.ListProductIdsByPromotionIdParams) ([]uuid.UUID, error)
 	CheckPromotionAppliesToProduct(context.Context, *dto.CheckPromotionAppliesToProductParams) (bool, error)
 	CreatePromotionUsage(context.Context, *dto.CreatePromotionUsageParams) (*dto.CreatePromotionUsageResult, error)
+	ReservePromotionUsage(context.Context, *dto.ReservePromotionUsageParams) (int64, error)
 	GetPromotionUsageStats(context.Context, *dto.GetPromotionUsageStatsParams) (*dto.GetPromotionUsageStatsResult, error)
 	ListRecentPromotionUsages(context.Context, *dto.ListRecentPromotionUsagesParams) ([]*dto.ListRecentPromotionUsagesResult, error)
 	CountUserPromotionUsages(context.Context, *dto.CountUserPromotionUsagesParams) (int64, error)
@@ -192,6 +193,18 @@ func (r *repository) CreatePromotionUsage(ctx context.Context, params *dto.Creat
 	}
 
 	return r.mapper.ToCreatePromotionUsageResult(res), nil
+}
+
+// ReservePromotionUsage runs the atomic CTE that checks usage_limit and
+// per_user_limit, increments usage_count, and inserts a promotion_usages
+// row in one statement. Returns the number of usage rows inserted: 1 on
+// success, 0 when a limit is hit. Caller treats 0 as "limit exceeded".
+func (r *repository) ReservePromotionUsage(ctx context.Context, params *dto.ReservePromotionUsageParams) (int64, error) {
+	reserved, err := r.q.ReservePromotionUsage(ctx, r.mapper.ToReservePromotionUsageParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+	return reserved, nil
 }
 
 func (r *repository) GetPromotionUsageStats(ctx context.Context, params *dto.GetPromotionUsageStatsParams) (*dto.GetPromotionUsageStatsResult, error) {
