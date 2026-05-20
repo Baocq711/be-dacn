@@ -1,4 +1,3 @@
-
 -- name: CreateOrder :one
 INSERT INTO
   orders (
@@ -533,17 +532,17 @@ SELECT
 FROM
   orders
 WHERE
-  user_id = sqlc.arg('user_id')
-  AND idempotency_key = sqlc.arg('idempotency_key')
+  user_id = sqlc.arg ('user_id')
+  AND idempotency_key = sqlc.arg ('idempotency_key')
   AND deleted_at IS NULL;
 
 -- name: SetOrderIdempotencyAndExpiry :exec
 UPDATE orders
 SET
-  idempotency_key = sqlc.arg('idempotency_key'),
-  expires_at = sqlc.narg('expires_at')::TIMESTAMPTZ
+  idempotency_key = sqlc.arg ('idempotency_key'),
+  expires_at = sqlc.narg ('expires_at')::TIMESTAMPTZ
 WHERE
-  id = sqlc.arg('order_id')
+  id = sqlc.arg ('order_id')
   AND deleted_at IS NULL;
 
 -- name: CreateOrderStatusHistory :exec
@@ -558,12 +557,12 @@ INSERT INTO
   )
 VALUES
   (
-    sqlc.arg('order_id'),
-    sqlc.narg('from_status')::order_status,
-    sqlc.arg('to_status'),
-    sqlc.narg('reason')::TEXT,
-    sqlc.narg('actor_id')::UUID,
-    sqlc.narg('request_id')::UUID
+    sqlc.arg ('order_id'),
+    sqlc.narg ('from_status')::order_status,
+    sqlc.arg ('to_status'),
+    sqlc.narg ('reason')::TEXT,
+    sqlc.narg ('actor_id')::UUID,
+    sqlc.narg ('request_id')::UUID
   );
 
 -- name: ListPendingOrdersExpiredBefore :many
@@ -582,7 +581,7 @@ WHERE
   AND expires_at <= NOW()
   AND deleted_at IS NULL
 LIMIT
-  sqlc.arg('limit')::BIGINT;
+  sqlc.arg ('limit')::BIGINT;
 
 -- name: ListOrdersStuckPendingWithPaidPayment :many
 -- Reconciliation worker scans for orders whose payment has been recorded
@@ -596,11 +595,11 @@ SELECT
 FROM
   orders o
   JOIN payments p ON p.order_id = o.id
-    AND p.deleted_at IS NULL
+  AND p.deleted_at IS NULL
 WHERE
   o.status = 'pending'
   AND p.status = 'paid'
   AND o.created_at > NOW() - INTERVAL '24 hours'
   AND o.deleted_at IS NULL
 LIMIT
-  sqlc.arg('limit')::BIGINT;
+  sqlc.arg ('limit')::BIGINT;

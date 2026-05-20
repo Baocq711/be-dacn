@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS wards (
 );
 
 CREATE TABLE IF NOT EXISTS shipping_providers (
-  id UUID NOT NULL DEFAULT gen_random_uuid(),
+  id UUID NOT NULL DEFAULT GEN_RANDOM_UUID(),
   code TEXT NOT NULL,
   name TEXT NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS shipping_providers (
 );
 
 CREATE TABLE IF NOT EXISTS provider_location_mappings (
-  id UUID NOT NULL DEFAULT gen_random_uuid(),
+  id UUID NOT NULL DEFAULT GEN_RANDOM_UUID(),
   provider_id UUID NOT NULL,
   level TEXT NOT NULL,
   internal_code TEXT NOT NULL,
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS provider_location_mappings (
 );
 
 CREATE TABLE IF NOT EXISTS addresses (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   user_id UUID NOT NULL,
   label TEXT,
   name TEXT NOT NULL,
@@ -82,24 +82,27 @@ CREATE TABLE IF NOT EXISTS addresses (
 );
 
 CREATE INDEX idx_districts__province_code ON districts (province_code);
+
 CREATE INDEX idx_wards__district_code ON wards (district_code);
+
 CREATE INDEX idx_provider_location_mappings__provider_id_level_internal_code ON provider_location_mappings (provider_id, level, internal_code);
+
 CREATE INDEX idx_addresses__user_id ON addresses (user_id);
 
-CREATE UNIQUE INDEX uidx_addresses__user_id_default_shipping
-ON addresses (user_id)
-WHERE is_default_shipping = TRUE;
+CREATE UNIQUE INDEX uidx_addresses__user_id_default_shipping ON addresses (user_id)
+WHERE
+  is_default_shipping = TRUE;
 
-CREATE UNIQUE INDEX uidx_addresses__user_id_default_billing
-ON addresses (user_id)
-WHERE is_default_billing = TRUE;
+CREATE UNIQUE INDEX uidx_addresses__user_id_default_billing ON addresses (user_id)
+WHERE
+  is_default_billing = TRUE;
 
-CREATE TRIGGER trg_shipping_providers__set_updated_at BEFORE
-UPDATE ON shipping_providers FOR EACH ROW
+CREATE TRIGGER trg_shipping_providers__set_updated_at
+BEFORE UPDATE ON shipping_providers FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
-CREATE TRIGGER trg_addresses__set_updated_at BEFORE
-UPDATE ON addresses FOR EACH ROW
+CREATE TRIGGER trg_addresses__set_updated_at
+BEFORE UPDATE ON addresses FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 INSERT INTO

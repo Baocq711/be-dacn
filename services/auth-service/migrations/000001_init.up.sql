@@ -17,7 +17,7 @@ $$ language 'plpgsql';
 
 -- ===================== ROLES =====================
 CREATE TABLE IF NOT EXISTS roles (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   code TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT,
@@ -39,13 +39,13 @@ CREATE INDEX idx_roles_is_active ON roles (is_active);
 
 CREATE INDEX idx_roles_deleted_at ON roles (deleted_at);
 
-CREATE TRIGGER update_roles_modtime BEFORE
-UPDATE ON roles FOR EACH ROW
+CREATE TRIGGER update_roles_modtime
+BEFORE UPDATE ON roles FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 -- ===================== PERMISSIONS =====================
 CREATE TABLE IF NOT EXISTS permissions (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   code TEXT GENERATED ALWAYS AS (resource::TEXT || ':' || action::TEXT) STORED,
   resource TEXT NOT NULL,
   action TEXT NOT NULL,
@@ -72,8 +72,8 @@ CREATE INDEX idx_permissions_is_active ON permissions (is_active);
 
 CREATE INDEX idx_permissions_deleted_at ON permissions (deleted_at);
 
-CREATE TRIGGER update_permissions_modtime BEFORE
-UPDATE ON permissions FOR EACH ROW
+CREATE TRIGGER update_permissions_modtime
+BEFORE UPDATE ON permissions FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 -- ===================== ROLE_PERMISSIONS =====================
@@ -90,7 +90,7 @@ CREATE INDEX idx_role_permissions_permission_id ON role_permissions (permission_
 
 -- ===================== USERS =====================
 CREATE TABLE IF NOT EXISTS users (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   email TEXT NOT NULL,
   name TEXT,
   phone TEXT,
@@ -115,13 +115,13 @@ CREATE INDEX idx_users_deleted_at ON users (deleted_at);
 
 CREATE INDEX idx_users_role_id ON users (role_id);
 
-CREATE TRIGGER update_users_modtime BEFORE
-UPDATE ON users FOR EACH ROW
+CREATE TRIGGER update_users_modtime
+BEFORE UPDATE ON users FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 -- ===================== AUTH =====================
 CREATE TABLE IF NOT EXISTS auth (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   user_id UUID NOT NULL,
   password_hash TEXT,
   provider auth_provider NOT NULL DEFAULT 'local',
@@ -142,13 +142,13 @@ CREATE INDEX idx_auth_deleted_at ON auth (deleted_at);
 
 CREATE INDEX idx_auth_provider_provider_id ON auth (provider, provider_id);
 
-CREATE TRIGGER update_auth_modtime BEFORE
-UPDATE ON auth FOR EACH ROW
+CREATE TRIGGER update_auth_modtime
+BEFORE UPDATE ON auth FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 -- ===================== REFRESH_TOKENS =====================
 CREATE TABLE IF NOT EXISTS refresh_tokens (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   auth_id UUID NOT NULL,
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -162,13 +162,13 @@ CREATE INDEX idx_refresh_tokens_auth_id ON refresh_tokens (auth_id);
 
 CREATE INDEX idx_refresh_tokens_expires_at ON refresh_tokens (expires_at);
 
-CREATE TRIGGER update_refresh_tokens_modtime BEFORE
-UPDATE ON refresh_tokens FOR EACH ROW
+CREATE TRIGGER update_refresh_tokens_modtime
+BEFORE UPDATE ON refresh_tokens FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 -- ===================== EMAIL_OTP =====================
 CREATE TABLE IF NOT EXISTS email_otp (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   email TEXT NOT NULL,
   otp TEXT NOT NULL,
   type otp_type NOT NULL,
@@ -183,7 +183,7 @@ CREATE INDEX idx_email_otp_email_otp ON email_otp (email, otp);
 
 -- ===================== WISHLISTS =====================
 CREATE TABLE IF NOT EXISTS wishlists (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   user_id UUID NOT NULL,
   product_id UUID NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -196,7 +196,7 @@ CREATE INDEX idx_wishlists_user_id ON wishlists (user_id);
 
 -- ===================== NOTIFICATION_SETTINGS =====================
 CREATE TABLE IF NOT EXISTS notification_settings (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   user_id UUID NOT NULL,
   email_orders BOOLEAN NOT NULL DEFAULT TRUE,
   email_promotions BOOLEAN NOT NULL DEFAULT FALSE,
@@ -216,13 +216,13 @@ CREATE TABLE IF NOT EXISTS notification_settings (
 
 CREATE INDEX idx_notification_settings_user_id ON notification_settings (user_id);
 
-CREATE TRIGGER update_notification_settings_modtime BEFORE
-UPDATE ON notification_settings FOR EACH ROW
+CREATE TRIGGER update_notification_settings_modtime
+BEFORE UPDATE ON notification_settings FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 -- ===================== POINT_TRANSACTIONS =====================
 CREATE TABLE IF NOT EXISTS point_transactions (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   user_id UUID NOT NULL,
   type point_transaction_type NOT NULL,
   points BIGINT NOT NULL,

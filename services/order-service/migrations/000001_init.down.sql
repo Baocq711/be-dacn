@@ -1,4 +1,3 @@
-
 DROP TABLE IF EXISTS order_relations;
 
 DROP TABLE IF EXISTS order_status_histories;
@@ -26,4 +25,3 @@ DROP TYPE IF EXISTS order_type;
 DROP TYPE IF EXISTS order_status;
 
 DROP FUNCTION IF EXISTS update_modified_column;
-

@@ -1,4 +1,4 @@
 {
-  "language": "postgresql",
-  "keywordCase": "upper"
+  "tabWidth": 2,
+  "useTabs": false
 }

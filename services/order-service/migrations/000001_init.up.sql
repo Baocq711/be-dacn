@@ -42,7 +42,7 @@ CREATE TYPE shipment_status AS ENUM(
 CREATE TYPE relation_type AS ENUM('exchange', 'return', 'split', 'merge');
 
 CREATE TABLE IF NOT EXISTS orders (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   user_id UUID NOT NULL,
   status order_status NOT NULL DEFAULT 'pending',
   order_type order_type NOT NULL DEFAULT 'standard',
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS orders (
   CONSTRAINT ck_orders__voucher_discount_non_negative CHECK (voucher_discount >= 0),
   CONSTRAINT ck_orders__point_discount_non_negative CHECK (point_discount >= 0),
   CONSTRAINT ck_orders__final_amount_non_negative CHECK (final_amount >= 0),
-  CONSTRAINT ck_orders__shipment_address_object CHECK (jsonb_typeof(shipment_address) = 'object')
+  CONSTRAINT ck_orders__shipment_address_object CHECK (JSONB_TYPEOF(shipment_address) = 'object')
 );
 
 CREATE INDEX IF NOT EXISTS idx_orders__user_id_created_at ON orders (user_id, created_at DESC)
@@ -97,12 +97,12 @@ WHERE
   expires_at IS NOT NULL
   AND deleted_at IS NULL;
 
-CREATE TRIGGER trg_orders__set_updated_at BEFORE
-UPDATE ON orders FOR EACH ROW
+CREATE TRIGGER trg_orders__set_updated_at
+BEFORE UPDATE ON orders FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 CREATE TABLE IF NOT EXISTS order_status_histories (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   order_id UUID NOT NULL,
   from_status order_status,
   to_status order_status NOT NULL,
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS order_status_histories (
 CREATE INDEX IF NOT EXISTS idx_order_status_histories__order_id_created_at ON order_status_histories (order_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS order_items (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   order_id UUID NOT NULL,
   product_id UUID NOT NULL,
   variant_id UUID NOT NULL,
@@ -151,7 +151,7 @@ CREATE INDEX IF NOT EXISTS idx_order_items__item_type ON order_items (item_type)
 CREATE INDEX IF NOT EXISTS idx_order_items__linked_item_id ON order_items (linked_item_id);
 
 CREATE TABLE IF NOT EXISTS payments (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   order_id UUID NOT NULL,
   method payment_method NOT NULL,
   status payment_status NOT NULL DEFAULT 'pending',
@@ -193,12 +193,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_payments__transaction_no ON payments (trans
 WHERE
   transaction_no IS NOT NULL;
 
-CREATE TRIGGER trg_payments__set_updated_at BEFORE
-UPDATE ON payments FOR EACH ROW
+CREATE TRIGGER trg_payments__set_updated_at
+BEFORE UPDATE ON payments FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 CREATE TABLE IF NOT EXISTS shipments (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   order_id UUID NOT NULL,
   carrier TEXT,
   tracking_number TEXT,
@@ -229,12 +229,12 @@ WHERE
   tracking_number IS NOT NULL
   AND tracking_number <> '';
 
-CREATE TRIGGER trg_shipments__set_updated_at BEFORE
-UPDATE ON shipments FOR EACH ROW
+CREATE TRIGGER trg_shipments__set_updated_at
+BEFORE UPDATE ON shipments FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 CREATE TABLE IF NOT EXISTS order_relations (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   source_order_id UUID NOT NULL,
   target_order_id UUID NOT NULL,
   type relation_type NOT NULL DEFAULT 'exchange',

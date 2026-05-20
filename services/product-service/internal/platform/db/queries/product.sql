@@ -251,7 +251,7 @@ FROM
 WHERE
   (
     sqlc.narg ('search')::text IS NULL
-    OR p.search_vector @@ plainto_tsquery('simple', unaccent(sqlc.narg ('search')::text))
+    OR p.search_vector @@ PLAINTO_TSQUERY('simple', unaccent (sqlc.narg ('search')::text))
     OR p.name ILIKE '%' || sqlc.narg ('search') || '%'
   )
   AND (
@@ -279,7 +279,7 @@ WHERE
     OR p.base_price <= sqlc.narg ('max_price')::bigint
   )
   AND (
-    sqlc.narg ('tag_ids')::uuid[] IS NULL
+    sqlc.narg ('tag_ids')::UUID[] IS NULL
     OR EXISTS (
       SELECT
         1
@@ -287,7 +287,7 @@ WHERE
         product_tags pt
       WHERE
         pt.product_id = p.id
-        AND pt.tag_id = ANY (sqlc.narg ('tag_ids')::uuid[])
+        AND pt.tag_id = ANY (sqlc.narg ('tag_ids')::UUID[])
     )
   )
   AND (
@@ -342,22 +342,21 @@ WHERE
 ORDER BY
   CASE
     WHEN sqlc.narg ('order_by')::text = 'relevance'
-      AND sqlc.narg ('search')::text IS NOT NULL
-    THEN ts_rank(p.search_vector, plainto_tsquery('simple', unaccent(sqlc.narg ('search')::text)))
+    AND sqlc.narg ('search')::text IS NOT NULL THEN TS_RANK(
+      p.search_vector,
+      PLAINTO_TSQUERY('simple', unaccent (sqlc.narg ('search')::text))
+    )
   END DESC,
   CASE
     WHEN sqlc.narg ('order_by')::text = 'price'
-      AND sqlc.narg ('order')::text = 'asc'
-    THEN p.base_price
+    AND sqlc.narg ('order')::text = 'asc' THEN p.base_price
   END ASC,
   CASE
     WHEN sqlc.narg ('order_by')::text = 'price'
-      AND sqlc.narg ('order')::text = 'desc'
-    THEN p.base_price
+    AND sqlc.narg ('order')::text = 'desc' THEN p.base_price
   END DESC,
   CASE
-    WHEN sqlc.narg ('order_by')::text = 'newest'
-    THEN p.created_at
+    WHEN sqlc.narg ('order_by')::text = 'newest' THEN p.created_at
   END DESC,
   p.created_at DESC
 LIMIT
@@ -373,7 +372,7 @@ FROM
 WHERE
   (
     sqlc.narg ('search')::text IS NULL
-    OR p.search_vector @@ plainto_tsquery('simple', unaccent(sqlc.narg ('search')::text))
+    OR p.search_vector @@ PLAINTO_TSQUERY('simple', unaccent (sqlc.narg ('search')::text))
     OR p.name ILIKE '%' || sqlc.narg ('search') || '%'
   )
   AND (
@@ -401,7 +400,7 @@ WHERE
     OR p.base_price <= sqlc.narg ('max_price')::bigint
   )
   AND (
-    sqlc.narg ('tag_ids')::uuid[] IS NULL
+    sqlc.narg ('tag_ids')::UUID[] IS NULL
     OR EXISTS (
       SELECT
         1
@@ -409,7 +408,7 @@ WHERE
         product_tags pt
       WHERE
         pt.product_id = p.id
-        AND pt.tag_id = ANY (sqlc.narg ('tag_ids')::uuid[])
+        AND pt.tag_id = ANY (sqlc.narg ('tag_ids')::UUID[])
     )
   )
   AND (
@@ -469,7 +468,7 @@ SELECT
   p.slug,
   p.base_price,
   p.images,
-  similarity(p.name, sqlc.arg ('prefix')::text) AS sim_score
+  similarity (p.name, sqlc.arg ('prefix')::text) AS sim_score
 FROM
   products p
 WHERE
@@ -480,7 +479,7 @@ WHERE
     OR p.name % sqlc.arg ('prefix')::text
   )
 ORDER BY
-  similarity(p.name, sqlc.arg ('prefix')::text) DESC,
+  similarity (p.name, sqlc.arg ('prefix')::text) DESC,
   p.name ASC
 LIMIT
   sqlc.arg ('limit')::BIGINT;

@@ -17,19 +17,24 @@ CREATE EXTENSION IF NOT EXISTS unaccent;
 
 DROP TRIGGER IF EXISTS trg_products_search_vector ON products;
 
-CREATE TRIGGER trg_products_search_vector BEFORE INSERT
-OR
-UPDATE OF name,
+CREATE TRIGGER trg_products_search_vector
+BEFORE INSERT OR UPDATE OF name,
 slug,
 description ON products FOR EACH ROW
 EXECUTE FUNCTION products_search_vector_update ();
 
 UPDATE products
 SET
-  search_vector =
-    setweight(to_tsvector('simple', unaccent(coalesce(name, ''))), 'A') ||
-    setweight(to_tsvector('simple', unaccent(coalesce(slug, ''))), 'B') ||
-    setweight(to_tsvector('simple', unaccent(coalesce(description, ''))), 'C')
+  search_vector = SETWEIGHT(
+    TO_TSVECTOR('simple', unaccent (COALESCE(name, ''))),
+    'A'
+  ) || SETWEIGHT(
+    TO_TSVECTOR('simple', unaccent (COALESCE(slug, ''))),
+    'B'
+  ) || SETWEIGHT(
+    TO_TSVECTOR('simple', unaccent (COALESCE(description, ''))),
+    'C'
+  )
 WHERE
   search_vector IS NULL;
 

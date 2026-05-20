@@ -23,7 +23,7 @@ END;
 $$ language 'plpgsql';
 
 CREATE TABLE IF NOT EXISTS categories (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   name TEXT NOT NULL,
   slug TEXT NOT NULL,
   path ltree NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS categories (
 );
 
 CREATE TABLE IF NOT EXISTS tags (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   name TEXT NOT NULL,
   slug TEXT NOT NULL,
   description TEXT,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS tags (
 );
 
 CREATE TABLE IF NOT EXISTS products (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   category_id UUID,
   name TEXT NOT NULL,
   slug TEXT NOT NULL,
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS product_tags (
 );
 
 CREATE TABLE IF NOT EXISTS variants (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   product_id UUID NOT NULL,
   sku TEXT NOT NULL,
   name TEXT NOT NULL,
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS variants (
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   product_id UUID NOT NULL,
   user_id UUID NOT NULL,
   order_id UUID NOT NULL,
@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 
 CREATE TABLE IF NOT EXISTS promotions (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   name TEXT NOT NULL,
   description TEXT,
   discount_type discount_type NOT NULL,
@@ -165,7 +165,7 @@ CREATE TABLE IF NOT EXISTS promotion_products (
 );
 
 CREATE TABLE IF NOT EXISTS promotion_usages (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   promotion_id UUID NOT NULL,
   user_id UUID NOT NULL,
   order_id UUID NOT NULL,
@@ -185,7 +185,7 @@ CREATE TABLE IF NOT EXISTS promotion_categories (
 );
 
 CREATE TABLE IF NOT EXISTS stock_movements (
-  id UUID NOT NULL DEFAULT uuidv7 () PRIMARY KEY,
+  id UUID NOT NULL DEFAULT UUIDV7() PRIMARY KEY,
   variant_id UUID NOT NULL REFERENCES variants (id) ON DELETE CASCADE,
   type stock_movement_type NOT NULL,
   delta BIGINT NOT NULL,
@@ -199,7 +199,7 @@ CREATE TABLE IF NOT EXISTS stock_movements (
 );
 
 CREATE TABLE IF NOT EXISTS flash_sales (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   name TEXT NOT NULL,
   description TEXT,
   start_time TIMESTAMPTZ NOT NULL,
@@ -214,7 +214,7 @@ CREATE TABLE IF NOT EXISTS flash_sales (
 );
 
 CREATE TABLE IF NOT EXISTS flash_sale_items (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   flash_sale_id UUID NOT NULL,
   variant_id UUID NOT NULL,
   flash_price BIGINT NOT NULL,
@@ -237,7 +237,7 @@ CREATE TABLE IF NOT EXISTS flash_sale_items (
 );
 
 CREATE TABLE IF NOT EXISTS bulk_discount_tiers (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   product_id UUID REFERENCES products (id),
   category_id UUID REFERENCES categories (id),
   min_quantity BIGINT NOT NULL,
@@ -364,7 +364,7 @@ WHERE
   AND category_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS virtual_try_on (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   user_id UUID NOT NULL,
   person_image_url TEXT NOT NULL,
   cloth_image_url TEXT NOT NULL,
@@ -381,34 +381,34 @@ CREATE INDEX idx_virtual_try_on_user ON virtual_try_on (user_id);
 
 CREATE INDEX idx_virtual_try_on_deleted_at ON virtual_try_on (deleted_at);
 
-CREATE TRIGGER update_categories_modtime BEFORE
-UPDATE ON categories FOR EACH ROW
+CREATE TRIGGER update_categories_modtime
+BEFORE UPDATE ON categories FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
-CREATE TRIGGER update_tags_modtime BEFORE
-UPDATE ON tags FOR EACH ROW
+CREATE TRIGGER update_tags_modtime
+BEFORE UPDATE ON tags FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
-CREATE TRIGGER update_products_modtime BEFORE
-UPDATE ON products FOR EACH ROW
+CREATE TRIGGER update_products_modtime
+BEFORE UPDATE ON products FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
-CREATE TRIGGER update_variants_modtime BEFORE
-UPDATE ON variants FOR EACH ROW
+CREATE TRIGGER update_variants_modtime
+BEFORE UPDATE ON variants FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
-CREATE TRIGGER update_reviews_modtime BEFORE
-UPDATE ON reviews FOR EACH ROW
+CREATE TRIGGER update_reviews_modtime
+BEFORE UPDATE ON reviews FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
-CREATE TRIGGER update_promotions_modtime BEFORE
-UPDATE ON promotions FOR EACH ROW
+CREATE TRIGGER update_promotions_modtime
+BEFORE UPDATE ON promotions FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
-CREATE TRIGGER update_flash_sales_modtime BEFORE
-UPDATE ON flash_sales FOR EACH ROW
+CREATE TRIGGER update_flash_sales_modtime
+BEFORE UPDATE ON flash_sales FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
-CREATE TRIGGER update_bulk_discount_tiers_modtime BEFORE
-UPDATE ON bulk_discount_tiers FOR EACH ROW
+CREATE TRIGGER update_bulk_discount_tiers_modtime
+BEFORE UPDATE ON bulk_discount_tiers FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();

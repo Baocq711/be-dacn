@@ -17,7 +17,7 @@ VALUES
     sqlc.arg ('user_id')::uuid,
     sqlc.arg ('reason_code')::return_reason_code,
     sqlc.narg ('reason_text'),
-    sqlc.arg ('photos')::text[],
+    sqlc.arg ('photos')::TEXT[],
     sqlc.arg ('refund_method')::refund_method,
     sqlc.arg ('refund_amount')::bigint
   )

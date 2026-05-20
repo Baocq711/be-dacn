@@ -155,8 +155,14 @@ SET
   district_code = COALESCE(sqlc.narg ('district_code')::TEXT, district_code),
   ward_code = COALESCE(sqlc.narg ('ward_code')::TEXT, ward_code),
   detail = COALESCE(sqlc.narg ('detail')::TEXT, detail),
-  is_default_shipping = COALESCE(sqlc.narg ('is_default_shipping')::BOOLEAN, is_default_shipping),
-  is_default_billing = COALESCE(sqlc.narg ('is_default_billing')::BOOLEAN, is_default_billing)
+  is_default_shipping = COALESCE(
+    sqlc.narg ('is_default_shipping')::BOOLEAN,
+    is_default_shipping
+  ),
+  is_default_billing = COALESCE(
+    sqlc.narg ('is_default_billing')::BOOLEAN,
+    is_default_billing
+  )
 WHERE
   id = sqlc.arg ('address_id')
   AND user_id = sqlc.arg ('user_id')

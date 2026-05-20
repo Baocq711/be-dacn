@@ -1,7 +1,13 @@
 DROP TABLE IF EXISTS addresses CASCADE;
+
 DROP TABLE IF EXISTS provider_location_mappings CASCADE;
+
 DROP TABLE IF EXISTS shipping_providers CASCADE;
+
 DROP TABLE IF EXISTS wards CASCADE;
+
 DROP TABLE IF EXISTS districts CASCADE;
+
 DROP TABLE IF EXISTS provinces CASCADE;
+
 DROP FUNCTION IF EXISTS update_modified_column ();

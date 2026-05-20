@@ -8,7 +8,7 @@ $$ language 'plpgsql';
 CREATE TYPE cart_status AS ENUM('active', 'checked_out', 'abandoned');
 
 CREATE TABLE IF NOT EXISTS carts (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   user_id UUID NOT NULL,
   name TEXT NOT NULL DEFAULT 'Giỏ hàng',
   status cart_status NOT NULL DEFAULT 'active',
@@ -21,12 +21,12 @@ CREATE INDEX idx_carts_user_id ON carts (user_id);
 
 CREATE INDEX idx_carts_status ON carts (status);
 
-CREATE TRIGGER update_carts_modtime BEFORE
-UPDATE ON carts FOR EACH ROW
+CREATE TRIGGER update_carts_modtime
+BEFORE UPDATE ON carts FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
 
 CREATE TABLE IF NOT EXISTS cart_items (
-  id UUID DEFAULT uuidv7 (),
+  id UUID DEFAULT UUIDV7(),
   cart_id UUID NOT NULL,
   variant_id UUID NOT NULL,
   quantity BIGINT NOT NULL DEFAULT 1,
@@ -40,6 +40,6 @@ CREATE TABLE IF NOT EXISTS cart_items (
 
 CREATE INDEX idx_cart_items_cart_id ON cart_items (cart_id);
 
-CREATE TRIGGER update_cart_items_modtime BEFORE
-UPDATE ON cart_items FOR EACH ROW
+CREATE TRIGGER update_cart_items_modtime
+BEFORE UPDATE ON cart_items FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();

@@ -1,0 +1,8 @@
+{
+  "plugins": ["prettier-plugin-sql"],
+  "language": "postgresql",
+  "keywordCase": "upper",
+  "printWidth": 200,
+  "functionCase": "upper"
+} 
+

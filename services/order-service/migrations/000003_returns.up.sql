@@ -22,7 +22,7 @@ CREATE TYPE refund_method AS ENUM('original', 'loyalty');
 CREATE TYPE return_item_condition AS ENUM('new', 'used', 'damaged');
 
 CREATE TABLE IF NOT EXISTS return_requests (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   order_id UUID NOT NULL,
   user_id UUID NOT NULL,
   status return_status NOT NULL DEFAULT 'pending_approval',
@@ -46,7 +46,7 @@ CREATE INDEX IF NOT EXISTS idx_return_requests__user_id_created_at ON return_req
 CREATE INDEX IF NOT EXISTS idx_return_requests__status_created_at ON return_requests (status, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS return_request_items (
-  id UUID NOT NULL DEFAULT uuidv7 (),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   return_request_id UUID NOT NULL,
   order_item_id UUID NOT NULL,
   quantity BIGINT NOT NULL,
@@ -63,6 +63,6 @@ CREATE INDEX IF NOT EXISTS idx_return_request_items__return_request_id ON return
 
 CREATE INDEX IF NOT EXISTS idx_return_request_items__order_item_id ON return_request_items (order_item_id);
 
-CREATE TRIGGER trg_return_requests__set_updated_at BEFORE
-UPDATE ON return_requests FOR EACH ROW
+CREATE TRIGGER trg_return_requests__set_updated_at
+BEFORE UPDATE ON return_requests FOR EACH ROW
 EXECUTE FUNCTION update_modified_column ();
