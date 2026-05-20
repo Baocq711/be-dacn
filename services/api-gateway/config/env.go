@@ -48,6 +48,12 @@ type Env struct {
 	RedisPort     string `env:"REDIS_PORT"`
 	RedisPassword string `env:"REDIS_PASSWORD"`
 	RedisDB       int    `env:"REDIS_DB"`
+
+	// NATS
+	NatsUrl      string `env:"NATS_URL" envDefault:"nats://nats:4222"`
+	NatsName     string `env:"NATS_NAME" envDefault:"api-gateway"`
+	NatsUsername string `env:"NATS_USERNAME"`
+	NatsPassword string `env:"NATS_PASSWORD"`
 }
 
 func NewEnv() (*Env, error) {

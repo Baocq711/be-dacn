@@ -72,13 +72,21 @@ func main() {
 	}
 	defer cartConn.Close()
 
+	natsPub, err := newNatsLazyPublisher(env, rootLog)
+	if err != nil {
+		log.Error("Lỗi khi khởi tạo NATS lazy publisher", logger.Attr("error", err))
+		return
+	}
+	defer natsPub.Close()
+
 	orderService := modules.RegisterAllServices(modules.RegisterAllServicesDeps{
-		Server:      s,
-		Pool:        pool,
-		ProductConn: productConn,
-		CartConn:    cartConn,
-		Validation:  v,
-		Env:         env,
+		Server:        s,
+		Pool:          pool,
+		ProductConn:   productConn,
+		CartConn:      cartConn,
+		Validation:    v,
+		Env:           env,
+		NatsPublisher: natsPub,
 	})
 
 	// Background reconciliation worker — closes payment/order desync gaps.

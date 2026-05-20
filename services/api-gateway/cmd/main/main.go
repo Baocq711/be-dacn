@@ -3,9 +3,12 @@ package main
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/Baocq711/be-dacn/api-gateway/cmd/main/modules"
 	"github.com/Baocq711/be-dacn/api-gateway/config"
+	natsClient "github.com/Baocq711/be-dacn/api-gateway/internal/clients/nats"
+	notificationV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/notification/v1"
 	"github.com/Baocq711/be-dacn/api-gateway/internal/middlewares"
 	routes "github.com/Baocq711/be-dacn/api-gateway/internal/server"
 	"github.com/Baocq711/be-dacn/shared/pkg/logger"
@@ -82,6 +85,36 @@ func main() {
 	}
 	defer redisClient.Close()
 	log.Info("Redis connected")
+
+	natsConn, err := natsClient.New(natsClient.Config{
+		Url:           env.NatsUrl,
+		Name:          env.NatsName,
+		Username:      env.NatsUsername,
+		Password:      env.NatsPassword,
+		Timeout:       30 * time.Second,
+		ReconnectWait: 10 * time.Second,
+		MaxReconnects: -1,
+		Logger:        rootLog.WithComponent("Nats"),
+	})
+	if err != nil {
+		log.Error("Lỗi khi kết nối NATS", logger.Attr("error", err))
+		return
+	}
+	defer natsConn.Close()
+	log.Info("NATS connected")
+
+	notifStore := notificationV1.NewStore(redisClient)
+	notifHub := notificationV1.NewHub(rootLog.WithComponent("NotificationHub"))
+	notifSubscriber := notificationV1.NewSubscriber(natsConn.JetStream(), notifStore, notifHub, rootLog.WithComponent("NotificationSubscriber"))
+	if err := notifSubscriber.Start(context.Background()); err != nil {
+		log.Error("Lỗi khởi tạo notification subscriber", logger.Attr("error", err))
+		return
+	}
+	notificationHandler := notificationV1.NewHandler(notificationV1.HandlerDeps{
+		Store:  notifStore,
+		Hub:    notifHub,
+		Logger: rootLog.WithComponent("NotificationHandler"),
+	})
 
 	authModuleDeps := modules.AuthModuleDeps{
 		Address:    env.AuthServiceAddr,
@@ -253,6 +286,14 @@ func main() {
 	loyaltyHandler, closeLoyaltyModule := modules.InitLoyaltyModule(loyaltyModuleDeps)
 	defer closeLoyaltyModule()
 
+	returnModuleDeps := modules.ReturnModuleDeps{
+		Address:    env.OrderServiceAddr,
+		Logger:     rootLog.WithComponent("ReturnModule"),
+		Validation: validation,
+	}
+	returnHandler, closeReturnModule := modules.InitReturnModule(returnModuleDeps)
+	defer closeReturnModule()
+
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
@@ -298,6 +339,11 @@ func main() {
 		ShipmentManagementHandler:  shipmentHandler.ManagementHandler,
 		InventoryManagementHandler: inventoryHandler.ManagementHandler,
 		LoyaltyManagementHandler:   loyaltyHandler.ManagementHandler,
+
+		ReturnHandler:           returnHandler.Handler,
+		ReturnManagementHandler: returnHandler.ManagementHandler,
+
+		NotificationHandler: notificationHandler,
 	}
 
 	routes.RegisterAllRoutes(registerAllRoutesDeps)

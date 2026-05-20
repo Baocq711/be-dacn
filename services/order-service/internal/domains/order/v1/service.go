@@ -9,6 +9,7 @@ import (
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	cartV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/cart/v1"
 	inventoryV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/inventory/v1"
+	natsClient "github.com/Baocq711/be-dacn/order-service/internal/clients/nats"
 	productV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
 	promotionV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/promotion/v1"
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/dto"
@@ -37,6 +38,7 @@ type ServiceDeps struct {
 	CartClient               cartV1.Client
 	InventoryClient          inventoryV1.Client
 	PromotionClient          promotionV1.Client
+	NatsPublisher            *natsClient.LazyPublisher
 	Tx                       db.TxManager
 	Grpc                     *grpc.Error
 }
@@ -80,6 +82,7 @@ type service struct {
 	cartClient               cartV1.Client
 	inventoryClient          inventoryV1.Client
 	promotionClient          promotionV1.Client
+	natsPublisher            *natsClient.LazyPublisher
 	tx                       db.TxManager
 	grpc                     *grpc.Error
 }
@@ -96,9 +99,24 @@ func NewService(deps ServiceDeps) Service {
 		cartClient:               deps.CartClient,
 		inventoryClient:          deps.InventoryClient,
 		promotionClient:          deps.PromotionClient,
+		natsPublisher:            deps.NatsPublisher,
 		tx:                       deps.Tx,
 		grpc:                     deps.Grpc,
 	}
+}
+
+func (s *service) publishStatusChange(ctx context.Context, orderId, userId uuid.UUID, oldStatus, newStatus orderEnum.OrderStatus, reason *string) {
+	if s.natsPublisher == nil {
+		return
+	}
+	_, _ = s.natsPublisher.PublishOrderStatusChanged(ctx, natsClient.OrderStatusChangedEvent{
+		OrderId:    orderId.String(),
+		UserId:     userId.String(),
+		OldStatus:  oldStatus.String(),
+		NewStatus:  newStatus.String(),
+		Reason:     reason,
+		OccurredAt: time.Now(),
+	})
 }
 
 func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, md metadata.RequestMetadata) (*dto.CreateOrderResponse, error) {
@@ -1467,6 +1485,8 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 			updateShipmentAddr = &addr
 		}
 	}
+
+	s.publishStatusChange(ctx, updatedOrder.OrderId, updatedOrder.UserId, input.Status, updatedOrder.Status, updatedOrder.Reason)
 
 	return &dto.UpdateOrderStatusResponse{Order: &dto.OrderResponse{
 		OrderId:            updatedOrder.OrderId,

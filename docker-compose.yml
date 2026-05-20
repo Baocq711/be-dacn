@@ -15,6 +15,7 @@ services:
       - product_service
       - cart_service
       - address_service
+      - order_service
   auth_service:
     build:
       context: ./services

@@ -35,6 +35,11 @@ type Env struct {
 	VnpayIpnUrl            string `env:"VNPAY_IPN_URL,required"`
 	VnpayApiUrl            string `env:"VNPAY_API_URL,required"`
 	VnpayFrontendReturnUrl string `env:"VNPAY_FRONTEND_RETURN_URL,required"`
+
+	NatsUrl      string `env:"NATS_URL" envDefault:"nats://nats:4222"`
+	NatsName     string `env:"NATS_NAME" envDefault:"order-service"`
+	NatsUsername string `env:"NATS_USERNAME"`
+	NatsPassword string `env:"NATS_PASSWORD"`
 }
 
 func NewEnv() (*Env, error) {

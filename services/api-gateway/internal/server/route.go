@@ -14,11 +14,13 @@ import (
 	imageV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/image/v1"
 	inventoryV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/inventory/v1"
 	loyaltyV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/loyalty/v1"
+	notificationV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/notification/v1"
 	orderV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/order/v1"
 	paymentV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/payment/v1"
 	permissionV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/permission/v1"
 	productV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/product/v1"
 	promotionV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1"
+	returnV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/return/v1"
 	reviewV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/review/v1"
 	roleV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/role/v1"
 	shipmentV1 "github.com/Baocq711/be-dacn/api-gateway/internal/domains/shipment/v1"
@@ -59,12 +61,15 @@ type RegisterAllRoutesDeps struct {
 	FlashSaleHandler        flashSaleV1.Handler
 	BulkDiscountHandler     bulkDiscountV1.Handler
 	LoyaltyHandler          loyaltyV1.Handler
+	ReturnHandler           returnV1.Handler
+	NotificationHandler    notificationV1.Handler
 
 	OrderManagementHandler     orderV1.ManagementHandler
 	PaymentManagementHandler   paymentV1.ManagementHandler
 	ShipmentManagementHandler  shipmentV1.ManagementHandler
 	InventoryManagementHandler inventoryV1.ManagementHandler
 	LoyaltyManagementHandler   loyaltyV1.ManagementHandler
+	ReturnManagementHandler    returnV1.ManagementHandler
 }
 
 func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
@@ -96,6 +101,8 @@ func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
 		flashSaleV1.RegisterRoutes(apiGroup, deps.FlashSaleHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		bulkDiscountV1.RegisterRoutes(apiGroup, deps.BulkDiscountHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		loyaltyV1.RegisterRoutes(apiGroup, deps.LoyaltyHandler, deps.LoyaltyManagementHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
+		returnV1.RegisterRoutes(apiGroup, deps.ReturnHandler, deps.ReturnManagementHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
+		notificationV1.RegisterRoutes(apiGroup, deps.NotificationHandler, deps.AuthMiddleware)
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	cartClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/cart/v1"
 	inventoryClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/inventory/v1"
+	natsClient "github.com/Baocq711/be-dacn/order-service/internal/clients/nats"
 	productClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
 	promotionClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/promotion/v1"
 	orderV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1"
@@ -24,12 +25,13 @@ import (
 )
 
 type RegisterAllServicesDeps struct {
-	Server      *grpc.Server
-	Pool        *pgxpool.Pool
-	ProductConn *grpc.ClientConn
-	CartConn    *grpc.ClientConn
-	Validation  *validation.Validation
-	Env         *config.Env
+	Server        *grpc.Server
+	Pool          *pgxpool.Pool
+	ProductConn   *grpc.ClientConn
+	CartConn      *grpc.ClientConn
+	Validation    *validation.Validation
+	Env           *config.Env
+	NatsPublisher *natsClient.LazyPublisher
 }
 
 type repositories struct {
@@ -133,6 +135,7 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 			CartClient:               cartClient,
 			InventoryClient:          inventoryClient,
 			PromotionClient:          promotionClient,
+			NatsPublisher:            deps.NatsPublisher,
 			Tx:                       transactionManager,
 			Grpc:                     grpcErr,
 		}),

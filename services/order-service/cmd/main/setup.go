@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/config"
+	natsClient "github.com/Baocq711/be-dacn/order-service/internal/clients/nats"
 	"github.com/Baocq711/be-dacn/order-service/internal/platform/db"
 	interceptorsV1 "github.com/Baocq711/be-dacn/order-service/internal/transport/grpc/interceptors/v1"
 	"github.com/Baocq711/be-dacn/shared/pkg/http/metadata"
@@ -19,6 +20,19 @@ import (
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/reflection"
 )
+
+func newNatsLazyPublisher(env *config.Env, rootLog *logger.Logger) (*natsClient.LazyPublisher, error) {
+	return natsClient.NewLazyPublisher(natsClient.Config{
+		Url:           env.NatsUrl,
+		Name:          env.NatsName,
+		Username:      env.NatsUsername,
+		Password:      env.NatsPassword,
+		Timeout:       30 * time.Second,
+		ReconnectWait: 10 * time.Second,
+		MaxReconnects: -1,
+		Logger:        rootLog.WithComponent("Nats"),
+	})
+}
 
 func newLogger(env *config.Env) (*logger.Logger, error) {
 	return logger.New(logger.Config{
