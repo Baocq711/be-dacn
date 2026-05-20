@@ -431,15 +431,6 @@ var fashionTags = []tagSeed{
 	{id: seed.TagIDs[14], name: "Clearance", slug: "clearance", description: "Xả kho giảm giá", icon: "tag", color: "#e11d48", isActive: true},
 }
 
-func uuidV7() uuid.UUID {
-	id, err := uuid.NewV7()
-	if err != nil {
-		log.Fatalf("generate uuid v7 failed: %v", err)
-	}
-
-	return id
-}
-
 func GetSeedData() seedData {
 	now := time.Now().UTC()
 	rng := rand.New(rand.NewSource(seedRandomSource))
@@ -562,7 +553,7 @@ func buildVariantsForProduct(
 func buildReviews(products []productSeed) []reviewSeed {
 	return []reviewSeed{
 		{
-			id:        uuidV7(),
+			id:        seed.ReviewIDs[0],
 			productID: pickProduct(products, reviewProductIndexA).id,
 			userID:    seed.UserNormalID,
 			orderID:   seed.OrderIDs[0],
@@ -572,7 +563,7 @@ func buildReviews(products []productSeed) []reviewSeed {
 			approved:  true,
 		},
 		{
-			id:        uuidV7(),
+			id:        seed.ReviewIDs[1],
 			productID: pickProduct(products, reviewProductIndexB).id,
 			userID:    seed.UserNormalID,
 			orderID:   seed.OrderIDs[1],
@@ -582,7 +573,7 @@ func buildReviews(products []productSeed) []reviewSeed {
 			approved:  true,
 		},
 		{
-			id:        uuidV7(),
+			id:        seed.ReviewIDs[2],
 			productID: pickProduct(products, reviewProductIndexC).id,
 			userID:    seed.UserModeratorID,
 			orderID:   seed.OrderIDs[2],
@@ -600,7 +591,7 @@ func buildPromotions(now time.Time, categories []categorySeed, products []produc
 
 	return []promotionSeed{
 		{
-			id:                uuidV7(),
+			id:                seed.PromotionIDs[0],
 			name:              "Giảm 10% áo thun nam",
 			description:       "Ưu đãi cho nhóm áo thun basic nam",
 			discountType:      discountTypePercentage,
@@ -617,7 +608,7 @@ func buildPromotions(now time.Time, categories []categorySeed, products []produc
 			categoryIDs:       []uuid.UUID{menTShirtCategoryID},
 		},
 		{
-			id:             uuidV7(),
+			id:             seed.PromotionIDs[1],
 			name:           "Giảm 100K đơn từ 1 triệu",
 			description:    "Áp dụng toàn đơn hàng",
 			discountType:   discountTypeFixedAmount,
@@ -632,7 +623,7 @@ func buildPromotions(now time.Time, categories []categorySeed, products []produc
 			isActive:       true,
 		},
 		{
-			id:                uuidV7(),
+			id:                seed.PromotionIDs[2],
 			name:              "Giảm 15% áo/quần hot",
 			description:       "Ưu đãi cho một số sản phẩm áo/quần đang bán tốt",
 			discountType:      discountTypePercentage,
@@ -653,7 +644,7 @@ func buildPromotions(now time.Time, categories []categorySeed, products []produc
 			},
 		},
 		{
-			id:                uuidV7(),
+			id:                seed.PromotionIDs[3],
 			name:              "Giảm 12% áo kiểu nữ",
 			description:       "Ưu đãi cho nhóm áo kiểu công sở nữ",
 			discountType:      discountTypePercentage,
@@ -675,9 +666,13 @@ func buildPromotions(now time.Time, categories []categorySeed, products []produc
 func buildStockMovements(variants []variantSeed) []stockMovementSeed {
 	stockMovements := make([]stockMovementSeed, 0, len(variants))
 
-	for _, variant := range variants {
+	if len(variants) > len(seed.StockMovementIDs) {
+		log.Fatalf("len(variants)=%d exceeds seed.StockMovementIDs=%d", len(variants), len(seed.StockMovementIDs))
+	}
+
+	for i, variant := range variants {
 		stockMovements = append(stockMovements, stockMovementSeed{
-			id:                  uuidV7(),
+			id:                  seed.StockMovementIDs[i],
 			variantID:           variant.id,
 			movementType:        stockMovementTypeRestock,
 			delta:               variant.stock,
@@ -699,7 +694,7 @@ func buildFlashSales(now time.Time, variants []variantSeed) []flashSaleSeed {
 
 	return []flashSaleSeed{
 		{
-			id:          uuidV7(),
+			id:          seed.FlashSaleIDs[0],
 			name:        "Flash Sale cuối tuần",
 			description: "Giảm mạnh các sản phẩm thời trang hot",
 			startTime:   now.Add(-1 * hourDuration),
@@ -707,12 +702,12 @@ func buildFlashSales(now time.Time, variants []variantSeed) []flashSaleSeed {
 			status:      activeStatus,
 			isActive:    true,
 			items: []flashSaleItemSeed{
-				buildFlashSaleItem(firstVariant, firstFlashSaleDiscountPercent, firstFlashSaleStockLimit),
-				buildFlashSaleItem(secondVariant, secondFlashSaleDiscountPercent, secondFlashSaleStockLimit),
+				buildFlashSaleItem(0, firstVariant, firstFlashSaleDiscountPercent, firstFlashSaleStockLimit),
+				buildFlashSaleItem(1, secondVariant, secondFlashSaleDiscountPercent, secondFlashSaleStockLimit),
 			},
 		},
 		{
-			id:          uuidV7(),
+			id:          seed.FlashSaleIDs[1],
 			name:        "Flash Sale tháng sau",
 			description: "Chương trình ưu đãi sắp diễn ra",
 			startTime:   now.Add(10 * dayDuration),
@@ -720,7 +715,7 @@ func buildFlashSales(now time.Time, variants []variantSeed) []flashSaleSeed {
 			status:      scheduledStatus,
 			isActive:    true,
 			items: []flashSaleItemSeed{
-				buildFlashSaleItem(thirdVariant, thirdFlashSaleDiscountPercent, thirdFlashSaleStockLimit),
+				buildFlashSaleItem(2, thirdVariant, thirdFlashSaleDiscountPercent, thirdFlashSaleStockLimit),
 			},
 		},
 	}
@@ -733,7 +728,7 @@ func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) [
 
 	return []bulkDiscountTierSeed{
 		{
-			id:            uuidV7(),
+			id:            seed.BulkDiscountTierIDs[0],
 			productID:     uuidPtr(productID),
 			minQuantity:   3,
 			discountType:  discountTypePercentage,
@@ -741,7 +736,7 @@ func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) [
 			isActive:      true,
 		},
 		{
-			id:            uuidV7(),
+			id:            seed.BulkDiscountTierIDs[1],
 			productID:     uuidPtr(productID),
 			minQuantity:   5,
 			discountType:  discountTypePercentage,
@@ -749,7 +744,7 @@ func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) [
 			isActive:      true,
 		},
 		{
-			id:            uuidV7(),
+			id:            seed.BulkDiscountTierIDs[2],
 			categoryID:    uuidPtr(menJeansCategoryID),
 			minQuantity:   2,
 			discountType:  discountTypeFixedAmount,
@@ -757,7 +752,7 @@ func buildBulkDiscountTiers(categories []categorySeed, products []productSeed) [
 			isActive:      true,
 		},
 		{
-			id:            uuidV7(),
+			id:            seed.BulkDiscountTierIDs[3],
 			categoryID:    uuidPtr(womenOfficePantsCategoryID),
 			minQuantity:   3,
 			discountType:  discountTypePercentage,
@@ -1274,9 +1269,9 @@ func pickVariant(variants []variantSeed, index int) variantSeed {
 	return variants[index]
 }
 
-func buildFlashSaleItem(variant variantSeed, discountPercent int64, stockLimit int64) flashSaleItemSeed {
+func buildFlashSaleItem(index int, variant variantSeed, discountPercent int64, stockLimit int64) flashSaleItemSeed {
 	return flashSaleItemSeed{
-		id:            uuidV7(),
+		id:            seed.FlashSaleItemIDs[index],
 		variantID:     variant.id,
 		flashPrice:    discountPrice(variant.price, discountPercent),
 		originalPrice: variant.price,

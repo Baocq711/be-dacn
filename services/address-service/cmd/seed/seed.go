@@ -12,6 +12,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/Baocq711/be-dacn/shared/pkg/seed"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 	"golang.org/x/text/runes"
@@ -206,11 +207,23 @@ func main() {
 
 	// ── Step 0: Clean existing data for idempotent re-seeding ──
 	log.Println("Cleaning existing data ...")
-	_, err = pool.Exec(ctx, `TRUNCATE addresses, provider_location_mappings, wards, districts, provinces CASCADE`)
+	_, err = pool.Exec(ctx, `TRUNCATE addresses, provider_location_mappings, shipping_providers, wards, districts, provinces CASCADE`)
 	if err != nil {
 		log.Fatalf("Failed to truncate tables: %v", err)
 	}
 	log.Println("Cleaned all tables")
+
+	// ── Step 0.5: Seed shipping_providers with deterministic IDs ──
+	log.Println("Seeding shipping_providers ...")
+	_, err = pool.Exec(ctx,
+		`INSERT INTO shipping_providers (id, code, name, is_active)
+		 VALUES ($1, 'GHN', 'Giao Hàng Nhanh', TRUE),
+		        ($2, 'GHTK', 'Giao Hàng Tiết Kiệm', TRUE)`,
+		seed.ShippingProviderGHNID, seed.ShippingProviderGHTKID,
+	)
+	if err != nil {
+		log.Fatalf("Failed to insert shipping_providers: %v", err)
+	}
 
 	// ── Step 1: Fetch GSO data ──
 	log.Println("Fetching GSO administrative data from provinces.open-api.vn ...")
@@ -269,13 +282,16 @@ func main() {
 	}
 	log.Printf("Inserted %d provinces, %d districts, %d wards", len(gsoProvinces), totalDistricts, totalWards)
 
-	// ── Step 3: Get GHN provider Id ──
-	var providerId string
-	err = pool.QueryRow(ctx, `SELECT id FROM shipping_providers WHERE code = 'GHN'`).Scan(&providerId)
-	if err != nil {
-		log.Fatalf("Cannot find GHN provider: %v", err)
-	}
+	// ── Step 3: Use deterministic GHN provider Id ──
+	providerId := seed.ShippingProviderGHNID
 	log.Printf("GHN provider_id: %s", providerId)
+
+	mappingCounter := 0
+	nextMappingID := func() string {
+		id := seed.DeterministicV7("address.mappings", mappingCounter)
+		mappingCounter++
+		return id.String()
+	}
 
 	// ── Step 4: Fetch GHN provinces and match to GSO ──
 	log.Println("Fetching GHN provinces ...")
@@ -342,10 +358,10 @@ func main() {
 		provMatches = append(provMatches, provinceMatch{gsoCode: gsoCode, ghnId: gp.ProvinceId})
 
 		_, err := pool.Exec(ctx,
-			`INSERT INTO provider_location_mappings (provider_id, level, internal_code, provider_location_code)
-			 VALUES ($1, 'province', $2, $3)
-			 ON CONFLICT (provider_id, level, internal_code) DO UPDATE SET provider_location_code=$3`,
-			providerId, gsoCode, fmt.Sprintf("%d", gp.ProvinceId),
+			`INSERT INTO provider_location_mappings (id, provider_id, level, internal_code, provider_location_code)
+			 VALUES ($1, $2, 'province', $3, $4)
+			 ON CONFLICT (provider_id, level, internal_code) DO UPDATE SET provider_location_code=$4`,
+			nextMappingID(), providerId, gsoCode, fmt.Sprintf("%d", gp.ProvinceId),
 		)
 		if err != nil {
 			log.Printf("WARN: insert province mapping GSO=%s -> GHN=%d: %v", gsoCode, gp.ProvinceId, err)
@@ -413,10 +429,10 @@ func main() {
 
 			totalDistMappings++
 			_, err := pool.Exec(ctx,
-				`INSERT INTO provider_location_mappings (provider_id, level, internal_code, provider_location_code)
-				 VALUES ($1, 'district', $2, $3)
-				 ON CONFLICT (provider_id, level, internal_code) DO UPDATE SET provider_location_code=$3`,
-				providerId, fmt.Sprintf("%d", matchedDist.Code), fmt.Sprintf("%d", gd.DistrictId),
+				`INSERT INTO provider_location_mappings (id, provider_id, level, internal_code, provider_location_code)
+				 VALUES ($1, $2, 'district', $3, $4)
+				 ON CONFLICT (provider_id, level, internal_code) DO UPDATE SET provider_location_code=$4`,
+				nextMappingID(), providerId, fmt.Sprintf("%d", matchedDist.Code), fmt.Sprintf("%d", gd.DistrictId),
 			)
 			if err != nil {
 				log.Printf("WARN: insert district mapping GSO=%d -> GHN=%d: %v", matchedDist.Code, gd.DistrictId, err)
@@ -469,10 +485,10 @@ func main() {
 				}
 
 				_, err := pool.Exec(ctx,
-					`INSERT INTO provider_location_mappings (provider_id, level, internal_code, provider_location_code)
-					 VALUES ($1, 'ward', $2, $3)
-					 ON CONFLICT (provider_id, level, internal_code) DO UPDATE SET provider_location_code=$3`,
-					providerId, fmt.Sprintf("%d", matchedWard.Code), gw.WardCode,
+					`INSERT INTO provider_location_mappings (id, provider_id, level, internal_code, provider_location_code)
+					 VALUES ($1, $2, 'ward', $3, $4)
+					 ON CONFLICT (provider_id, level, internal_code) DO UPDATE SET provider_location_code=$4`,
+					nextMappingID(), providerId, fmt.Sprintf("%d", matchedWard.Code), gw.WardCode,
 				)
 				if err != nil {
 					log.Printf("WARN: insert ward mapping GSO=%d -> GHN=%s: %v", matchedWard.Code, gw.WardCode, err)

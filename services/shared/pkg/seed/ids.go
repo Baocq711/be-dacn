@@ -1717,3 +1717,59 @@ var OrderIDs = [13]uuid.UUID{
 	p("019d90d3-68e0-76fd-83f0-4a0676147615"), // 11
 	p("019d90d3-68e0-76fe-92e0-e6174709dd73"), // 12
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Order idempotency keys (1 per order)
+// ═══════════════════════════════════════════════════════════════════════
+
+var OrderIdempotencyKeys = DeterministicV7Slice("order.idempotency_keys", 13)
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Order items, payments, shipments, status histories, relations
+// ═══════════════════════════════════════════════════════════════════════
+
+var (
+	OrderItemIDs          = DeterministicV7Slice("order.order_items", 64)
+	PaymentIDs            = DeterministicV7Slice("order.payments", 13)
+	ShipmentIDs           = DeterministicV7Slice("order.shipments", 13)
+	OrderStatusHistoryIDs = DeterministicV7Slice("order.status_histories", 256)
+	OrderRelationIDs      = DeterministicV7Slice("order.relations", 16)
+)
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Return requests (order-service)
+// ═══════════════════════════════════════════════════════════════════════
+
+var (
+	ReturnRequestIDs     = DeterministicV7Slice("order.return_requests", 3)
+	ReturnRequestItemIDs = DeterministicV7Slice("order.return_request_items", 16)
+)
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Permissions (auth-service)
+// ═══════════════════════════════════════════════════════════════════════
+
+var PermissionIDs = DeterministicV7Slice("auth.permissions", 128)
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Product domain — reviews, promotions, stock movements, flash sales,
+//  bulk discount tiers
+// ═══════════════════════════════════════════════════════════════════════
+
+var (
+	ReviewIDs           = DeterministicV7Slice("product.reviews", 16)
+	PromotionIDs        = DeterministicV7Slice("product.promotions", 16)
+	StockMovementIDs    = DeterministicV7Slice("product.stock_movements", 1200)
+	FlashSaleIDs        = DeterministicV7Slice("product.flash_sales", 8)
+	FlashSaleItemIDs    = DeterministicV7Slice("product.flash_sale_items", 16)
+	BulkDiscountTierIDs = DeterministicV7Slice("product.bulk_discount_tiers", 16)
+)
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Address-service — shipping providers, provider location mappings
+// ═══════════════════════════════════════════════════════════════════════
+
+var (
+	ShippingProviderGHNID  = DeterministicV7("address.shipping_providers", 0)
+	ShippingProviderGHTKID = DeterministicV7("address.shipping_providers", 1)
+)

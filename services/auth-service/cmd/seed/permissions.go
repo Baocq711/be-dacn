@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 
+	"github.com/Baocq711/be-dacn/shared/pkg/seed"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -157,8 +158,11 @@ func permissionCode(resource, action string) string {
 
 func seedPermissions(ctx context.Context, pool *pgxpool.Pool) {
 	log.Println("Seeding permissions ...")
-	for _, p := range permissions {
-		id := uuid.Must(uuid.NewV7())
+	if len(permissions) > len(seed.PermissionIDs) {
+		log.Fatalf("len(permissions)=%d exceeds seed.PermissionIDs=%d", len(permissions), len(seed.PermissionIDs))
+	}
+	for i, p := range permissions {
+		id := seed.PermissionIDs[i]
 		code := permissionCode(p.resource, p.action)
 		permissionIDsByCode[code] = id
 		_, err := pool.Exec(ctx, `

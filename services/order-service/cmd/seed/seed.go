@@ -108,6 +108,8 @@ func main() {
 	ctx := context.Background()
 
 	seed.TruncateTables(ctx, pool,
+		"return_request_items",
+		"return_requests",
 		"order_relations",
 		"order_status_histories",
 		"shipments",
@@ -117,15 +119,18 @@ func main() {
 	)
 
 	data := orders()
-	seedOrders(ctx, pool, data)
+	orderItemIDsByOrderID := seedOrders(ctx, pool, data)
 	seedOrderStatusHistories(ctx, pool, data)
 	seedOrderRelations(ctx, pool)
+	seedReturnRequests(ctx, pool, orderItemIDsByOrderID)
 	printSummary(ctx, pool, start)
 }
 
-func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
+func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) map[uuid.UUID][]uuid.UUID {
 	log.Println("Seeding orders...")
-	for _, order := range orders {
+	orderItemIDsByOrderID := make(map[uuid.UUID][]uuid.UUID, len(orders))
+	globalItemIdx := 0
+	for orderIdx, order := range orders {
 		mustExec(ctx, pool, `
 			INSERT INTO orders (
 				id,
@@ -166,9 +171,17 @@ func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
 			order.updatedAt,
 		)
 
+		itemIDs := make([]uuid.UUID, 0, len(order.items))
 		for _, item := range order.items {
+			if globalItemIdx >= len(seed.OrderItemIDs) {
+				log.Fatalf("order_items count exceeds seed.OrderItemIDs=%d", len(seed.OrderItemIDs))
+			}
+			itemID := seed.OrderItemIDs[globalItemIdx]
+			globalItemIdx++
+			itemIDs = append(itemIDs, itemID)
 			mustExec(ctx, pool, `
 				INSERT INTO order_items (
+					id,
 					order_id,
 					product_id,
 					variant_id,
@@ -182,7 +195,8 @@ func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
 					item_type,
 					created_at
 				)
-				VALUES ($1, $2, $3, $4, $5, $6::TEXT[], $7, $8, $9, $10, $11, $12)`,
+				VALUES ($1, $2, $3, $4, $5, $6, $7::TEXT[], $8, $9, $10, $11, $12, $13)`,
+				itemID,
 				order.id,
 				item.productID,
 				item.variantID,
@@ -197,9 +211,11 @@ func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
 				order.createdAt,
 			)
 		}
+		orderItemIDsByOrderID[order.id] = itemIDs
 
 		mustExec(ctx, pool, `
 			INSERT INTO payments (
+				id,
 				order_id,
 				method,
 				status,
@@ -216,7 +232,8 @@ func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
 				created_at,
 				updated_at
 			)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+			seed.PaymentIDs[orderIdx],
 			order.id,
 			order.payment.method,
 			order.payment.status,
@@ -236,6 +253,7 @@ func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
 
 		mustExec(ctx, pool, `
 			INSERT INTO shipments (
+				id,
 				order_id,
 				carrier,
 				tracking_number,
@@ -245,7 +263,8 @@ func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
 				created_at,
 				updated_at
 			)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+			seed.ShipmentIDs[orderIdx],
 			order.id,
 			order.shipment.carrier,
 			order.shipment.trackingNumber,
@@ -256,13 +275,21 @@ func seedOrders(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
 			order.shipment.updatedAt,
 		)
 	}
+	return orderItemIDsByOrderID
 }
 
 func seedOrderStatusHistories(ctx context.Context, pool *pgxpool.Pool, orders []orderSeed) {
 	log.Println("Seeding order status histories...")
+	globalIdx := 0
 	for _, order := range orders {
 		path := statusPath(order.status)
 		for index, status := range path {
+			if globalIdx >= len(seed.OrderStatusHistoryIDs) {
+				log.Fatalf("order_status_histories count exceeds seed.OrderStatusHistoryIDs=%d", len(seed.OrderStatusHistoryIDs))
+			}
+			histID := seed.OrderStatusHistoryIDs[globalIdx]
+			globalIdx++
+
 			var fromStatus any
 			if index > 0 {
 				fromStatus = path[index-1]
@@ -282,6 +309,7 @@ func seedOrderStatusHistories(ctx context.Context, pool *pgxpool.Pool, orders []
 
 			mustExec(ctx, pool, `
 				INSERT INTO order_status_histories (
+					id,
 					order_id,
 					from_status,
 					to_status,
@@ -290,7 +318,8 @@ func seedOrderStatusHistories(ctx context.Context, pool *pgxpool.Pool, orders []
 					request_id,
 					created_at
 				)
-				VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+				histID,
 				order.id,
 				fromStatus,
 				status,
@@ -306,14 +335,14 @@ func seedOrderStatusHistories(ctx context.Context, pool *pgxpool.Pool, orders []
 func seedOrderRelations(ctx context.Context, pool *pgxpool.Pool) {
 	log.Println("Seeding order relations...")
 	mustExec(ctx, pool, `
-		INSERT INTO order_relations (source_order_id, target_order_id, type)
+		INSERT INTO order_relations (id, source_order_id, target_order_id, type)
 		VALUES
-			($1, $2, 'return'),
-			($3, $4, 'exchange'),
-			($5, $6, 'return')`,
-		seed.OrderIDs[0], seed.OrderIDs[5],
-		seed.OrderIDs[1], seed.OrderIDs[4],
-		seed.OrderIDs[2], seed.OrderIDs[12],
+			($1, $2, $3, 'return'),
+			($4, $5, $6, 'exchange'),
+			($7, $8, $9, 'return')`,
+		seed.OrderRelationIDs[0], seed.OrderIDs[0], seed.OrderIDs[5],
+		seed.OrderRelationIDs[1], seed.OrderIDs[1], seed.OrderIDs[4],
+		seed.OrderRelationIDs[2], seed.OrderIDs[2], seed.OrderIDs[12],
 	)
 }
 
@@ -704,7 +733,13 @@ func orders() []orderSeed {
 
 func newOrderSeed(order orderSeed) orderSeed {
 	if order.idempotencyKey == nil {
-		order.idempotencyKey = uuidPtr(uuidV7())
+		for i, oid := range seed.OrderIDs {
+			if oid == order.id {
+				key := seed.OrderIdempotencyKeys[i]
+				order.idempotencyKey = &key
+				break
+			}
+		}
 	}
 	if order.updatedAt.IsZero() {
 		order.updatedAt = order.createdAt
@@ -789,6 +824,8 @@ func printSummary(ctx context.Context, pool *pgxpool.Pool, start time.Time) {
 		"shipments",
 		"order_status_histories",
 		"order_relations",
+		"return_requests",
+		"return_request_items",
 	}
 
 	log.Println("═══════════════════════════════════════════")
@@ -813,13 +850,137 @@ func vnpayPayDate(value time.Time) string {
 	return value.Format("20060102150405")
 }
 
-func uuidV7() uuid.UUID {
-	id, err := uuid.NewV7()
-	if err != nil {
-		log.Fatalf("generate uuid v7 failed: %v", err)
+func seedReturnRequests(ctx context.Context, pool *pgxpool.Pool, orderItemIDsByOrderID map[uuid.UUID][]uuid.UUID) {
+	log.Println("Seeding return requests...")
+
+	type returnRequest struct {
+		id           uuid.UUID
+		orderID      uuid.UUID
+		userID       uuid.UUID
+		status       string
+		reasonCode   string
+		reasonText   string
+		adminNote    *string
+		refundMethod string
+		refundAmount int64
+		createdAt    time.Time
+		itemIDs      []uuid.UUID
+		quantity     int64
+		condition    string
 	}
 
-	return id
+	approvedNote := strPtr("Đã duyệt yêu cầu, vui lòng gửi hàng về kho")
+	refundedNote := strPtr("Đã hoàn tiền vào tài khoản gốc")
+
+	requests := []returnRequest{
+		{
+			id:           seed.ReturnRequestIDs[0],
+			orderID:      seed.OrderIDs[0],
+			userID:       seed.UserNormalID,
+			status:       "refunded",
+			reasonCode:   "wrong_size",
+			reasonText:   "Áo to hơn size đặt, muốn hoàn tiền",
+			adminNote:    refundedNote,
+			refundMethod: "original",
+			refundAmount: 199000,
+			createdAt:    seedNow.Add(-60 * time.Hour),
+			itemIDs:      orderItemIDsByOrderID[seed.OrderIDs[0]],
+			quantity:     1,
+			condition:    "new",
+		},
+		{
+			id:           seed.ReturnRequestIDs[1],
+			orderID:      seed.OrderIDs[2],
+			userID:       seed.UserModeratorID,
+			status:       "approved",
+			reasonCode:   "defective",
+			reasonText:   "Giày bị bong keo sau khi mở hộp",
+			adminNote:    approvedNote,
+			refundMethod: "loyalty",
+			refundAmount: 2149000,
+			createdAt:    seedNow.Add(-20 * time.Hour),
+			itemIDs:      orderItemIDsByOrderID[seed.OrderIDs[2]],
+			quantity:     1,
+			condition:    "damaged",
+		},
+		{
+			id:           seed.ReturnRequestIDs[2],
+			orderID:      seed.OrderIDs[3],
+			userID:       seed.UserAdminID,
+			status:       "pending_approval",
+			reasonCode:   "changed_mind",
+			reasonText:   "Đổi ý không muốn dùng nữa",
+			adminNote:    nil,
+			refundMethod: "original",
+			refundAmount: 1299000,
+			createdAt:    seedNow.Add(-2 * time.Hour),
+			itemIDs:      orderItemIDsByOrderID[seed.OrderIDs[3]],
+			quantity:     1,
+			condition:    "new",
+		},
+	}
+
+	itemGlobalIdx := 0
+	for _, req := range requests {
+		mustExec(ctx, pool, `
+			INSERT INTO return_requests (
+				id,
+				order_id,
+				user_id,
+				status,
+				reason_code,
+				reason_text,
+				photos,
+				admin_note,
+				refund_method,
+				refund_amount,
+				created_at,
+				updated_at
+			)
+			VALUES ($1, $2, $3, $4, $5, $6, $7::TEXT[], $8, $9, $10, $11, $12)`,
+			req.id,
+			req.orderID,
+			req.userID,
+			req.status,
+			req.reasonCode,
+			req.reasonText,
+			[]string{},
+			req.adminNote,
+			req.refundMethod,
+			req.refundAmount,
+			req.createdAt,
+			req.createdAt,
+		)
+
+		if len(req.itemIDs) == 0 {
+			log.Fatalf("no order_items found for order %s when seeding return request", req.orderID)
+		}
+
+		if itemGlobalIdx >= len(seed.ReturnRequestItemIDs) {
+			log.Fatalf("return_request_items count exceeds seed.ReturnRequestItemIDs=%d", len(seed.ReturnRequestItemIDs))
+		}
+		itemID := seed.ReturnRequestItemIDs[itemGlobalIdx]
+		itemGlobalIdx++
+
+		mustExec(ctx, pool, `
+			INSERT INTO return_request_items (
+				id,
+				return_request_id,
+				order_item_id,
+				quantity,
+				item_condition,
+				created_at
+			)
+			VALUES ($1, $2, $3, $4, $5, $6)`,
+			itemID,
+			req.id,
+			req.itemIDs[0],
+			req.quantity,
+			req.condition,
+			req.createdAt,
+		)
+	}
+	log.Printf("Seeded %d return_requests", len(requests))
 }
 
 //go:fix inline

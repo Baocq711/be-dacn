@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS wards (
 );
 
 CREATE TABLE IF NOT EXISTS shipping_providers (
-  id UUID NOT NULL DEFAULT GEN_RANDOM_UUID(),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   code TEXT NOT NULL,
   name TEXT NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS shipping_providers (
 );
 
 CREATE TABLE IF NOT EXISTS provider_location_mappings (
-  id UUID NOT NULL DEFAULT GEN_RANDOM_UUID(),
+  id UUID NOT NULL DEFAULT UUIDV7(),
   provider_id UUID NOT NULL,
   level TEXT NOT NULL,
   internal_code TEXT NOT NULL,
