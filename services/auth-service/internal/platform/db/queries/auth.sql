@@ -88,7 +88,7 @@ FROM
   JOIN users u ON u.id = a.user_id
 WHERE
   a.user_id = $1
-  AND a.provider = 'LOCAL'
+  AND a.provider = 'local'
   AND a.deleted_at IS NULL
   AND u.deleted_at IS NULL;
 

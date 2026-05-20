@@ -10,6 +10,8 @@ type Service interface {
 	UpdateProduct(ctx context.Context, input *UpdateProductInput) (*UpdateProductResult, error)
 	DeleteProduct(ctx context.Context, input *DeleteProductInput) error
 	VirtualTryOn(ctx context.Context, input *VirtualTryOnInput) (*VirtualTryOnResult, error)
+	SearchProducts(ctx context.Context, input *SearchProductsInput) (*SearchProductsResult, error)
+	AutocompleteProducts(ctx context.Context, input *AutocompleteProductsInput) (*AutocompleteProductsResult, error)
 }
 
 type ServiceDeps struct {
@@ -52,4 +54,12 @@ func (s *service) DeleteProduct(ctx context.Context, input *DeleteProductInput) 
 
 func (s *service) VirtualTryOn(ctx context.Context, input *VirtualTryOnInput) (*VirtualTryOnResult, error) {
 	return s.client.VirtualTryOn(ctx, input)
+}
+
+func (s *service) SearchProducts(ctx context.Context, input *SearchProductsInput) (*SearchProductsResult, error) {
+	return s.client.SearchProducts(ctx, input)
+}
+
+func (s *service) AutocompleteProducts(ctx context.Context, input *AutocompleteProductsInput) (*AutocompleteProductsResult, error) {
+	return s.client.AutocompleteProducts(ctx, input)
 }

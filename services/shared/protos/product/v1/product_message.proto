@@ -53,6 +53,40 @@ message GetAllProductRequest {
   optional string             category_slug      = 4;
 }
 
+message SearchProductsRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional string             order_by           = 2;
+  optional string             category_id        = 3;
+  optional string             category_slug      = 4;
+  optional int64              min_price          = 5;
+  optional int64              max_price          = 6;
+  repeated string             tag_ids            = 7;
+  optional double             min_rating         = 8;
+  optional bool               in_stock_only      = 9;
+  optional bool               on_sale_only       = 10;
+}
+
+message SearchProductsResponse {
+  repeated Product             products            = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message AutocompleteProductsRequest {
+  string         prefix = 1;
+  optional int64 limit  = 2;
+}
+
+message AutocompleteProductsResponse {
+  message Suggestion {
+    string          product_id = 1;
+    string          name       = 2;
+    string          slug       = 3;
+    int64           base_price = 4;
+    repeated string images     = 5;
+  }
+  repeated Suggestion suggestions = 1;
+}
+
 message GetAllProductResponse {
   repeated Product             products            = 1;
   common.v1.PaginationResponse pagination_response = 2;

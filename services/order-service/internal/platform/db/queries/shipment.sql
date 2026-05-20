@@ -166,11 +166,11 @@ SET
     tracking_number
   ),
   shipped_at = CASE
-    WHEN sqlc.arg ('status') IN ('SHIPPED', 'IN_TRANSIT', 'DELIVERED') THEN COALESCE(shipped_at, NOW())
+    WHEN sqlc.arg ('status') IN ('shipped', 'in_transit', 'delivered') THEN COALESCE(shipped_at, NOW())
     ELSE shipped_at
   END,
   delivered_at = CASE
-    WHEN sqlc.arg ('status') = 'DELIVERED' THEN COALESCE(delivered_at, NOW())
+    WHEN sqlc.arg ('status') = 'delivered' THEN COALESCE(delivered_at, NOW())
     ELSE delivered_at
   END
 WHERE

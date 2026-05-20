@@ -714,11 +714,11 @@ SET
     tracking_number
   ),
   shipped_at = CASE
-    WHEN $1 IN ('SHIPPED', 'IN_TRANSIT', 'DELIVERED') THEN COALESCE(shipped_at, NOW())
+    WHEN $1 IN ('shipped', 'in_transit', 'delivered') THEN COALESCE(shipped_at, NOW())
     ELSE shipped_at
   END,
   delivered_at = CASE
-    WHEN $1 = 'DELIVERED' THEN COALESCE(delivered_at, NOW())
+    WHEN $1 = 'delivered' THEN COALESCE(delivered_at, NOW())
     ELSE delivered_at
   END
 WHERE
@@ -770,11 +770,11 @@ type UpdateShipmentStatusByIdRow struct {
 //	    tracking_number
 //	  ),
 //	  shipped_at = CASE
-//	    WHEN $1 IN ('SHIPPED', 'IN_TRANSIT', 'DELIVERED') THEN COALESCE(shipped_at, NOW())
+//	    WHEN $1 IN ('shipped', 'in_transit', 'delivered') THEN COALESCE(shipped_at, NOW())
 //	    ELSE shipped_at
 //	  END,
 //	  delivered_at = CASE
-//	    WHEN $1 = 'DELIVERED' THEN COALESCE(delivered_at, NOW())
+//	    WHEN $1 = 'delivered' THEN COALESCE(delivered_at, NOW())
 //	    ELSE delivered_at
 //	  END
 //	WHERE

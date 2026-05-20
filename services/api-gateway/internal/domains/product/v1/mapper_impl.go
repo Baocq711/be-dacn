@@ -12,6 +12,33 @@ import (
 
 type ClientMapperImpl struct{}
 
+func (c *ClientMapperImpl) ToAutocompleteProductsRequest(source *AutocompleteProductsInput) *v1.AutocompleteProductsRequest {
+	var pProductv1AutocompleteProductsRequest *v1.AutocompleteProductsRequest
+	if source != nil {
+		var productv1AutocompleteProductsRequest v1.AutocompleteProductsRequest
+		productv1AutocompleteProductsRequest.Prefix = (*source).Prefix
+		if (*source).Limit != nil {
+			xint64 := *(*source).Limit
+			productv1AutocompleteProductsRequest.Limit = &xint64
+		}
+		pProductv1AutocompleteProductsRequest = &productv1AutocompleteProductsRequest
+	}
+	return pProductv1AutocompleteProductsRequest
+}
+func (c *ClientMapperImpl) ToAutocompleteProductsResult(source *v1.AutocompleteProductsResponse) *AutocompleteProductsResult {
+	var pV1AutocompleteProductsResult *AutocompleteProductsResult
+	if source != nil {
+		var v1AutocompleteProductsResult AutocompleteProductsResult
+		if (*source).Suggestions != nil {
+			v1AutocompleteProductsResult.Suggestions = make([]*AutocompleteSuggestion, len((*source).Suggestions))
+			for i := 0; i < len((*source).Suggestions); i++ {
+				v1AutocompleteProductsResult.Suggestions[i] = c.autocompleteSuggestionResponseToResult((*source).Suggestions[i])
+			}
+		}
+		pV1AutocompleteProductsResult = &v1AutocompleteProductsResult
+	}
+	return pV1AutocompleteProductsResult
+}
 func (c *ClientMapperImpl) ToCreateProductRequest(source *CreateProductInput) *v1.CreateProductRequest {
 	var pProductv1CreateProductRequest *v1.CreateProductRequest
 	if source != nil {
@@ -170,6 +197,68 @@ func (c *ClientMapperImpl) ToListProductsResult(source *v1.GetAllProductResponse
 	}
 	return pV1ListProductsResult
 }
+func (c *ClientMapperImpl) ToSearchProductsRequest(source *SearchProductsInput) *v1.SearchProductsRequest {
+	var pProductv1SearchProductsRequest *v1.SearchProductsRequest
+	if source != nil {
+		var productv1SearchProductsRequest v1.SearchProductsRequest
+		productv1SearchProductsRequest.PaginationRequest = dto.ToPaginationRequest((*source).PaginationRequest)
+		if (*source).OrderBy != nil {
+			xstring := *(*source).OrderBy
+			productv1SearchProductsRequest.OrderBy = &xstring
+		}
+		if (*source).CategoryId != nil {
+			xstring2 := *(*source).CategoryId
+			productv1SearchProductsRequest.CategoryId = &xstring2
+		}
+		if (*source).CategorySlug != nil {
+			xstring3 := *(*source).CategorySlug
+			productv1SearchProductsRequest.CategorySlug = &xstring3
+		}
+		if (*source).MinPrice != nil {
+			xint64 := *(*source).MinPrice
+			productv1SearchProductsRequest.MinPrice = &xint64
+		}
+		if (*source).MaxPrice != nil {
+			xint642 := *(*source).MaxPrice
+			productv1SearchProductsRequest.MaxPrice = &xint642
+		}
+		if (*source).TagIds != nil {
+			productv1SearchProductsRequest.TagIds = make([]string, len((*source).TagIds))
+			for i := 0; i < len((*source).TagIds); i++ {
+				productv1SearchProductsRequest.TagIds[i] = (*source).TagIds[i]
+			}
+		}
+		if (*source).MinRating != nil {
+			xfloat64 := *(*source).MinRating
+			productv1SearchProductsRequest.MinRating = &xfloat64
+		}
+		if (*source).InStockOnly != nil {
+			xbool := *(*source).InStockOnly
+			productv1SearchProductsRequest.InStockOnly = &xbool
+		}
+		if (*source).OnSaleOnly != nil {
+			xbool2 := *(*source).OnSaleOnly
+			productv1SearchProductsRequest.OnSaleOnly = &xbool2
+		}
+		pProductv1SearchProductsRequest = &productv1SearchProductsRequest
+	}
+	return pProductv1SearchProductsRequest
+}
+func (c *ClientMapperImpl) ToSearchProductsResult(source *v1.SearchProductsResponse) *SearchProductsResult {
+	var pV1SearchProductsResult *SearchProductsResult
+	if source != nil {
+		var v1SearchProductsResult SearchProductsResult
+		if (*source).Products != nil {
+			v1SearchProductsResult.Products = make([]*Product, len((*source).Products))
+			for i := 0; i < len((*source).Products); i++ {
+				v1SearchProductsResult.Products[i] = c.productResponseToResult((*source).Products[i])
+			}
+		}
+		v1SearchProductsResult.PaginationResponse = dto.ToPaginationResponse((*source).PaginationResponse)
+		pV1SearchProductsResult = &v1SearchProductsResult
+	}
+	return pV1SearchProductsResult
+}
 func (c *ClientMapperImpl) ToUpdateProductRequest(source *UpdateProductInput) *v1.UpdateProductRequest {
 	var pProductv1UpdateProductRequest *v1.UpdateProductRequest
 	if source != nil {
@@ -274,6 +363,24 @@ func (c *ClientMapperImpl) ToVirtualTryOnResult(source *v1.VirtualTryOnResponse)
 		pV1VirtualTryOnResult = &v1VirtualTryOnResult
 	}
 	return pV1VirtualTryOnResult
+}
+func (c *ClientMapperImpl) autocompleteSuggestionResponseToResult(source *v1.AutocompleteProductsResponse_Suggestion) *AutocompleteSuggestion {
+	var pV1AutocompleteSuggestion *AutocompleteSuggestion
+	if source != nil {
+		var v1AutocompleteSuggestion AutocompleteSuggestion
+		v1AutocompleteSuggestion.ProductId = (*source).ProductId
+		v1AutocompleteSuggestion.Name = (*source).Name
+		v1AutocompleteSuggestion.Slug = (*source).Slug
+		v1AutocompleteSuggestion.BasePrice = (*source).BasePrice
+		if (*source).Images != nil {
+			v1AutocompleteSuggestion.Images = make([]string, len((*source).Images))
+			for i := 0; i < len((*source).Images); i++ {
+				v1AutocompleteSuggestion.Images[i] = (*source).Images[i]
+			}
+		}
+		pV1AutocompleteSuggestion = &v1AutocompleteSuggestion
+	}
+	return pV1AutocompleteSuggestion
 }
 func (c *ClientMapperImpl) categoryResponseToResult(source *v1.Category) *Category {
 	var pV1Category *Category
@@ -436,6 +543,33 @@ func (c *ClientMapperImpl) tagResponseToResult(source *v1.Tag) *Tag {
 
 type HandlerMapperImpl struct{}
 
+func (c *HandlerMapperImpl) ToAutocompleteProductsInput(source *AutocompleteProductsRequest) *AutocompleteProductsInput {
+	var pV1AutocompleteProductsInput *AutocompleteProductsInput
+	if source != nil {
+		var v1AutocompleteProductsInput AutocompleteProductsInput
+		v1AutocompleteProductsInput.Prefix = (*source).Query.Prefix
+		if (*source).Query.Limit != nil {
+			xint64 := *(*source).Query.Limit
+			v1AutocompleteProductsInput.Limit = &xint64
+		}
+		pV1AutocompleteProductsInput = &v1AutocompleteProductsInput
+	}
+	return pV1AutocompleteProductsInput
+}
+func (c *HandlerMapperImpl) ToAutocompleteProductsResponse(source *AutocompleteProductsResult) *AutocompleteProductsResponse {
+	var pV1AutocompleteProductsResponse *AutocompleteProductsResponse
+	if source != nil {
+		var v1AutocompleteProductsResponse AutocompleteProductsResponse
+		if (*source).Suggestions != nil {
+			v1AutocompleteProductsResponse.Suggestions = make([]*AutocompleteSuggestionResponse, len((*source).Suggestions))
+			for i := 0; i < len((*source).Suggestions); i++ {
+				v1AutocompleteProductsResponse.Suggestions[i] = c.autocompleteSuggestionToResponse((*source).Suggestions[i])
+			}
+		}
+		pV1AutocompleteProductsResponse = &v1AutocompleteProductsResponse
+	}
+	return pV1AutocompleteProductsResponse
+}
 func (c *HandlerMapperImpl) ToCreateProductInput(source *CreateProductRequest) *CreateProductInput {
 	var pV1CreateProductInput *CreateProductInput
 	if source != nil {
@@ -594,6 +728,68 @@ func (c *HandlerMapperImpl) ToListProductsResponse(source *ListProductsResult) *
 	}
 	return pV1ListProductsResponse
 }
+func (c *HandlerMapperImpl) ToSearchProductsInput(source *SearchProductsRequest) *SearchProductsInput {
+	var pV1SearchProductsInput *SearchProductsInput
+	if source != nil {
+		var v1SearchProductsInput SearchProductsInput
+		v1SearchProductsInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
+		if (*source).Query.OrderBy != nil {
+			xstring := *(*source).Query.OrderBy
+			v1SearchProductsInput.OrderBy = &xstring
+		}
+		if (*source).Query.CategoryId != nil {
+			xstring2 := *(*source).Query.CategoryId
+			v1SearchProductsInput.CategoryId = &xstring2
+		}
+		if (*source).Query.CategorySlug != nil {
+			xstring3 := *(*source).Query.CategorySlug
+			v1SearchProductsInput.CategorySlug = &xstring3
+		}
+		if (*source).Query.MinPrice != nil {
+			xint64 := *(*source).Query.MinPrice
+			v1SearchProductsInput.MinPrice = &xint64
+		}
+		if (*source).Query.MaxPrice != nil {
+			xint642 := *(*source).Query.MaxPrice
+			v1SearchProductsInput.MaxPrice = &xint642
+		}
+		if (*source).Query.TagIds != nil {
+			v1SearchProductsInput.TagIds = make([]string, len((*source).Query.TagIds))
+			for i := 0; i < len((*source).Query.TagIds); i++ {
+				v1SearchProductsInput.TagIds[i] = (*source).Query.TagIds[i]
+			}
+		}
+		if (*source).Query.MinRating != nil {
+			xfloat64 := *(*source).Query.MinRating
+			v1SearchProductsInput.MinRating = &xfloat64
+		}
+		if (*source).Query.InStockOnly != nil {
+			xbool := *(*source).Query.InStockOnly
+			v1SearchProductsInput.InStockOnly = &xbool
+		}
+		if (*source).Query.OnSaleOnly != nil {
+			xbool2 := *(*source).Query.OnSaleOnly
+			v1SearchProductsInput.OnSaleOnly = &xbool2
+		}
+		pV1SearchProductsInput = &v1SearchProductsInput
+	}
+	return pV1SearchProductsInput
+}
+func (c *HandlerMapperImpl) ToSearchProductsResponse(source *SearchProductsResult) *SearchProductsResponse {
+	var pV1SearchProductsResponse *SearchProductsResponse
+	if source != nil {
+		var v1SearchProductsResponse SearchProductsResponse
+		if (*source).Products != nil {
+			v1SearchProductsResponse.Products = make([]*ProductResponse, len((*source).Products))
+			for i := 0; i < len((*source).Products); i++ {
+				v1SearchProductsResponse.Products[i] = c.productToResponse((*source).Products[i])
+			}
+		}
+		v1SearchProductsResponse.PaginationResponse = c.pDtoPaginationResponseToPDtoPaginationResponse((*source).PaginationResponse)
+		pV1SearchProductsResponse = &v1SearchProductsResponse
+	}
+	return pV1SearchProductsResponse
+}
 func (c *HandlerMapperImpl) ToUpdateProductInput(source *UpdateProductRequest) *UpdateProductInput {
 	var pV1UpdateProductInput *UpdateProductInput
 	if source != nil {
@@ -698,6 +894,24 @@ func (c *HandlerMapperImpl) ToVirtualTryOnResponse(source *VirtualTryOnResult) *
 		pV1VirtualTryOnResponse = &v1VirtualTryOnResponse
 	}
 	return pV1VirtualTryOnResponse
+}
+func (c *HandlerMapperImpl) autocompleteSuggestionToResponse(source *AutocompleteSuggestion) *AutocompleteSuggestionResponse {
+	var pV1AutocompleteSuggestionResponse *AutocompleteSuggestionResponse
+	if source != nil {
+		var v1AutocompleteSuggestionResponse AutocompleteSuggestionResponse
+		v1AutocompleteSuggestionResponse.ProductId = (*source).ProductId
+		v1AutocompleteSuggestionResponse.Name = (*source).Name
+		v1AutocompleteSuggestionResponse.Slug = (*source).Slug
+		v1AutocompleteSuggestionResponse.BasePrice = (*source).BasePrice
+		if (*source).Images != nil {
+			v1AutocompleteSuggestionResponse.Images = make([]string, len((*source).Images))
+			for i := 0; i < len((*source).Images); i++ {
+				v1AutocompleteSuggestionResponse.Images[i] = (*source).Images[i]
+			}
+		}
+		pV1AutocompleteSuggestionResponse = &v1AutocompleteSuggestionResponse
+	}
+	return pV1AutocompleteSuggestionResponse
 }
 func (c *HandlerMapperImpl) categoryToResponse(source *Category) *CategoryResponse {
 	var pV1CategoryResponse *CategoryResponse

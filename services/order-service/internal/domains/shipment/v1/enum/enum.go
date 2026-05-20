@@ -1,6 +1,6 @@
 package enum
 
-//go:generate go run github.com/dmarkham/enumer -type=ShipmentStatus -sql -trimprefix=ShipmentStatus_ -transform=upper -linecomment -typederrors -output=enum_impl.go
+//go:generate go run github.com/dmarkham/enumer -type=ShipmentStatus -sql -trimprefix=ShipmentStatus_ -transform=lower -linecomment -typederrors -output=enum_impl.go
 
 type ShipmentStatus int
 

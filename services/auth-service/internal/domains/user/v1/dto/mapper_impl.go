@@ -124,8 +124,6 @@ func (c *HandlerMapperImpl) enumGenderToEnumGender(source enum.Gender) enum.Gend
 		enumGender = enum.GenderMALE
 	case enum.GenderOTHER:
 		enumGender = enum.GenderOTHER
-	case enum.GenderUNSPECIFIED:
-		enumGender = enum.GenderUNSPECIFIED
 	default: // ignored
 	}
 	return enumGender
@@ -342,8 +340,6 @@ func (c *RepositoryMapperImpl) enumGenderToEnumGender2(source enum.Gender) enum.
 		enumGender = enum.GenderMALE
 	case enum.GenderOTHER:
 		enumGender = enum.GenderOTHER
-	case enum.GenderUNSPECIFIED:
-		enumGender = enum.GenderUNSPECIFIED
 	default: // ignored
 	}
 	return enumGender

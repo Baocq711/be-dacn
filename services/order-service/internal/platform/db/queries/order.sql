@@ -577,7 +577,7 @@ SELECT
 FROM
   orders
 WHERE
-  status = 'PENDING'
+  status = 'pending'
   AND expires_at IS NOT NULL
   AND expires_at <= NOW()
   AND deleted_at IS NULL
@@ -598,8 +598,8 @@ FROM
   JOIN payments p ON p.order_id = o.id
     AND p.deleted_at IS NULL
 WHERE
-  o.status = 'PENDING'
-  AND p.status = 'PAID'
+  o.status = 'pending'
+  AND p.status = 'paid'
   AND o.created_at > NOW() - INTERVAL '24 hours'
   AND o.deleted_at IS NULL
 LIMIT

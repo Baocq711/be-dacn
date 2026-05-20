@@ -1,6 +1,6 @@
 package enum
 
-//go:generate go run github.com/dmarkham/enumer -type=OrderStatus,OrderType,RelationType,ItemType -sql -trimprefix=OrderStatus,OrderType,RelationType,ItemType -transform=upper -linecomment -typederrors -output=enum_impl.go
+//go:generate go run github.com/dmarkham/enumer -type=OrderStatus,OrderType,RelationType,ItemType -sql -trimprefix=OrderStatus,OrderType,RelationType,ItemType -transform=lower -linecomment -typederrors -output=enum_impl.go
 
 type OrderStatus int
 

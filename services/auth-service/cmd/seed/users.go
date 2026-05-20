@@ -99,7 +99,7 @@ func seedUsers(ctx context.Context, pool *pgxpool.Pool) {
 
 		_, err = pool.Exec(ctx, `
 			INSERT INTO auth (id, user_id, password_hash, provider)
-			VALUES ($1, $2, $3, 'LOCAL')`,
+			VALUES ($1, $2, $3, 'local')`,
 			u.authID, u.id, passwordHash,
 		)
 		if err != nil {

@@ -1,9 +1,9 @@
 -- ===================== TYPES =====================
-CREATE TYPE auth_provider AS ENUM('LOCAL', 'GOOGLE');
+CREATE TYPE auth_provider AS ENUM('local', 'google');
 
-CREATE TYPE otp_type AS ENUM('SIGN_UP', 'CHANGE_PASSWORD', 'RESET_PASSWORD');
+CREATE TYPE otp_type AS ENUM('sign_up', 'change_password', 'reset_password');
 
-CREATE TYPE point_transaction_type AS ENUM('EARN', 'REDEEM', 'EXPIRE', 'ADJUST');
+CREATE TYPE point_transaction_type AS ENUM('earn', 'redeem', 'expire', 'adjust');
 
 CREATE TYPE gender AS ENUM('male', 'female', 'other');
 
@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS auth (
   id UUID DEFAULT uuidv7 (),
   user_id UUID NOT NULL,
   password_hash TEXT,
-  provider auth_provider NOT NULL DEFAULT 'LOCAL',
+  provider auth_provider NOT NULL DEFAULT 'local',
   provider_id TEXT,
   provider_refresh_token TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

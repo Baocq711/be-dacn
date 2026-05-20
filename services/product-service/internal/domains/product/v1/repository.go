@@ -22,6 +22,9 @@ type Repository interface {
 	GetProductsByIds(context.Context, *dto.GetProductsByIdsParams) ([]*dto.GetProductsByIdsResult, error)
 	UpdateProduct(context.Context, *dto.UpdateProductParams) (*dto.UpdateProductResult, error)
 	CreateVirtualTryOn(context.Context, *dto.CreateVirtualTryOnParams) (*dto.CreateVirtualTryOnResult, error)
+	SearchProducts(context.Context, *dto.SearchProductsParams) ([]*dto.SearchProductsResult, error)
+	CountSearchProducts(context.Context, *dto.CountSearchProductsParams) (int64, error)
+	AutocompleteProducts(context.Context, *dto.AutocompleteProductsParams) ([]*dto.AutocompleteProductsResult, error)
 }
 
 type repository struct {
@@ -168,4 +171,41 @@ func (r *repository) CreateVirtualTryOn(ctx context.Context, params *dto.CreateV
 	}
 
 	return r.mapper.ToCreateVirtualTryOn(res), nil
+}
+
+func (r *repository) SearchProducts(ctx context.Context, params *dto.SearchProductsParams) ([]*dto.SearchProductsResult, error) {
+	res, err := r.q.SearchProducts(ctx, r.mapper.ToSearchProductsParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToSearchProductsResult(res)
+	if results == nil {
+		return []*dto.SearchProductsResult{}, nil
+	}
+
+	return results, nil
+}
+
+func (r *repository) CountSearchProducts(ctx context.Context, params *dto.CountSearchProductsParams) (int64, error) {
+	res, err := r.q.CountSearchProducts(ctx, r.mapper.ToCountSearchProductsParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+
+	return res, nil
+}
+
+func (r *repository) AutocompleteProducts(ctx context.Context, params *dto.AutocompleteProductsParams) ([]*dto.AutocompleteProductsResult, error) {
+	res, err := r.q.AutocompleteProducts(ctx, r.mapper.ToAutocompleteProductsParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+
+	results := r.mapper.ToAutocompleteProductsResult(res)
+	if results == nil {
+		return []*dto.AutocompleteProductsResult{}, nil
+	}
+
+	return results, nil
 }

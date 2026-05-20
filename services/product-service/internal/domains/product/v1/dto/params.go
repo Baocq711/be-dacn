@@ -79,3 +79,36 @@ type CreateVirtualTryOnParams struct {
 	Seed               int64
 	ProcessingTime     float64
 }
+
+type SearchProductsParams struct {
+	Search       *string
+	CategoryId   *uuid.UUID
+	CategoryPath *string
+	MinPrice     *int64
+	MaxPrice     *int64
+	TagIds       []uuid.UUID
+	InStockOnly  *bool
+	OnSaleOnly   *bool
+	MinRating    *float64
+	OrderBy      *string
+	Order        *string
+	Offset       int64
+	Limit        int64
+}
+
+type CountSearchProductsParams struct {
+	Search       *string
+	CategoryId   *uuid.UUID
+	CategoryPath *string
+	MinPrice     *int64
+	MaxPrice     *int64
+	TagIds       []uuid.UUID
+	InStockOnly  *bool
+	OnSaleOnly   *bool
+	MinRating    *float64
+}
+
+type AutocompleteProductsParams struct {
+	Prefix string
+	Limit  int64
+}

@@ -99,3 +99,20 @@ type TagResponse struct {
 	CreatedAt   *time.Time `json:"createdAt,omitempty"`
 	UpdatedAt   *time.Time `json:"updatedAt,omitempty"`
 }
+
+type SearchProductsResponse struct {
+	Products           []*ProductResponse      `json:"products"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
+}
+
+type AutocompleteSuggestionResponse struct {
+	ProductId string   `json:"productId"`
+	Name      string   `json:"name"`
+	Slug      string   `json:"slug"`
+	BasePrice int64    `json:"basePrice"`
+	Images    []string `json:"images,omitempty"`
+}
+
+type AutocompleteProductsResponse struct {
+	Suggestions []*AutocompleteSuggestionResponse `json:"suggestions"`
+}

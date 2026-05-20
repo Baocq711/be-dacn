@@ -608,14 +608,14 @@ func (c *RepositoryMapperImpl) ToUpsertCartItemParams(source *UpsertCartItemPara
 func (c *RepositoryMapperImpl) enumCartStatusToEnumCartStatus(source enum.CartStatus) enum.CartStatus {
 	var enumCartStatus enum.CartStatus
 	switch source {
-	case enum.CartStatusAbandoned:
-		enumCartStatus = enum.CartStatusAbandoned
-	case enum.CartStatusActive:
-		enumCartStatus = enum.CartStatusActive
-	case enum.CartStatusCheckedOut:
-		enumCartStatus = enum.CartStatusCheckedOut
-	case enum.CartStatusUnspecified:
-		enumCartStatus = enum.CartStatusUnspecified
+	case enum.CartStatusABANDONED:
+		enumCartStatus = enum.CartStatusABANDONED
+	case enum.CartStatusACTIVE:
+		enumCartStatus = enum.CartStatusACTIVE
+	case enum.CartStatusCHECKED_OUT:
+		enumCartStatus = enum.CartStatusCHECKED_OUT
+	case enum.CartStatusUNSPECIFIED:
+		enumCartStatus = enum.CartStatusUNSPECIFIED
 	default: // ignored
 	}
 	return enumCartStatus

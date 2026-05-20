@@ -9,6 +9,19 @@ import (
 )
 
 type Querier interface {
+	//CheckReturnExistsForOrder
+	//
+	//  SELECT
+	//    EXISTS (
+	//      SELECT
+	//        1
+	//      FROM
+	//        return_requests
+	//      WHERE
+	//        order_id = $1::uuid
+	//        AND status NOT IN ('rejected', 'cancelled', 'refunded')
+	//    )
+	CheckReturnExistsForOrder(ctx context.Context, arg *CheckReturnExistsForOrderParams) (bool, error)
 	//CountMyOrders
 	//
 	//  SELECT
@@ -113,6 +126,31 @@ type Querier interface {
 	//      OR method = $4
 	//    )
 	CountPayments(ctx context.Context, arg *CountPaymentsParams) (int64, error)
+	//CountReturnRequestsByUser
+	//
+	//  SELECT
+	//    COUNT(*)
+	//  FROM
+	//    return_requests
+	//  WHERE
+	//    user_id = $1::uuid
+	//    AND (
+	//      $2::return_status IS NULL
+	//      OR status = $2::return_status
+	//    )
+	CountReturnRequestsByUser(ctx context.Context, arg *CountReturnRequestsByUserParams) (int64, error)
+	//CountReturnRequestsForAdmin
+	//
+	//  SELECT
+	//    COUNT(*)
+	//  FROM
+	//    return_requests
+	//  WHERE
+	//    (
+	//      $1::return_status IS NULL
+	//      OR status = $1::return_status
+	//    )
+	CountReturnRequestsForAdmin(ctx context.Context, arg *CountReturnRequestsForAdminParams) (int64, error)
 	//CountShipments
 	//
 	//  SELECT
@@ -298,6 +336,70 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	CreatePayment(ctx context.Context, arg *CreatePaymentParams) (*CreatePaymentRow, error)
+	//CreateReturnRequest
+	//
+	//  INSERT INTO
+	//    return_requests (
+	//      id,
+	//      order_id,
+	//      user_id,
+	//      reason_code,
+	//      reason_text,
+	//      photos,
+	//      refund_method,
+	//      refund_amount
+	//    )
+	//  VALUES
+	//    (
+	//      $1::uuid,
+	//      $2::uuid,
+	//      $3::uuid,
+	//      $4::return_reason_code,
+	//      $5,
+	//      $6::text[],
+	//      $7::refund_method,
+	//      $8::bigint
+	//    )
+	//  RETURNING
+	//    id AS return_request_id,
+	//    order_id,
+	//    user_id,
+	//    status,
+	//    reason_code,
+	//    reason_text,
+	//    photos,
+	//    admin_note,
+	//    refund_method,
+	//    refund_amount,
+	//    created_at,
+	//    updated_at
+	CreateReturnRequest(ctx context.Context, arg *CreateReturnRequestParams) (*CreateReturnRequestRow, error)
+	//CreateReturnRequestItem
+	//
+	//  INSERT INTO
+	//    return_request_items (
+	//      id,
+	//      return_request_id,
+	//      order_item_id,
+	//      quantity,
+	//      item_condition
+	//    )
+	//  VALUES
+	//    (
+	//      $1::uuid,
+	//      $2::uuid,
+	//      $3::uuid,
+	//      $4::bigint,
+	//      $5::return_item_condition
+	//    )
+	//  RETURNING
+	//    id AS return_request_item_id,
+	//    return_request_id,
+	//    order_item_id,
+	//    quantity,
+	//    item_condition,
+	//    created_at
+	CreateReturnRequestItem(ctx context.Context, arg *CreateReturnRequestItemParams) (*CreateReturnRequestItemRow, error)
 	//CreateShipment
 	//
 	//  INSERT INTO
@@ -529,6 +631,26 @@ type Querier interface {
 	//    txn_ref = $1
 	//    AND deleted_at IS NULL
 	GetPaymentByTxnRef(ctx context.Context, arg *GetPaymentByTxnRefParams) (*GetPaymentByTxnRefRow, error)
+	//GetReturnRequestById
+	//
+	//  SELECT
+	//    id AS return_request_id,
+	//    order_id,
+	//    user_id,
+	//    status,
+	//    reason_code,
+	//    reason_text,
+	//    photos,
+	//    admin_note,
+	//    refund_method,
+	//    refund_amount,
+	//    created_at,
+	//    updated_at
+	//  FROM
+	//    return_requests
+	//  WHERE
+	//    id = $1::uuid
+	GetReturnRequestById(ctx context.Context, arg *GetReturnRequestByIdParams) (*GetReturnRequestByIdRow, error)
 	//GetShipmentById
 	//
 	//  SELECT
@@ -774,8 +896,8 @@ type Querier interface {
 	//    JOIN payments p ON p.order_id = o.id
 	//      AND p.deleted_at IS NULL
 	//  WHERE
-	//    o.status = 'PENDING'
-	//    AND p.status = 'PAID'
+	//    o.status = 'pending'
+	//    AND p.status = 'paid'
 	//    AND o.created_at > NOW() - INTERVAL '24 hours'
 	//    AND o.deleted_at IS NULL
 	//  LIMIT
@@ -851,13 +973,96 @@ type Querier interface {
 	//  FROM
 	//    orders
 	//  WHERE
-	//    status = 'PENDING'
+	//    status = 'pending'
 	//    AND expires_at IS NOT NULL
 	//    AND expires_at <= NOW()
 	//    AND deleted_at IS NULL
 	//  LIMIT
 	//    $1::BIGINT
 	ListPendingOrdersExpiredBefore(ctx context.Context, arg *ListPendingOrdersExpiredBeforeParams) ([]*ListPendingOrdersExpiredBeforeRow, error)
+	//ListReturnRequestItems
+	//
+	//  SELECT
+	//    ri.id AS return_request_item_id,
+	//    ri.return_request_id,
+	//    ri.order_item_id,
+	//    ri.quantity,
+	//    ri.item_condition,
+	//    ri.created_at,
+	//    oi.product_id,
+	//    oi.variant_id,
+	//    oi.product_name,
+	//    oi.sku,
+	//    oi.images AS item_images,
+	//    oi.final_price,
+	//    oi.quantity AS purchased_quantity
+	//  FROM
+	//    return_request_items ri
+	//    JOIN order_items oi ON oi.id = ri.order_item_id
+	//  WHERE
+	//    ri.return_request_id = $1::uuid
+	//  ORDER BY
+	//    ri.created_at ASC
+	ListReturnRequestItems(ctx context.Context, arg *ListReturnRequestItemsParams) ([]*ListReturnRequestItemsRow, error)
+	//ListReturnRequestsByUser
+	//
+	//  SELECT
+	//    id AS return_request_id,
+	//    order_id,
+	//    user_id,
+	//    status,
+	//    reason_code,
+	//    reason_text,
+	//    photos,
+	//    admin_note,
+	//    refund_method,
+	//    refund_amount,
+	//    created_at,
+	//    updated_at
+	//  FROM
+	//    return_requests
+	//  WHERE
+	//    user_id = $1::uuid
+	//    AND (
+	//      $2::return_status IS NULL
+	//      OR status = $2::return_status
+	//    )
+	//  ORDER BY
+	//    created_at DESC
+	//  LIMIT
+	//    $4::BIGINT
+	//  OFFSET
+	//    $3::BIGINT
+	ListReturnRequestsByUser(ctx context.Context, arg *ListReturnRequestsByUserParams) ([]*ListReturnRequestsByUserRow, error)
+	//ListReturnRequestsForAdmin
+	//
+	//  SELECT
+	//    id AS return_request_id,
+	//    order_id,
+	//    user_id,
+	//    status,
+	//    reason_code,
+	//    reason_text,
+	//    photos,
+	//    admin_note,
+	//    refund_method,
+	//    refund_amount,
+	//    created_at,
+	//    updated_at
+	//  FROM
+	//    return_requests
+	//  WHERE
+	//    (
+	//      $1::return_status IS NULL
+	//      OR status = $1::return_status
+	//    )
+	//  ORDER BY
+	//    created_at DESC
+	//  LIMIT
+	//    $3::BIGINT
+	//  OFFSET
+	//    $2::BIGINT
+	ListReturnRequestsForAdmin(ctx context.Context, arg *ListReturnRequestsForAdminParams) ([]*ListReturnRequestsForAdminRow, error)
 	//ListShipments
 	//
 	//  SELECT
@@ -1083,6 +1288,17 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	SoftDeleteShipmentById(ctx context.Context, arg *SoftDeleteShipmentByIdParams) (*SoftDeleteShipmentByIdRow, error)
+	//SumReturnedQuantityByOrderItem
+	//
+	//  SELECT
+	//    COALESCE(SUM(ri.quantity), 0)::bigint AS returned_qty
+	//  FROM
+	//    return_request_items ri
+	//    JOIN return_requests rr ON rr.id = ri.return_request_id
+	//  WHERE
+	//    ri.order_item_id = $1::uuid
+	//    AND rr.status NOT IN ('rejected', 'cancelled')
+	SumReturnedQuantityByOrderItem(ctx context.Context, arg *SumReturnedQuantityByOrderItemParams) (int64, error)
 	// Optimistic concurrency: only updates the row if its current status matches
 	// the expected from_status. Returns 0 rows if another transaction already
 	// moved the order to a different status, preventing double side-effects
@@ -1119,7 +1335,7 @@ type Querier interface {
 	//  UPDATE payments
 	//  SET
 	//    method = $1,
-	//    status = 'PENDING',
+	//    status = 'pending',
 	//    paid_at = NULL
 	//  WHERE
 	//    order_id = $2
@@ -1147,7 +1363,7 @@ type Querier interface {
 	//  SET
 	//    status = $1,
 	//    paid_at = CASE
-	//      WHEN $1 = 'PAID' THEN COALESCE(paid_at, NOW())
+	//      WHEN $1 = 'paid' THEN COALESCE(paid_at, NOW())
 	//      ELSE paid_at
 	//    END
 	//  WHERE
@@ -1190,7 +1406,7 @@ type Querier interface {
 	//    ),
 	//    status = COALESCE($6::payment_status, status),
 	//    paid_at = CASE
-	//      WHEN $6::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
+	//      WHEN $6::payment_status = 'paid' THEN COALESCE(paid_at, NOW())
 	//      ELSE paid_at
 	//    END,
 	//    vnpay_pay_date = COALESCE(
@@ -1226,6 +1442,28 @@ type Querier interface {
 	//    updated_at,
 	//    deleted_at
 	UpdatePaymentVnpayFieldsByOrderId(ctx context.Context, arg *UpdatePaymentVnpayFieldsByOrderIdParams) (*UpdatePaymentVnpayFieldsByOrderIdRow, error)
+	//UpdateReturnRequestStatus
+	//
+	//  UPDATE return_requests
+	//  SET
+	//    status = $1::return_status,
+	//    admin_note = COALESCE($2, admin_note)
+	//  WHERE
+	//    id = $3::uuid
+	//  RETURNING
+	//    id AS return_request_id,
+	//    order_id,
+	//    user_id,
+	//    status,
+	//    reason_code,
+	//    reason_text,
+	//    photos,
+	//    admin_note,
+	//    refund_method,
+	//    refund_amount,
+	//    created_at,
+	//    updated_at
+	UpdateReturnRequestStatus(ctx context.Context, arg *UpdateReturnRequestStatusParams) (*UpdateReturnRequestStatusRow, error)
 	// Optimistic concurrency: only updates if the current status equals from_status.
 	//
 	//  UPDATE shipments
@@ -1237,11 +1475,11 @@ type Querier interface {
 	//      tracking_number
 	//    ),
 	//    shipped_at = CASE
-	//      WHEN $1 IN ('SHIPPED', 'IN_TRANSIT', 'DELIVERED') THEN COALESCE(shipped_at, NOW())
+	//      WHEN $1 IN ('shipped', 'in_transit', 'delivered') THEN COALESCE(shipped_at, NOW())
 	//      ELSE shipped_at
 	//    END,
 	//    delivered_at = CASE
-	//      WHEN $1 = 'DELIVERED' THEN COALESCE(delivered_at, NOW())
+	//      WHEN $1 = 'delivered' THEN COALESCE(delivered_at, NOW())
 	//      ELSE delivered_at
 	//    END
 	//  WHERE

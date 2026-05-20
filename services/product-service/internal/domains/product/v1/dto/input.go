@@ -60,6 +60,24 @@ type VirtualTryOnInput struct {
 	Seed               int64
 }
 
+type SearchProductsInput struct {
+	*grpcDto.PaginationRequest
+	OrderBy      *string
+	CategoryId   *uuid.UUID
+	CategorySlug *string
+	MinPrice     *int64
+	MaxPrice     *int64
+	TagIds       []uuid.UUID
+	MinRating    *float64
+	InStockOnly  *bool
+	OnSaleOnly   *bool
+}
+
+type AutocompleteProductsInput struct {
+	Prefix string
+	Limit  *int64
+}
+
 type CreateProductInput_Variant struct {
 	Sku        string
 	Name       string

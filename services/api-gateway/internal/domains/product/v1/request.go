@@ -93,3 +93,29 @@ type VirtualTryOnBody struct {
 type VirtualTryOnRequest struct {
 	Body VirtualTryOnBody
 }
+
+type SearchProductsQuery struct {
+	*dto.PaginationRequest
+	OrderBy      *string  `form:"orderBy" validate:"omitempty,oneof=relevance price newest"`
+	CategoryId   *string  `form:"categoryId" validate:"omitempty,uuidv7"`
+	CategorySlug *string  `form:"categorySlug" validate:"omitempty,slug"`
+	MinPrice     *int64   `form:"minPrice" validate:"omitempty,gte=0"`
+	MaxPrice     *int64   `form:"maxPrice" validate:"omitempty,gte=0"`
+	TagIds       []string `form:"tagIds" validate:"omitempty,dive,uuidv7"`
+	MinRating    *float64 `form:"minRating" validate:"omitempty,gte=0,lte=5"`
+	InStockOnly  *bool    `form:"inStockOnly" validate:"omitempty"`
+	OnSaleOnly   *bool    `form:"onSaleOnly" validate:"omitempty"`
+}
+
+type SearchProductsRequest struct {
+	Query SearchProductsQuery
+}
+
+type AutocompleteProductsQuery struct {
+	Prefix string `form:"prefix" validate:"required,min=1,max=100"`
+	Limit  *int64 `form:"limit" validate:"omitempty,gte=1,lte=20"`
+}
+
+type AutocompleteProductsRequest struct {
+	Query AutocompleteProductsQuery
+}

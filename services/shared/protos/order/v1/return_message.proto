@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "github.com/Baocq711/be-dacn/shared/pb/order/v1;orderv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/pagination.proto";
+
+enum ReturnStatus {
+  RETURN_STATUS_UNSPECIFIED      = 0;
+  RETURN_STATUS_PENDING_APPROVAL = 1;
+  RETURN_STATUS_APPROVED         = 2;
+  RETURN_STATUS_REJECTED         = 3;
+  RETURN_STATUS_RECEIVED         = 4;
+  RETURN_STATUS_REFUNDED         = 5;
+  RETURN_STATUS_CANCELLED        = 6;
+}
+
+enum ReturnReasonCode {
+  RETURN_REASON_CODE_UNSPECIFIED        = 0;
+  RETURN_REASON_CODE_WRONG_SIZE         = 1;
+  RETURN_REASON_CODE_WRONG_ITEM         = 2;
+  RETURN_REASON_CODE_DEFECTIVE          = 3;
+  RETURN_REASON_CODE_NOT_AS_DESCRIBED   = 4;
+  RETURN_REASON_CODE_DAMAGED_IN_TRANSIT = 5;
+  RETURN_REASON_CODE_CHANGED_MIND       = 6;
+  RETURN_REASON_CODE_OTHER              = 7;
+}
+
+enum RefundMethod {
+  REFUND_METHOD_UNSPECIFIED = 0;
+  REFUND_METHOD_ORIGINAL    = 1;
+  REFUND_METHOD_LOYALTY     = 2;
+}
+
+enum ReturnItemCondition {
+  RETURN_ITEM_CONDITION_UNSPECIFIED = 0;
+  RETURN_ITEM_CONDITION_NEW         = 1;
+  RETURN_ITEM_CONDITION_USED        = 2;
+  RETURN_ITEM_CONDITION_DAMAGED     = 3;
+}
+
+message ReturnRequest {
+  string                    return_request_id = 1;
+  string                    order_id          = 2;
+  string                    user_id           = 3;
+  ReturnStatus              status            = 4;
+  ReturnReasonCode          reason_code       = 5;
+  optional string           reason_text       = 6;
+  repeated string           photos            = 7;
+  optional string           admin_note        = 8;
+  RefundMethod              refund_method     = 9;
+  int64                     refund_amount     = 10;
+  google.protobuf.Timestamp created_at        = 11;
+  google.protobuf.Timestamp updated_at        = 12;
+}
+
+message ReturnRequestItem {
+  string                    return_request_item_id = 1;
+  string                    return_request_id      = 2;
+  string                    order_item_id          = 3;
+  int64                     quantity               = 4;
+  ReturnItemCondition       item_condition         = 5;
+  google.protobuf.Timestamp created_at             = 6;
+  string                    product_id             = 7;
+  string                    variant_id             = 8;
+  string                    product_name           = 9;
+  string                    sku                    = 10;
+  repeated string           item_images            = 11;
+  int64                     final_price            = 12;
+  int64                     purchased_quantity     = 13;
+}
+
+message CreateReturnRequestRequest {
+  message Item {
+    string              order_item_id  = 1;
+    int64               quantity       = 2;
+    ReturnItemCondition item_condition = 3;
+  }
+  string           order_id      = 1;
+  ReturnReasonCode reason_code   = 2;
+  optional string  reason_text   = 3;
+  repeated string  photos        = 4;
+  RefundMethod     refund_method = 5;
+  repeated Item    items         = 6;
+}
+
+message CreateReturnRequestResponse {
+  ReturnRequest              return_request = 1;
+  repeated ReturnRequestItem items          = 2;
+}
+
+message GetReturnRequestByIdRequest {
+  string return_request_id = 1;
+}
+
+message GetReturnRequestByIdResponse {
+  ReturnRequest              return_request = 1;
+  repeated ReturnRequestItem items          = 2;
+}
+
+message ListMyReturnRequestsRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional ReturnStatus       status             = 2;
+}
+
+message ListMyReturnRequestsResponse {
+  repeated ReturnRequest       return_requests     = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message ListReturnRequestsForAdminRequest {
+  common.v1.PaginationRequest pagination_request = 1;
+  optional ReturnStatus       status             = 2;
+}
+
+message ListReturnRequestsForAdminResponse {
+  repeated ReturnRequest       return_requests     = 1;
+  common.v1.PaginationResponse pagination_response = 2;
+}
+
+message ApproveReturnRequestRequest {
+  string          return_request_id = 1;
+  optional string admin_note        = 2;
+}
+
+message RejectReturnRequestRequest {
+  string          return_request_id = 1;
+  optional string admin_note        = 2;
+}
+
+message ConfirmReturnReceivedRequest {
+  string          return_request_id = 1;
+  optional string admin_note        = 2;
+}
+
+message ProcessRefundRequest {
+  string          return_request_id = 1;
+  optional string admin_note        = 2;
+}
+
+message CancelReturnRequestRequest {
+  string return_request_id = 1;
+}

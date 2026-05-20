@@ -1,6 +1,6 @@
 package enum
 
-//go:generate go run github.com/dmarkham/enumer -type=PaymentMethod,PaymentStatus -sql -trimprefix=PaymentMethod,PaymentStatus -transform=upper -linecomment -typederrors -output=enum_impl.go
+//go:generate go run github.com/dmarkham/enumer -type=PaymentMethod,PaymentStatus -sql -trimprefix=PaymentMethod,PaymentStatus -transform=lower -linecomment -typederrors -output=enum_impl.go
 
 type PaymentMethod int
 

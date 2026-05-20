@@ -12,6 +12,8 @@ service ProductService {
   rpc GetProductById(GetProductByIdRequest) returns (GetProductByIdResponse);
   rpc GetProductBySlug(GetProductBySlugRequest) returns (GetProductBySlugResponse);
   rpc VirtualTryOn(VirtualTryOnRequest) returns (VirtualTryOnResponse);
+  rpc SearchProducts(SearchProductsRequest) returns (SearchProductsResponse);
+  rpc AutocompleteProducts(AutocompleteProductsRequest) returns (AutocompleteProductsResponse);
 }
 
 service ProductManagementService {

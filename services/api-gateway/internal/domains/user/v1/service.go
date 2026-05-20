@@ -1,6 +1,9 @@
 package v1
 
-import "context"
+import (
+	"context"
+	"fmt"
+)
 
 type Service interface {
 	GetMe(ctx context.Context) (*GetMeResult, error)
@@ -32,6 +35,7 @@ func (s *service) GetMyPermissions(ctx context.Context) (*GetMyPermissionsResult
 }
 
 func (s *service) UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error) {
+	fmt.Printf("%+v\n", req)
 	return s.client.UpdateMe(ctx, req)
 }
 

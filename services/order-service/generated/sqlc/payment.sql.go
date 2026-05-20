@@ -1020,7 +1020,7 @@ const updatePaymentMethodByOrderId = `-- name: UpdatePaymentMethodByOrderId :one
 UPDATE payments
 SET
   method = $1,
-  status = 'PENDING',
+  status = 'pending',
   paid_at = NULL
 WHERE
   order_id = $2
@@ -1069,7 +1069,7 @@ type UpdatePaymentMethodByOrderIdRow struct {
 //	UPDATE payments
 //	SET
 //	  method = $1,
-//	  status = 'PENDING',
+//	  status = 'pending',
 //	  paid_at = NULL
 //	WHERE
 //	  order_id = $2
@@ -1116,7 +1116,7 @@ UPDATE payments
 SET
   status = $1,
   paid_at = CASE
-    WHEN $1 = 'PAID' THEN COALESCE(paid_at, NOW())
+    WHEN $1 = 'paid' THEN COALESCE(paid_at, NOW())
     ELSE paid_at
   END
 WHERE
@@ -1170,7 +1170,7 @@ type UpdatePaymentStatusByIdRow struct {
 //	SET
 //	  status = $1,
 //	  paid_at = CASE
-//	    WHEN $1 = 'PAID' THEN COALESCE(paid_at, NOW())
+//	    WHEN $1 = 'paid' THEN COALESCE(paid_at, NOW())
 //	    ELSE paid_at
 //	  END
 //	WHERE
@@ -1230,7 +1230,7 @@ SET
   ),
   status = COALESCE($6::payment_status, status),
   paid_at = CASE
-    WHEN $6::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
+    WHEN $6::payment_status = 'paid' THEN COALESCE(paid_at, NOW())
     ELSE paid_at
   END,
   vnpay_pay_date = COALESCE(
@@ -1319,7 +1319,7 @@ type UpdatePaymentVnpayFieldsByOrderIdRow struct {
 //	  ),
 //	  status = COALESCE($6::payment_status, status),
 //	  paid_at = CASE
-//	    WHEN $6::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
+//	    WHEN $6::payment_status = 'paid' THEN COALESCE(paid_at, NOW())
 //	    ELSE paid_at
 //	  END,
 //	  vnpay_pay_date = COALESCE(

@@ -1,6 +1,6 @@
 package enum
 
-//go:generate go run github.com/dmarkham/enumer -type=AuthProvider,OtpType -sql -trimprefix=AuthProvider,OtpType -transform=upper -linecomment -typederrors -output=enum_impl.go
+//go:generate go run github.com/dmarkham/enumer -type=AuthProvider,OtpType -sql -trimprefix=AuthProvider,OtpType -transform=lower -linecomment -typederrors -output=enum_impl.go
 
 type AuthProvider int
 

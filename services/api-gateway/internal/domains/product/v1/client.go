@@ -23,6 +23,8 @@ type Client interface {
 	UpdateProduct(ctx context.Context, input *UpdateProductInput) (*UpdateProductResult, error)
 	DeleteProduct(ctx context.Context, input *DeleteProductInput) error
 	VirtualTryOn(ctx context.Context, input *VirtualTryOnInput) (*VirtualTryOnResult, error)
+	SearchProducts(ctx context.Context, input *SearchProductsInput) (*SearchProductsResult, error)
+	AutocompleteProducts(ctx context.Context, input *AutocompleteProductsInput) (*AutocompleteProductsResult, error)
 }
 
 type ClientDeps struct {
@@ -178,6 +180,46 @@ func (c *client) VirtualTryOn(ctx context.Context, input *VirtualTryOnInput) (*V
 	}
 
 	return c.mapper.ToVirtualTryOnResult(resp), nil
+}
+
+func (c *client) SearchProducts(ctx context.Context, input *SearchProductsInput) (*SearchProductsResult, error) {
+	var resp *productv1.SearchProductsResponse
+
+	err := c.grpcCall(ctx, c.timeout.SearchProducts, c.timeWait.SearchProducts, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.public.SearchProducts(grpcCtx, c.mapper.ToSearchProductsRequest(input))
+		return err
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	if resp == nil {
+		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+	}
+
+	return c.mapper.ToSearchProductsResult(resp), nil
+}
+
+func (c *client) AutocompleteProducts(ctx context.Context, input *AutocompleteProductsInput) (*AutocompleteProductsResult, error) {
+	var resp *productv1.AutocompleteProductsResponse
+
+	err := c.grpcCall(ctx, c.timeout.AutocompleteProducts, c.timeWait.AutocompleteProducts, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.public.AutocompleteProducts(grpcCtx, c.mapper.ToAutocompleteProductsRequest(input))
+		return err
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	if resp == nil {
+		return nil, http.New().InternalServerError().WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").AsError()
+	}
+
+	return c.mapper.ToAutocompleteProductsResult(resp), nil
 }
 
 func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, call func(context.Context) error) error {

@@ -171,3 +171,27 @@ func (h *handler) VirtualTryOn(ctx context.Context, msg *productv1.VirtualTryOnR
 	res, err := h.service.VirtualTryOn(ctx, h.mapper.ToVirtualTryOnInput(req), md)
 	return h.mapper.ToVirtualTryOnResponse(res), err
 }
+
+func (h *handler) SearchProducts(ctx context.Context, msg *productv1.SearchProductsRequest) (*productv1.SearchProductsResponse, error) {
+	req := h.mapper.ToSearchProductsRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.SearchProducts(ctx, h.mapper.ToSearchProductsInput(req), md)
+	return h.mapper.ToSearchProductsResponse(res), err
+}
+
+func (h *handler) AutocompleteProducts(ctx context.Context, msg *productv1.AutocompleteProductsRequest) (*productv1.AutocompleteProductsResponse, error) {
+	req := h.mapper.ToAutocompleteProductsRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.AutocompleteProducts(ctx, h.mapper.ToAutocompleteProductsInput(req), md)
+	return h.mapper.ToAutocompleteProductsResponse(res), err
+}

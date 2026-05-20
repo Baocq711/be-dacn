@@ -7,6 +7,8 @@ func RegisterRoutes(rg *gin.RouterGroup, h Handler, authMw gin.HandlerFunc, auth
 	products := v1Group.Group("/products")
 	{
 		products.GET("", h.ListProducts)
+		products.GET("/search", h.SearchProducts)
+		products.GET("/autocomplete", h.AutocompleteProducts)
 		products.POST("", authMw, authorizationMw, h.CreateProduct)
 		products.GET("/id/:productId", h.GetProductById)
 		products.GET("/slug/:slug", h.GetProductBySlug)

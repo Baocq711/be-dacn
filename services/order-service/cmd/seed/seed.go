@@ -308,9 +308,9 @@ func seedOrderRelations(ctx context.Context, pool *pgxpool.Pool) {
 	mustExec(ctx, pool, `
 		INSERT INTO order_relations (source_order_id, target_order_id, type)
 		VALUES
-			($1, $2, 'RETURN'),
-			($3, $4, 'EXCHANGE'),
-			($5, $6, 'RETURN')`,
+			($1, $2, 'return'),
+			($3, $4, 'exchange'),
+			($5, $6, 'return')`,
 		seed.OrderIDs[0], seed.OrderIDs[5],
 		seed.OrderIDs[1], seed.OrderIDs[4],
 		seed.OrderIDs[2], seed.OrderIDs[12],
@@ -326,23 +326,23 @@ func orders() []orderSeed {
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[0],
 			userID:             seed.UserNormalID,
-			status:             "COMPLETED",
-			orderType:          "STANDARD",
+			status:             "completed",
+			orderType:          "standard",
 			totalProductsPrice: 34990000,
 			shipmentFee:        30000,
 			voucherDiscount:    1000000,
 			finalAmount:        34020000,
 			shipmentAddress:    addressHoChiMinh,
-			paymentMethod:      "VNPAY",
+			paymentMethod:      "vnpay",
 			note:               noteFastDelivery,
 			createdAt:          seedNow.Add(-120 * time.Hour),
 			updatedAt:          seedNow.Add(-48 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[0], seed.VariantIDs[0], "iPhone 16 Pro Max", "IP16PM-256-TN", 34990000, 0, 34990000, 1, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[0], seed.VariantIDs[0], "iPhone 16 Pro Max", "IP16PM-256-TN", 34990000, 0, 34990000, 1, "sale"),
 			},
 			payment: paymentSeed{
-				method:                 "VNPAY",
-				status:                 "PAID",
+				method:                 "vnpay",
+				status:                 "paid",
 				amount:                 34020000,
 				paidAt:                 &paidAt1,
 				transactionNo:          int64Ptr(202604290001),
@@ -356,7 +356,7 @@ func orders() []orderSeed {
 			shipment: shipmentSeed{
 				carrier:        carrierGHN,
 				trackingNumber: strPtr("GHN000000001"),
-				status:         "DELIVERED",
+				status:         "delivered",
 				shippedAt:      &shippedAt1,
 				deliveredAt:    &deliveredAt1,
 			},
@@ -364,30 +364,30 @@ func orders() []orderSeed {
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[1],
 			userID:             seed.UserNormalID,
-			status:             "COMPLETED",
-			orderType:          "STANDARD",
+			status:             "completed",
+			orderType:          "standard",
 			totalProductsPrice: 398000,
 			shipmentFee:        25000,
 			pointDiscount:      20000,
 			finalAmount:        403000,
 			shipmentAddress:    addressHoChiMinh,
-			paymentMethod:      "COD",
+			paymentMethod:      "cod",
 			note:               noteGift,
 			createdAt:          seedNow.Add(-96 * time.Hour),
 			updatedAt:          seedNow.Add(-36 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[16], seed.VariantIDs[48], "Áo thun nam basic", "TSHIRT-M-BLACK", 199000, 0, 199000, 2, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[16], seed.VariantIDs[48], "Áo thun nam basic", "TSHIRT-M-BLACK", 199000, 0, 199000, 2, "sale"),
 			},
 			payment: paymentSeed{
-				method: "COD",
-				status: "PAID",
+				method: "cod",
+				status: "paid",
 				amount: 403000,
 				paidAt: &paidAt2,
 			},
 			shipment: shipmentSeed{
 				carrier:        carrierGHTK,
 				trackingNumber: strPtr("GHTK000000002"),
-				status:         "DELIVERED",
+				status:         "delivered",
 				shippedAt:      &shippedAt1,
 				deliveredAt:    &deliveredAt1,
 			},
@@ -395,21 +395,21 @@ func orders() []orderSeed {
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[2],
 			userID:             seed.UserModeratorID,
-			status:             "COMPLETED",
-			orderType:          "STANDARD",
+			status:             "completed",
+			orderType:          "standard",
 			totalProductsPrice: 2299000,
 			voucherDiscount:    150000,
 			finalAmount:        2149000,
 			shipmentAddress:    addressHaNoi,
-			paymentMethod:      "BANK_TRANSFER",
+			paymentMethod:      "bank_transfer",
 			createdAt:          seedNow.Add(-84 * time.Hour),
 			updatedAt:          seedNow.Add(-30 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[30], seed.VariantIDs[90], "Giày chạy bộ Nike", "NIKE-RUN-42", 2299000, 150000, 2149000, 1, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[30], seed.VariantIDs[90], "Giày chạy bộ Nike", "NIKE-RUN-42", 2299000, 150000, 2149000, 1, "sale"),
 			},
 			payment: paymentSeed{
-				method:        "BANK_TRANSFER",
-				status:        "PAID",
+				method:        "bank_transfer",
+				status:        "paid",
 				amount:        2149000,
 				paidAt:        &paidAt3,
 				transactionNo: int64Ptr(202604290003),
@@ -417,7 +417,7 @@ func orders() []orderSeed {
 			shipment: shipmentSeed{
 				carrier:        carrierGHN,
 				trackingNumber: strPtr("GHN000000003"),
-				status:         "DELIVERED",
+				status:         "delivered",
 				shippedAt:      &shippedAt1,
 				deliveredAt:    &deliveredAt1,
 			},
@@ -425,29 +425,29 @@ func orders() []orderSeed {
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[3],
 			userID:             seed.UserAdminID,
-			status:             "COMPLETED",
-			orderType:          "STANDARD",
+			status:             "completed",
+			orderType:          "standard",
 			totalProductsPrice: 1299000,
 			shipmentFee:        25000,
 			finalAmount:        1324000,
 			shipmentAddress:    addressHaNoi,
-			paymentMethod:      "COD",
+			paymentMethod:      "cod",
 			note:               noteCallBefore,
 			createdAt:          seedNow.Add(-72 * time.Hour),
 			updatedAt:          seedNow.Add(-24 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[41], seed.VariantIDs[123], "Tai nghe Bluetooth", "HEADPHONE-BT-BLACK", 1299000, 0, 1299000, 1, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[41], seed.VariantIDs[123], "Tai nghe Bluetooth", "HEADPHONE-BT-BLACK", 1299000, 0, 1299000, 1, "sale"),
 			},
 			payment: paymentSeed{
-				method: "COD",
-				status: "PAID",
+				method: "cod",
+				status: "paid",
 				amount: 1324000,
 				paidAt: &paidAt4,
 			},
 			shipment: shipmentSeed{
 				carrier:        carrierGHTK,
 				trackingNumber: strPtr("GHTK000000004"),
-				status:         "DELIVERED",
+				status:         "delivered",
 				shippedAt:      &shippedAt2,
 				deliveredAt:    &deliveredAt1,
 			},
@@ -455,77 +455,77 @@ func orders() []orderSeed {
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[4],
 			userID:             seed.UserNormalID,
-			status:             "DELIVERING",
-			orderType:          "EXCHANGE",
+			status:             "delivering",
+			orderType:          "exchange",
 			totalProductsPrice: 299000,
 			shipmentFee:        25000,
 			finalAmount:        324000,
 			shipmentAddress:    addressHoChiMinh,
-			paymentMethod:      "COD",
+			paymentMethod:      "cod",
 			reason:             strPtr("Đổi size áo"),
 			createdAt:          seedNow.Add(-60 * time.Hour),
 			updatedAt:          seedNow.Add(-12 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[17], seed.VariantIDs[51], "Áo polo nam", "POLO-M-NAVY", 299000, 0, 299000, 1, "EXCHANGE"),
+				newOrderItemSeed(seed.ProductIDs[17], seed.VariantIDs[51], "Áo polo nam", "POLO-M-NAVY", 299000, 0, 299000, 1, "exchange"),
 			},
 			payment: paymentSeed{
-				method: "COD",
-				status: "PENDING",
+				method: "cod",
+				status: "pending",
 				amount: 324000,
 			},
 			shipment: shipmentSeed{
 				carrier:        carrierGHN,
 				trackingNumber: strPtr("GHN000000005"),
-				status:         "IN_TRANSIT",
+				status:         "in_transit",
 				shippedAt:      &shippedAt2,
 			},
 		}),
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[5],
 			userID:             seed.UserNormalID,
-			status:             "RETURNED",
-			orderType:          "RETURN",
+			status:             "returned",
+			orderType:          "return",
 			totalProductsPrice: 199000,
 			finalAmount:        199000,
 			shipmentAddress:    addressHoChiMinh,
-			paymentMethod:      "COD",
+			paymentMethod:      "cod",
 			reason:             reasonReturned,
 			createdAt:          seedNow.Add(-54 * time.Hour),
 			updatedAt:          seedNow.Add(-6 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[16], seed.VariantIDs[49], "Áo thun nam basic", "TSHIRT-L-WHITE", 199000, 0, 199000, 1, "RETURN"),
+				newOrderItemSeed(seed.ProductIDs[16], seed.VariantIDs[49], "Áo thun nam basic", "TSHIRT-L-WHITE", 199000, 0, 199000, 1, "return"),
 			},
 			payment: paymentSeed{
-				method: "COD",
-				status: "REFUNDED",
+				method: "cod",
+				status: "refunded",
 				amount: 199000,
 			},
 			shipment: shipmentSeed{
 				carrier:        carrierGHTK,
 				trackingNumber: strPtr("GHTK000000006"),
-				status:         "RETURNED",
+				status:         "returned",
 				shippedAt:      &shippedAt2,
 			},
 		}),
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[6],
 			userID:             seed.UserModeratorID,
-			status:             "CONFIRMED",
-			orderType:          "STANDARD",
+			status:             "confirmed",
+			orderType:          "standard",
 			totalProductsPrice: 599000,
 			shipmentFee:        25000,
 			finalAmount:        624000,
 			shipmentAddress:    addressDaNang,
-			paymentMethod:      "VNPAY",
+			paymentMethod:      "vnpay",
 			note:               noteCallBefore,
 			createdAt:          seedNow.Add(-30 * time.Hour),
 			updatedAt:          seedNow.Add(-28 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[23], seed.VariantIDs[69], "Đầm nữ midi", "DRESS-M-BEIGE", 599000, 0, 599000, 1, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[23], seed.VariantIDs[69], "Đầm nữ midi", "DRESS-M-BEIGE", 599000, 0, 599000, 1, "sale"),
 			},
 			payment: paymentSeed{
-				method:                 "VNPAY",
-				status:                 "PAID",
+				method:                 "vnpay",
+				status:                 "paid",
 				amount:                 624000,
 				paidAt:                 &paidAt4,
 				transactionNo:          int64Ptr(202604290006),
@@ -537,157 +537,157 @@ func orders() []orderSeed {
 				vnpayTransactionStatus: int64Ptr(00),
 			},
 			shipment: shipmentSeed{
-				status: "PENDING",
+				status: "pending",
 			},
 		}),
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[7],
 			userID:             seed.UserNormalID,
-			status:             "HANDED_TO_CARRIER",
-			orderType:          "STANDARD",
+			status:             "handed_to_carrier",
+			orderType:          "standard",
 			totalProductsPrice: 1299000,
 			shipmentFee:        25000,
 			finalAmount:        1324000,
 			shipmentAddress:    addressHoChiMinh,
-			paymentMethod:      "COD",
+			paymentMethod:      "cod",
 			createdAt:          seedNow.Add(-24 * time.Hour),
 			updatedAt:          seedNow.Add(-8 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[41], seed.VariantIDs[123], "Tai nghe Bluetooth", "HEADPHONE-BT-BLACK", 1299000, 0, 1299000, 1, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[41], seed.VariantIDs[123], "Tai nghe Bluetooth", "HEADPHONE-BT-BLACK", 1299000, 0, 1299000, 1, "sale"),
 			},
 			payment: paymentSeed{
-				method: "COD",
-				status: "PENDING",
+				method: "cod",
+				status: "pending",
 				amount: 1324000,
 			},
 			shipment: shipmentSeed{
 				carrier:        carrierGHN,
 				trackingNumber: strPtr("GHN000000007"),
-				status:         "SHIPPED",
+				status:         "shipped",
 				shippedAt:      &shippedAt3,
 			},
 		}),
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[8],
 			userID:             seed.UserModeratorID,
-			status:             "PACKING",
-			orderType:          "STANDARD",
+			status:             "packing",
+			orderType:          "standard",
 			totalProductsPrice: 699000,
 			shipmentFee:        25000,
 			finalAmount:        724000,
 			shipmentAddress:    addressHaNoi,
-			paymentMethod:      "COD",
+			paymentMethod:      "cod",
 			createdAt:          seedNow.Add(-18 * time.Hour),
 			updatedAt:          seedNow.Add(-10 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[36], seed.VariantIDs[108], "Balo laptop", "BALO-25L-BLACK", 699000, 0, 699000, 1, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[36], seed.VariantIDs[108], "Balo laptop", "BALO-25L-BLACK", 699000, 0, 699000, 1, "sale"),
 			},
 			payment: paymentSeed{
-				method: "COD",
-				status: "PENDING",
+				method: "cod",
+				status: "pending",
 				amount: 724000,
 			},
 			shipment: shipmentSeed{
-				status: "PENDING",
+				status: "pending",
 			},
 		}),
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[9],
 			userID:             seed.UserAdminID,
-			status:             "PENDING",
-			orderType:          "STANDARD",
+			status:             "pending",
+			orderType:          "standard",
 			totalProductsPrice: 1799000,
 			shipmentFee:        30000,
 			voucherDiscount:    100000,
 			finalAmount:        1729000,
 			shipmentAddress:    addressHaNoi,
-			paymentMethod:      "COD",
+			paymentMethod:      "cod",
 			note:               noteFastDelivery,
 			createdAt:          seedNow.Add(-8 * time.Hour),
 			updatedAt:          seedNow.Add(-8 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[48], seed.VariantIDs[144], "Nồi chiên không dầu", "AIRFRYER-6L", 1799000, 100000, 1699000, 1, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[48], seed.VariantIDs[144], "Nồi chiên không dầu", "AIRFRYER-6L", 1799000, 100000, 1699000, 1, "sale"),
 			},
 			payment: paymentSeed{
-				method: "COD",
-				status: "PENDING",
+				method: "cod",
+				status: "pending",
 				amount: 1729000,
 			},
 			shipment: shipmentSeed{
-				status: "PENDING",
+				status: "pending",
 			},
 		}),
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[10],
 			userID:             seed.UserNormalID,
-			status:             "PENDING",
-			orderType:          "STANDARD",
+			status:             "pending",
+			orderType:          "standard",
 			totalProductsPrice: 398000,
 			shipmentFee:        25000,
 			finalAmount:        423000,
 			shipmentAddress:    addressHoChiMinh,
-			paymentMethod:      "VNPAY",
+			paymentMethod:      "vnpay",
 			note:               noteCallBefore,
 			expiresAt:          &vnpayExpires,
 			createdAt:          seedNow.Add(-20 * time.Minute),
 			updatedAt:          seedNow.Add(-20 * time.Minute),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[16], seed.VariantIDs[48], "Áo thun nam basic", "TSHIRT-M-BLACK", 199000, 0, 199000, 2, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[16], seed.VariantIDs[48], "Áo thun nam basic", "TSHIRT-M-BLACK", 199000, 0, 199000, 2, "sale"),
 			},
 			payment: paymentSeed{
-				method:       "VNPAY",
-				status:       "PENDING",
+				method:       "vnpay",
+				status:       "pending",
 				amount:       423000,
 				txnRef:       strPtr("ORDER-0010"),
 				urlExpiresAt: &vnpayExpires,
 			},
 			shipment: shipmentSeed{
-				status: "PENDING",
+				status: "pending",
 			},
 		}),
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[11],
 			userID:             seed.UserAdminID,
-			status:             "CANCELLED",
-			orderType:          "STANDARD",
+			status:             "cancelled",
+			orderType:          "standard",
 			totalProductsPrice: 699000,
 			shipmentFee:        25000,
 			finalAmount:        724000,
 			shipmentAddress:    addressHaNoi,
-			paymentMethod:      "E_WALLET",
+			paymentMethod:      "e_wallet",
 			reason:             reasonCancelled,
 			createdAt:          seedNow.Add(-12 * time.Hour),
 			updatedAt:          seedNow.Add(-11 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[36], seed.VariantIDs[108], "Balo laptop", "BALO-25L-BLACK", 699000, 0, 699000, 1, "SALE"),
+				newOrderItemSeed(seed.ProductIDs[36], seed.VariantIDs[108], "Balo laptop", "BALO-25L-BLACK", 699000, 0, 699000, 1, "sale"),
 			},
 			payment: paymentSeed{
-				method: "E_WALLET",
-				status: "FAILED",
+				method: "e_wallet",
+				status: "failed",
 				amount: 724000,
 			},
 			shipment: shipmentSeed{
-				status: "PENDING",
+				status: "pending",
 			},
 		}),
 		newOrderSeed(orderSeed{
 			id:                 seed.OrderIDs[12],
 			userID:             seed.UserModeratorID,
-			status:             "REFUNDED",
-			orderType:          "RETURN",
+			status:             "refunded",
+			orderType:          "return",
 			totalProductsPrice: 2299000,
 			finalAmount:        2299000,
 			shipmentAddress:    addressDaNang,
-			paymentMethod:      "BANK_TRANSFER",
+			paymentMethod:      "bank_transfer",
 			reason:             reasonRefunded,
 			createdAt:          seedNow.Add(-48 * time.Hour),
 			updatedAt:          seedNow.Add(-3 * time.Hour),
 			items: []orderItemSeed{
-				newOrderItemSeed(seed.ProductIDs[30], seed.VariantIDs[90], "Giày chạy bộ Nike", "NIKE-RUN-42", 2299000, 0, 2299000, 1, "RETURN"),
+				newOrderItemSeed(seed.ProductIDs[30], seed.VariantIDs[90], "Giày chạy bộ Nike", "NIKE-RUN-42", 2299000, 0, 2299000, 1, "return"),
 			},
 			payment: paymentSeed{
-				method:        "BANK_TRANSFER",
-				status:        "REFUNDED",
+				method:        "bank_transfer",
+				status:        "refunded",
 				amount:        2299000,
 				paidAt:        &paidAt3,
 				transactionNo: int64Ptr(202604290012),
@@ -695,7 +695,7 @@ func orders() []orderSeed {
 			shipment: shipmentSeed{
 				carrier:        carrierGHN,
 				trackingNumber: strPtr("GHN000000012"),
-				status:         "RETURNED",
+				status:         "returned",
 				shippedAt:      &shippedAt2,
 			},
 		}),
@@ -752,24 +752,24 @@ func newOrderItemSeed(
 
 func statusPath(status string) []string {
 	switch status {
-	case "PENDING":
-		return []string{"PENDING"}
-	case "CONFIRMED":
-		return []string{"PENDING", "CONFIRMED"}
-	case "PACKING":
-		return []string{"PENDING", "CONFIRMED", "PACKING"}
-	case "HANDED_TO_CARRIER":
-		return []string{"PENDING", "CONFIRMED", "PACKING", "HANDED_TO_CARRIER"}
-	case "DELIVERING":
-		return []string{"PENDING", "CONFIRMED", "PACKING", "HANDED_TO_CARRIER", "DELIVERING"}
-	case "COMPLETED":
-		return []string{"PENDING", "CONFIRMED", "PACKING", "HANDED_TO_CARRIER", "DELIVERING", "COMPLETED"}
-	case "CANCELLED":
-		return []string{"PENDING", "CANCELLED"}
-	case "RETURNED":
-		return []string{"PENDING", "CONFIRMED", "PACKING", "HANDED_TO_CARRIER", "DELIVERING", "COMPLETED", "RETURNED"}
-	case "REFUNDED":
-		return []string{"PENDING", "CONFIRMED", "PACKING", "HANDED_TO_CARRIER", "DELIVERING", "COMPLETED", "RETURNED", "REFUNDED"}
+	case "pending":
+		return []string{"pending"}
+	case "confirmed":
+		return []string{"pending", "confirmed"}
+	case "packing":
+		return []string{"pending", "confirmed", "packing"}
+	case "handed_to_carrier":
+		return []string{"pending", "confirmed", "packing", "handed_to_carrier"}
+	case "delivering":
+		return []string{"pending", "confirmed", "packing", "handed_to_carrier", "delivering"}
+	case "completed":
+		return []string{"pending", "confirmed", "packing", "handed_to_carrier", "delivering", "completed"}
+	case "cancelled":
+		return []string{"pending", "cancelled"}
+	case "returned":
+		return []string{"pending", "confirmed", "packing", "handed_to_carrier", "delivering", "completed", "returned"}
+	case "refunded":
+		return []string{"pending", "confirmed", "packing", "handed_to_carrier", "delivering", "completed", "returned", "refunded"}
 	default:
 		log.Fatalf("unknown order status %q", status)
 	}
@@ -778,7 +778,7 @@ func statusPath(status string) []string {
 }
 
 func isReasonStatus(status string) bool {
-	return status == "CANCELLED" || status == "RETURNED" || status == "REFUNDED"
+	return status == "cancelled" || status == "returned" || status == "refunded"
 }
 
 func printSummary(ctx context.Context, pool *pgxpool.Pool, start time.Time) {

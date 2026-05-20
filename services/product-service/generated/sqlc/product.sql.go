@@ -12,6 +12,94 @@ import (
 	"github.com/google/uuid"
 )
 
+const autocompleteProducts = `-- name: AutocompleteProducts :many
+SELECT
+  p.id AS product_id,
+  p.name,
+  p.slug,
+  p.base_price,
+  p.images,
+  similarity(p.name, $1::text) AS sim_score
+FROM
+  products p
+WHERE
+  p.deleted_at IS NULL
+  AND p.is_active = TRUE
+  AND (
+    p.name ILIKE $1 || '%'
+    OR p.name % $1::text
+  )
+ORDER BY
+  similarity(p.name, $1::text) DESC,
+  p.name ASC
+LIMIT
+  $2::BIGINT
+`
+
+type AutocompleteProductsParams struct {
+	Prefix string `db:"prefix"`
+	Limit  int64  `db:"limit"`
+}
+
+type AutocompleteProductsRow struct {
+	ProductId uuid.UUID `db:"product_id"`
+	Name      string    `db:"name"`
+	Slug      string    `db:"slug"`
+	BasePrice int64     `db:"base_price"`
+	Images    []string  `db:"images"`
+	SimScore  float32   `db:"sim_score"`
+}
+
+// AutocompleteProducts
+//
+//	SELECT
+//	  p.id AS product_id,
+//	  p.name,
+//	  p.slug,
+//	  p.base_price,
+//	  p.images,
+//	  similarity(p.name, $1::text) AS sim_score
+//	FROM
+//	  products p
+//	WHERE
+//	  p.deleted_at IS NULL
+//	  AND p.is_active = TRUE
+//	  AND (
+//	    p.name ILIKE $1 || '%'
+//	    OR p.name % $1::text
+//	  )
+//	ORDER BY
+//	  similarity(p.name, $1::text) DESC,
+//	  p.name ASC
+//	LIMIT
+//	  $2::BIGINT
+func (q *Queries) AutocompleteProducts(ctx context.Context, arg *AutocompleteProductsParams) ([]*AutocompleteProductsRow, error) {
+	rows, err := q.db.Query(ctx, autocompleteProducts, arg.Prefix, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*AutocompleteProductsRow{}
+	for rows.Next() {
+		var i AutocompleteProductsRow
+		if err := rows.Scan(
+			&i.ProductId,
+			&i.Name,
+			&i.Slug,
+			&i.BasePrice,
+			&i.Images,
+			&i.SimScore,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const checkProductExists = `-- name: CheckProductExists :one
 SELECT
   EXISTS (
@@ -149,6 +237,230 @@ type CountProductsParams struct {
 //	  AND p.deleted_at IS NULL
 func (q *Queries) CountProducts(ctx context.Context, arg *CountProductsParams) (int64, error) {
 	row := q.db.QueryRow(ctx, countProducts, arg.Search, arg.CategoryId, arg.CategoryPath)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countSearchProducts = `-- name: CountSearchProducts :one
+SELECT
+  COUNT(*)
+FROM
+  products p
+WHERE
+  (
+    $1::text IS NULL
+    OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+    OR p.name ILIKE '%' || $1 || '%'
+  )
+  AND (
+    $2::uuid IS NULL
+    OR p.category_id = $2::uuid
+  )
+  AND (
+    $3::ltree IS NULL
+    OR p.category_id IN (
+      SELECT
+        c.id
+      FROM
+        categories c
+      WHERE
+        c.path <@ $3::ltree
+        AND c.deleted_at IS NULL
+    )
+  )
+  AND (
+    $4::bigint IS NULL
+    OR p.base_price >= $4::bigint
+  )
+  AND (
+    $5::bigint IS NULL
+    OR p.base_price <= $5::bigint
+  )
+  AND (
+    $6::uuid[] IS NULL
+    OR EXISTS (
+      SELECT
+        1
+      FROM
+        product_tags pt
+      WHERE
+        pt.product_id = p.id
+        AND pt.tag_id = ANY ($6::uuid[])
+    )
+  )
+  AND (
+    $7::bool IS NULL
+    OR $7::bool = FALSE
+    OR EXISTS (
+      SELECT
+        1
+      FROM
+        variants v
+      WHERE
+        v.product_id = p.id
+        AND v.deleted_at IS NULL
+        AND (v.stock - v.reserved_stock) > 0
+    )
+  )
+  AND (
+    $8::bool IS NULL
+    OR $8::bool = FALSE
+    OR EXISTS (
+      SELECT
+        1
+      FROM
+        flash_sale_items fsi
+        JOIN flash_sales fs ON fs.id = fsi.flash_sale_id
+        JOIN variants v ON v.id = fsi.variant_id
+      WHERE
+        v.product_id = p.id
+        AND fs.deleted_at IS NULL
+        AND fs.is_active = TRUE
+        AND NOW() BETWEEN fs.start_time AND fs.end_time
+        AND fsi.sold_count < fsi.stock_limit
+    )
+  )
+  AND (
+    $9::numeric IS NULL
+    OR COALESCE(
+      (
+        SELECT
+          AVG(r.rating)::numeric
+        FROM
+          reviews r
+        WHERE
+          r.product_id = p.id
+          AND r.is_approved = TRUE
+          AND r.deleted_at IS NULL
+      ),
+      0
+    ) >= $9::numeric
+  )
+  AND p.deleted_at IS NULL
+`
+
+type CountSearchProductsParams struct {
+	Search       *string     `db:"search"`
+	CategoryId   *uuid.UUID  `db:"category_id"`
+	CategoryPath *string     `db:"category_path"`
+	MinPrice     *int64      `db:"min_price"`
+	MaxPrice     *int64      `db:"max_price"`
+	TagIds       []uuid.UUID `db:"tag_ids"`
+	InStockOnly  *bool       `db:"in_stock_only"`
+	OnSaleOnly   *bool       `db:"on_sale_only"`
+	MinRating    *float64    `db:"min_rating"`
+}
+
+// CountSearchProducts
+//
+//	SELECT
+//	  COUNT(*)
+//	FROM
+//	  products p
+//	WHERE
+//	  (
+//	    $1::text IS NULL
+//	    OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+//	    OR p.name ILIKE '%' || $1 || '%'
+//	  )
+//	  AND (
+//	    $2::uuid IS NULL
+//	    OR p.category_id = $2::uuid
+//	  )
+//	  AND (
+//	    $3::ltree IS NULL
+//	    OR p.category_id IN (
+//	      SELECT
+//	        c.id
+//	      FROM
+//	        categories c
+//	      WHERE
+//	        c.path <@ $3::ltree
+//	        AND c.deleted_at IS NULL
+//	    )
+//	  )
+//	  AND (
+//	    $4::bigint IS NULL
+//	    OR p.base_price >= $4::bigint
+//	  )
+//	  AND (
+//	    $5::bigint IS NULL
+//	    OR p.base_price <= $5::bigint
+//	  )
+//	  AND (
+//	    $6::uuid[] IS NULL
+//	    OR EXISTS (
+//	      SELECT
+//	        1
+//	      FROM
+//	        product_tags pt
+//	      WHERE
+//	        pt.product_id = p.id
+//	        AND pt.tag_id = ANY ($6::uuid[])
+//	    )
+//	  )
+//	  AND (
+//	    $7::bool IS NULL
+//	    OR $7::bool = FALSE
+//	    OR EXISTS (
+//	      SELECT
+//	        1
+//	      FROM
+//	        variants v
+//	      WHERE
+//	        v.product_id = p.id
+//	        AND v.deleted_at IS NULL
+//	        AND (v.stock - v.reserved_stock) > 0
+//	    )
+//	  )
+//	  AND (
+//	    $8::bool IS NULL
+//	    OR $8::bool = FALSE
+//	    OR EXISTS (
+//	      SELECT
+//	        1
+//	      FROM
+//	        flash_sale_items fsi
+//	        JOIN flash_sales fs ON fs.id = fsi.flash_sale_id
+//	        JOIN variants v ON v.id = fsi.variant_id
+//	      WHERE
+//	        v.product_id = p.id
+//	        AND fs.deleted_at IS NULL
+//	        AND fs.is_active = TRUE
+//	        AND NOW() BETWEEN fs.start_time AND fs.end_time
+//	        AND fsi.sold_count < fsi.stock_limit
+//	    )
+//	  )
+//	  AND (
+//	    $9::numeric IS NULL
+//	    OR COALESCE(
+//	      (
+//	        SELECT
+//	          AVG(r.rating)::numeric
+//	        FROM
+//	          reviews r
+//	        WHERE
+//	          r.product_id = p.id
+//	          AND r.is_approved = TRUE
+//	          AND r.deleted_at IS NULL
+//	      ),
+//	      0
+//	    ) >= $9::numeric
+//	  )
+//	  AND p.deleted_at IS NULL
+func (q *Queries) CountSearchProducts(ctx context.Context, arg *CountSearchProductsParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countSearchProducts,
+		arg.Search,
+		arg.CategoryId,
+		arg.CategoryPath,
+		arg.MinPrice,
+		arg.MaxPrice,
+		arg.TagIds,
+		arg.InStockOnly,
+		arg.OnSaleOnly,
+		arg.MinRating,
+	)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -709,6 +1021,335 @@ func (q *Queries) GetProductsByIds(ctx context.Context, arg *GetProductsByIdsPar
 			&i.Description,
 			&i.BasePrice,
 			&i.Attributes,
+			&i.Images,
+			&i.IsActive,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const searchProducts = `-- name: SearchProducts :many
+SELECT
+  p.id AS product_id,
+  p.name,
+  p.slug,
+  p.base_price,
+  p.images,
+  p.is_active,
+  p.created_at,
+  p.updated_at
+FROM
+  products p
+WHERE
+  (
+    $1::text IS NULL
+    OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+    OR p.name ILIKE '%' || $1 || '%'
+  )
+  AND (
+    $2::uuid IS NULL
+    OR p.category_id = $2::uuid
+  )
+  AND (
+    $3::ltree IS NULL
+    OR p.category_id IN (
+      SELECT
+        c.id
+      FROM
+        categories c
+      WHERE
+        c.path <@ $3::ltree
+        AND c.deleted_at IS NULL
+    )
+  )
+  AND (
+    $4::bigint IS NULL
+    OR p.base_price >= $4::bigint
+  )
+  AND (
+    $5::bigint IS NULL
+    OR p.base_price <= $5::bigint
+  )
+  AND (
+    $6::uuid[] IS NULL
+    OR EXISTS (
+      SELECT
+        1
+      FROM
+        product_tags pt
+      WHERE
+        pt.product_id = p.id
+        AND pt.tag_id = ANY ($6::uuid[])
+    )
+  )
+  AND (
+    $7::bool IS NULL
+    OR $7::bool = FALSE
+    OR EXISTS (
+      SELECT
+        1
+      FROM
+        variants v
+      WHERE
+        v.product_id = p.id
+        AND v.deleted_at IS NULL
+        AND (v.stock - v.reserved_stock) > 0
+    )
+  )
+  AND (
+    $8::bool IS NULL
+    OR $8::bool = FALSE
+    OR EXISTS (
+      SELECT
+        1
+      FROM
+        flash_sale_items fsi
+        JOIN flash_sales fs ON fs.id = fsi.flash_sale_id
+        JOIN variants v ON v.id = fsi.variant_id
+      WHERE
+        v.product_id = p.id
+        AND fs.deleted_at IS NULL
+        AND fs.is_active = TRUE
+        AND NOW() BETWEEN fs.start_time AND fs.end_time
+        AND fsi.sold_count < fsi.stock_limit
+    )
+  )
+  AND (
+    $9::numeric IS NULL
+    OR COALESCE(
+      (
+        SELECT
+          AVG(r.rating)::numeric
+        FROM
+          reviews r
+        WHERE
+          r.product_id = p.id
+          AND r.is_approved = TRUE
+          AND r.deleted_at IS NULL
+      ),
+      0
+    ) >= $9::numeric
+  )
+  AND p.deleted_at IS NULL
+ORDER BY
+  CASE
+    WHEN $10::text = 'relevance'
+      AND $1::text IS NOT NULL
+    THEN ts_rank(p.search_vector, plainto_tsquery('simple', unaccent($1::text)))
+  END DESC,
+  CASE
+    WHEN $10::text = 'price'
+      AND $11::text = 'asc'
+    THEN p.base_price
+  END ASC,
+  CASE
+    WHEN $10::text = 'price'
+      AND $11::text = 'desc'
+    THEN p.base_price
+  END DESC,
+  CASE
+    WHEN $10::text = 'newest'
+    THEN p.created_at
+  END DESC,
+  p.created_at DESC
+LIMIT
+  $13::BIGINT
+OFFSET
+  $12::BIGINT
+`
+
+type SearchProductsParams struct {
+	Search       *string     `db:"search"`
+	CategoryId   *uuid.UUID  `db:"category_id"`
+	CategoryPath *string     `db:"category_path"`
+	MinPrice     *int64      `db:"min_price"`
+	MaxPrice     *int64      `db:"max_price"`
+	TagIds       []uuid.UUID `db:"tag_ids"`
+	InStockOnly  *bool       `db:"in_stock_only"`
+	OnSaleOnly   *bool       `db:"on_sale_only"`
+	MinRating    *float64    `db:"min_rating"`
+	OrderBy      *string     `db:"order_by"`
+	Order        *string     `db:"order"`
+	Offset       int64       `db:"offset"`
+	Limit        int64       `db:"limit"`
+}
+
+type SearchProductsRow struct {
+	ProductId uuid.UUID `db:"product_id"`
+	Name      string    `db:"name"`
+	Slug      string    `db:"slug"`
+	BasePrice int64     `db:"base_price"`
+	Images    []string  `db:"images"`
+	IsActive  bool      `db:"is_active"`
+	CreatedAt time.Time `db:"created_at"`
+	UpdatedAt time.Time `db:"updated_at"`
+}
+
+// SearchProducts
+//
+//	SELECT
+//	  p.id AS product_id,
+//	  p.name,
+//	  p.slug,
+//	  p.base_price,
+//	  p.images,
+//	  p.is_active,
+//	  p.created_at,
+//	  p.updated_at
+//	FROM
+//	  products p
+//	WHERE
+//	  (
+//	    $1::text IS NULL
+//	    OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+//	    OR p.name ILIKE '%' || $1 || '%'
+//	  )
+//	  AND (
+//	    $2::uuid IS NULL
+//	    OR p.category_id = $2::uuid
+//	  )
+//	  AND (
+//	    $3::ltree IS NULL
+//	    OR p.category_id IN (
+//	      SELECT
+//	        c.id
+//	      FROM
+//	        categories c
+//	      WHERE
+//	        c.path <@ $3::ltree
+//	        AND c.deleted_at IS NULL
+//	    )
+//	  )
+//	  AND (
+//	    $4::bigint IS NULL
+//	    OR p.base_price >= $4::bigint
+//	  )
+//	  AND (
+//	    $5::bigint IS NULL
+//	    OR p.base_price <= $5::bigint
+//	  )
+//	  AND (
+//	    $6::uuid[] IS NULL
+//	    OR EXISTS (
+//	      SELECT
+//	        1
+//	      FROM
+//	        product_tags pt
+//	      WHERE
+//	        pt.product_id = p.id
+//	        AND pt.tag_id = ANY ($6::uuid[])
+//	    )
+//	  )
+//	  AND (
+//	    $7::bool IS NULL
+//	    OR $7::bool = FALSE
+//	    OR EXISTS (
+//	      SELECT
+//	        1
+//	      FROM
+//	        variants v
+//	      WHERE
+//	        v.product_id = p.id
+//	        AND v.deleted_at IS NULL
+//	        AND (v.stock - v.reserved_stock) > 0
+//	    )
+//	  )
+//	  AND (
+//	    $8::bool IS NULL
+//	    OR $8::bool = FALSE
+//	    OR EXISTS (
+//	      SELECT
+//	        1
+//	      FROM
+//	        flash_sale_items fsi
+//	        JOIN flash_sales fs ON fs.id = fsi.flash_sale_id
+//	        JOIN variants v ON v.id = fsi.variant_id
+//	      WHERE
+//	        v.product_id = p.id
+//	        AND fs.deleted_at IS NULL
+//	        AND fs.is_active = TRUE
+//	        AND NOW() BETWEEN fs.start_time AND fs.end_time
+//	        AND fsi.sold_count < fsi.stock_limit
+//	    )
+//	  )
+//	  AND (
+//	    $9::numeric IS NULL
+//	    OR COALESCE(
+//	      (
+//	        SELECT
+//	          AVG(r.rating)::numeric
+//	        FROM
+//	          reviews r
+//	        WHERE
+//	          r.product_id = p.id
+//	          AND r.is_approved = TRUE
+//	          AND r.deleted_at IS NULL
+//	      ),
+//	      0
+//	    ) >= $9::numeric
+//	  )
+//	  AND p.deleted_at IS NULL
+//	ORDER BY
+//	  CASE
+//	    WHEN $10::text = 'relevance'
+//	      AND $1::text IS NOT NULL
+//	    THEN ts_rank(p.search_vector, plainto_tsquery('simple', unaccent($1::text)))
+//	  END DESC,
+//	  CASE
+//	    WHEN $10::text = 'price'
+//	      AND $11::text = 'asc'
+//	    THEN p.base_price
+//	  END ASC,
+//	  CASE
+//	    WHEN $10::text = 'price'
+//	      AND $11::text = 'desc'
+//	    THEN p.base_price
+//	  END DESC,
+//	  CASE
+//	    WHEN $10::text = 'newest'
+//	    THEN p.created_at
+//	  END DESC,
+//	  p.created_at DESC
+//	LIMIT
+//	  $13::BIGINT
+//	OFFSET
+//	  $12::BIGINT
+func (q *Queries) SearchProducts(ctx context.Context, arg *SearchProductsParams) ([]*SearchProductsRow, error) {
+	rows, err := q.db.Query(ctx, searchProducts,
+		arg.Search,
+		arg.CategoryId,
+		arg.CategoryPath,
+		arg.MinPrice,
+		arg.MaxPrice,
+		arg.TagIds,
+		arg.InStockOnly,
+		arg.OnSaleOnly,
+		arg.MinRating,
+		arg.OrderBy,
+		arg.Order,
+		arg.Offset,
+		arg.Limit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*SearchProductsRow{}
+	for rows.Next() {
+		var i SearchProductsRow
+		if err := rows.Scan(
+			&i.ProductId,
+			&i.Name,
+			&i.Slug,
+			&i.BasePrice,
 			&i.Images,
 			&i.IsActive,
 			&i.CreatedAt,

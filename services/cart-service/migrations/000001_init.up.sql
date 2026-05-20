@@ -5,13 +5,13 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
-CREATE TYPE cart_status AS ENUM('ACTIVE', 'CHECKED_OUT', 'ABANDONED');
+CREATE TYPE cart_status AS ENUM('active', 'checked_out', 'abandoned');
 
 CREATE TABLE IF NOT EXISTS carts (
   id UUID DEFAULT uuidv7 (),
   user_id UUID NOT NULL,
   name TEXT NOT NULL DEFAULT 'Giỏ hàng',
-  status cart_status NOT NULL DEFAULT 'ACTIVE',
+  status cart_status NOT NULL DEFAULT 'active',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT "carts_pkey" PRIMARY KEY ("id")

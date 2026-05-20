@@ -1,0 +1,44 @@
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+ALTER TABLE products
+ADD COLUMN IF NOT EXISTS search_vector tsvector;
+
+CREATE OR REPLACE FUNCTION products_search_vector_update () RETURNS TRIGGER AS $$
+BEGIN
+    NEW.search_vector :=
+        setweight(to_tsvector('simple', unaccent(coalesce(NEW.name, ''))), 'A') ||
+        setweight(to_tsvector('simple', unaccent(coalesce(NEW.slug, ''))), 'B') ||
+        setweight(to_tsvector('simple', unaccent(coalesce(NEW.description, ''))), 'C');
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE EXTENSION IF NOT EXISTS unaccent;
+
+DROP TRIGGER IF EXISTS trg_products_search_vector ON products;
+
+CREATE TRIGGER trg_products_search_vector BEFORE INSERT
+OR
+UPDATE OF name,
+slug,
+description ON products FOR EACH ROW
+EXECUTE FUNCTION products_search_vector_update ();
+
+UPDATE products
+SET
+  search_vector =
+    setweight(to_tsvector('simple', unaccent(coalesce(name, ''))), 'A') ||
+    setweight(to_tsvector('simple', unaccent(coalesce(slug, ''))), 'B') ||
+    setweight(to_tsvector('simple', unaccent(coalesce(description, ''))), 'C')
+WHERE
+  search_vector IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_products_search_vector ON products USING GIN (search_vector);
+
+CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON products USING GIN (name gin_trgm_ops)
+WHERE
+  deleted_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_products_slug_trgm ON products USING GIN (slug gin_trgm_ops)
+WHERE
+  deleted_at IS NULL;

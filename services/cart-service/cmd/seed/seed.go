@@ -29,7 +29,7 @@ var carts = []cartSeed{
 		id:     seed.CartAdminID,
 		userID: seed.UserAdminID,
 		name:   "Giỏ hàng admin",
-		status: "ACTIVE",
+		status: "active",
 		items: []cartItemSeed{
 			{variantID: seed.VariantIDs[0], quantity: 1},
 			{variantID: seed.VariantIDs[21], quantity: 1},
@@ -39,7 +39,7 @@ var carts = []cartSeed{
 		id:     seed.CartModeratorID,
 		userID: seed.UserModeratorID,
 		name:   "Giỏ hàng moderator",
-		status: "ACTIVE",
+		status: "active",
 		items: []cartItemSeed{
 			{variantID: seed.VariantIDs[90], quantity: 1},
 			{variantID: seed.VariantIDs[123], quantity: 2},
@@ -49,7 +49,7 @@ var carts = []cartSeed{
 		id:     seed.CartNormalID,
 		userID: seed.UserNormalID,
 		name:   "Giỏ hàng chính",
-		status: "ACTIVE",
+		status: "active",
 		items: []cartItemSeed{
 			{variantID: seed.VariantIDs[48], quantity: 2},
 			{variantID: seed.VariantIDs[49], quantity: 1},

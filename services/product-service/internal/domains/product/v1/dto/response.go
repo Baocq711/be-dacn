@@ -73,3 +73,20 @@ type GetProductsByIdsResponse_ProductWithVariants struct {
 	Product  *Product
 	Variants []*variantDtoV1.Variant
 }
+
+type SearchProductsResponse struct {
+	Products           []*Product
+	PaginationResponse *grpcDto.PaginationResponse
+}
+
+type AutocompleteProductsResponse struct {
+	Suggestions []*AutocompleteProductsResponse_Suggestion
+}
+
+type AutocompleteProductsResponse_Suggestion struct {
+	ProductId uuid.UUID
+	Name      string
+	Slug      string
+	BasePrice int64
+	Images    []string
+}

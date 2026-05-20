@@ -102,3 +102,23 @@ type CreateVirtualTryOnResult struct {
 	ProcessingTime     float64
 	CreatedAt          time.Time
 }
+
+type SearchProductsResult struct {
+	ProductId uuid.UUID
+	Name      string
+	Slug      string
+	BasePrice int64
+	Images    []string
+	IsActive  bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type AutocompleteProductsResult struct {
+	ProductId uuid.UUID
+	Name      string
+	Slug      string
+	BasePrice int64
+	Images    []string
+	SimScore  float32
+}

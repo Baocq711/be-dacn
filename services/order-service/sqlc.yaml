@@ -178,3 +178,59 @@ sql:
               type: "ShipmentStatus"
               pointer: true
             nullable: true
+
+          - db_type: "return_status"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/order-service/internal/domains/return/v1/enum"
+              package: "returnEnumV1"
+              type: "ReturnStatus"
+            nullable: false
+          - db_type: "return_status"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/order-service/internal/domains/return/v1/enum"
+              package: "returnEnumV1"
+              type: "ReturnStatus"
+              pointer: true
+            nullable: true
+
+          - db_type: "return_reason_code"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/order-service/internal/domains/return/v1/enum"
+              package: "returnEnumV1"
+              type: "ReturnReasonCode"
+            nullable: false
+          - db_type: "return_reason_code"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/order-service/internal/domains/return/v1/enum"
+              package: "returnEnumV1"
+              type: "ReturnReasonCode"
+              pointer: true
+            nullable: true
+
+          - db_type: "refund_method"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/order-service/internal/domains/return/v1/enum"
+              package: "returnEnumV1"
+              type: "RefundMethod"
+            nullable: false
+          - db_type: "refund_method"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/order-service/internal/domains/return/v1/enum"
+              package: "returnEnumV1"
+              type: "RefundMethod"
+              pointer: true
+            nullable: true
+
+          - db_type: "return_item_condition"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/order-service/internal/domains/return/v1/enum"
+              package: "returnEnumV1"
+              type: "ReturnItemCondition"
+            nullable: false
+          - db_type: "return_item_condition"
+            go_type:
+              import: "github.com/Baocq711/be-dacn/order-service/internal/domains/return/v1/enum"
+              package: "returnEnumV1"
+              type: "ReturnItemCondition"
+              pointer: true
+            nullable: true

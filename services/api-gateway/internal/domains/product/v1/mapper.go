@@ -38,6 +38,10 @@ type HandlerMapper interface {
 	ToDeleteProductInput(*DeleteProductRequest) *DeleteProductInput
 	// goverter:autoMap Body
 	ToVirtualTryOnInput(*VirtualTryOnRequest) *VirtualTryOnInput
+	// goverter:autoMap Query
+	ToSearchProductsInput(*SearchProductsRequest) *SearchProductsInput
+	// goverter:autoMap Query
+	ToAutocompleteProductsInput(*AutocompleteProductsRequest) *AutocompleteProductsInput
 
 	ToListProductsResponse(*ListProductsResult) *ListProductsResponse
 	ToCreateProductResponse(*CreateProductResult) *CreateProductResponse
@@ -45,12 +49,15 @@ type HandlerMapper interface {
 	ToGetProductBySlugResponse(*GetProductBySlugResult) *GetProductBySlugResponse
 	ToUpdateProductResponse(*UpdateProductResult) *UpdateProductResponse
 	ToVirtualTryOnResponse(*VirtualTryOnResult) *VirtualTryOnResponse
+	ToSearchProductsResponse(*SearchProductsResult) *SearchProductsResponse
+	ToAutocompleteProductsResponse(*AutocompleteProductsResult) *AutocompleteProductsResponse
 
 	productVariantBodyToInput(*ProductVariantBody) *ProductVariantInput
 	productToResponse(*Product) *ProductResponse
 	productVariantToResponse(*ProductVariant) *ProductVariantResponse
 	categoryToResponse(*Category) *CategoryResponse
 	tagToResponse(*Tag) *TagResponse
+	autocompleteSuggestionToResponse(*AutocompleteSuggestion) *AutocompleteSuggestionResponse
 }
 
 // goverter:converter
@@ -79,6 +86,8 @@ type ClientMapper interface {
 	ToUpdateProductRequest(*UpdateProductInput) *productv1.UpdateProductRequest
 	ToDeleteProductRequest(*DeleteProductInput) *productv1.DeleteProductRequest
 	ToVirtualTryOnRequest(*VirtualTryOnInput) *productv1.VirtualTryOnRequest
+	ToSearchProductsRequest(*SearchProductsInput) *productv1.SearchProductsRequest
+	ToAutocompleteProductsRequest(*AutocompleteProductsInput) *productv1.AutocompleteProductsRequest
 
 	ToListProductsResult(*productv1.GetAllProductResponse) *ListProductsResult
 	ToCreateProductResult(*productv1.CreateProductResponse) *CreateProductResult
@@ -86,6 +95,8 @@ type ClientMapper interface {
 	ToGetProductBySlugResult(*productv1.GetProductBySlugResponse) *GetProductBySlugResult
 	ToUpdateProductResult(*productv1.UpdateProductResponse) *UpdateProductResult
 	ToVirtualTryOnResult(*productv1.VirtualTryOnResponse) *VirtualTryOnResult
+	ToSearchProductsResult(*productv1.SearchProductsResponse) *SearchProductsResult
+	ToAutocompleteProductsResult(*productv1.AutocompleteProductsResponse) *AutocompleteProductsResult
 
 	productVariantInputToCreateRequestVariant(*ProductVariantInput) *productv1.CreateProductRequest_Variant
 	productVariantInputToUpdateRequestVariant(*ProductVariantInput) *productv1.UpdateProductRequest_Variant
@@ -94,4 +105,5 @@ type ClientMapper interface {
 	productVariantResponseToResult(*productv1.Variant) *ProductVariant
 	categoryResponseToResult(*productv1.Category) *Category
 	tagResponseToResult(*productv1.Tag) *Tag
+	autocompleteSuggestionResponseToResult(*productv1.AutocompleteProductsResponse_Suggestion) *AutocompleteSuggestion
 }

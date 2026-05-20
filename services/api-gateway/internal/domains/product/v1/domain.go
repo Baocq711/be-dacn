@@ -159,3 +159,38 @@ type Tag struct {
 	CreatedAt   *time.Time
 	UpdatedAt   *time.Time
 }
+
+type SearchProductsInput struct {
+	*dto.PaginationRequest
+	OrderBy      *string
+	CategoryId   *string
+	CategorySlug *string
+	MinPrice     *int64
+	MaxPrice     *int64
+	TagIds       []string
+	MinRating    *float64
+	InStockOnly  *bool
+	OnSaleOnly   *bool
+}
+
+type SearchProductsResult struct {
+	Products           []*Product
+	PaginationResponse *dto.PaginationResponse
+}
+
+type AutocompleteProductsInput struct {
+	Prefix string
+	Limit  *int64
+}
+
+type AutocompleteProductsResult struct {
+	Suggestions []*AutocompleteSuggestion
+}
+
+type AutocompleteSuggestion struct {
+	ProductId string
+	Name      string
+	Slug      string
+	BasePrice int64
+	Images    []string
+}

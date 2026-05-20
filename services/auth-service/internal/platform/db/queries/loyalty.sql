@@ -34,25 +34,25 @@ VALUES
 RETURNING
   id AS point_transaction_id,
   user_id,
-  type,
-  points,
-  balance_after,
-  reference_type,
-  reference_id,
-  description,
-  created_at;
+type,
+points,
+balance_after,
+reference_type,
+reference_id,
+description,
+created_at;
 
 -- name: ListPointTransactions :many
 SELECT
   id AS point_transaction_id,
   user_id,
-  type,
-  points,
-  balance_after,
-  reference_type,
-  reference_id,
-  description,
-  created_at
+type,
+points,
+balance_after,
+reference_type,
+reference_id,
+description,
+created_at
 FROM
   point_transactions
 WHERE
@@ -76,18 +76,19 @@ WHERE
 SELECT
   id AS point_transaction_id,
   user_id,
-  type,
-  points,
-  balance_after,
-  reference_type,
-  reference_id,
-  description,
-  created_at
+type,
+points,
+balance_after,
+reference_type,
+reference_id,
+description,
+created_at
 FROM
   point_transactions
 WHERE
   reference_type = $1
   AND reference_id = $2
-  AND type = $3
+  AND
+type = $3
 LIMIT
   1;

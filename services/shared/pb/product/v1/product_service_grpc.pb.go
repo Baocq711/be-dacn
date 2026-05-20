@@ -20,10 +20,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ProductService_ListProducts_FullMethodName     = "/product.v1.ProductService/ListProducts"
-	ProductService_GetProductById_FullMethodName   = "/product.v1.ProductService/GetProductById"
-	ProductService_GetProductBySlug_FullMethodName = "/product.v1.ProductService/GetProductBySlug"
-	ProductService_VirtualTryOn_FullMethodName     = "/product.v1.ProductService/VirtualTryOn"
+	ProductService_ListProducts_FullMethodName         = "/product.v1.ProductService/ListProducts"
+	ProductService_GetProductById_FullMethodName       = "/product.v1.ProductService/GetProductById"
+	ProductService_GetProductBySlug_FullMethodName     = "/product.v1.ProductService/GetProductBySlug"
+	ProductService_VirtualTryOn_FullMethodName         = "/product.v1.ProductService/VirtualTryOn"
+	ProductService_SearchProducts_FullMethodName       = "/product.v1.ProductService/SearchProducts"
+	ProductService_AutocompleteProducts_FullMethodName = "/product.v1.ProductService/AutocompleteProducts"
 )
 
 // ProductServiceClient is the client API for ProductService service.
@@ -34,6 +36,8 @@ type ProductServiceClient interface {
 	GetProductById(ctx context.Context, in *GetProductByIdRequest, opts ...grpc.CallOption) (*GetProductByIdResponse, error)
 	GetProductBySlug(ctx context.Context, in *GetProductBySlugRequest, opts ...grpc.CallOption) (*GetProductBySlugResponse, error)
 	VirtualTryOn(ctx context.Context, in *VirtualTryOnRequest, opts ...grpc.CallOption) (*VirtualTryOnResponse, error)
+	SearchProducts(ctx context.Context, in *SearchProductsRequest, opts ...grpc.CallOption) (*SearchProductsResponse, error)
+	AutocompleteProducts(ctx context.Context, in *AutocompleteProductsRequest, opts ...grpc.CallOption) (*AutocompleteProductsResponse, error)
 }
 
 type productServiceClient struct {
@@ -84,6 +88,26 @@ func (c *productServiceClient) VirtualTryOn(ctx context.Context, in *VirtualTryO
 	return out, nil
 }
 
+func (c *productServiceClient) SearchProducts(ctx context.Context, in *SearchProductsRequest, opts ...grpc.CallOption) (*SearchProductsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchProductsResponse)
+	err := c.cc.Invoke(ctx, ProductService_SearchProducts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *productServiceClient) AutocompleteProducts(ctx context.Context, in *AutocompleteProductsRequest, opts ...grpc.CallOption) (*AutocompleteProductsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AutocompleteProductsResponse)
+	err := c.cc.Invoke(ctx, ProductService_AutocompleteProducts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProductServiceServer is the server API for ProductService service.
 // All implementations must embed UnimplementedProductServiceServer
 // for forward compatibility.
@@ -92,6 +116,8 @@ type ProductServiceServer interface {
 	GetProductById(context.Context, *GetProductByIdRequest) (*GetProductByIdResponse, error)
 	GetProductBySlug(context.Context, *GetProductBySlugRequest) (*GetProductBySlugResponse, error)
 	VirtualTryOn(context.Context, *VirtualTryOnRequest) (*VirtualTryOnResponse, error)
+	SearchProducts(context.Context, *SearchProductsRequest) (*SearchProductsResponse, error)
+	AutocompleteProducts(context.Context, *AutocompleteProductsRequest) (*AutocompleteProductsResponse, error)
 	mustEmbedUnimplementedProductServiceServer()
 }
 
@@ -113,6 +139,12 @@ func (UnimplementedProductServiceServer) GetProductBySlug(context.Context, *GetP
 }
 func (UnimplementedProductServiceServer) VirtualTryOn(context.Context, *VirtualTryOnRequest) (*VirtualTryOnResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method VirtualTryOn not implemented")
+}
+func (UnimplementedProductServiceServer) SearchProducts(context.Context, *SearchProductsRequest) (*SearchProductsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchProducts not implemented")
+}
+func (UnimplementedProductServiceServer) AutocompleteProducts(context.Context, *AutocompleteProductsRequest) (*AutocompleteProductsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AutocompleteProducts not implemented")
 }
 func (UnimplementedProductServiceServer) mustEmbedUnimplementedProductServiceServer() {}
 func (UnimplementedProductServiceServer) testEmbeddedByValue()                        {}
@@ -207,6 +239,42 @@ func _ProductService_VirtualTryOn_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProductService_SearchProducts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchProductsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProductServiceServer).SearchProducts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProductService_SearchProducts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProductServiceServer).SearchProducts(ctx, req.(*SearchProductsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProductService_AutocompleteProducts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AutocompleteProductsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProductServiceServer).AutocompleteProducts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProductService_AutocompleteProducts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProductServiceServer).AutocompleteProducts(ctx, req.(*AutocompleteProductsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ProductService_ServiceDesc is the grpc.ServiceDesc for ProductService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -229,6 +297,14 @@ var ProductService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "VirtualTryOn",
 			Handler:    _ProductService_VirtualTryOn_Handler,
+		},
+		{
+			MethodName: "SearchProducts",
+			Handler:    _ProductService_SearchProducts_Handler,
+		},
+		{
+			MethodName: "AutocompleteProducts",
+			Handler:    _ProductService_AutocompleteProducts_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

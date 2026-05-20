@@ -6,46 +6,46 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TYPE order_status AS ENUM(
-  'PENDING',
-  'CONFIRMED',
-  'PACKING',
-  'HANDED_TO_CARRIER',
-  'DELIVERING',
-  'COMPLETED',
-  'CANCELLED',
-  'RETURNED',
-  'REFUNDED'
+  'pending',
+  'confirmed',
+  'packing',
+  'handed_to_carrier',
+  'delivering',
+  'completed',
+  'cancelled',
+  'returned',
+  'refunded'
 );
 
-CREATE TYPE order_type AS ENUM('STANDARD', 'EXCHANGE', 'RETURN');
+CREATE TYPE order_type AS ENUM('standard', 'exchange', 'return');
 
-CREATE TYPE item_type AS ENUM('SALE', 'RETURN', 'EXCHANGE');
+CREATE TYPE item_type AS ENUM('sale', 'return', 'exchange');
 
 CREATE TYPE payment_method AS ENUM(
-  'COD',
-  'BANK_TRANSFER',
-  'CREDIT_CARD',
-  'E_WALLET',
-  'VNPAY'
+  'cod',
+  'bank_transfer',
+  'credit_card',
+  'e_wallet',
+  'vnpay'
 );
 
-CREATE TYPE payment_status AS ENUM('PENDING', 'PAID', 'FAILED', 'REFUNDED');
+CREATE TYPE payment_status AS ENUM('pending', 'paid', 'failed', 'refunded');
 
 CREATE TYPE shipment_status AS ENUM(
-  'PENDING',
-  'SHIPPED',
-  'IN_TRANSIT',
-  'DELIVERED',
-  'RETURNED'
+  'pending',
+  'shipped',
+  'in_transit',
+  'delivered',
+  'returned'
 );
 
-CREATE TYPE relation_type AS ENUM('EXCHANGE', 'RETURN', 'SPLIT', 'MERGE');
+CREATE TYPE relation_type AS ENUM('exchange', 'return', 'split', 'merge');
 
 CREATE TABLE IF NOT EXISTS orders (
   id UUID NOT NULL DEFAULT uuidv7 (),
   user_id UUID NOT NULL,
-  status order_status NOT NULL DEFAULT 'PENDING',
-  order_type order_type NOT NULL DEFAULT 'STANDARD',
+  status order_status NOT NULL DEFAULT 'pending',
+  order_type order_type NOT NULL DEFAULT 'standard',
   total_products_price BIGINT NOT NULL,
   shipment_fee BIGINT NOT NULL DEFAULT 0,
   voucher_discount BIGINT NOT NULL DEFAULT 0,
@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS order_items (
   applied_discount BIGINT NOT NULL DEFAULT 0,
   final_price BIGINT NOT NULL,
   quantity BIGINT NOT NULL,
-  item_type item_type NOT NULL DEFAULT 'SALE',
+  item_type item_type NOT NULL DEFAULT 'sale',
   linked_item_id UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT pk_order_items PRIMARY KEY (id),
@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS payments (
   id UUID NOT NULL DEFAULT uuidv7 (),
   order_id UUID NOT NULL,
   method payment_method NOT NULL,
-  status payment_status NOT NULL DEFAULT 'PENDING',
+  status payment_status NOT NULL DEFAULT 'pending',
   amount BIGINT NOT NULL,
   paid_at TIMESTAMPTZ,
   transaction_no BIGINT,
@@ -202,7 +202,7 @@ CREATE TABLE IF NOT EXISTS shipments (
   order_id UUID NOT NULL,
   carrier TEXT,
   tracking_number TEXT,
-  status shipment_status NOT NULL DEFAULT 'PENDING',
+  status shipment_status NOT NULL DEFAULT 'pending',
   shipped_at TIMESTAMPTZ,
   delivered_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -237,7 +237,7 @@ CREATE TABLE IF NOT EXISTS order_relations (
   id UUID NOT NULL DEFAULT uuidv7 (),
   source_order_id UUID NOT NULL,
   target_order_id UUID NOT NULL,
-  type relation_type NOT NULL DEFAULT 'EXCHANGE',
+  type relation_type NOT NULL DEFAULT 'exchange',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT pk_order_relations PRIMARY KEY (id),
   CONSTRAINT fk_order_relations__source_order_id FOREIGN KEY (source_order_id) REFERENCES orders (id) ON DELETE CASCADE ON UPDATE CASCADE,

@@ -15,6 +15,8 @@ type Handler interface {
 	UpdateProduct(c *gin.Context)
 	DeleteProduct(c *gin.Context)
 	VirtualTryOn(c *gin.Context)
+	SearchProducts(c *gin.Context)
+	AutocompleteProducts(c *gin.Context)
 }
 
 type handler struct {
@@ -182,4 +184,44 @@ func (h *handler) VirtualTryOn(c *gin.Context) {
 	}
 
 	response.Ok(c, h.mapper.ToVirtualTryOnResponse(res))
+}
+
+func (h *handler) SearchProducts(c *gin.Context) {
+	query, err := validate.Query[SearchProductsQuery](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &SearchProductsRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.SearchProducts(c.Request.Context(), h.mapper.ToSearchProductsInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Ok(c, h.mapper.ToSearchProductsResponse(res))
+}
+
+func (h *handler) AutocompleteProducts(c *gin.Context) {
+	query, err := validate.Query[AutocompleteProductsQuery](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &AutocompleteProductsRequest{
+		Query: *query,
+	}
+
+	res, err := h.service.AutocompleteProducts(c.Request.Context(), h.mapper.ToAutocompleteProductsInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Ok(c, h.mapper.ToAutocompleteProductsResponse(res))
 }

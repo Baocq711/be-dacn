@@ -34,6 +34,8 @@ type Service interface {
 	DeleteProduct(context.Context, *dto.DeleteProductInput, metadata.RequestMetadata) error
 	GetProductsByIds(context.Context, *dto.GetProductsByIdsInput, metadata.RequestMetadata) (*dto.GetProductsByIdsResponse, error)
 	VirtualTryOn(context.Context, *dto.VirtualTryOnInput, metadata.RequestMetadata) (*dto.VirtualTryOnResponse, error)
+	SearchProducts(context.Context, *dto.SearchProductsInput, metadata.RequestMetadata) (*dto.SearchProductsResponse, error)
+	AutocompleteProducts(context.Context, *dto.AutocompleteProductsInput, metadata.RequestMetadata) (*dto.AutocompleteProductsResponse, error)
 }
 
 type VariantRepository interface {
@@ -999,6 +1001,181 @@ func (s *service) GetProductsByIds(ctx context.Context, input *dto.GetProductsBy
 	return &dto.GetProductsByIdsResponse{
 		Products: productsWithVariants,
 	}, nil
+}
+
+func (s *service) SearchProducts(ctx context.Context, input *dto.SearchProductsInput, md metadata.RequestMetadata) (*dto.SearchProductsResponse, error) {
+	if input.PaginationRequest == nil {
+		input.PaginationRequest = &sharedDto.PaginationRequest{}
+	}
+	if input.Page == nil {
+		input.Page = new(int64)
+		*input.Page = 1
+	}
+	if input.Limit == nil {
+		input.Limit = new(int64)
+		*input.Limit = 10
+	}
+	page := max(1, *input.Page)
+	limit := max(1, *input.Limit)
+	offset := (page - 1) * limit
+
+	var categoryPath *string
+	if input.CategorySlug != nil {
+		categoryPathResult, err := s.categoryRepository.GetCategoryPathBySlug(ctx, &categoryDtoV1.GetCategoryPathBySlugParams{Slug: *input.CategorySlug})
+		if err != nil {
+			if errors.Is(err, categoryV1.ErrCategoryNotFound) {
+				return nil, s.grpc.NotFound("Danh mục không tồn tại")
+			}
+			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy đường dẫn danh mục")
+		}
+		categoryPath = &categoryPathResult.Path
+	}
+
+	var categoryId *uuid.UUID
+	if input.CategoryId != nil && categoryPath == nil {
+		categoryId = input.CategoryId
+	}
+
+	var order *string
+	if input.PaginationRequest.Order != nil {
+		o := strings.ToLower(input.PaginationRequest.Order.String())
+		order = &o
+	}
+
+	searchParams := &dto.SearchProductsParams{
+		Search:       input.Search,
+		CategoryId:   categoryId,
+		CategoryPath: categoryPath,
+		MinPrice:     input.MinPrice,
+		MaxPrice:     input.MaxPrice,
+		TagIds:       input.TagIds,
+		InStockOnly:  input.InStockOnly,
+		OnSaleOnly:   input.OnSaleOnly,
+		MinRating:    input.MinRating,
+		OrderBy:      input.OrderBy,
+		Order:        order,
+		Offset:       offset,
+		Limit:        limit,
+	}
+	countParams := &dto.CountSearchProductsParams{
+		Search:       input.Search,
+		CategoryId:   categoryId,
+		CategoryPath: categoryPath,
+		MinPrice:     input.MinPrice,
+		MaxPrice:     input.MaxPrice,
+		TagIds:       input.TagIds,
+		InStockOnly:  input.InStockOnly,
+		OnSaleOnly:   input.OnSaleOnly,
+		MinRating:    input.MinRating,
+	}
+
+	type productsResult struct {
+		products []*dto.SearchProductsResult
+		err      error
+	}
+	type countResult struct {
+		count int64
+		err   error
+	}
+
+	productsChan := make(chan productsResult, 1)
+	countChan := make(chan countResult, 1)
+
+	go func() {
+		products, err := s.repository.SearchProducts(ctx, searchParams)
+		productsChan <- productsResult{products: products, err: err}
+	}()
+
+	go func() {
+		count, err := s.repository.CountSearchProducts(ctx, countParams)
+		countChan <- countResult{count: count, err: err}
+	}()
+
+	pResult := <-productsChan
+	cResult := <-countChan
+
+	if pResult.err != nil {
+		return nil, s.grpc.MapDBToGRPC(pResult.err, "Lỗi khi tìm kiếm sản phẩm")
+	}
+	if cResult.err != nil {
+		return nil, s.grpc.MapDBToGRPC(cResult.err, "Lỗi khi đếm kết quả tìm kiếm")
+	}
+
+	products := make([]*dto.Product, len(pResult.products))
+	for i, p := range pResult.products {
+		products[i] = &dto.Product{
+			ProductId: p.ProductId,
+			Name:      p.Name,
+			Slug:      p.Slug,
+			BasePrice: p.BasePrice,
+			Images:    p.Images,
+			IsActive:  p.IsActive,
+			CreatedAt: p.CreatedAt,
+			UpdatedAt: p.UpdatedAt,
+		}
+	}
+
+	totalPages := (cResult.count + limit - 1) / limit
+
+	return &dto.SearchProductsResponse{
+		Products: products,
+		PaginationResponse: &sharedDto.PaginationResponse{
+			CurrentPage: page,
+			PageSize:    limit,
+			TotalItems:  cResult.count,
+			TotalPages:  totalPages,
+		},
+	}, nil
+}
+
+func (s *service) AutocompleteProducts(ctx context.Context, input *dto.AutocompleteProductsInput, md metadata.RequestMetadata) (*dto.AutocompleteProductsResponse, error) {
+	limit := int64(5)
+	if input.Limit != nil && *input.Limit > 0 {
+		limit = *input.Limit
+	}
+
+	cacheKey := ""
+	if s.cache != nil {
+		cacheKey = cache.BuildListCacheKey(map[string]any{
+			"autocomplete": input.Prefix,
+			"limit":        limit,
+		})
+		if cached, err := s.cache.GetProductList(ctx, cacheKey); err == nil {
+			var resp dto.AutocompleteProductsResponse
+			if json.Unmarshal(cached, &resp) == nil {
+				return &resp, nil
+			}
+		}
+	}
+
+	results, err := s.repository.AutocompleteProducts(ctx, &dto.AutocompleteProductsParams{
+		Prefix: input.Prefix,
+		Limit:  limit,
+	})
+	if err != nil {
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi gợi ý sản phẩm")
+	}
+
+	suggestions := make([]*dto.AutocompleteProductsResponse_Suggestion, len(results))
+	for i, r := range results {
+		suggestions[i] = &dto.AutocompleteProductsResponse_Suggestion{
+			ProductId: r.ProductId,
+			Name:      r.Name,
+			Slug:      r.Slug,
+			BasePrice: r.BasePrice,
+			Images:    r.Images,
+		}
+	}
+
+	resp := &dto.AutocompleteProductsResponse{Suggestions: suggestions}
+
+	if s.cache != nil && cacheKey != "" {
+		if data, err := json.Marshal(resp); err == nil {
+			_ = s.cache.SetProductList(ctx, cacheKey, data)
+		}
+	}
+
+	return resp, nil
 }
 
 func (s *service) VirtualTryOn(ctx context.Context, input *dto.VirtualTryOnInput, md metadata.RequestMetadata) (*dto.VirtualTryOnResponse, error) {

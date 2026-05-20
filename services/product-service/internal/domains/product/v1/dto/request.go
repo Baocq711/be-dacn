@@ -57,6 +57,24 @@ type VirtualTryOnRequest struct {
 	Seed               int64  `field:"seed" validate:"omitempty,gte=0"`
 }
 
+type SearchProductsRequest struct {
+	*grpcDto.PaginationRequest `field:"pagination"`
+	OrderBy                    *string  `field:"orderBy" validate:"omitempty,oneof=relevance price newest" mod:"trim"`
+	CategoryId                 *string  `field:"categoryId" validate:"omitempty,uuidv7" mod:"trim"`
+	CategorySlug               *string  `field:"categorySlug" validate:"omitempty,slug" mod:"trim,slug"`
+	MinPrice                   *int64   `field:"minPrice" validate:"omitempty,gte=0"`
+	MaxPrice                   *int64   `field:"maxPrice" validate:"omitempty,gte=0"`
+	TagIds                     []string `field:"tagIds" validate:"omitempty,dive,uuidv7" mod:"dive,trim"`
+	MinRating                  *float64 `field:"minRating" validate:"omitempty,gte=0,lte=5"`
+	InStockOnly                *bool    `field:"inStockOnly" validate:"omitempty"`
+	OnSaleOnly                 *bool    `field:"onSaleOnly" validate:"omitempty"`
+}
+
+type AutocompleteProductsRequest struct {
+	Prefix string `field:"prefix" validate:"required,min=1,max=100" mod:"trim"`
+	Limit  *int64 `field:"limit" validate:"omitempty,gte=1,lte=20"`
+}
+
 type CreateProductRequest_Variant struct {
 	Sku        string            `field:"sku" validate:"required,min=1,max=255" mod:"trim"`
 	Name       string            `field:"name" validate:"required,min=1,max=255" mod:"trim"`

@@ -34,6 +34,8 @@ type HandlerMapper interface {
 	ToDeleteProductRequest(*productv1.DeleteProductRequest) *DeleteProductRequest
 	ToGetProductsByIdsRequest(*productv1.GetProductsByIdsRequest) *GetProductsByIdsRequest
 	ToVirtualTryOnRequest(*productv1.VirtualTryOnRequest) *VirtualTryOnRequest
+	ToSearchProductsRequest(*productv1.SearchProductsRequest) *SearchProductsRequest
+	ToAutocompleteProductsRequest(*productv1.AutocompleteProductsRequest) *AutocompleteProductsRequest
 
 	ToGetAllProductInput(*GetAllProductRequest) *GetAllProductInput
 	ToCreateProductInput(*CreateProductRequest) *CreateProductInput
@@ -43,6 +45,8 @@ type HandlerMapper interface {
 	ToDeleteProductInput(*DeleteProductRequest) *DeleteProductInput
 	ToGetProductsByIdsInput(*GetProductsByIdsRequest) *GetProductsByIdsInput
 	ToVirtualTryOnInput(*VirtualTryOnRequest) *VirtualTryOnInput
+	ToSearchProductsInput(*SearchProductsRequest) *SearchProductsInput
+	ToAutocompleteProductsInput(*AutocompleteProductsRequest) *AutocompleteProductsInput
 
 	ToGetAllProductResponse(*GetAllProductResponse) *productv1.GetAllProductResponse
 	ToCreateProductResponse(*CreateProductResponse) *productv1.CreateProductResponse
@@ -51,6 +55,8 @@ type HandlerMapper interface {
 	ToUpdateProductResponse(*UpdateProductResponse) *productv1.UpdateProductResponse
 	ToGetProductsByIdsResponse(*GetProductsByIdsResponse) *productv1.GetProductsByIdsResponse
 	ToVirtualTryOnResponse(*VirtualTryOnResponse) *productv1.VirtualTryOnResponse
+	ToSearchProductsResponse(*SearchProductsResponse) *productv1.SearchProductsResponse
+	ToAutocompleteProductsResponse(*AutocompleteProductsResponse) *productv1.AutocompleteProductsResponse
 }
 
 // goverter:converter
@@ -83,6 +89,9 @@ type RepositoryMapper interface {
 	ToGetProductsByIdsParams(*GetProductsByIdsParams) *sqlc.GetProductsByIdsParams
 	ToUpdateProductParams(*UpdateProductParams) *sqlc.UpdateProductParams
 	ToCreateVirtualTryOnParams(*CreateVirtualTryOnParams) *sqlc.CreateVirtualTryOnParams
+	ToSearchProductsParams(*SearchProductsParams) *sqlc.SearchProductsParams
+	ToCountSearchProductsParams(*CountSearchProductsParams) *sqlc.CountSearchProductsParams
+	ToAutocompleteProductsParams(*AutocompleteProductsParams) *sqlc.AutocompleteProductsParams
 
 	ToCreateProductResult(*sqlc.CreateProductRow) *CreateProductResult
 	ToGetAllProductsResult([]*sqlc.GetAllProductsRow) []*GetAllProductsResult
@@ -91,4 +100,6 @@ type RepositoryMapper interface {
 	ToGetProductsByIdsResult([]*sqlc.GetProductsByIdsRow) []*GetProductsByIdsResult
 	ToUpdateProductResult(*sqlc.UpdateProductRow) *UpdateProductResult
 	ToCreateVirtualTryOn(*sqlc.CreateVirtualTryOnRow) *CreateVirtualTryOnResult
+	ToSearchProductsResult([]*sqlc.SearchProductsRow) []*SearchProductsResult
+	ToAutocompleteProductsResult([]*sqlc.AutocompleteProductsRow) []*AutocompleteProductsResult
 }

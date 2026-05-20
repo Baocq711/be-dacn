@@ -5,7 +5,7 @@ VALUES
   (
     $1,
     COALESCE(sqlc.narg ('name')::TEXT, 'Giỏ hàng'),
-    COALESCE(sqlc.narg ('status')::cart_status, 'ACTIVE')
+    COALESCE(sqlc.narg ('status')::cart_status, 'active')
   )
 RETURNING
   id AS cart_id,
@@ -27,7 +27,7 @@ FROM
   carts
 WHERE
   user_id = $1
-  AND status = 'ACTIVE';
+  AND status = 'active';
 
 -- name: GetCartById :one
 SELECT
@@ -155,7 +155,7 @@ WHERE
   c.id = ci.cart_id
   AND ci.id = sqlc.arg ('cart_item_id')
   AND c.user_id = $2
-  AND c.status = 'ACTIVE'
+  AND c.status = 'active'
 RETURNING
   ci.id AS cart_item_id,
   ci.cart_id,
@@ -170,7 +170,7 @@ WHERE
   c.id = ci.cart_id
   AND ci.id = sqlc.arg ('cart_item_id')
   AND c.user_id = $1
-  AND c.status = 'ACTIVE';
+  AND c.status = 'active';
 
 -- name: ClearCartByIdAndUserId :execrows
 DELETE FROM cart_items ci USING carts c
@@ -178,13 +178,13 @@ WHERE
   c.id = ci.cart_id
   AND ci.cart_id = $1
   AND c.user_id = $2
-  AND c.status = 'ACTIVE';
+  AND c.status = 'active';
 
 -- name: CheckoutCartByIdAndUserId :execrows
 UPDATE carts
 SET
-  status = 'CHECKED_OUT'
+  status = 'checked_out'
 WHERE
   id = sqlc.arg ('cart_id')
   AND user_id = $1
-  AND status = 'ACTIVE';
+  AND status = 'active';

@@ -161,7 +161,7 @@ WHERE
 UPDATE payments
 SET
   method = sqlc.arg ('payment_method'),
-  status = 'PENDING',
+  status = 'pending',
   paid_at = NULL
 WHERE
   order_id = sqlc.arg ('order_id')
@@ -189,7 +189,7 @@ UPDATE payments
 SET
   status = sqlc.arg ('status'),
   paid_at = CASE
-    WHEN sqlc.arg ('status') = 'PAID' THEN COALESCE(paid_at, NOW())
+    WHEN sqlc.arg ('status') = 'paid' THEN COALESCE(paid_at, NOW())
     ELSE paid_at
   END
 WHERE
@@ -232,7 +232,7 @@ SET
   ),
   status = COALESCE(sqlc.narg ('status')::payment_status, status),
   paid_at = CASE
-    WHEN sqlc.narg ('status')::payment_status = 'PAID' THEN COALESCE(paid_at, NOW())
+    WHEN sqlc.narg ('status')::payment_status = 'paid' THEN COALESCE(paid_at, NOW())
     ELSE paid_at
   END,
   vnpay_pay_date = COALESCE(

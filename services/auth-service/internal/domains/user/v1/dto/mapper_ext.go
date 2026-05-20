@@ -27,6 +27,6 @@ func ProtoToEnumGender(g authv1.Gender) enum.Gender {
 	case authv1.Gender_GENDER_OTHER:
 		return enum.GenderOTHER
 	default:
-		return enum.GenderUNSPECIFIED
+		return -1
 	}
 }

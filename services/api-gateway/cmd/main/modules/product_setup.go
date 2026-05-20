@@ -44,25 +44,29 @@ const (
 
 func productTimeoutConfig() productV1.ClientTimeoutConfig {
 	return productV1.ClientTimeoutConfig{
-		ListProducts:     defaultClientTimeout,
-		CreateProduct:    defaultClientTimeout,
-		GetProductById:   defaultClientTimeout,
-		GetProductBySlug: defaultClientTimeout,
-		UpdateProduct:    defaultClientTimeout,
-		DeleteProduct:    defaultClientTimeout,
-		VirtualTryOn:     5 * time.Minute,
+		ListProducts:         defaultClientTimeout,
+		CreateProduct:        defaultClientTimeout,
+		GetProductById:       defaultClientTimeout,
+		GetProductBySlug:     defaultClientTimeout,
+		UpdateProduct:        defaultClientTimeout,
+		DeleteProduct:        defaultClientTimeout,
+		VirtualTryOn:         5 * time.Minute,
+		SearchProducts:       defaultClientTimeout,
+		AutocompleteProducts: defaultClientTimeout,
 	}
 }
 
 func productTimeWaitConfig() productV1.ClientTimeWaitConfig {
 	return productV1.ClientTimeWaitConfig{
-		ListProducts:     defaultClientTimeWait,
-		CreateProduct:    defaultClientTimeWait,
-		GetProductById:   defaultClientTimeWait,
-		GetProductBySlug: defaultClientTimeWait,
-		UpdateProduct:    defaultClientTimeWait,
-		DeleteProduct:    defaultClientTimeWait,
-		VirtualTryOn:     defaultClientTimeWait,
+		ListProducts:         defaultClientTimeWait,
+		CreateProduct:        defaultClientTimeWait,
+		GetProductById:       defaultClientTimeWait,
+		GetProductBySlug:     defaultClientTimeWait,
+		UpdateProduct:        defaultClientTimeWait,
+		DeleteProduct:        defaultClientTimeWait,
+		VirtualTryOn:         defaultClientTimeWait,
+		SearchProducts:       defaultClientTimeWait,
+		AutocompleteProducts: defaultClientTimeWait,
 	}
 }
 

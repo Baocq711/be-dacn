@@ -69,7 +69,7 @@ func (s *service) AddToCart(ctx context.Context, input *dto.AddToCartInput, md m
 			if err != nil {
 				return err
 			}
-			if cart.Status != enum.CartStatusActive {
+			if cart.Status != enum.CartStatusACTIVE {
 				return ErrCartInactive
 			}
 		} else {
@@ -81,7 +81,7 @@ func (s *service) AddToCart(ctx context.Context, input *dto.AddToCartInput, md m
 					return err
 				}
 
-				status := enum.CartStatusActive
+				status := enum.CartStatusACTIVE
 				cart, err = repository.CreateCart(ctx, &dto.CreateCartParams{
 					UserId: md.UserId,
 					Status: &status,
@@ -144,7 +144,7 @@ func (s *service) GetCart(ctx context.Context, input *dto.GetCartInput, md metad
 			if err != nil {
 				return err
 			}
-			if cart.Status != enum.CartStatusActive {
+			if cart.Status != enum.CartStatusACTIVE {
 				return ErrCartInactive
 			}
 		} else {
@@ -156,7 +156,7 @@ func (s *service) GetCart(ctx context.Context, input *dto.GetCartInput, md metad
 					return err
 				}
 
-				status := enum.CartStatusActive
+				status := enum.CartStatusACTIVE
 				cart, err = repository.CreateCart(ctx, &dto.CreateCartParams{
 					UserId: md.UserId,
 					Status: &status,
@@ -358,7 +358,7 @@ func (s *service) ClearCart(ctx context.Context, input *dto.ClearCartInput, md m
 			if err != nil {
 				return err
 			}
-			if cart.Status != enum.CartStatusActive {
+			if cart.Status != enum.CartStatusACTIVE {
 				return ErrCartInactive
 			}
 		} else {
@@ -400,7 +400,7 @@ func (s *service) GetCartForCheckout(ctx context.Context, input *dto.GetCartForC
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy giỏ hàng để checkout")
 	}
-	if cart.Status != enum.CartStatusActive {
+	if cart.Status != enum.CartStatusACTIVE {
 		return nil, s.grpc.FailedPrecondition("Giỏ hàng không còn hoạt động")
 	}
 

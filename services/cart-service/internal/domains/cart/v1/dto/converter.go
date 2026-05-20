@@ -7,11 +7,11 @@ import (
 
 func EnumToProtoCartStatus(source enum.CartStatus) cartv1.CartStatus {
 	switch source {
-	case enum.CartStatusActive:
+	case enum.CartStatusACTIVE:
 		return cartv1.CartStatus_CART_STATUS_ACTIVE
-	case enum.CartStatusCheckedOut:
+	case enum.CartStatusCHECKED_OUT:
 		return cartv1.CartStatus_CART_STATUS_CHECKED_OUT
-	case enum.CartStatusAbandoned:
+	case enum.CartStatusABANDONED:
 		return cartv1.CartStatus_CART_STATUS_ABANDONED
 	default:
 		return cartv1.CartStatus_CART_STATUS_UNSPECIFIED
@@ -21,12 +21,12 @@ func EnumToProtoCartStatus(source enum.CartStatus) cartv1.CartStatus {
 func ProtoToEnumCartStatus(source cartv1.CartStatus) enum.CartStatus {
 	switch source {
 	case cartv1.CartStatus_CART_STATUS_ACTIVE:
-		return enum.CartStatusActive
+		return enum.CartStatusACTIVE
 	case cartv1.CartStatus_CART_STATUS_CHECKED_OUT:
-		return enum.CartStatusCheckedOut
+		return enum.CartStatusCHECKED_OUT
 	case cartv1.CartStatus_CART_STATUS_ABANDONED:
-		return enum.CartStatusAbandoned
+		return enum.CartStatusABANDONED
 	default:
-		return enum.CartStatusUnspecified
+		return enum.CartStatusUNSPECIFIED
 	}
 }
