@@ -29,10 +29,8 @@ type ValidatePromotionItemInput struct {
 }
 
 type ValidatePromotionResult struct {
-	Valid          bool
 	PromotionId    string
 	DiscountAmount int64
-	Message        string
 }
 
 type ListPromotionsInput struct {

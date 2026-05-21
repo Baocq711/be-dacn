@@ -267,10 +267,8 @@ func (c *ClientMapperImpl) ToValidatePromotionResult(source *v1.ValidatePromotio
 	var pV1ValidatePromotionResult *ValidatePromotionResult
 	if source != nil {
 		var v1ValidatePromotionResult ValidatePromotionResult
-		v1ValidatePromotionResult.Valid = (*source).Valid
 		v1ValidatePromotionResult.PromotionId = (*source).PromotionId
 		v1ValidatePromotionResult.DiscountAmount = (*source).DiscountAmount
-		v1ValidatePromotionResult.Message = (*source).Message
 		pV1ValidatePromotionResult = &v1ValidatePromotionResult
 	}
 	return pV1ValidatePromotionResult
@@ -625,10 +623,8 @@ func (c *HandlerMapperImpl) ToValidatePromotionResponse(source *ValidatePromotio
 	var pV1ValidatePromotionResponse *ValidatePromotionResponse
 	if source != nil {
 		var v1ValidatePromotionResponse ValidatePromotionResponse
-		v1ValidatePromotionResponse.Valid = (*source).Valid
 		v1ValidatePromotionResponse.PromotionId = (*source).PromotionId
 		v1ValidatePromotionResponse.DiscountAmount = (*source).DiscountAmount
-		v1ValidatePromotionResponse.Message = (*source).Message
 		pV1ValidatePromotionResponse = &v1ValidatePromotionResponse
 	}
 	return pV1ValidatePromotionResponse

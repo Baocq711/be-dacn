@@ -1285,10 +1285,8 @@ func (x *ValidatePromotionRequest) GetItems() []*ValidatePromotionRequest_OrderI
 
 type ValidatePromotionResponse struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	Valid          bool                   `protobuf:"varint,1,opt,name=valid,proto3" json:"valid,omitempty"`
-	PromotionId    string                 `protobuf:"bytes,2,opt,name=promotion_id,json=promotionId,proto3" json:"promotion_id,omitempty"`
-	DiscountAmount int64                  `protobuf:"varint,3,opt,name=discount_amount,json=discountAmount,proto3" json:"discount_amount,omitempty"`
-	Message        string                 `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
+	PromotionId    string                 `protobuf:"bytes,1,opt,name=promotion_id,json=promotionId,proto3" json:"promotion_id,omitempty"`
+	DiscountAmount int64                  `protobuf:"varint,2,opt,name=discount_amount,json=discountAmount,proto3" json:"discount_amount,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1323,13 +1321,6 @@ func (*ValidatePromotionResponse) Descriptor() ([]byte, []int) {
 	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *ValidatePromotionResponse) GetValid() bool {
-	if x != nil {
-		return x.Valid
-	}
-	return false
-}
-
 func (x *ValidatePromotionResponse) GetPromotionId() string {
 	if x != nil {
 		return x.PromotionId
@@ -1342,13 +1333,6 @@ func (x *ValidatePromotionResponse) GetDiscountAmount() int64 {
 		return x.DiscountAmount
 	}
 	return 0
-}
-
-func (x *ValidatePromotionResponse) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
 }
 
 // ---- Internal: Record Usage ----
@@ -1642,12 +1626,10 @@ const file_product_v1_promotion_message_proto_rawDesc = "" +
 	"\n" +
 	"unit_price\x18\x04 \x01(\x03R\tunitPriceB\x0e\n" +
 	"\f_coupon_codeB\x0f\n" +
-	"\r_promotion_id\"\x97\x01\n" +
-	"\x19ValidatePromotionResponse\x12\x14\n" +
-	"\x05valid\x18\x01 \x01(\bR\x05valid\x12!\n" +
-	"\fpromotion_id\x18\x02 \x01(\tR\vpromotionId\x12'\n" +
-	"\x0fdiscount_amount\x18\x03 \x01(\x03R\x0ediscountAmount\x12\x18\n" +
-	"\amessage\x18\x04 \x01(\tR\amessage\"\x9d\x01\n" +
+	"\r_promotion_id\"g\n" +
+	"\x19ValidatePromotionResponse\x12!\n" +
+	"\fpromotion_id\x18\x01 \x01(\tR\vpromotionId\x12'\n" +
+	"\x0fdiscount_amount\x18\x02 \x01(\x03R\x0ediscountAmount\"\x9d\x01\n" +
 	"\x1bRecordPromotionUsageRequest\x12!\n" +
 	"\fpromotion_id\x18\x01 \x01(\tR\vpromotionId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x19\n" +

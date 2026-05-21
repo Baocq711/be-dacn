@@ -25,6 +25,7 @@ import (
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
 	"github.com/google/uuid"
+	"google.golang.org/grpc/status"
 )
 
 type ServiceDeps struct {
@@ -260,14 +261,12 @@ func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, 
 			if errors.Is(err, promotionV1.ErrInvalidPromotionResponse) {
 				return nil, s.grpc.Internal("Dữ liệu mã giảm giá không hợp lệ")
 			}
-			return nil, s.grpc.Unavailable("Không thể kết nối promotion-service")
-		}
-		if promotionResponse == nil || !promotionResponse.Valid {
-			message := "Mã giảm giá không hợp lệ"
-			if promotionResponse != nil && promotionResponse.Message != "" {
-				message = promotionResponse.Message
+			// gRPC status errors propagated from promotion-service already carry
+			// a user-facing message and proper code — bubble them up unchanged.
+			if _, ok := status.FromError(err); ok {
+				return nil, err
 			}
-			return nil, s.grpc.InvalidArgument(message)
+			return nil, s.grpc.Unavailable("Không thể kết nối promotion-service")
 		}
 		if promotionResponse.DiscountAmount > totalProductsPrice {
 			voucherDiscount = totalProductsPrice

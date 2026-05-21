@@ -478,10 +478,8 @@ func (c *HandlerMapperImpl) ToValidatePromotionResponse(source *ValidatePromotio
 	var pProductv1ValidatePromotionResponse *v1.ValidatePromotionResponse
 	if source != nil {
 		var productv1ValidatePromotionResponse v1.ValidatePromotionResponse
-		productv1ValidatePromotionResponse.Valid = (*source).Valid
 		productv1ValidatePromotionResponse.PromotionId = (*source).PromotionId
 		productv1ValidatePromotionResponse.DiscountAmount = (*source).DiscountAmount
-		productv1ValidatePromotionResponse.Message = (*source).Message
 		pProductv1ValidatePromotionResponse = &productv1ValidatePromotionResponse
 	}
 	return pProductv1ValidatePromotionResponse

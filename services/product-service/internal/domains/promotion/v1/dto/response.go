@@ -52,14 +52,8 @@ type GetActivePromotionsResponse struct {
 }
 
 type ValidatePromotionResponse struct {
-	Valid          bool
 	PromotionId    string
 	DiscountAmount int64
-	Message        string
-}
-
-type RecordPromotionUsageResponse struct {
-	Success bool
 }
 
 type PromotionUsageItem struct {

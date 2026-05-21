@@ -91,36 +91,7 @@ func (s *service) CheckStock(ctx context.Context, input *dto.CheckStockInput, md
 			VariantId: item.VariantId,
 		})
 		if err != nil {
-			if errors.Is(err, ErrVariantNotFound) {
-				items[i] = &dto.CheckStockResultItem{
-					VariantId: item.VariantId,
-					Available: false,
-				}
-				allAvailable = false
-				continue
-			}
-			if errors.Is(err, ErrVariantNotFound) {
-				return nil, s.grpc.NotFound("Biến thể không tồn tại")
-			}
-			if errors.Is(err, ErrInsufficientStock) {
-				return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-			}
-			if errors.Is(err, ErrReserveStockFailed) {
-				return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-			}
-			if errors.Is(err, ErrReleaseStockFailed) {
-				return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-			}
-			if errors.Is(err, ErrDeductStockFailed) {
-				return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-			}
-			if errors.Is(err, ErrReturnStockFailed) {
-				return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-			}
-			if errors.Is(err, ErrStockMovementFailed) {
-				return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-			}
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra tồn kho")
+			return nil, s.mapStockError(err, "Lỗi khi kiểm tra tồn kho")
 		}
 
 		available := info.AllowPreOrder || (info.Stock-info.ReservedStock) >= item.Quantity
@@ -287,28 +258,7 @@ func (s *service) GetStockInfo(ctx context.Context, input *dto.GetStockInfoInput
 		VariantId: input.VariantId,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy thông tin tồn kho")
+		return nil, s.mapStockError(err, "Lỗi lấy thông tin tồn kho")
 	}
 
 	return &dto.GetStockInfoResponse{
@@ -328,28 +278,7 @@ func (s *service) UpdateStock(ctx context.Context, input *dto.UpdateStockInput, 
 		VariantId: input.VariantId,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy thông tin tồn kho")
+		return nil, s.mapStockError(err, "Lỗi lấy thông tin tồn kho")
 	}
 
 	result, err := s.repository.UpdateVariantStock(ctx, &dto.UpdateVariantStockParams{
@@ -357,28 +286,7 @@ func (s *service) UpdateStock(ctx context.Context, input *dto.UpdateStockInput, 
 		VariantId: input.VariantId,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi cập nhật tồn kho")
+		return nil, s.mapStockError(err, "Lỗi cập nhật tồn kho")
 	}
 
 	_, err = s.repository.InsertStockMovement(ctx, &dto.InsertStockMovementParams{
@@ -392,28 +300,7 @@ func (s *service) UpdateStock(ctx context.Context, input *dto.UpdateStockInput, 
 		Note:                input.Note,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi ghi lịch sử điều chỉnh tồn kho")
+		return nil, s.mapStockError(err, "Lỗi ghi lịch sử điều chỉnh tồn kho")
 	}
 
 	return &dto.UpdateStockResponse{
@@ -434,28 +321,7 @@ func (s *service) SetLowStockThreshold(ctx context.Context, input *dto.SetLowSto
 		VariantId: input.VariantId,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi cập nhật ngưỡng tồn kho thấp")
+		return nil, s.mapStockError(err, "Lỗi cập nhật ngưỡng tồn kho thấp")
 	}
 
 	return &dto.SetLowStockThresholdResponse{
@@ -476,28 +342,7 @@ func (s *service) SetAllowPreOrder(ctx context.Context, input *dto.SetAllowPreOr
 		VariantId: input.VariantId,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi cập nhật cho phép đặt trước")
+		return nil, s.mapStockError(err, "Lỗi cập nhật cho phép đặt trước")
 	}
 
 	return &dto.SetAllowPreOrderResponse{
@@ -536,54 +381,12 @@ func (s *service) ListLowStockVariants(ctx context.Context, input *dto.ListLowSt
 		Limit:  limit,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách biến thể tồn kho thấp")
+		return nil, s.mapStockError(err, "Lỗi lấy danh sách biến thể tồn kho thấp")
 	}
 
 	totalItems, err := s.repository.CountLowStockVariants(ctx)
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi đếm biến thể tồn kho thấp")
+		return nil, s.mapStockError(err, "Lỗi đếm biến thể tồn kho thấp")
 	}
 
 	items := make([]*dto.StockInfo, len(results))
@@ -634,56 +437,14 @@ func (s *service) GetStockMovements(ctx context.Context, input *dto.GetStockMove
 		Limit:     limit,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy lịch sử biến động tồn kho")
+		return nil, s.mapStockError(err, "Lỗi lấy lịch sử biến động tồn kho")
 	}
 
 	totalItems, err := s.repository.CountStockMovementsByVariantId(ctx, &dto.CountStockMovementsByVariantIdParams{
 		VariantId: input.VariantId,
 	})
 	if err != nil {
-		if errors.Is(err, ErrVariantNotFound) {
-			return nil, s.grpc.NotFound("Biến thể không tồn tại")
-		}
-		if errors.Is(err, ErrInsufficientStock) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho")
-		}
-		if errors.Is(err, ErrReserveStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không đủ tồn kho để đặt trước")
-		}
-		if errors.Is(err, ErrReleaseStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể giải phóng tồn kho")
-		}
-		if errors.Is(err, ErrDeductStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể trừ tồn kho")
-		}
-		if errors.Is(err, ErrReturnStockFailed) {
-			return nil, s.grpc.FailedPrecondition("Không thể hoàn tồn kho")
-		}
-		if errors.Is(err, ErrStockMovementFailed) {
-			return nil, s.grpc.Internal("Không thể ghi lịch sử biến động tồn kho")
-		}
-		return nil, s.grpc.MapDBToGRPC(err, "Lỗi đếm lịch sử biến động tồn kho")
+		return nil, s.mapStockError(err, "Lỗi đếm lịch sử biến động tồn kho")
 	}
 
 	movements := make([]*dto.StockMovement, len(results))

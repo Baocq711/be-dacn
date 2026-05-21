@@ -54,6 +54,16 @@ func (c *client) ValidatePromotion(ctx context.Context, request *ValidatePromoti
 		Items:       items,
 	})
 	if err != nil {
+		// Promotion-service returns NotFound/FailedPrecondition/InvalidArgument
+		// when the coupon itself is unusable (missing, expired, limit hit, min
+		// order not met, …). Propagate the gRPC status so the caller can
+		// translate the reason straight to the end user.
+		if st, ok := status.FromError(err); ok {
+			switch st.Code() {
+			case codes.NotFound, codes.FailedPrecondition, codes.InvalidArgument:
+				return nil, err
+			}
+		}
 		return nil, ErrValidatePromotionFailed
 	}
 
@@ -67,10 +77,8 @@ func (c *client) ValidatePromotion(ctx context.Context, request *ValidatePromoti
 	}
 
 	return &ValidatePromotionResponse{
-		Valid:          response.GetValid(),
 		PromotionId:    parsedPromotionId,
 		DiscountAmount: response.GetDiscountAmount(),
-		Message:        response.GetMessage(),
 	}, nil
 }
 

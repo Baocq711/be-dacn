@@ -11,10 +11,8 @@ type GetActivePromotionsResponse struct {
 }
 
 type ValidatePromotionResponse struct {
-	Valid          bool   `json:"valid"`
-	PromotionId    string `json:"promotionId,omitempty"`
+	PromotionId    string `json:"promotionId"`
 	DiscountAmount int64  `json:"discountAmount"`
-	Message        string `json:"message"`
 }
 
 type ListPromotionsResponse struct {

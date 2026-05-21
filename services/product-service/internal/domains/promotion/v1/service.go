@@ -120,21 +120,6 @@ func (s *service) CreatePromotion(ctx context.Context, input *dto.CreatePromotio
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi tạo khuyến mãi")
 	}
 
@@ -202,21 +187,6 @@ func (s *service) UpdatePromotion(ctx context.Context, input *dto.UpdatePromotio
 		}
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy khuyến mãi để cập nhật")
 	}
@@ -304,21 +274,6 @@ func (s *service) UpdatePromotion(ctx context.Context, input *dto.UpdatePromotio
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi cập nhật khuyến mãi")
 	}
 
@@ -332,21 +287,6 @@ func (s *service) UpdatePromotion(ctx context.Context, input *dto.UpdatePromotio
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách sản phẩm của khuyến mãi")
 	}
 
@@ -359,21 +299,6 @@ func (s *service) UpdatePromotion(ctx context.Context, input *dto.UpdatePromotio
 		}
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách danh mục của khuyến mãi")
 	}
@@ -424,21 +349,6 @@ func (s *service) GetPromotionById(ctx context.Context, input *dto.GetPromotionB
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy khuyến mãi")
 	}
 
@@ -452,21 +362,6 @@ func (s *service) GetPromotionById(ctx context.Context, input *dto.GetPromotionB
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách sản phẩm của khuyến mãi")
 	}
 
@@ -479,21 +374,6 @@ func (s *service) GetPromotionById(ctx context.Context, input *dto.GetPromotionB
 		}
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy danh sách danh mục của khuyến mãi")
 	}
@@ -568,21 +448,6 @@ func (s *service) ListPromotions(ctx context.Context, input *dto.ListPromotionsI
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách khuyến mãi")
 	}
 
@@ -597,21 +462,6 @@ func (s *service) ListPromotions(ctx context.Context, input *dto.ListPromotionsI
 		}
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm khuyến mãi")
 	}
@@ -661,21 +511,6 @@ func (s *service) DeletePromotion(ctx context.Context, input *dto.DeletePromotio
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return s.grpc.MapDBToGRPC(err, "Lỗi xóa khuyến mãi")
 	}
 
@@ -693,21 +528,6 @@ func (s *service) GetPromotionUsageStats(ctx context.Context, input *dto.GetProm
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy khuyến mãi")
 	}
 
@@ -721,21 +541,6 @@ func (s *service) GetPromotionUsageStats(ctx context.Context, input *dto.GetProm
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy thống kê sử dụng khuyến mãi")
 	}
 
@@ -748,21 +553,6 @@ func (s *service) GetPromotionUsageStats(ctx context.Context, input *dto.GetProm
 		}
 		if errors.Is(err, ErrCouponCodeAlreadyExists) {
 			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-		}
-		if errors.Is(err, ErrPromotionExpired) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-		}
-		if errors.Is(err, ErrPromotionInactive) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-		}
-		if errors.Is(err, ErrUsageLimitReached) {
-			return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-		}
-		if errors.Is(err, ErrMinOrderNotMet) {
-			return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-		}
-		if errors.Is(err, ErrProductNotApplicable) {
-			return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy lịch sử sử dụng khuyến mãi")
 	}
@@ -800,21 +590,6 @@ func (s *service) GetActivePromotions(ctx context.Context, input *dto.GetActiveP
 			if errors.Is(err, ErrCouponCodeAlreadyExists) {
 				return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 			}
-			if errors.Is(err, ErrPromotionExpired) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-			}
-			if errors.Is(err, ErrPromotionInactive) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-			}
-			if errors.Is(err, ErrUsageLimitReached) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-			}
-			if errors.Is(err, ErrMinOrderNotMet) {
-				return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-			}
-			if errors.Is(err, ErrProductNotApplicable) {
-				return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-			}
 			return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy khuyến mãi theo sản phẩm")
 		}
 
@@ -848,21 +623,6 @@ func (s *service) GetActivePromotions(ctx context.Context, input *dto.GetActiveP
 			}
 			if errors.Is(err, ErrCouponCodeAlreadyExists) {
 				return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-			}
-			if errors.Is(err, ErrPromotionExpired) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-			}
-			if errors.Is(err, ErrPromotionInactive) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-			}
-			if errors.Is(err, ErrUsageLimitReached) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-			}
-			if errors.Is(err, ErrMinOrderNotMet) {
-				return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-			}
-			if errors.Is(err, ErrProductNotApplicable) {
-				return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
 			}
 			return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy khuyến mãi đang hoạt động")
 		}
@@ -904,28 +664,7 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 		})
 		if err != nil {
 			if errors.Is(err, ErrPromotionNotFound) {
-				return &dto.ValidatePromotionResponse{
-					Valid:   false,
-					Message: "Cần cung cấp mã coupon hoặc Id khuyến mãi",
-				}, nil
-			}
-			if errors.Is(err, ErrCouponCodeAlreadyExists) {
-				return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-			}
-			if errors.Is(err, ErrPromotionExpired) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-			}
-			if errors.Is(err, ErrPromotionInactive) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-			}
-			if errors.Is(err, ErrUsageLimitReached) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-			}
-			if errors.Is(err, ErrMinOrderNotMet) {
-				return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-			}
-			if errors.Is(err, ErrProductNotApplicable) {
-				return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
+				return nil, s.grpc.NotFound("Không tìm thấy khuyến mãi với mã coupon")
 			}
 			return nil, s.grpc.MapDBToGRPC(err, "Lỗi tìm khuyến mãi theo mã coupon")
 		}
@@ -955,65 +694,29 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 		})
 		if err != nil {
 			if errors.Is(err, ErrPromotionNotFound) {
-				return &dto.ValidatePromotionResponse{
-					Valid:   false,
-					Message: "Cần cung cấp mã coupon hoặc Id khuyến mãi",
-				}, nil
-			}
-			if errors.Is(err, ErrCouponCodeAlreadyExists) {
-				return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-			}
-			if errors.Is(err, ErrPromotionExpired) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-			}
-			if errors.Is(err, ErrPromotionInactive) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-			}
-			if errors.Is(err, ErrUsageLimitReached) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-			}
-			if errors.Is(err, ErrMinOrderNotMet) {
-				return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-			}
-			if errors.Is(err, ErrProductNotApplicable) {
-				return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
+				return nil, s.grpc.NotFound("Không tìm thấy khuyến mãi")
 			}
 			return nil, s.grpc.MapDBToGRPC(err, "Lỗi tìm khuyến mãi")
 		}
 
 		promotion = promotionResult
 	} else {
-		return &dto.ValidatePromotionResponse{
-			Valid:   false,
-			Message: "Cần cung cấp mã coupon hoặc Id khuyến mãi",
-		}, nil
+		return nil, s.grpc.InvalidArgument("Cần cung cấp mã coupon hoặc Id khuyến mãi")
 	}
 
 	promotionId := promotion.PromotionId.String()
 
 	if !promotion.IsActive {
-		return &dto.ValidatePromotionResponse{
-			Valid:       false,
-			PromotionId: promotionId,
-			Message:     "Khuyến mãi đã tắt",
-		}, nil
+		return nil, s.grpc.FailedPrecondition("Khuyến mãi đã tắt")
 	}
 
 	now := time.Now()
 	if now.Before(promotion.StartDate) || now.After(promotion.EndDate) {
-		return &dto.ValidatePromotionResponse{
-			Valid:       false,
-			PromotionId: promotionId,
-			Message:     "Khuyến mãi đã hết hạn hoặc chưa bắt đầu",
-		}, nil
+		return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn hoặc chưa bắt đầu")
 	}
 
 	if promotion.UsageLimit != nil && promotion.UsageCount >= *promotion.UsageLimit {
-		return &dto.ValidatePromotionResponse{
-			Valid:       false,
-			PromotionId: promotionId,
-			Message:     "Khuyến mãi đã hết lượt sử dụng",
-		}, nil
+		return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết lượt sử dụng")
 	}
 
 	if promotion.PerUserLimit != nil {
@@ -1022,36 +725,11 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 			UserId:      input.UserId,
 		})
 		if err != nil {
-			if errors.Is(err, ErrPromotionNotFound) {
-				return nil, s.grpc.NotFound("Khuyến mãi không tồn tại")
-			}
-			if errors.Is(err, ErrCouponCodeAlreadyExists) {
-				return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-			}
-			if errors.Is(err, ErrPromotionExpired) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-			}
-			if errors.Is(err, ErrPromotionInactive) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-			}
-			if errors.Is(err, ErrUsageLimitReached) {
-				return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-			}
-			if errors.Is(err, ErrMinOrderNotMet) {
-				return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-			}
-			if errors.Is(err, ErrProductNotApplicable) {
-				return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-			}
 			return nil, s.grpc.MapDBToGRPC(err, "Lỗi kiểm tra giới hạn sử dụng của người dùng")
 		}
 
 		if userUsageCount >= *promotion.PerUserLimit {
-			return &dto.ValidatePromotionResponse{
-				Valid:       false,
-				PromotionId: promotionId,
-				Message:     "Bạn đã sử dụng hết lượt cho khuyến mãi này",
-			}, nil
+			return nil, s.grpc.FailedPrecondition("Bạn đã sử dụng hết lượt cho khuyến mãi này")
 		}
 	}
 
@@ -1060,11 +738,7 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 		orderAmount += item.Quantity * item.UnitPrice
 	}
 	if orderAmount < promotion.MinOrderAmount {
-		return &dto.ValidatePromotionResponse{
-			Valid:       false,
-			PromotionId: promotionId,
-			Message:     "Giá trị đơn hàng chưa đạt mức tối thiểu",
-		}, nil
+		return nil, s.grpc.FailedPrecondition("Giá trị đơn hàng chưa đạt mức tối thiểu")
 	}
 
 	applies := promotion.TargetType == enum.PromotionTargetTypeORDER
@@ -1089,27 +763,6 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 			}
 
 			if err != nil {
-				if errors.Is(err, ErrPromotionNotFound) {
-					return nil, s.grpc.NotFound("Khuyến mãi không tồn tại")
-				}
-				if errors.Is(err, ErrCouponCodeAlreadyExists) {
-					return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-				}
-				if errors.Is(err, ErrPromotionExpired) {
-					return nil, s.grpc.FailedPrecondition("Khuyến mãi đã hết hạn")
-				}
-				if errors.Is(err, ErrPromotionInactive) {
-					return nil, s.grpc.FailedPrecondition("Khuyến mãi chưa được kích hoạt")
-				}
-				if errors.Is(err, ErrUsageLimitReached) {
-					return nil, s.grpc.FailedPrecondition("Khuyến mãi đã đạt giới hạn sử dụng")
-				}
-				if errors.Is(err, ErrMinOrderNotMet) {
-					return nil, s.grpc.FailedPrecondition("Đơn hàng chưa đạt giá trị tối thiểu")
-				}
-				if errors.Is(err, ErrProductNotApplicable) {
-					return nil, s.grpc.FailedPrecondition("Sản phẩm không áp dụng khuyến mãi này")
-				}
 				return nil, s.grpc.MapDBToGRPC(err, "Lỗi kiểm tra sản phẩm áp dụng")
 			}
 
@@ -1120,11 +773,7 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 		}
 	}
 	if !applies {
-		return &dto.ValidatePromotionResponse{
-			Valid:       false,
-			PromotionId: promotionId,
-			Message:     "Khuyến mãi không áp dụng cho sản phẩm này",
-		}, nil
+		return nil, s.grpc.FailedPrecondition("Khuyến mãi không áp dụng cho sản phẩm này")
 	}
 
 	discountAmount := promotion.DiscountValue
@@ -1138,10 +787,8 @@ func (s *service) ValidatePromotion(ctx context.Context, input *dto.ValidateProm
 	}
 
 	return &dto.ValidatePromotionResponse{
-		Valid:          true,
 		PromotionId:    promotionId,
 		DiscountAmount: discountAmount,
-		Message:        "Khuyến mãi hợp lệ",
 	}, nil
 }
 
