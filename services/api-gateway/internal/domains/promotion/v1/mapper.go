@@ -19,7 +19,6 @@ import productv1 "github.com/Baocq711/be-dacn/shared/pb/product/v1"
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1:PromotionTargetTypeStringPtrToProtoPtr
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1:PromotionTargetTypeProtoToString
 type HandlerMapper interface {
-	ToGetActivePromotionsInput(*GetActivePromotionsRequest) *GetActivePromotionsInput
 	// goverter:autoMap Body
 	ToValidatePromotionInput(*ValidatePromotionRequest) *ValidatePromotionInput
 	// goverter:autoMap Query
@@ -65,7 +64,6 @@ type HandlerMapper interface {
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1:PromotionTargetTypeStringPtrToProtoPtr
 // goverter:extend github.com/Baocq711/be-dacn/api-gateway/internal/domains/promotion/v1:PromotionTargetTypeProtoToString
 type ClientMapper interface {
-	ToGetActivePromotionsRequest(*GetActivePromotionsInput) *productv1.GetActivePromotionsRequest
 	ToValidatePromotionRequest(*ValidatePromotionInput) *productv1.ValidatePromotionRequest
 	ToListPromotionsRequest(*ListPromotionsInput) *productv1.ListPromotionsRequest
 	ToCreatePromotionRequest(*CreatePromotionInput) *productv1.CreatePromotionRequest

@@ -3,7 +3,7 @@ package v1
 import "context"
 
 type Service interface {
-	GetActivePromotions(context.Context, *GetActivePromotionsInput) (*GetActivePromotionsResult, error)
+	GetActivePromotions(context.Context) (*GetActivePromotionsResult, error)
 	ValidatePromotion(context.Context, *ValidatePromotionInput) (*ValidatePromotionResult, error)
 	ListPromotions(context.Context, *ListPromotionsInput) (*ListPromotionsResult, error)
 	CreatePromotion(context.Context, *CreatePromotionInput) (*CreatePromotionResult, error)
@@ -27,8 +27,8 @@ func NewService(deps ServiceDeps) Service {
 	}
 }
 
-func (s *service) GetActivePromotions(ctx context.Context, input *GetActivePromotionsInput) (*GetActivePromotionsResult, error) {
-	return s.client.GetActivePromotions(ctx, input)
+func (s *service) GetActivePromotions(ctx context.Context) (*GetActivePromotionsResult, error) {
+	return s.client.GetActivePromotions(ctx)
 }
 
 func (s *service) ValidatePromotion(ctx context.Context, input *ValidatePromotionInput) (*ValidatePromotionResult, error) {

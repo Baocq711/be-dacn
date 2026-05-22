@@ -59,8 +59,6 @@ type GetPromotionUsageStatsInput struct {
 	PromotionId uuid.UUID
 }
 
-type GetActivePromotionsInput struct{}
-
 type ValidatePromotionInput struct {
 	CouponCode  *string
 	PromotionId *uuid.UUID

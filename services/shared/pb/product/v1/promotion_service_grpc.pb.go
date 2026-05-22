@@ -28,7 +28,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PromotionServiceClient interface {
-	GetActivePromotions(ctx context.Context, in *GetActivePromotionsRequest, opts ...grpc.CallOption) (*GetActivePromotionsResponse, error)
+	GetActivePromotions(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetActivePromotionsResponse, error)
 	ValidatePromotion(ctx context.Context, in *ValidatePromotionRequest, opts ...grpc.CallOption) (*ValidatePromotionResponse, error)
 }
 
@@ -40,7 +40,7 @@ func NewPromotionServiceClient(cc grpc.ClientConnInterface) PromotionServiceClie
 	return &promotionServiceClient{cc}
 }
 
-func (c *promotionServiceClient) GetActivePromotions(ctx context.Context, in *GetActivePromotionsRequest, opts ...grpc.CallOption) (*GetActivePromotionsResponse, error) {
+func (c *promotionServiceClient) GetActivePromotions(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetActivePromotionsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetActivePromotionsResponse)
 	err := c.cc.Invoke(ctx, PromotionService_GetActivePromotions_FullMethodName, in, out, cOpts...)
@@ -64,7 +64,7 @@ func (c *promotionServiceClient) ValidatePromotion(ctx context.Context, in *Vali
 // All implementations must embed UnimplementedPromotionServiceServer
 // for forward compatibility.
 type PromotionServiceServer interface {
-	GetActivePromotions(context.Context, *GetActivePromotionsRequest) (*GetActivePromotionsResponse, error)
+	GetActivePromotions(context.Context, *emptypb.Empty) (*GetActivePromotionsResponse, error)
 	ValidatePromotion(context.Context, *ValidatePromotionRequest) (*ValidatePromotionResponse, error)
 	mustEmbedUnimplementedPromotionServiceServer()
 }
@@ -76,7 +76,7 @@ type PromotionServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedPromotionServiceServer struct{}
 
-func (UnimplementedPromotionServiceServer) GetActivePromotions(context.Context, *GetActivePromotionsRequest) (*GetActivePromotionsResponse, error) {
+func (UnimplementedPromotionServiceServer) GetActivePromotions(context.Context, *emptypb.Empty) (*GetActivePromotionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetActivePromotions not implemented")
 }
 func (UnimplementedPromotionServiceServer) ValidatePromotion(context.Context, *ValidatePromotionRequest) (*ValidatePromotionResponse, error) {
@@ -104,7 +104,7 @@ func RegisterPromotionServiceServer(s grpc.ServiceRegistrar, srv PromotionServic
 }
 
 func _PromotionService_GetActivePromotions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetActivePromotionsRequest)
+	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -116,7 +116,7 @@ func _PromotionService_GetActivePromotions_Handler(srv interface{}, ctx context.
 		FullMethod: PromotionService_GetActivePromotions_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PromotionServiceServer).GetActivePromotions(ctx, req.(*GetActivePromotionsRequest))
+		return srv.(PromotionServiceServer).GetActivePromotions(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }

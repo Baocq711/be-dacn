@@ -26,9 +26,9 @@ var File_product_v1_promotion_service_proto protoreflect.FileDescriptor
 const file_product_v1_promotion_service_proto_rawDesc = "" +
 	"\n" +
 	"\"product/v1/promotion_service.proto\x12\n" +
-	"product.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\"product/v1/promotion_message.proto2\xdc\x01\n" +
-	"\x10PromotionService\x12f\n" +
-	"\x13GetActivePromotions\x12&.product.v1.GetActivePromotionsRequest\x1a'.product.v1.GetActivePromotionsResponse\x12`\n" +
+	"product.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\"product/v1/promotion_message.proto2\xcc\x01\n" +
+	"\x10PromotionService\x12V\n" +
+	"\x13GetActivePromotions\x12\x16.google.protobuf.Empty\x1a'.product.v1.GetActivePromotionsResponse\x12`\n" +
 	"\x11ValidatePromotion\x12$.product.v1.ValidatePromotionRequest\x1a%.product.v1.ValidatePromotionResponse2s\n" +
 	"\x18PromotionInternalService\x12W\n" +
 	"\x14RecordPromotionUsage\x12'.product.v1.RecordPromotionUsageRequest\x1a\x16.google.protobuf.Empty2\xcc\x04\n" +
@@ -41,7 +41,7 @@ const file_product_v1_promotion_service_proto_rawDesc = "" +
 	"\x16GetPromotionUsageStats\x12).product.v1.GetPromotionUsageStatsRequest\x1a*.product.v1.GetPromotionUsageStatsResponseB<Z:github.com/Baocq711/be-dacn/shared/pb/product/v1;productv1b\x06proto3"
 
 var file_product_v1_promotion_service_proto_goTypes = []any{
-	(*GetActivePromotionsRequest)(nil),     // 0: product.v1.GetActivePromotionsRequest
+	(*emptypb.Empty)(nil),                  // 0: google.protobuf.Empty
 	(*ValidatePromotionRequest)(nil),       // 1: product.v1.ValidatePromotionRequest
 	(*RecordPromotionUsageRequest)(nil),    // 2: product.v1.RecordPromotionUsageRequest
 	(*CreatePromotionRequest)(nil),         // 3: product.v1.CreatePromotionRequest
@@ -52,15 +52,14 @@ var file_product_v1_promotion_service_proto_goTypes = []any{
 	(*GetPromotionUsageStatsRequest)(nil),  // 8: product.v1.GetPromotionUsageStatsRequest
 	(*GetActivePromotionsResponse)(nil),    // 9: product.v1.GetActivePromotionsResponse
 	(*ValidatePromotionResponse)(nil),      // 10: product.v1.ValidatePromotionResponse
-	(*emptypb.Empty)(nil),                  // 11: google.protobuf.Empty
-	(*CreatePromotionResponse)(nil),        // 12: product.v1.CreatePromotionResponse
-	(*UpdatePromotionResponse)(nil),        // 13: product.v1.UpdatePromotionResponse
-	(*GetPromotionByIdResponse)(nil),       // 14: product.v1.GetPromotionByIdResponse
-	(*ListPromotionsResponse)(nil),         // 15: product.v1.ListPromotionsResponse
-	(*GetPromotionUsageStatsResponse)(nil), // 16: product.v1.GetPromotionUsageStatsResponse
+	(*CreatePromotionResponse)(nil),        // 11: product.v1.CreatePromotionResponse
+	(*UpdatePromotionResponse)(nil),        // 12: product.v1.UpdatePromotionResponse
+	(*GetPromotionByIdResponse)(nil),       // 13: product.v1.GetPromotionByIdResponse
+	(*ListPromotionsResponse)(nil),         // 14: product.v1.ListPromotionsResponse
+	(*GetPromotionUsageStatsResponse)(nil), // 15: product.v1.GetPromotionUsageStatsResponse
 }
 var file_product_v1_promotion_service_proto_depIdxs = []int32{
-	0,  // 0: product.v1.PromotionService.GetActivePromotions:input_type -> product.v1.GetActivePromotionsRequest
+	0,  // 0: product.v1.PromotionService.GetActivePromotions:input_type -> google.protobuf.Empty
 	1,  // 1: product.v1.PromotionService.ValidatePromotion:input_type -> product.v1.ValidatePromotionRequest
 	2,  // 2: product.v1.PromotionInternalService.RecordPromotionUsage:input_type -> product.v1.RecordPromotionUsageRequest
 	3,  // 3: product.v1.PromotionManagementService.CreatePromotion:input_type -> product.v1.CreatePromotionRequest
@@ -71,13 +70,13 @@ var file_product_v1_promotion_service_proto_depIdxs = []int32{
 	8,  // 8: product.v1.PromotionManagementService.GetPromotionUsageStats:input_type -> product.v1.GetPromotionUsageStatsRequest
 	9,  // 9: product.v1.PromotionService.GetActivePromotions:output_type -> product.v1.GetActivePromotionsResponse
 	10, // 10: product.v1.PromotionService.ValidatePromotion:output_type -> product.v1.ValidatePromotionResponse
-	11, // 11: product.v1.PromotionInternalService.RecordPromotionUsage:output_type -> google.protobuf.Empty
-	12, // 12: product.v1.PromotionManagementService.CreatePromotion:output_type -> product.v1.CreatePromotionResponse
-	13, // 13: product.v1.PromotionManagementService.UpdatePromotion:output_type -> product.v1.UpdatePromotionResponse
-	14, // 14: product.v1.PromotionManagementService.GetPromotionById:output_type -> product.v1.GetPromotionByIdResponse
-	15, // 15: product.v1.PromotionManagementService.ListPromotions:output_type -> product.v1.ListPromotionsResponse
-	11, // 16: product.v1.PromotionManagementService.DeletePromotion:output_type -> google.protobuf.Empty
-	16, // 17: product.v1.PromotionManagementService.GetPromotionUsageStats:output_type -> product.v1.GetPromotionUsageStatsResponse
+	0,  // 11: product.v1.PromotionInternalService.RecordPromotionUsage:output_type -> google.protobuf.Empty
+	11, // 12: product.v1.PromotionManagementService.CreatePromotion:output_type -> product.v1.CreatePromotionResponse
+	12, // 13: product.v1.PromotionManagementService.UpdatePromotion:output_type -> product.v1.UpdatePromotionResponse
+	13, // 14: product.v1.PromotionManagementService.GetPromotionById:output_type -> product.v1.GetPromotionByIdResponse
+	14, // 15: product.v1.PromotionManagementService.ListPromotions:output_type -> product.v1.ListPromotionsResponse
+	0,  // 16: product.v1.PromotionManagementService.DeletePromotion:output_type -> google.protobuf.Empty
+	15, // 17: product.v1.PromotionManagementService.GetPromotionUsageStats:output_type -> product.v1.GetPromotionUsageStatsResponse
 	9,  // [9:18] is the sub-list for method output_type
 	0,  // [0:9] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name

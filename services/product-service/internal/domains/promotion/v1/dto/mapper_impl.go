@@ -137,24 +137,6 @@ func (c *HandlerMapperImpl) ToDeletePromotionRequest(source *v1.DeletePromotionR
 	}
 	return pDtoDeletePromotionRequest
 }
-func (c *HandlerMapperImpl) ToGetActivePromotionsInput(source *GetActivePromotionsRequest) *GetActivePromotionsInput {
-	var pDtoGetActivePromotionsInput *GetActivePromotionsInput
-	if source != nil {
-		var dtoGetActivePromotionsInput GetActivePromotionsInput
-		_ = (*source)
-		pDtoGetActivePromotionsInput = &dtoGetActivePromotionsInput
-	}
-	return pDtoGetActivePromotionsInput
-}
-func (c *HandlerMapperImpl) ToGetActivePromotionsRequest(source *v1.GetActivePromotionsRequest) *GetActivePromotionsRequest {
-	var pDtoGetActivePromotionsRequest *GetActivePromotionsRequest
-	if source != nil {
-		var dtoGetActivePromotionsRequest GetActivePromotionsRequest
-		_ = (*source)
-		pDtoGetActivePromotionsRequest = &dtoGetActivePromotionsRequest
-	}
-	return pDtoGetActivePromotionsRequest
-}
 func (c *HandlerMapperImpl) ToGetActivePromotionsResponse(source *GetActivePromotionsResponse) *v1.GetActivePromotionsResponse {
 	var pProductv1GetActivePromotionsResponse *v1.GetActivePromotionsResponse
 	if source != nil {

@@ -8,7 +8,7 @@ import "google/protobuf/empty.proto";
 import "product/v1/promotion_message.proto";
 
 service PromotionService {
-  rpc GetActivePromotions(GetActivePromotionsRequest) returns (GetActivePromotionsResponse);
+  rpc GetActivePromotions(google.protobuf.Empty) returns (GetActivePromotionsResponse);
   rpc ValidatePromotion(ValidatePromotionRequest) returns (ValidatePromotionResponse);
 }
 

@@ -36,7 +36,6 @@ type HandlerMapper interface {
 	ToListPromotionsRequest(*productv1.ListPromotionsRequest) *ListPromotionsRequest
 	ToDeletePromotionRequest(*productv1.DeletePromotionRequest) *DeletePromotionRequest
 	ToGetPromotionUsageStatsRequest(*productv1.GetPromotionUsageStatsRequest) *GetPromotionUsageStatsRequest
-	ToGetActivePromotionsRequest(*productv1.GetActivePromotionsRequest) *GetActivePromotionsRequest
 	ToValidatePromotionRequest(*productv1.ValidatePromotionRequest) *ValidatePromotionRequest
 	ToRecordPromotionUsageRequest(*productv1.RecordPromotionUsageRequest) *RecordPromotionUsageRequest
 
@@ -46,7 +45,6 @@ type HandlerMapper interface {
 	ToListPromotionsInput(*ListPromotionsRequest) *ListPromotionsInput
 	ToDeletePromotionInput(*DeletePromotionRequest) *DeletePromotionInput
 	ToGetPromotionUsageStatsInput(*GetPromotionUsageStatsRequest) *GetPromotionUsageStatsInput
-	ToGetActivePromotionsInput(*GetActivePromotionsRequest) *GetActivePromotionsInput
 	ToValidatePromotionInput(*ValidatePromotionRequest) *ValidatePromotionInput
 	ToRecordPromotionUsageInput(*RecordPromotionUsageRequest) *RecordPromotionUsageInput
 

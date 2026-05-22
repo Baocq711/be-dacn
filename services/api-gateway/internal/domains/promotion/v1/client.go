@@ -13,10 +13,11 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 type Client interface {
-	GetActivePromotions(context.Context, *GetActivePromotionsInput) (*GetActivePromotionsResult, error)
+	GetActivePromotions(context.Context) (*GetActivePromotionsResult, error)
 	ValidatePromotion(context.Context, *ValidatePromotionInput) (*ValidatePromotionResult, error)
 	ListPromotions(context.Context, *ListPromotionsInput) (*ListPromotionsResult, error)
 	CreatePromotion(context.Context, *CreatePromotionInput) (*CreatePromotionResult, error)
@@ -54,12 +55,12 @@ func NewClient(deps ClientDeps) Client {
 	}
 }
 
-func (c *client) GetActivePromotions(ctx context.Context, input *GetActivePromotionsInput) (*GetActivePromotionsResult, error) {
+func (c *client) GetActivePromotions(ctx context.Context) (*GetActivePromotionsResult, error) {
 	var resp *productv1.GetActivePromotionsResponse
 
 	err := c.grpcCall(ctx, c.timeout.GetActivePromotions, c.timeWait.GetActivePromotions, func(grpcCtx context.Context) error {
 		var err error
-		resp, err = c.public.GetActivePromotions(grpcCtx, c.mapper.ToGetActivePromotionsRequest(input))
+		resp, err = c.public.GetActivePromotions(grpcCtx, &emptypb.Empty{})
 		return err
 	})
 

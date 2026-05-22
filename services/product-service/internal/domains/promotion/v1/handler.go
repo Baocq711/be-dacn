@@ -36,15 +36,9 @@ func NewHandler(deps HandlerDeps) productv1.PromotionServiceServer {
 	}
 }
 
-func (h *handler) GetActivePromotions(ctx context.Context, msg *productv1.GetActivePromotionsRequest) (*productv1.GetActivePromotionsResponse, error) {
-	req := h.mapper.ToGetActivePromotionsRequest(msg)
-	err := h.validation.Parse(ctx, req)
-	if err != nil {
-		return nil, grpc.HandleValidateErrors(ctx, err)
-	}
-
+func (h *handler) GetActivePromotions(ctx context.Context, msg *emptypb.Empty) (*productv1.GetActivePromotionsResponse, error) {
 	md := metadata.GetRequestMetadataFromContext(ctx)
-	res, err := h.service.GetActivePromotions(ctx, h.mapper.ToGetActivePromotionsInput(req), md)
+	res, err := h.service.GetActivePromotions(ctx, md)
 	return h.mapper.ToGetActivePromotionsResponse(res), err
 }
 

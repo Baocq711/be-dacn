@@ -78,15 +78,6 @@ func (c *ClientMapperImpl) ToDeletePromotionRequest(source *DeletePromotionInput
 	}
 	return pProductv1DeletePromotionRequest
 }
-func (c *ClientMapperImpl) ToGetActivePromotionsRequest(source *GetActivePromotionsInput) *v1.GetActivePromotionsRequest {
-	var pProductv1GetActivePromotionsRequest *v1.GetActivePromotionsRequest
-	if source != nil {
-		var productv1GetActivePromotionsRequest v1.GetActivePromotionsRequest
-		_ = (*source)
-		pProductv1GetActivePromotionsRequest = &productv1GetActivePromotionsRequest
-	}
-	return pProductv1GetActivePromotionsRequest
-}
 func (c *ClientMapperImpl) ToGetActivePromotionsResult(source *v1.GetActivePromotionsResponse) *GetActivePromotionsResult {
 	var pV1GetActivePromotionsResult *GetActivePromotionsResult
 	if source != nil {
@@ -427,15 +418,6 @@ func (c *HandlerMapperImpl) ToDeletePromotionInput(source *DeletePromotionReques
 		pV1DeletePromotionInput = &v1DeletePromotionInput
 	}
 	return pV1DeletePromotionInput
-}
-func (c *HandlerMapperImpl) ToGetActivePromotionsInput(source *GetActivePromotionsRequest) *GetActivePromotionsInput {
-	var pV1GetActivePromotionsInput *GetActivePromotionsInput
-	if source != nil {
-		var v1GetActivePromotionsInput GetActivePromotionsInput
-		_ = (*source)
-		pV1GetActivePromotionsInput = &v1GetActivePromotionsInput
-	}
-	return pV1GetActivePromotionsInput
 }
 func (c *HandlerMapperImpl) ToGetActivePromotionsResponse(source *GetActivePromotionsResult) *GetActivePromotionsResponse {
 	var pV1GetActivePromotionsResponse *GetActivePromotionsResponse

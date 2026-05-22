@@ -34,7 +34,7 @@ type Service interface {
 	ListPromotions(context.Context, *dto.ListPromotionsInput, metadata.RequestMetadata) (*dto.ListPromotionsResponse, error)
 	DeletePromotion(context.Context, *dto.DeletePromotionInput, metadata.RequestMetadata) error
 	GetPromotionUsageStats(context.Context, *dto.GetPromotionUsageStatsInput, metadata.RequestMetadata) (*dto.GetPromotionUsageStatsResponse, error)
-	GetActivePromotions(context.Context, *dto.GetActivePromotionsInput, metadata.RequestMetadata) (*dto.GetActivePromotionsResponse, error)
+	GetActivePromotions(context.Context, metadata.RequestMetadata) (*dto.GetActivePromotionsResponse, error)
 	ValidatePromotion(context.Context, *dto.ValidatePromotionInput, metadata.RequestMetadata) (*dto.ValidatePromotionResponse, error)
 	RecordPromotionUsage(context.Context, *dto.RecordPromotionUsageInput, metadata.RequestMetadata) error
 }
@@ -576,7 +576,7 @@ func (s *service) GetPromotionUsageStats(ctx context.Context, input *dto.GetProm
 	}, nil
 }
 
-func (s *service) GetActivePromotions(ctx context.Context, input *dto.GetActivePromotionsInput, md metadata.RequestMetadata) (*dto.GetActivePromotionsResponse, error) {
+func (s *service) GetActivePromotions(ctx context.Context, md metadata.RequestMetadata) (*dto.GetActivePromotionsResponse, error) {
 	results, err := s.repository.GetActivePromotions(ctx)
 	if err != nil {
 		if errors.Is(err, ErrPromotionNotFound) {

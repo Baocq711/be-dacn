@@ -39,9 +39,7 @@ func NewHandler(deps HandlerDeps) Handler {
 }
 
 func (h *handler) GetActivePromotions(c *gin.Context) {
-	req := &GetActivePromotionsRequest{}
-
-	res, err := h.service.GetActivePromotions(c.Request.Context(), h.mapper.ToGetActivePromotionsInput(req))
+	res, err := h.service.GetActivePromotions(c.Request.Context())
 	if err != nil {
 		c.Error(err)
 		return

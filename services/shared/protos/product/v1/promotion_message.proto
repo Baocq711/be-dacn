@@ -132,8 +132,6 @@ message GetPromotionUsageStatsResponse {
 }
 
 // ---- Public: Active Promotions ----
-message GetActivePromotionsRequest {}
-
 message GetActivePromotionsResponse {
   repeated Promotion promotions = 1;
 }

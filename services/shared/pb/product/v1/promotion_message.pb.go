@@ -1127,42 +1127,6 @@ func (x *GetPromotionUsageStatsResponse) GetRecentUsages() []*PromotionUsageItem
 }
 
 // ---- Public: Active Promotions ----
-type GetActivePromotionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetActivePromotionsRequest) Reset() {
-	*x = GetActivePromotionsRequest{}
-	mi := &file_product_v1_promotion_message_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetActivePromotionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetActivePromotionsRequest) ProtoMessage() {}
-
-func (x *GetActivePromotionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_v1_promotion_message_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetActivePromotionsRequest.ProtoReflect.Descriptor instead.
-func (*GetActivePromotionsRequest) Descriptor() ([]byte, []int) {
-	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{13}
-}
-
 type GetActivePromotionsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Promotions    []*Promotion           `protobuf:"bytes,1,rep,name=promotions,proto3" json:"promotions,omitempty"`
@@ -1172,7 +1136,7 @@ type GetActivePromotionsResponse struct {
 
 func (x *GetActivePromotionsResponse) Reset() {
 	*x = GetActivePromotionsResponse{}
-	mi := &file_product_v1_promotion_message_proto_msgTypes[14]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1184,7 +1148,7 @@ func (x *GetActivePromotionsResponse) String() string {
 func (*GetActivePromotionsResponse) ProtoMessage() {}
 
 func (x *GetActivePromotionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_product_v1_promotion_message_proto_msgTypes[14]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1197,7 +1161,7 @@ func (x *GetActivePromotionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetActivePromotionsResponse.ProtoReflect.Descriptor instead.
 func (*GetActivePromotionsResponse) Descriptor() ([]byte, []int) {
-	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{14}
+	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetActivePromotionsResponse) GetPromotions() []*Promotion {
@@ -1219,7 +1183,7 @@ type ValidatePromotionRequest struct {
 
 func (x *ValidatePromotionRequest) Reset() {
 	*x = ValidatePromotionRequest{}
-	mi := &file_product_v1_promotion_message_proto_msgTypes[15]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1231,7 +1195,7 @@ func (x *ValidatePromotionRequest) String() string {
 func (*ValidatePromotionRequest) ProtoMessage() {}
 
 func (x *ValidatePromotionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_v1_promotion_message_proto_msgTypes[15]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1244,7 +1208,7 @@ func (x *ValidatePromotionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePromotionRequest.ProtoReflect.Descriptor instead.
 func (*ValidatePromotionRequest) Descriptor() ([]byte, []int) {
-	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{15}
+	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ValidatePromotionRequest) GetCouponCode() string {
@@ -1285,7 +1249,7 @@ type ValidatePromotionResponse struct {
 
 func (x *ValidatePromotionResponse) Reset() {
 	*x = ValidatePromotionResponse{}
-	mi := &file_product_v1_promotion_message_proto_msgTypes[16]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1297,7 +1261,7 @@ func (x *ValidatePromotionResponse) String() string {
 func (*ValidatePromotionResponse) ProtoMessage() {}
 
 func (x *ValidatePromotionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_product_v1_promotion_message_proto_msgTypes[16]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1310,7 +1274,7 @@ func (x *ValidatePromotionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePromotionResponse.ProtoReflect.Descriptor instead.
 func (*ValidatePromotionResponse) Descriptor() ([]byte, []int) {
-	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{16}
+	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ValidatePromotionResponse) GetPromotionId() string {
@@ -1340,7 +1304,7 @@ type RecordPromotionUsageRequest struct {
 
 func (x *RecordPromotionUsageRequest) Reset() {
 	*x = RecordPromotionUsageRequest{}
-	mi := &file_product_v1_promotion_message_proto_msgTypes[17]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1352,7 +1316,7 @@ func (x *RecordPromotionUsageRequest) String() string {
 func (*RecordPromotionUsageRequest) ProtoMessage() {}
 
 func (x *RecordPromotionUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_v1_promotion_message_proto_msgTypes[17]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1365,7 +1329,7 @@ func (x *RecordPromotionUsageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordPromotionUsageRequest.ProtoReflect.Descriptor instead.
 func (*RecordPromotionUsageRequest) Descriptor() ([]byte, []int) {
-	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{17}
+	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RecordPromotionUsageRequest) GetPromotionId() string {
@@ -1408,7 +1372,7 @@ type ValidatePromotionRequest_OrderItem struct {
 
 func (x *ValidatePromotionRequest_OrderItem) Reset() {
 	*x = ValidatePromotionRequest_OrderItem{}
-	mi := &file_product_v1_promotion_message_proto_msgTypes[18]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1420,7 +1384,7 @@ func (x *ValidatePromotionRequest_OrderItem) String() string {
 func (*ValidatePromotionRequest_OrderItem) ProtoMessage() {}
 
 func (x *ValidatePromotionRequest_OrderItem) ProtoReflect() protoreflect.Message {
-	mi := &file_product_v1_promotion_message_proto_msgTypes[18]
+	mi := &file_product_v1_promotion_message_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1433,7 +1397,7 @@ func (x *ValidatePromotionRequest_OrderItem) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ValidatePromotionRequest_OrderItem.ProtoReflect.Descriptor instead.
 func (*ValidatePromotionRequest_OrderItem) Descriptor() ([]byte, []int) {
-	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{15, 0}
+	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{14, 0}
 }
 
 func (x *ValidatePromotionRequest_OrderItem) GetProductId() string {
@@ -1594,8 +1558,7 @@ const file_product_v1_promotion_message_proto_rawDesc = "" +
 	"\n" +
 	"total_uses\x18\x01 \x01(\x03R\ttotalUses\x12%\n" +
 	"\x0etotal_discount\x18\x02 \x01(\x03R\rtotalDiscount\x12C\n" +
-	"\rrecent_usages\x18\x03 \x03(\v2\x1e.product.v1.PromotionUsageItemR\frecentUsages\"\x1c\n" +
-	"\x1aGetActivePromotionsRequest\"T\n" +
+	"\rrecent_usages\x18\x03 \x03(\v2\x1e.product.v1.PromotionUsageItemR\frecentUsages\"T\n" +
 	"\x1bGetActivePromotionsResponse\x125\n" +
 	"\n" +
 	"promotions\x18\x01 \x03(\v2\x15.product.v1.PromotionR\n" +
@@ -1647,7 +1610,7 @@ func file_product_v1_promotion_message_proto_rawDescGZIP() []byte {
 }
 
 var file_product_v1_promotion_message_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_product_v1_promotion_message_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_product_v1_promotion_message_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_product_v1_promotion_message_proto_goTypes = []any{
 	(DiscountType)(0),                          // 0: product.v1.DiscountType
 	(PromotionTargetType)(0),                   // 1: product.v1.PromotionTargetType
@@ -1664,40 +1627,39 @@ var file_product_v1_promotion_message_proto_goTypes = []any{
 	(*GetPromotionUsageStatsRequest)(nil),      // 12: product.v1.GetPromotionUsageStatsRequest
 	(*PromotionUsageItem)(nil),                 // 13: product.v1.PromotionUsageItem
 	(*GetPromotionUsageStatsResponse)(nil),     // 14: product.v1.GetPromotionUsageStatsResponse
-	(*GetActivePromotionsRequest)(nil),         // 15: product.v1.GetActivePromotionsRequest
-	(*GetActivePromotionsResponse)(nil),        // 16: product.v1.GetActivePromotionsResponse
-	(*ValidatePromotionRequest)(nil),           // 17: product.v1.ValidatePromotionRequest
-	(*ValidatePromotionResponse)(nil),          // 18: product.v1.ValidatePromotionResponse
-	(*RecordPromotionUsageRequest)(nil),        // 19: product.v1.RecordPromotionUsageRequest
-	(*ValidatePromotionRequest_OrderItem)(nil), // 20: product.v1.ValidatePromotionRequest.OrderItem
-	(*timestamppb.Timestamp)(nil),              // 21: google.protobuf.Timestamp
-	(*v1.PaginationRequest)(nil),               // 22: common.v1.PaginationRequest
-	(*v1.PaginationResponse)(nil),              // 23: common.v1.PaginationResponse
+	(*GetActivePromotionsResponse)(nil),        // 15: product.v1.GetActivePromotionsResponse
+	(*ValidatePromotionRequest)(nil),           // 16: product.v1.ValidatePromotionRequest
+	(*ValidatePromotionResponse)(nil),          // 17: product.v1.ValidatePromotionResponse
+	(*RecordPromotionUsageRequest)(nil),        // 18: product.v1.RecordPromotionUsageRequest
+	(*ValidatePromotionRequest_OrderItem)(nil), // 19: product.v1.ValidatePromotionRequest.OrderItem
+	(*timestamppb.Timestamp)(nil),              // 20: google.protobuf.Timestamp
+	(*v1.PaginationRequest)(nil),               // 21: common.v1.PaginationRequest
+	(*v1.PaginationResponse)(nil),              // 22: common.v1.PaginationResponse
 }
 var file_product_v1_promotion_message_proto_depIdxs = []int32{
 	0,  // 0: product.v1.Promotion.discount_type:type_name -> product.v1.DiscountType
 	1,  // 1: product.v1.Promotion.target_type:type_name -> product.v1.PromotionTargetType
-	21, // 2: product.v1.Promotion.start_date:type_name -> google.protobuf.Timestamp
-	21, // 3: product.v1.Promotion.end_date:type_name -> google.protobuf.Timestamp
-	21, // 4: product.v1.Promotion.created_at:type_name -> google.protobuf.Timestamp
-	21, // 5: product.v1.Promotion.updated_at:type_name -> google.protobuf.Timestamp
+	20, // 2: product.v1.Promotion.start_date:type_name -> google.protobuf.Timestamp
+	20, // 3: product.v1.Promotion.end_date:type_name -> google.protobuf.Timestamp
+	20, // 4: product.v1.Promotion.created_at:type_name -> google.protobuf.Timestamp
+	20, // 5: product.v1.Promotion.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 6: product.v1.CreatePromotionRequest.discount_type:type_name -> product.v1.DiscountType
 	1,  // 7: product.v1.CreatePromotionRequest.target_type:type_name -> product.v1.PromotionTargetType
-	21, // 8: product.v1.CreatePromotionRequest.start_date:type_name -> google.protobuf.Timestamp
-	21, // 9: product.v1.CreatePromotionRequest.end_date:type_name -> google.protobuf.Timestamp
+	20, // 8: product.v1.CreatePromotionRequest.start_date:type_name -> google.protobuf.Timestamp
+	20, // 9: product.v1.CreatePromotionRequest.end_date:type_name -> google.protobuf.Timestamp
 	2,  // 10: product.v1.CreatePromotionResponse.promotion:type_name -> product.v1.Promotion
-	21, // 11: product.v1.UpdatePromotionRequest.start_date:type_name -> google.protobuf.Timestamp
-	21, // 12: product.v1.UpdatePromotionRequest.end_date:type_name -> google.protobuf.Timestamp
+	20, // 11: product.v1.UpdatePromotionRequest.start_date:type_name -> google.protobuf.Timestamp
+	20, // 12: product.v1.UpdatePromotionRequest.end_date:type_name -> google.protobuf.Timestamp
 	2,  // 13: product.v1.UpdatePromotionResponse.promotion:type_name -> product.v1.Promotion
 	2,  // 14: product.v1.GetPromotionByIdResponse.promotion:type_name -> product.v1.Promotion
-	22, // 15: product.v1.ListPromotionsRequest.pagination_request:type_name -> common.v1.PaginationRequest
+	21, // 15: product.v1.ListPromotionsRequest.pagination_request:type_name -> common.v1.PaginationRequest
 	1,  // 16: product.v1.ListPromotionsRequest.target_type:type_name -> product.v1.PromotionTargetType
 	2,  // 17: product.v1.ListPromotionsResponse.promotions:type_name -> product.v1.Promotion
-	23, // 18: product.v1.ListPromotionsResponse.pagination_response:type_name -> common.v1.PaginationResponse
-	21, // 19: product.v1.PromotionUsageItem.created_at:type_name -> google.protobuf.Timestamp
+	22, // 18: product.v1.ListPromotionsResponse.pagination_response:type_name -> common.v1.PaginationResponse
+	20, // 19: product.v1.PromotionUsageItem.created_at:type_name -> google.protobuf.Timestamp
 	13, // 20: product.v1.GetPromotionUsageStatsResponse.recent_usages:type_name -> product.v1.PromotionUsageItem
 	2,  // 21: product.v1.GetActivePromotionsResponse.promotions:type_name -> product.v1.Promotion
-	20, // 22: product.v1.ValidatePromotionRequest.items:type_name -> product.v1.ValidatePromotionRequest.OrderItem
+	19, // 22: product.v1.ValidatePromotionRequest.items:type_name -> product.v1.ValidatePromotionRequest.OrderItem
 	23, // [23:23] is the sub-list for method output_type
 	23, // [23:23] is the sub-list for method input_type
 	23, // [23:23] is the sub-list for extension type_name
@@ -1714,14 +1676,14 @@ func file_product_v1_promotion_message_proto_init() {
 	file_product_v1_promotion_message_proto_msgTypes[1].OneofWrappers = []any{}
 	file_product_v1_promotion_message_proto_msgTypes[3].OneofWrappers = []any{}
 	file_product_v1_promotion_message_proto_msgTypes[7].OneofWrappers = []any{}
-	file_product_v1_promotion_message_proto_msgTypes[15].OneofWrappers = []any{}
+	file_product_v1_promotion_message_proto_msgTypes[14].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_v1_promotion_message_proto_rawDesc), len(file_product_v1_promotion_message_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   19,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
