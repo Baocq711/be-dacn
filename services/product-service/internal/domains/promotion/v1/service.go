@@ -577,77 +577,37 @@ func (s *service) GetPromotionUsageStats(ctx context.Context, input *dto.GetProm
 }
 
 func (s *service) GetActivePromotions(ctx context.Context, input *dto.GetActivePromotionsInput, md metadata.RequestMetadata) (*dto.GetActivePromotionsResponse, error) {
-	var promotions []*dto.Promotion
-
-	if input.ProductId != nil {
-		results, err := s.repository.GetActivePromotionsByProductId(ctx, &dto.GetActivePromotionsByProductIdParams{
-			ProductId: *input.ProductId,
-		})
-		if err != nil {
-			if errors.Is(err, ErrPromotionNotFound) {
-				return nil, s.grpc.NotFound("Khuyến mãi không tồn tại")
-			}
-			if errors.Is(err, ErrCouponCodeAlreadyExists) {
-				return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-			}
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy khuyến mãi theo sản phẩm")
+	results, err := s.repository.GetActivePromotions(ctx)
+	if err != nil {
+		if errors.Is(err, ErrPromotionNotFound) {
+			return nil, s.grpc.NotFound("Khuyến mãi không tồn tại")
 		}
-
-		promotions = make([]*dto.Promotion, len(results))
-		for i, result := range results {
-			promotions[i] = &dto.Promotion{
-				PromotionId:       result.PromotionId,
-				Name:              result.Name,
-				Description:       result.Description,
-				DiscountType:      result.DiscountType,
-				DiscountValue:     result.DiscountValue,
-				TargetType:        result.TargetType,
-				CouponCode:        result.CouponCode,
-				MinOrderAmount:    result.MinOrderAmount,
-				MaxDiscountAmount: result.MaxDiscountAmount,
-				UsageLimit:        result.UsageLimit,
-				PerUserLimit:      result.PerUserLimit,
-				UsageCount:        result.UsageCount,
-				StartDate:         result.StartDate,
-				EndDate:           result.EndDate,
-				IsActive:          result.IsActive,
-				CreatedAt:         result.CreatedAt,
-				UpdatedAt:         result.UpdatedAt,
-			}
+		if errors.Is(err, ErrCouponCodeAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
 		}
-	} else {
-		results, err := s.repository.GetActivePromotions(ctx)
-		if err != nil {
-			if errors.Is(err, ErrPromotionNotFound) {
-				return nil, s.grpc.NotFound("Khuyến mãi không tồn tại")
-			}
-			if errors.Is(err, ErrCouponCodeAlreadyExists) {
-				return nil, s.grpc.AlreadyExists("Mã coupon đã tồn tại")
-			}
-			return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy khuyến mãi đang hoạt động")
-		}
+		return nil, s.grpc.MapDBToGRPC(err, "Lỗi lấy khuyến mãi đang hoạt động")
+	}
 
-		promotions = make([]*dto.Promotion, len(results))
-		for i, result := range results {
-			promotions[i] = &dto.Promotion{
-				PromotionId:       result.PromotionId,
-				Name:              result.Name,
-				Description:       result.Description,
-				DiscountType:      result.DiscountType,
-				DiscountValue:     result.DiscountValue,
-				TargetType:        result.TargetType,
-				CouponCode:        result.CouponCode,
-				MinOrderAmount:    result.MinOrderAmount,
-				MaxDiscountAmount: result.MaxDiscountAmount,
-				UsageLimit:        result.UsageLimit,
-				PerUserLimit:      result.PerUserLimit,
-				UsageCount:        result.UsageCount,
-				StartDate:         result.StartDate,
-				EndDate:           result.EndDate,
-				IsActive:          result.IsActive,
-				CreatedAt:         result.CreatedAt,
-				UpdatedAt:         result.UpdatedAt,
-			}
+	promotions := make([]*dto.Promotion, len(results))
+	for i, result := range results {
+		promotions[i] = &dto.Promotion{
+			PromotionId:       result.PromotionId,
+			Name:              result.Name,
+			Description:       result.Description,
+			DiscountType:      result.DiscountType,
+			DiscountValue:     result.DiscountValue,
+			TargetType:        result.TargetType,
+			CouponCode:        result.CouponCode,
+			MinOrderAmount:    result.MinOrderAmount,
+			MaxDiscountAmount: result.MaxDiscountAmount,
+			UsageLimit:        result.UsageLimit,
+			PerUserLimit:      result.PerUserLimit,
+			UsageCount:        result.UsageCount,
+			StartDate:         result.StartDate,
+			EndDate:           result.EndDate,
+			IsActive:          result.IsActive,
+			CreatedAt:         result.CreatedAt,
+			UpdatedAt:         result.UpdatedAt,
 		}
 	}
 

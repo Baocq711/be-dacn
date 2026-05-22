@@ -58,9 +58,7 @@ type GetPromotionUsageStatsRequest struct {
 	PromotionId string `field:"promotionId" validate:"required,uuidv7" mod:"trim"`
 }
 
-type GetActivePromotionsRequest struct {
-	ProductId *string `field:"productId" validate:"omitempty,uuidv7" mod:"trim"`
-}
+type GetActivePromotionsRequest struct{}
 
 type ValidatePromotionRequest struct {
 	CouponCode  *string                         `field:"couponCode" validate:"omitempty,min=1" mod:"trim"`

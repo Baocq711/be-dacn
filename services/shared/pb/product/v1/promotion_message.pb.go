@@ -1129,7 +1129,6 @@ func (x *GetPromotionUsageStatsResponse) GetRecentUsages() []*PromotionUsageItem
 // ---- Public: Active Promotions ----
 type GetActivePromotionsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	ProductId     *string                `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3,oneof" json:"product_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1162,13 +1161,6 @@ func (x *GetActivePromotionsRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use GetActivePromotionsRequest.ProtoReflect.Descriptor instead.
 func (*GetActivePromotionsRequest) Descriptor() ([]byte, []int) {
 	return file_product_v1_promotion_message_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *GetActivePromotionsRequest) GetProductId() string {
-	if x != nil && x.ProductId != nil {
-		return *x.ProductId
-	}
-	return ""
 }
 
 type GetActivePromotionsResponse struct {
@@ -1602,11 +1594,8 @@ const file_product_v1_promotion_message_proto_rawDesc = "" +
 	"\n" +
 	"total_uses\x18\x01 \x01(\x03R\ttotalUses\x12%\n" +
 	"\x0etotal_discount\x18\x02 \x01(\x03R\rtotalDiscount\x12C\n" +
-	"\rrecent_usages\x18\x03 \x03(\v2\x1e.product.v1.PromotionUsageItemR\frecentUsages\"O\n" +
-	"\x1aGetActivePromotionsRequest\x12\"\n" +
-	"\n" +
-	"product_id\x18\x01 \x01(\tH\x00R\tproductId\x88\x01\x01B\r\n" +
-	"\v_product_id\"T\n" +
+	"\rrecent_usages\x18\x03 \x03(\v2\x1e.product.v1.PromotionUsageItemR\frecentUsages\"\x1c\n" +
+	"\x1aGetActivePromotionsRequest\"T\n" +
 	"\x1bGetActivePromotionsResponse\x125\n" +
 	"\n" +
 	"promotions\x18\x01 \x03(\v2\x15.product.v1.PromotionR\n" +
@@ -1725,7 +1714,6 @@ func file_product_v1_promotion_message_proto_init() {
 	file_product_v1_promotion_message_proto_msgTypes[1].OneofWrappers = []any{}
 	file_product_v1_promotion_message_proto_msgTypes[3].OneofWrappers = []any{}
 	file_product_v1_promotion_message_proto_msgTypes[7].OneofWrappers = []any{}
-	file_product_v1_promotion_message_proto_msgTypes[13].OneofWrappers = []any{}
 	file_product_v1_promotion_message_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

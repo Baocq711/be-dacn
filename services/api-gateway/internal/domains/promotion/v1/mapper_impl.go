@@ -82,10 +82,7 @@ func (c *ClientMapperImpl) ToGetActivePromotionsRequest(source *GetActivePromoti
 	var pProductv1GetActivePromotionsRequest *v1.GetActivePromotionsRequest
 	if source != nil {
 		var productv1GetActivePromotionsRequest v1.GetActivePromotionsRequest
-		if (*source).ProductId != nil {
-			xstring := *(*source).ProductId
-			productv1GetActivePromotionsRequest.ProductId = &xstring
-		}
+		_ = (*source)
 		pProductv1GetActivePromotionsRequest = &productv1GetActivePromotionsRequest
 	}
 	return pProductv1GetActivePromotionsRequest
@@ -435,10 +432,7 @@ func (c *HandlerMapperImpl) ToGetActivePromotionsInput(source *GetActivePromotio
 	var pV1GetActivePromotionsInput *GetActivePromotionsInput
 	if source != nil {
 		var v1GetActivePromotionsInput GetActivePromotionsInput
-		if (*source).Query.ProductId != nil {
-			xstring := *(*source).Query.ProductId
-			v1GetActivePromotionsInput.ProductId = &xstring
-		}
+		_ = (*source)
 		pV1GetActivePromotionsInput = &v1GetActivePromotionsInput
 	}
 	return pV1GetActivePromotionsInput

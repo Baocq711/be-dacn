@@ -20,14 +20,16 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthService_SignIn_FullMethodName           = "/auth.v1.AuthService/SignIn"
-	AuthService_SignUp_FullMethodName           = "/auth.v1.AuthService/SignUp"
-	AuthService_SignOut_FullMethodName          = "/auth.v1.AuthService/SignOut"
-	AuthService_RefreshToken_FullMethodName     = "/auth.v1.AuthService/RefreshToken"
-	AuthService_ChangePassword_FullMethodName   = "/auth.v1.AuthService/ChangePassword"
-	AuthService_SendSignUpOtp_FullMethodName    = "/auth.v1.AuthService/SendSignUpOtp"
-	AuthService_GetGoogleAuthUrl_FullMethodName = "/auth.v1.AuthService/GetGoogleAuthUrl"
-	AuthService_GoogleCallback_FullMethodName   = "/auth.v1.AuthService/GoogleCallback"
+	AuthService_SignIn_FullMethodName                = "/auth.v1.AuthService/SignIn"
+	AuthService_SignUp_FullMethodName                = "/auth.v1.AuthService/SignUp"
+	AuthService_SignOut_FullMethodName               = "/auth.v1.AuthService/SignOut"
+	AuthService_RefreshToken_FullMethodName          = "/auth.v1.AuthService/RefreshToken"
+	AuthService_ChangePassword_FullMethodName        = "/auth.v1.AuthService/ChangePassword"
+	AuthService_SendSignUpOtp_FullMethodName         = "/auth.v1.AuthService/SendSignUpOtp"
+	AuthService_SendForgotPasswordOtp_FullMethodName = "/auth.v1.AuthService/SendForgotPasswordOtp"
+	AuthService_ResetPassword_FullMethodName         = "/auth.v1.AuthService/ResetPassword"
+	AuthService_GetGoogleAuthUrl_FullMethodName      = "/auth.v1.AuthService/GetGoogleAuthUrl"
+	AuthService_GoogleCallback_FullMethodName        = "/auth.v1.AuthService/GoogleCallback"
 )
 
 // AuthServiceClient is the client API for AuthService service.
@@ -40,6 +42,8 @@ type AuthServiceClient interface {
 	RefreshToken(ctx context.Context, in *RefreshTokenRequest, opts ...grpc.CallOption) (*RefreshTokenResponse, error)
 	ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	SendSignUpOtp(ctx context.Context, in *SendSignUpOtpRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	SendForgotPasswordOtp(ctx context.Context, in *SendForgotPasswordOtpRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	ResetPassword(ctx context.Context, in *ResetPasswordRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	GetGoogleAuthUrl(ctx context.Context, in *GetGoogleAuthUrlRequest, opts ...grpc.CallOption) (*GetGoogleAuthUrlResponse, error)
 	GoogleCallback(ctx context.Context, in *GoogleCallbackRequest, opts ...grpc.CallOption) (*GoogleCallbackResponse, error)
 }
@@ -112,6 +116,26 @@ func (c *authServiceClient) SendSignUpOtp(ctx context.Context, in *SendSignUpOtp
 	return out, nil
 }
 
+func (c *authServiceClient) SendForgotPasswordOtp(ctx context.Context, in *SendForgotPasswordOtpRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, AuthService_SendForgotPasswordOtp_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) ResetPassword(ctx context.Context, in *ResetPasswordRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, AuthService_ResetPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authServiceClient) GetGoogleAuthUrl(ctx context.Context, in *GetGoogleAuthUrlRequest, opts ...grpc.CallOption) (*GetGoogleAuthUrlResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetGoogleAuthUrlResponse)
@@ -142,6 +166,8 @@ type AuthServiceServer interface {
 	RefreshToken(context.Context, *RefreshTokenRequest) (*RefreshTokenResponse, error)
 	ChangePassword(context.Context, *ChangePasswordRequest) (*emptypb.Empty, error)
 	SendSignUpOtp(context.Context, *SendSignUpOtpRequest) (*emptypb.Empty, error)
+	SendForgotPasswordOtp(context.Context, *SendForgotPasswordOtpRequest) (*emptypb.Empty, error)
+	ResetPassword(context.Context, *ResetPasswordRequest) (*emptypb.Empty, error)
 	GetGoogleAuthUrl(context.Context, *GetGoogleAuthUrlRequest) (*GetGoogleAuthUrlResponse, error)
 	GoogleCallback(context.Context, *GoogleCallbackRequest) (*GoogleCallbackResponse, error)
 	mustEmbedUnimplementedAuthServiceServer()
@@ -171,6 +197,12 @@ func (UnimplementedAuthServiceServer) ChangePassword(context.Context, *ChangePas
 }
 func (UnimplementedAuthServiceServer) SendSignUpOtp(context.Context, *SendSignUpOtpRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendSignUpOtp not implemented")
+}
+func (UnimplementedAuthServiceServer) SendForgotPasswordOtp(context.Context, *SendForgotPasswordOtpRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendForgotPasswordOtp not implemented")
+}
+func (UnimplementedAuthServiceServer) ResetPassword(context.Context, *ResetPasswordRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResetPassword not implemented")
 }
 func (UnimplementedAuthServiceServer) GetGoogleAuthUrl(context.Context, *GetGoogleAuthUrlRequest) (*GetGoogleAuthUrlResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetGoogleAuthUrl not implemented")
@@ -307,6 +339,42 @@ func _AuthService_SendSignUpOtp_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_SendForgotPasswordOtp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendForgotPasswordOtpRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).SendForgotPasswordOtp(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_SendForgotPasswordOtp_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).SendForgotPasswordOtp(ctx, req.(*SendForgotPasswordOtpRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_ResetPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResetPasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).ResetPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_ResetPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).ResetPassword(ctx, req.(*ResetPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AuthService_GetGoogleAuthUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetGoogleAuthUrlRequest)
 	if err := dec(in); err != nil {
@@ -373,6 +441,14 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SendSignUpOtp",
 			Handler:    _AuthService_SendSignUpOtp_Handler,
+		},
+		{
+			MethodName: "SendForgotPasswordOtp",
+			Handler:    _AuthService_SendForgotPasswordOtp_Handler,
+		},
+		{
+			MethodName: "ResetPassword",
+			Handler:    _AuthService_ResetPassword_Handler,
 		},
 		{
 			MethodName: "GetGoogleAuthUrl",

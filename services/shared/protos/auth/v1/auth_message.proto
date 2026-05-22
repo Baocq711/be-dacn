@@ -48,6 +48,17 @@ message SendSignUpOtpRequest {
   string email = 1;
 }
 
+message SendForgotPasswordOtpRequest {
+  string email = 1;
+}
+
+message ResetPasswordRequest {
+  string email            = 1;
+  string otp              = 2;
+  string new_password     = 3;
+  string confirm_password = 4;
+}
+
 message GetGoogleAuthUrlRequest {
   // Optional: Url frontend muon redirect ve sau khi dang nhap thanh cong.
   // Neu de trong, gateway se redirect ve FRONTEND_Url mac dinh.
@@ -71,10 +82,3 @@ message GoogleCallbackResponse {
   google.protobuf.Timestamp refresh_token_expires_at = 4;
   string                    redirect_uri             = 5;
 }
-
-// message SendChangePasswordOtpRequest {}
-// message SendChangePasswordOtpResponse {}
-// message SendResetPasswordOtpRequest {
-//   string email = 1;
-// }
-// message SendResetPasswordOtpResponse {}

@@ -48,7 +48,7 @@ func (lp *LazyPublisher) init() error {
 	return nil
 }
 
-func (lp *LazyPublisher) PublishOtpSignUpEvent(ctx context.Context, event OtpSignUpEvent) (*jetstream.PubAck, error) {
+func (lp *LazyPublisher) PublishOtpSignUpEvent(ctx context.Context, event OtpEvent) (*jetstream.PubAck, error) {
 	lp.mu.Lock()
 	err := lp.init()
 	lp.mu.Unlock()
@@ -57,6 +57,17 @@ func (lp *LazyPublisher) PublishOtpSignUpEvent(ctx context.Context, event OtpSig
 	}
 
 	return lp.pub.PublishOtpSignUpEvent(ctx, event)
+}
+
+func (lp *LazyPublisher) PublishOtpResetPasswordEvent(ctx context.Context, event OtpEvent) (*jetstream.PubAck, error) {
+	lp.mu.Lock()
+	err := lp.init()
+	lp.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+
+	return lp.pub.PublishOtpResetPasswordEvent(ctx, event)
 }
 
 func (lp *LazyPublisher) Close() error {

@@ -12,9 +12,8 @@ import (
 var ErrJetStreamRequired = errors.New("jetstream is required")
 
 type Publisher interface {
-	PublishOtpSignUpEvent(ctx context.Context, event OtpSignUpEvent) (*jetstream.PubAck, error)
-	// PublishOtpChangePasswordEvent(ctx context.Context, event OtpSignUpEvent) (*jetstream.PubAck, error)
-	// PublishOtpResetPasswordEvent(ctx context.Context, event OtpSignUpEvent) (*jetstream.PubAck, error)
+	PublishOtpSignUpEvent(ctx context.Context, event OtpEvent) (*jetstream.PubAck, error)
+	PublishOtpResetPasswordEvent(ctx context.Context, event OtpEvent) (*jetstream.PubAck, error)
 }
 
 type publisher struct {
@@ -33,17 +32,13 @@ func NewPublisher(cfg PublisherConfig) (Publisher, error) {
 	return &publisher{js: cfg.JetStream}, nil
 }
 
-func (p *publisher) PublishOtpSignUpEvent(ctx context.Context, event OtpSignUpEvent) (*jetstream.PubAck, error) {
+func (p *publisher) PublishOtpSignUpEvent(ctx context.Context, event OtpEvent) (*jetstream.PubAck, error) {
 	return p.publish(ctx, OTPSignUpSubject, event)
 }
 
-// func (p *publisher) PublishOtpChangePasswordEvent(ctx context.Context, event OtpSignUpEvent) (*jetstream.PubAck, error) {
-// 	return p.publish(ctx, OtpChangePasswordSubject, event)
-// }
-
-// func (p *publisher) PublishOtpResetPasswordEvent(ctx context.Context, event OtpSignUpEvent) (*jetstream.PubAck, error) {
-// 	return p.publish(ctx, OtpResetPasswordSubject, event)
-// }
+func (p *publisher) PublishOtpResetPasswordEvent(ctx context.Context, event OtpEvent) (*jetstream.PubAck, error) {
+	return p.publish(ctx, OTPResetPasswordSubject, event)
+}
 
 func (p *publisher) publish(ctx context.Context, subject string, payload any) (*jetstream.PubAck, error) {
 	data, err := json.Marshal(payload)

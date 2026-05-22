@@ -127,6 +127,47 @@ func (c *HandlerMapperImpl) ToRefreshTokenResponse(source *RefreshTokenResponse)
 	}
 	return pAuthv1RefreshTokenResponse
 }
+func (c *HandlerMapperImpl) ToResetPasswordInput(source *ResetPasswordRequest) *ResetPasswordInput {
+	var pDtoResetPasswordInput *ResetPasswordInput
+	if source != nil {
+		var dtoResetPasswordInput ResetPasswordInput
+		dtoResetPasswordInput.Email = (*source).Email
+		dtoResetPasswordInput.Otp = (*source).Otp
+		dtoResetPasswordInput.NewPassword = (*source).NewPassword
+		pDtoResetPasswordInput = &dtoResetPasswordInput
+	}
+	return pDtoResetPasswordInput
+}
+func (c *HandlerMapperImpl) ToResetPasswordRequest(source *v1.ResetPasswordRequest) *ResetPasswordRequest {
+	var pDtoResetPasswordRequest *ResetPasswordRequest
+	if source != nil {
+		var dtoResetPasswordRequest ResetPasswordRequest
+		dtoResetPasswordRequest.Email = (*source).Email
+		dtoResetPasswordRequest.Otp = (*source).Otp
+		dtoResetPasswordRequest.ConfirmPassword = (*source).ConfirmPassword
+		dtoResetPasswordRequest.NewPassword = (*source).NewPassword
+		pDtoResetPasswordRequest = &dtoResetPasswordRequest
+	}
+	return pDtoResetPasswordRequest
+}
+func (c *HandlerMapperImpl) ToSendForgotPasswordOtpInput(source *SendForgotPasswordOtpRequest) *SendForgotPasswordOtpInput {
+	var pDtoSendForgotPasswordOtpInput *SendForgotPasswordOtpInput
+	if source != nil {
+		var dtoSendForgotPasswordOtpInput SendForgotPasswordOtpInput
+		dtoSendForgotPasswordOtpInput.Email = (*source).Email
+		pDtoSendForgotPasswordOtpInput = &dtoSendForgotPasswordOtpInput
+	}
+	return pDtoSendForgotPasswordOtpInput
+}
+func (c *HandlerMapperImpl) ToSendForgotPasswordOtpRequest(source *v1.SendForgotPasswordOtpRequest) *SendForgotPasswordOtpRequest {
+	var pDtoSendForgotPasswordOtpRequest *SendForgotPasswordOtpRequest
+	if source != nil {
+		var dtoSendForgotPasswordOtpRequest SendForgotPasswordOtpRequest
+		dtoSendForgotPasswordOtpRequest.Email = (*source).Email
+		pDtoSendForgotPasswordOtpRequest = &dtoSendForgotPasswordOtpRequest
+	}
+	return pDtoSendForgotPasswordOtpRequest
+}
 func (c *HandlerMapperImpl) ToSendSignUpOtpInput(source *SendSignUpOtpRequest) *SendSignUpOtpInput {
 	var pDtoSendSignUpOtpInput *SendSignUpOtpInput
 	if source != nil {

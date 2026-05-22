@@ -84,6 +84,27 @@ func (c *ClientMapperImpl) ToRefreshTokenResult(source *v1.RefreshTokenResponse)
 	}
 	return pV1RefreshTokenResult
 }
+func (c *ClientMapperImpl) ToResetPasswordRequest(source *ResetPasswordInput) *v1.ResetPasswordRequest {
+	var pAuthv1ResetPasswordRequest *v1.ResetPasswordRequest
+	if source != nil {
+		var authv1ResetPasswordRequest v1.ResetPasswordRequest
+		authv1ResetPasswordRequest.Email = (*source).Email
+		authv1ResetPasswordRequest.Otp = (*source).Otp
+		authv1ResetPasswordRequest.NewPassword = (*source).NewPassword
+		authv1ResetPasswordRequest.ConfirmPassword = (*source).ConfirmPassword
+		pAuthv1ResetPasswordRequest = &authv1ResetPasswordRequest
+	}
+	return pAuthv1ResetPasswordRequest
+}
+func (c *ClientMapperImpl) ToSendForgotPasswordOtpRequest(source *ForgotPasswordInput) *v1.SendForgotPasswordOtpRequest {
+	var pAuthv1SendForgotPasswordOtpRequest *v1.SendForgotPasswordOtpRequest
+	if source != nil {
+		var authv1SendForgotPasswordOtpRequest v1.SendForgotPasswordOtpRequest
+		authv1SendForgotPasswordOtpRequest.Email = (*source).Email
+		pAuthv1SendForgotPasswordOtpRequest = &authv1SendForgotPasswordOtpRequest
+	}
+	return pAuthv1SendForgotPasswordOtpRequest
+}
 func (c *ClientMapperImpl) ToSendSignUpOtpRequest(source *SendSignUpOtpInput) *v1.SendSignUpOtpRequest {
 	var pAuthv1SendSignUpOtpRequest *v1.SendSignUpOtpRequest
 	if source != nil {
@@ -150,6 +171,15 @@ func (c *HandlerMapperImpl) ToChangePasswordInput(source *ChangePasswordRequest)
 	}
 	return pV1ChangePasswordInput
 }
+func (c *HandlerMapperImpl) ToForgotPasswordInput(source *ForgotPasswordRequest) *ForgotPasswordInput {
+	var pV1ForgotPasswordInput *ForgotPasswordInput
+	if source != nil {
+		var v1ForgotPasswordInput ForgotPasswordInput
+		v1ForgotPasswordInput.Email = (*source).Body.Email
+		pV1ForgotPasswordInput = &v1ForgotPasswordInput
+	}
+	return pV1ForgotPasswordInput
+}
 func (c *HandlerMapperImpl) ToGetGoogleAuthUrlInput(source *GetGoogleAuthUrlRequest) *GetGoogleAuthUrlInput {
 	var pV1GetGoogleAuthUrlInput *GetGoogleAuthUrlInput
 	if source != nil {
@@ -187,6 +217,18 @@ func (c *HandlerMapperImpl) ToRefreshTokenResponse(source *RefreshTokenResult) *
 		pV1RefreshTokenResponse = &v1RefreshTokenResponse
 	}
 	return pV1RefreshTokenResponse
+}
+func (c *HandlerMapperImpl) ToResetPasswordInput(source *ResetPasswordRequest) *ResetPasswordInput {
+	var pV1ResetPasswordInput *ResetPasswordInput
+	if source != nil {
+		var v1ResetPasswordInput ResetPasswordInput
+		v1ResetPasswordInput.Email = (*source).Body.Email
+		v1ResetPasswordInput.Otp = (*source).Body.Otp
+		v1ResetPasswordInput.NewPassword = (*source).Body.NewPassword
+		v1ResetPasswordInput.ConfirmPassword = (*source).Body.ConfirmPassword
+		pV1ResetPasswordInput = &v1ResetPasswordInput
+	}
+	return pV1ResetPasswordInput
 }
 func (c *HandlerMapperImpl) ToSendSignUpOtpInput(source *SendSignUpOtpRequest) *SendSignUpOtpInput {
 	var pV1SendSignUpOtpInput *SendSignUpOtpInput

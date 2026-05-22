@@ -98,7 +98,7 @@ type Querier interface {
 	//    p.slug,
 	//    p.base_price,
 	//    p.images,
-	//    similarity(p.name, $1::text) AS sim_score
+	//    similarity (p.name, $1::text) AS sim_score
 	//  FROM
 	//    products p
 	//  WHERE
@@ -109,7 +109,7 @@ type Querier interface {
 	//      OR p.name % $1::text
 	//    )
 	//  ORDER BY
-	//    similarity(p.name, $1::text) DESC,
+	//    similarity (p.name, $1::text) DESC,
 	//    p.name ASC
 	//  LIMIT
 	//    $2::BIGINT
@@ -467,7 +467,7 @@ type Querier interface {
 	//  WHERE
 	//    (
 	//      $1::text IS NULL
-	//      OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+	//      OR p.search_vector @@ PLAINTO_TSQUERY('simple', unaccent ($1::text))
 	//      OR p.name ILIKE '%' || $1 || '%'
 	//    )
 	//    AND (
@@ -495,7 +495,7 @@ type Querier interface {
 	//      OR p.base_price <= $5::bigint
 	//    )
 	//    AND (
-	//      $6::uuid[] IS NULL
+	//      $6::UUID[] IS NULL
 	//      OR EXISTS (
 	//        SELECT
 	//          1
@@ -503,7 +503,7 @@ type Querier interface {
 	//          product_tags pt
 	//        WHERE
 	//          pt.product_id = p.id
-	//          AND pt.tag_id = ANY ($6::uuid[])
+	//          AND pt.tag_id = ANY ($6::UUID[])
 	//      )
 	//    )
 	//    AND (
@@ -1040,37 +1040,6 @@ type Querier interface {
 	//    AND p.coupon_code IS NULL
 	//    AND p.target_type = 'order'
 	GetActivePromotions(ctx context.Context) ([]*GetActivePromotionsRow, error)
-	//GetActivePromotionsByProductId
-	//
-	//  SELECT
-	//    p.id AS promotion_id,
-	//    p.name,
-	//    p.description,
-	//    p.discount_type,
-	//    p.discount_value,
-	//    p.target_type,
-	//    p.coupon_code,
-	//    p.min_order_amount,
-	//    p.max_discount_amount,
-	//    p.usage_limit,
-	//    p.per_user_limit,
-	//    p.usage_count,
-	//    p.start_date,
-	//    p.end_date,
-	//    p.is_active,
-	//    p.created_at,
-	//    p.updated_at
-	//  FROM
-	//    promotions p
-	//    INNER JOIN promotion_products pp ON pp.promotion_id = p.id
-	//  WHERE
-	//    p.is_active = TRUE
-	//    AND p.deleted_at IS NULL
-	//    AND p.start_date <= NOW()
-	//    AND p.end_date > NOW()
-	//    AND p.coupon_code IS NULL
-	//    AND pp.product_id = $1
-	GetActivePromotionsByProductId(ctx context.Context, arg *GetActivePromotionsByProductIdParams) ([]*GetActivePromotionsByProductIdRow, error)
 	//GetAllProducts
 	//
 	//  SELECT
@@ -2122,41 +2091,76 @@ type Querier interface {
 	// FOR UPDATE on the promotion row serializes contention; returns the
 	// number of rows actually inserted (0 = limit exceeded, 1 = reserved).
 	//
-	//  WITH locked AS (
-	//    SELECT promotions.id, promotions.usage_count, promotions.usage_limit, promotions.per_user_limit
-	//    FROM promotions
-	//    WHERE promotions.id = $1
-	//      AND promotions.deleted_at IS NULL
-	//    FOR UPDATE
-	//  ),
-	//  user_usage AS (
-	//    SELECT COUNT(*)::BIGINT AS cnt
-	//    FROM promotion_usages
-	//    WHERE promotion_usages.promotion_id = $1
-	//      AND promotion_usages.user_id = $2
-	//  ),
-	//  limits_ok AS (
-	//    SELECT l.id
-	//    FROM locked l, user_usage u
-	//    WHERE (l.usage_limit IS NULL OR l.usage_count < l.usage_limit)
-	//      AND (l.per_user_limit IS NULL OR u.cnt < l.per_user_limit)
-	//  ),
-	//  inc AS (
-	//    UPDATE promotions
-	//       SET usage_count = promotions.usage_count + 1
-	//     WHERE promotions.id IN (SELECT id FROM limits_ok)
-	//     RETURNING promotions.id
-	//  ),
-	//  ins AS (
-	//    INSERT INTO promotion_usages (promotion_id, user_id, order_id, discount_amount)
-	//    SELECT $1,
-	//           $2,
-	//           $3,
-	//           $4
-	//    FROM inc
-	//    RETURNING promotion_usages.id
-	//  )
-	//  SELECT COUNT(*)::BIGINT AS reserved FROM ins
+	//  WITH
+	//    locked AS (
+	//      SELECT
+	//        promotions.id,
+	//        promotions.usage_count,
+	//        promotions.usage_limit,
+	//        promotions.per_user_limit
+	//      FROM
+	//        promotions
+	//      WHERE
+	//        promotions.id = $1
+	//        AND promotions.deleted_at IS NULL
+	//      FOR UPDATE
+	//    ),
+	//    user_usage AS (
+	//      SELECT
+	//        COUNT(*)::BIGINT AS cnt
+	//      FROM
+	//        promotion_usages
+	//      WHERE
+	//        promotion_usages.promotion_id = $1
+	//        AND promotion_usages.user_id = $2
+	//    ),
+	//    limits_ok AS (
+	//      SELECT
+	//        l.id
+	//      FROM
+	//        locked l,
+	//        user_usage u
+	//      WHERE
+	//        (
+	//          l.usage_limit IS NULL
+	//          OR l.usage_count < l.usage_limit
+	//        )
+	//        AND (
+	//          l.per_user_limit IS NULL
+	//          OR u.cnt < l.per_user_limit
+	//        )
+	//    ),
+	//    inc AS (
+	//      UPDATE promotions
+	//      SET
+	//        usage_count = promotions.usage_count + 1
+	//      WHERE
+	//        promotions.id IN (
+	//          SELECT
+	//            id
+	//          FROM
+	//            limits_ok
+	//        )
+	//      RETURNING
+	//        promotions.id
+	//    ),
+	//    ins AS (
+	//      INSERT INTO
+	//        promotion_usages (promotion_id, user_id, order_id, discount_amount)
+	//      SELECT
+	//        $1,
+	//        $2,
+	//        $3,
+	//        $4
+	//      FROM
+	//        inc
+	//      RETURNING
+	//        promotion_usages.id
+	//    )
+	//  SELECT
+	//    COUNT(*)::BIGINT AS reserved
+	//  FROM
+	//    ins
 	ReservePromotionUsage(ctx context.Context, arg *ReservePromotionUsageParams) (int64, error)
 	// ---- Inventory Stock Queries ----
 	//
@@ -2204,7 +2208,7 @@ type Querier interface {
 	//  WHERE
 	//    (
 	//      $1::text IS NULL
-	//      OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+	//      OR p.search_vector @@ PLAINTO_TSQUERY('simple', unaccent ($1::text))
 	//      OR p.name ILIKE '%' || $1 || '%'
 	//    )
 	//    AND (
@@ -2232,7 +2236,7 @@ type Querier interface {
 	//      OR p.base_price <= $5::bigint
 	//    )
 	//    AND (
-	//      $6::uuid[] IS NULL
+	//      $6::UUID[] IS NULL
 	//      OR EXISTS (
 	//        SELECT
 	//          1
@@ -2240,7 +2244,7 @@ type Querier interface {
 	//          product_tags pt
 	//        WHERE
 	//          pt.product_id = p.id
-	//          AND pt.tag_id = ANY ($6::uuid[])
+	//          AND pt.tag_id = ANY ($6::UUID[])
 	//      )
 	//    )
 	//    AND (
@@ -2295,22 +2299,21 @@ type Querier interface {
 	//  ORDER BY
 	//    CASE
 	//      WHEN $10::text = 'relevance'
-	//        AND $1::text IS NOT NULL
-	//      THEN ts_rank(p.search_vector, plainto_tsquery('simple', unaccent($1::text)))
+	//      AND $1::text IS NOT NULL THEN TS_RANK(
+	//        p.search_vector,
+	//        PLAINTO_TSQUERY('simple', unaccent ($1::text))
+	//      )
 	//    END DESC,
 	//    CASE
 	//      WHEN $10::text = 'price'
-	//        AND $11::text = 'asc'
-	//      THEN p.base_price
+	//      AND $11::text = 'asc' THEN p.base_price
 	//    END ASC,
 	//    CASE
 	//      WHEN $10::text = 'price'
-	//        AND $11::text = 'desc'
-	//      THEN p.base_price
+	//      AND $11::text = 'desc' THEN p.base_price
 	//    END DESC,
 	//    CASE
-	//      WHEN $10::text = 'newest'
-	//      THEN p.created_at
+	//      WHEN $10::text = 'newest' THEN p.created_at
 	//    END DESC,
 	//    p.created_at DESC
 	//  LIMIT

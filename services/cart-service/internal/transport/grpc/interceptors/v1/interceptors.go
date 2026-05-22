@@ -8,7 +8,12 @@ import (
 )
 
 func getPublicMethods() []string {
-	return []string{}
+	return []string{
+		// Internal RPC (server-to-server, không bắt buộc user token).
+		// Bảo vệ bằng network boundary, không phải JWT user.
+		"/cart.v1.CartInternalService/GetCartForCheckout",
+		"/cart.v1.CartInternalService/ClearCartAfterCheckout",
+	}
 }
 
 type InterceptorsDeps struct {

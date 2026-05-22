@@ -67,10 +67,6 @@ type CheckPromotionExistsParams struct {
 	PromotionId uuid.UUID
 }
 
-type GetActivePromotionsByProductIdParams struct {
-	ProductId uuid.UUID
-}
-
 type IncrementPromotionUsageCountParams struct {
 	PromotionId uuid.UUID
 }

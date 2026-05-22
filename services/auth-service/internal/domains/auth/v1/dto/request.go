@@ -16,6 +16,17 @@ type SendSignUpOtpRequest struct {
 	Email string `field:"email" validate:"required,email" mod:"lcase,trim"`
 }
 
+type SendForgotPasswordOtpRequest struct {
+	Email string `field:"email" validate:"required,email" mod:"lcase,trim"`
+}
+
+type ResetPasswordRequest struct {
+	Email           string `field:"email" validate:"required,email" mod:"lcase,trim"`
+	Otp             string `field:"otp" validate:"required,len=6" mod:"trim"`
+	ConfirmPassword string `field:"confirmPassword" validate:"required,eqfield=NewPassword" mod:"trim"`
+	NewPassword     string `field:"newPassword" validate:"required,password_strong" mod:"trim"`
+}
+
 type SignOutRequest struct {
 	RefreshTokenId string `field:"refreshTokenId" validate:"required,uuidv7" mod:"trim"`
 }

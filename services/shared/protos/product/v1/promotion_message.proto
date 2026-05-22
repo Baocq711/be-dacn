@@ -132,9 +132,7 @@ message GetPromotionUsageStatsResponse {
 }
 
 // ---- Public: Active Promotions ----
-message GetActivePromotionsRequest {
-  optional string product_id = 1;
-}
+message GetActivePromotionsRequest {}
 
 message GetActivePromotionsResponse {
   repeated Promotion promotions = 1;

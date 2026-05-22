@@ -6,9 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 )
 
-type GetActivePromotionsInput struct {
-	ProductId *string
-}
+type GetActivePromotionsInput struct{}
 
 type GetActivePromotionsResult struct {
 	Promotions []*Promotion

@@ -19,7 +19,6 @@ type Repository interface {
 	UpdatePromotion(context.Context, *dto.UpdatePromotionParams) (*dto.UpdatePromotionResult, error)
 	DeletePromotion(context.Context, *dto.DeletePromotionParams) error
 	GetActivePromotions(context.Context) ([]*dto.GetActivePromotionsResult, error)
-	GetActivePromotionsByProductId(context.Context, *dto.GetActivePromotionsByProductIdParams) ([]*dto.GetActivePromotionsByProductIdResult, error)
 	IncrementPromotionUsageCount(context.Context, *dto.IncrementPromotionUsageCountParams) error
 	AddPromotionProduct(context.Context, *dto.AddPromotionProductParams) error
 	RemovePromotionProducts(context.Context, *dto.RemovePromotionProductsParams) error
@@ -145,20 +144,6 @@ func (r *repository) GetActivePromotions(ctx context.Context) ([]*dto.GetActiveP
 	results := r.mapper.ToGetActivePromotionsResult(res)
 	if results == nil {
 		return []*dto.GetActivePromotionsResult{}, nil
-	}
-
-	return results, nil
-}
-
-func (r *repository) GetActivePromotionsByProductId(ctx context.Context, params *dto.GetActivePromotionsByProductIdParams) ([]*dto.GetActivePromotionsByProductIdResult, error) {
-	res, err := r.q.GetActivePromotionsByProductId(ctx, r.mapper.ToGetActivePromotionsByProductIdParams(params))
-	if dbError := db.HandleDBError(err); dbError != nil {
-		return nil, dbError
-	}
-
-	results := r.mapper.ToGetActivePromotionsByProductIdResult(res)
-	if results == nil {
-		return []*dto.GetActivePromotionsByProductIdResult{}, nil
 	}
 
 	return results, nil

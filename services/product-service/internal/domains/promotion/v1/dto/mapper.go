@@ -87,7 +87,6 @@ type RepositoryMapper interface {
 	ToUpdatePromotionParams(*UpdatePromotionParams) *sqlc.UpdatePromotionParams
 	ToDeletePromotionParams(*DeletePromotionParams) *sqlc.DeletePromotionParams
 	ToCheckPromotionExistsParams(*CheckPromotionExistsParams) *sqlc.CheckPromotionExistsParams
-	ToGetActivePromotionsByProductIdParams(*GetActivePromotionsByProductIdParams) *sqlc.GetActivePromotionsByProductIdParams
 	ToIncrementPromotionUsageCountParams(*IncrementPromotionUsageCountParams) *sqlc.IncrementPromotionUsageCountParams
 	ToAddPromotionProductParams(*AddPromotionProductParams) *sqlc.AddPromotionProductParams
 	ToRemovePromotionProductsParams(*RemovePromotionProductsParams) *sqlc.RemovePromotionProductsParams
@@ -109,7 +108,6 @@ type RepositoryMapper interface {
 	ToListPromotionsResult([]*sqlc.ListPromotionsRow) []*ListPromotionsResult
 	ToUpdatePromotionResult(*sqlc.UpdatePromotionRow) *UpdatePromotionResult
 	ToGetActivePromotionsResult([]*sqlc.GetActivePromotionsRow) []*GetActivePromotionsResult
-	ToGetActivePromotionsByProductIdResult([]*sqlc.GetActivePromotionsByProductIdRow) []*GetActivePromotionsByProductIdResult
 	ToCreatePromotionUsageResult(*sqlc.CreatePromotionUsageRow) *CreatePromotionUsageResult
 	ToGetPromotionUsageStatsResult(*sqlc.GetPromotionUsageStatsRow) *GetPromotionUsageStatsResult
 	ToListRecentPromotionUsagesResult([]*sqlc.ListRecentPromotionUsagesRow) []*ListRecentPromotionUsagesResult

@@ -17,6 +17,8 @@ type Handler interface {
 	SignIn(c *gin.Context)
 	SignUp(c *gin.Context)
 	SendSignUpOtp(c *gin.Context)
+	ForgotPassword(c *gin.Context)
+	ResetPassword(c *gin.Context)
 	SignOut(c *gin.Context)
 	RefreshToken(c *gin.Context)
 	ChangePassword(c *gin.Context)
@@ -104,6 +106,44 @@ func (h *handler) SendSignUpOtp(c *gin.Context) {
 	}
 
 	if err := h.service.SendSignUpOtp(c.Request.Context(), h.mapper.ToSendSignUpOtpInput(req)); err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.NoContent(c)
+}
+
+func (h *handler) ForgotPassword(c *gin.Context) {
+	body, err := validate.JSON[ForgotPasswordBody](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &ForgotPasswordRequest{
+		Body: *body,
+	}
+
+	if err := h.service.ForgotPassword(c.Request.Context(), h.mapper.ToForgotPasswordInput(req)); err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.NoContent(c)
+}
+
+func (h *handler) ResetPassword(c *gin.Context) {
+	body, err := validate.JSON[ResetPasswordBody](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &ResetPasswordRequest{
+		Body: *body,
+	}
+
+	if err := h.service.ResetPassword(c.Request.Context(), h.mapper.ToResetPasswordInput(req)); err != nil {
 		c.Error(err)
 		return
 	}

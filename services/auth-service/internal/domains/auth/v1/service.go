@@ -51,6 +51,8 @@ type Service interface {
 	SignIn(context.Context, *dto.SignInInput, metadata.RequestMetadata) (*dto.SignInResponse, error)
 	SignUp(context.Context, *dto.SignUpInput, metadata.RequestMetadata) error
 	SendSignUpOtp(context.Context, *dto.SendSignUpOtpInput, metadata.RequestMetadata) error
+	SendForgotPasswordOtp(context.Context, *dto.SendForgotPasswordOtpInput, metadata.RequestMetadata) error
+	ResetPassword(context.Context, *dto.ResetPasswordInput, metadata.RequestMetadata) error
 	SignOut(context.Context, *dto.SignOutInput, metadata.RequestMetadata) error
 	RefreshToken(context.Context, *dto.RefreshTokenInput, metadata.RequestMetadata) (*dto.RefreshTokenResponse, error)
 	ChangePassword(context.Context, *dto.ChangePasswordInput, metadata.RequestMetadata) error
@@ -259,6 +261,114 @@ func (s *service) SendSignUpOtp(ctx context.Context, input *dto.SendSignUpOtpInp
 	if err != nil {
 		return s.grpc.WithLoggerMessage("Lỗi khi gửi sự kiện OTP").WithErr(err).Internal()
 	}
+	return nil
+}
+
+func (s *service) SendForgotPasswordOtp(ctx context.Context, input *dto.SendForgotPasswordOtpInput, md metadata.RequestMetadata) error {
+	checkUserExistsByEmailParams := userDtoV1.CheckUserExistsByEmailParams{
+		Email:    input.Email,
+		Provider: enum.AuthProviderLOCAL,
+	}
+	exists, err := s.userRepository.CheckUserExistsByEmail(ctx, &checkUserExistsByEmailParams)
+	if err != nil {
+		return s.grpc.WithLoggerMessage("Lỗi khi kiểm tra tồn tại user").WithErr(err).Internal()
+	}
+	if !exists {
+		return s.grpc.NotFound("Email không tồn tại")
+	}
+
+	otpCode, err := otp.Generate6DigitOTP()
+	if err != nil {
+		return s.grpc.WithLoggerMessage("Lỗi khi tạo OTP").WithErr(err).Internal()
+	}
+	otpHash, err := s.hasher.HashPassword(otpCode)
+	if err != nil {
+		return s.grpc.WithLoggerMessage("Lỗi khi băm OTP").WithErr(err).Internal()
+	}
+
+	createOtpParams := dto.CreateOtpParams{
+		Email:     input.Email,
+		Otp:       otpHash,
+		Type:      enum.OtpTypeRESET_PASSWORD,
+		ExpiresAt: time.Now().Add(s.env.OtpExpire),
+	}
+	err = s.repository.CreateOtp(ctx, &createOtpParams)
+	if err != nil {
+		return s.grpc.WithLoggerMessage("Lỗi khi chèn OTP").WithErr(err).Internal()
+	}
+
+	event := nats.OtpEvent{
+		To:         input.Email,
+		Otp:        otpCode,
+		TTLSeconds: int64(s.env.OtpExpire.Seconds()),
+	}
+	_, err = s.publisher.PublishOtpResetPasswordEvent(ctx, event)
+	if err != nil {
+		return s.grpc.WithLoggerMessage("Lỗi khi gửi sự kiện OTP reset password").WithErr(err).Internal()
+	}
+	return nil
+}
+
+func (s *service) ResetPassword(ctx context.Context, input *dto.ResetPasswordInput, md metadata.RequestMetadata) error {
+	getOTPByEmailParams := dto.GetOtpByEmailAndTypeParams{
+		Email: input.Email,
+		Type:  enum.OtpTypeRESET_PASSWORD,
+	}
+	getOTPByEmailRow, err := s.repository.GetOtpByEmailAndType(ctx, &getOTPByEmailParams)
+	if err != nil {
+		if !errors.Is(err, ErrOtpNotFound) {
+			return s.grpc.WithLoggerMessage("Lỗi khi truy vấn OTP").WithErr(err).Internal()
+		}
+		return s.grpc.Unauthenticated("OTP không tồn tại")
+	}
+
+	if ok, err := s.hasher.ComparePassword(input.Otp, getOTPByEmailRow.Otp); !ok {
+		if err != nil {
+			return s.grpc.WithLoggerMessage("Lỗi khi so sánh OTP").WithErr(err).Internal()
+		}
+		updateFailedAttemptsOTPById := dto.UpdateFailedAttemptsOtpByIdParams{
+			OtpId: getOTPByEmailRow.OtpId,
+		}
+		s.repository.UpdateFailedAttemptsOtpById(ctx, &updateFailedAttemptsOTPById)
+		return s.grpc.AsWarn().WithLoggerMessage("Nhập sai OTP").Unauthenticated("OTP không đúng")
+	}
+
+	if time.Now().After(getOTPByEmailRow.ExpiresAt) {
+		return s.grpc.AsWarn().WithLoggerMessage("Nhập OTP đã hết hạn").Unauthenticated("OTP đã hết hạn")
+	}
+
+	getAuthByEmailParams := dto.GetAuthByEmailParams{
+		Email:    input.Email,
+		Provider: enum.AuthProviderLOCAL,
+	}
+	authRow, err := s.repository.GetAuthByEmail(ctx, &getAuthByEmailParams)
+	if err != nil {
+		if !errors.Is(err, ErrAuthNotFound) {
+			return s.grpc.WithLoggerMessage("Lỗi khi truy vấn auth").WithErr(err).Internal()
+		}
+		return s.grpc.NotFound("Email không tồn tại")
+	}
+
+	newHash, err := s.hasher.HashPassword(input.NewPassword)
+	if err != nil {
+		return s.grpc.WithLoggerMessage("Lỗi khi băm mật khẩu mới").WithErr(err).Internal()
+	}
+
+	updatePasswordHashParams := dto.UpdatePasswordHashParams{
+		AuthId:       authRow.AuthId,
+		PasswordHash: &newHash,
+	}
+	err = s.repository.UpdatePasswordHash(ctx, &updatePasswordHashParams)
+	if err != nil {
+		return s.grpc.WithLoggerMessage("Lỗi khi cập nhật mật khẩu mới").WithErr(err).Internal()
+	}
+
+	deleteOTPByEmailParams := dto.DeleteOtpByEmailAndTypeParams{
+		Email: input.Email,
+		Type:  enum.OtpTypeRESET_PASSWORD,
+	}
+	s.repository.DeleteOtpByEmailAndType(ctx, &deleteOTPByEmailParams)
+
 	return nil
 }
 

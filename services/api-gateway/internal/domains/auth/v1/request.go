@@ -54,6 +54,25 @@ type SendSignUpOtpRequest struct {
 	Body SendSignUpOtpBody
 }
 
+type ForgotPasswordBody struct {
+	Email string `json:"email" validate:"required,email"`
+}
+
+type ForgotPasswordRequest struct {
+	Body ForgotPasswordBody
+}
+
+type ResetPasswordBody struct {
+	Email           string `json:"email" validate:"required,email"`
+	Otp             string `json:"otp" validate:"required,len=6"`
+	NewPassword     string `json:"newPassword" validate:"required,min=8"`
+	ConfirmPassword string `json:"confirmPassword" validate:"required,eqfield=NewPassword"`
+}
+
+type ResetPasswordRequest struct {
+	Body ResetPasswordBody
+}
+
 type GetGoogleAuthUrlQuery struct {
 	RedirectUri string `form:"redirectUri" mod:"trim"`
 }

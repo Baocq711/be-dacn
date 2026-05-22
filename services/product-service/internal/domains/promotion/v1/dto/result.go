@@ -127,26 +127,6 @@ type GetActivePromotionsResult struct {
 	UpdatedAt         time.Time
 }
 
-type GetActivePromotionsByProductIdResult struct {
-	PromotionId       uuid.UUID
-	Name              string
-	Description       *string
-	DiscountType      enum.DiscountType
-	DiscountValue     int64
-	TargetType        enum.PromotionTargetType
-	CouponCode        *string
-	MinOrderAmount    int64
-	MaxDiscountAmount *int64
-	UsageLimit        *int64
-	PerUserLimit      *int64
-	UsageCount        int64
-	StartDate         time.Time
-	EndDate           time.Time
-	IsActive          bool
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
-}
-
 type CountUserPromotionUsagesResult struct {
 	Count int64
 }

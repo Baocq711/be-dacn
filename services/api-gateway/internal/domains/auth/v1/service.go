@@ -6,6 +6,8 @@ type Service interface {
 	SignIn(ctx context.Context, req *SignInInput) (*SignInResult, error)
 	SignUp(ctx context.Context, req *SignUpInput) error
 	SendSignUpOtp(ctx context.Context, req *SendSignUpOtpInput) error
+	ForgotPassword(ctx context.Context, req *ForgotPasswordInput) error
+	ResetPassword(ctx context.Context, req *ResetPasswordInput) error
 	SignOut(ctx context.Context, req *SignOutInput) error
 	RefreshToken(ctx context.Context, req *RefreshTokenInput) (*RefreshTokenResult, error)
 	ChangePassword(ctx context.Context, req *ChangePasswordInput) error
@@ -37,6 +39,14 @@ func (s *service) SignUp(ctx context.Context, req *SignUpInput) error {
 
 func (s *service) SendSignUpOtp(ctx context.Context, req *SendSignUpOtpInput) error {
 	return s.client.SendSignUpOtp(ctx, req)
+}
+
+func (s *service) ForgotPassword(ctx context.Context, req *ForgotPasswordInput) error {
+	return s.client.ForgotPassword(ctx, req)
+}
+
+func (s *service) ResetPassword(ctx context.Context, req *ResetPasswordInput) error {
+	return s.client.ResetPassword(ctx, req)
 }
 
 func (s *service) SignOut(ctx context.Context, req *SignOutInput) error {

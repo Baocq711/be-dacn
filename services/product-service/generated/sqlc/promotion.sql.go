@@ -661,129 +661,6 @@ func (q *Queries) GetActivePromotions(ctx context.Context) ([]*GetActivePromotio
 	return items, nil
 }
 
-const getActivePromotionsByProductId = `-- name: GetActivePromotionsByProductId :many
-SELECT
-  p.id AS promotion_id,
-  p.name,
-  p.description,
-  p.discount_type,
-  p.discount_value,
-  p.target_type,
-  p.coupon_code,
-  p.min_order_amount,
-  p.max_discount_amount,
-  p.usage_limit,
-  p.per_user_limit,
-  p.usage_count,
-  p.start_date,
-  p.end_date,
-  p.is_active,
-  p.created_at,
-  p.updated_at
-FROM
-  promotions p
-  INNER JOIN promotion_products pp ON pp.promotion_id = p.id
-WHERE
-  p.is_active = TRUE
-  AND p.deleted_at IS NULL
-  AND p.start_date <= NOW()
-  AND p.end_date > NOW()
-  AND p.coupon_code IS NULL
-  AND pp.product_id = $1
-`
-
-type GetActivePromotionsByProductIdParams struct {
-	ProductId uuid.UUID `db:"product_id"`
-}
-
-type GetActivePromotionsByProductIdRow struct {
-	PromotionId       uuid.UUID                `db:"promotion_id"`
-	Name              string                   `db:"name"`
-	Description       *string                  `db:"description"`
-	DiscountType      enum.DiscountType        `db:"discount_type"`
-	DiscountValue     int64                    `db:"discount_value"`
-	TargetType        enum.PromotionTargetType `db:"target_type"`
-	CouponCode        *string                  `db:"coupon_code"`
-	MinOrderAmount    int64                    `db:"min_order_amount"`
-	MaxDiscountAmount *int64                   `db:"max_discount_amount"`
-	UsageLimit        *int64                   `db:"usage_limit"`
-	PerUserLimit      *int64                   `db:"per_user_limit"`
-	UsageCount        int64                    `db:"usage_count"`
-	StartDate         time.Time                `db:"start_date"`
-	EndDate           time.Time                `db:"end_date"`
-	IsActive          bool                     `db:"is_active"`
-	CreatedAt         time.Time                `db:"created_at"`
-	UpdatedAt         time.Time                `db:"updated_at"`
-}
-
-// GetActivePromotionsByProductId
-//
-//	SELECT
-//	  p.id AS promotion_id,
-//	  p.name,
-//	  p.description,
-//	  p.discount_type,
-//	  p.discount_value,
-//	  p.target_type,
-//	  p.coupon_code,
-//	  p.min_order_amount,
-//	  p.max_discount_amount,
-//	  p.usage_limit,
-//	  p.per_user_limit,
-//	  p.usage_count,
-//	  p.start_date,
-//	  p.end_date,
-//	  p.is_active,
-//	  p.created_at,
-//	  p.updated_at
-//	FROM
-//	  promotions p
-//	  INNER JOIN promotion_products pp ON pp.promotion_id = p.id
-//	WHERE
-//	  p.is_active = TRUE
-//	  AND p.deleted_at IS NULL
-//	  AND p.start_date <= NOW()
-//	  AND p.end_date > NOW()
-//	  AND p.coupon_code IS NULL
-//	  AND pp.product_id = $1
-func (q *Queries) GetActivePromotionsByProductId(ctx context.Context, arg *GetActivePromotionsByProductIdParams) ([]*GetActivePromotionsByProductIdRow, error) {
-	rows, err := q.db.Query(ctx, getActivePromotionsByProductId, arg.ProductId)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []*GetActivePromotionsByProductIdRow{}
-	for rows.Next() {
-		var i GetActivePromotionsByProductIdRow
-		if err := rows.Scan(
-			&i.PromotionId,
-			&i.Name,
-			&i.Description,
-			&i.DiscountType,
-			&i.DiscountValue,
-			&i.TargetType,
-			&i.CouponCode,
-			&i.MinOrderAmount,
-			&i.MaxDiscountAmount,
-			&i.UsageLimit,
-			&i.PerUserLimit,
-			&i.UsageCount,
-			&i.StartDate,
-			&i.EndDate,
-			&i.IsActive,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, &i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const getPromotionByCouponCode = `-- name: GetPromotionByCouponCode :one
 SELECT
   p.id AS promotion_id,
@@ -1400,41 +1277,76 @@ func (q *Queries) RemovePromotionProducts(ctx context.Context, arg *RemovePromot
 }
 
 const reservePromotionUsage = `-- name: ReservePromotionUsage :one
-WITH locked AS (
-  SELECT promotions.id, promotions.usage_count, promotions.usage_limit, promotions.per_user_limit
-  FROM promotions
-  WHERE promotions.id = $1
-    AND promotions.deleted_at IS NULL
-  FOR UPDATE
-),
-user_usage AS (
-  SELECT COUNT(*)::BIGINT AS cnt
-  FROM promotion_usages
-  WHERE promotion_usages.promotion_id = $1
-    AND promotion_usages.user_id = $2
-),
-limits_ok AS (
-  SELECT l.id
-  FROM locked l, user_usage u
-  WHERE (l.usage_limit IS NULL OR l.usage_count < l.usage_limit)
-    AND (l.per_user_limit IS NULL OR u.cnt < l.per_user_limit)
-),
-inc AS (
-  UPDATE promotions
-     SET usage_count = promotions.usage_count + 1
-   WHERE promotions.id IN (SELECT id FROM limits_ok)
-   RETURNING promotions.id
-),
-ins AS (
-  INSERT INTO promotion_usages (promotion_id, user_id, order_id, discount_amount)
-  SELECT $1,
-         $2,
-         $3,
-         $4
-  FROM inc
-  RETURNING promotion_usages.id
-)
-SELECT COUNT(*)::BIGINT AS reserved FROM ins
+WITH
+  locked AS (
+    SELECT
+      promotions.id,
+      promotions.usage_count,
+      promotions.usage_limit,
+      promotions.per_user_limit
+    FROM
+      promotions
+    WHERE
+      promotions.id = $1
+      AND promotions.deleted_at IS NULL
+    FOR UPDATE
+  ),
+  user_usage AS (
+    SELECT
+      COUNT(*)::BIGINT AS cnt
+    FROM
+      promotion_usages
+    WHERE
+      promotion_usages.promotion_id = $1
+      AND promotion_usages.user_id = $2
+  ),
+  limits_ok AS (
+    SELECT
+      l.id
+    FROM
+      locked l,
+      user_usage u
+    WHERE
+      (
+        l.usage_limit IS NULL
+        OR l.usage_count < l.usage_limit
+      )
+      AND (
+        l.per_user_limit IS NULL
+        OR u.cnt < l.per_user_limit
+      )
+  ),
+  inc AS (
+    UPDATE promotions
+    SET
+      usage_count = promotions.usage_count + 1
+    WHERE
+      promotions.id IN (
+        SELECT
+          id
+        FROM
+          limits_ok
+      )
+    RETURNING
+      promotions.id
+  ),
+  ins AS (
+    INSERT INTO
+      promotion_usages (promotion_id, user_id, order_id, discount_amount)
+    SELECT
+      $1,
+      $2,
+      $3,
+      $4
+    FROM
+      inc
+    RETURNING
+      promotion_usages.id
+  )
+SELECT
+  COUNT(*)::BIGINT AS reserved
+FROM
+  ins
 `
 
 type ReservePromotionUsageParams struct {
@@ -1450,41 +1362,76 @@ type ReservePromotionUsageParams struct {
 // FOR UPDATE on the promotion row serializes contention; returns the
 // number of rows actually inserted (0 = limit exceeded, 1 = reserved).
 //
-//	WITH locked AS (
-//	  SELECT promotions.id, promotions.usage_count, promotions.usage_limit, promotions.per_user_limit
-//	  FROM promotions
-//	  WHERE promotions.id = $1
-//	    AND promotions.deleted_at IS NULL
-//	  FOR UPDATE
-//	),
-//	user_usage AS (
-//	  SELECT COUNT(*)::BIGINT AS cnt
-//	  FROM promotion_usages
-//	  WHERE promotion_usages.promotion_id = $1
-//	    AND promotion_usages.user_id = $2
-//	),
-//	limits_ok AS (
-//	  SELECT l.id
-//	  FROM locked l, user_usage u
-//	  WHERE (l.usage_limit IS NULL OR l.usage_count < l.usage_limit)
-//	    AND (l.per_user_limit IS NULL OR u.cnt < l.per_user_limit)
-//	),
-//	inc AS (
-//	  UPDATE promotions
-//	     SET usage_count = promotions.usage_count + 1
-//	   WHERE promotions.id IN (SELECT id FROM limits_ok)
-//	   RETURNING promotions.id
-//	),
-//	ins AS (
-//	  INSERT INTO promotion_usages (promotion_id, user_id, order_id, discount_amount)
-//	  SELECT $1,
-//	         $2,
-//	         $3,
-//	         $4
-//	  FROM inc
-//	  RETURNING promotion_usages.id
-//	)
-//	SELECT COUNT(*)::BIGINT AS reserved FROM ins
+//	WITH
+//	  locked AS (
+//	    SELECT
+//	      promotions.id,
+//	      promotions.usage_count,
+//	      promotions.usage_limit,
+//	      promotions.per_user_limit
+//	    FROM
+//	      promotions
+//	    WHERE
+//	      promotions.id = $1
+//	      AND promotions.deleted_at IS NULL
+//	    FOR UPDATE
+//	  ),
+//	  user_usage AS (
+//	    SELECT
+//	      COUNT(*)::BIGINT AS cnt
+//	    FROM
+//	      promotion_usages
+//	    WHERE
+//	      promotion_usages.promotion_id = $1
+//	      AND promotion_usages.user_id = $2
+//	  ),
+//	  limits_ok AS (
+//	    SELECT
+//	      l.id
+//	    FROM
+//	      locked l,
+//	      user_usage u
+//	    WHERE
+//	      (
+//	        l.usage_limit IS NULL
+//	        OR l.usage_count < l.usage_limit
+//	      )
+//	      AND (
+//	        l.per_user_limit IS NULL
+//	        OR u.cnt < l.per_user_limit
+//	      )
+//	  ),
+//	  inc AS (
+//	    UPDATE promotions
+//	    SET
+//	      usage_count = promotions.usage_count + 1
+//	    WHERE
+//	      promotions.id IN (
+//	        SELECT
+//	          id
+//	        FROM
+//	          limits_ok
+//	      )
+//	    RETURNING
+//	      promotions.id
+//	  ),
+//	  ins AS (
+//	    INSERT INTO
+//	      promotion_usages (promotion_id, user_id, order_id, discount_amount)
+//	    SELECT
+//	      $1,
+//	      $2,
+//	      $3,
+//	      $4
+//	    FROM
+//	      inc
+//	    RETURNING
+//	      promotion_usages.id
+//	  )
+//	SELECT
+//	  COUNT(*)::BIGINT AS reserved
+//	FROM
+//	  ins
 func (q *Queries) ReservePromotionUsage(ctx context.Context, arg *ReservePromotionUsageParams) (int64, error) {
 	row := q.db.QueryRow(ctx, reservePromotionUsage,
 		arg.PromotionId,

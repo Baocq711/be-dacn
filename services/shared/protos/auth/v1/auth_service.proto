@@ -14,8 +14,8 @@ service AuthService {
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
   rpc ChangePassword(ChangePasswordRequest) returns (google.protobuf.Empty);
   rpc SendSignUpOtp(SendSignUpOtpRequest) returns (google.protobuf.Empty);
+  rpc SendForgotPasswordOtp(SendForgotPasswordOtpRequest) returns (google.protobuf.Empty);
+  rpc ResetPassword(ResetPasswordRequest) returns (google.protobuf.Empty);
   rpc GetGoogleAuthUrl(GetGoogleAuthUrlRequest) returns (GetGoogleAuthUrlResponse);
   rpc GoogleCallback(GoogleCallbackRequest) returns (GoogleCallbackResponse);
-    // rpc SendChangePasswordOtp(SendChangePasswordOtpRequest) returns (SendChangePasswordOtpResponse);
-    // rpc SendResetPasswordOtp(SendResetPasswordOtpRequest) returns (SendResetPasswordOtpResponse);
 }

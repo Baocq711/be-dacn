@@ -6,8 +6,11 @@ const (
 	OTPResetPasswordSubject  = "mail.otp.reset_password"
 )
 
-type OtpSignUpEvent struct {
+type OtpEvent struct {
 	To         string `json:"to"`
 	Otp        string `json:"otp"`
 	TTLSeconds int64  `json:"ttlSeconds"`
 }
+
+// Deprecated: dùng OtpEvent thay thế. Giữ lại alias để backward compatibility.
+type OtpSignUpEvent = OtpEvent

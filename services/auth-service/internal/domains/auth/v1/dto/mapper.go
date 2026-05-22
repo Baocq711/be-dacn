@@ -29,6 +29,8 @@ type HandlerMapper interface {
 	ToSignInRequest(*authv1.SignInRequest) *SignInRequest
 	ToSignUpRequest(*authv1.SignUpRequest) *SignUpRequest
 	ToSendSignUpOtpRequest(*authv1.SendSignUpOtpRequest) *SendSignUpOtpRequest
+	ToSendForgotPasswordOtpRequest(*authv1.SendForgotPasswordOtpRequest) *SendForgotPasswordOtpRequest
+	ToResetPasswordRequest(*authv1.ResetPasswordRequest) *ResetPasswordRequest
 	ToSignOutRequest(*authv1.SignOutRequest) *SignOutRequest
 	ToRefreshTokenRequest(*authv1.RefreshTokenRequest) *RefreshTokenRequest
 	ToChangePasswordRequest(*authv1.ChangePasswordRequest) *ChangePasswordRequest
@@ -38,6 +40,8 @@ type HandlerMapper interface {
 	ToSignInInput(*SignInRequest) *SignInInput
 	ToSignUpInput(*SignUpRequest) *SignUpInput
 	ToSendSignUpOtpInput(*SendSignUpOtpRequest) *SendSignUpOtpInput
+	ToSendForgotPasswordOtpInput(*SendForgotPasswordOtpRequest) *SendForgotPasswordOtpInput
+	ToResetPasswordInput(*ResetPasswordRequest) *ResetPasswordInput
 	ToSignOutInput(*SignOutRequest) *SignOutInput
 	ToRefreshTokenInput(*RefreshTokenRequest) *RefreshTokenInput
 	ToChangePasswordInput(*ChangePasswordRequest) *ChangePasswordInput

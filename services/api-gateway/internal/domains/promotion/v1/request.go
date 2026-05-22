@@ -6,13 +6,7 @@ import (
 	"github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 )
 
-type GetActivePromotionsQuery struct {
-	ProductId *string `form:"productId" validate:"omitempty,uuidv7"`
-}
-
-type GetActivePromotionsRequest struct {
-	Query GetActivePromotionsQuery
-}
+type GetActivePromotionsRequest struct{}
 
 type ValidatePromotionItemBody struct {
 	ProductId string `json:"productId" validate:"required,uuidv7"`

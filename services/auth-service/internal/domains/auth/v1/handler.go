@@ -69,6 +69,28 @@ func (h *handler) SendSignUpOtp(ctx context.Context, msg *authv1.SendSignUpOtpRe
 	return &emptypb.Empty{}, err
 }
 
+func (h *handler) SendForgotPasswordOtp(ctx context.Context, msg *authv1.SendForgotPasswordOtpRequest) (*emptypb.Empty, error) {
+	req := h.mapper.ToSendForgotPasswordOtpRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.SendForgotPasswordOtp(ctx, h.mapper.ToSendForgotPasswordOtpInput(req), md)
+	return &emptypb.Empty{}, err
+}
+
+func (h *handler) ResetPassword(ctx context.Context, msg *authv1.ResetPasswordRequest) (*emptypb.Empty, error) {
+	req := h.mapper.ToResetPasswordRequest(msg)
+	err := h.validation.Parse(ctx, req)
+	if err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	err = h.service.ResetPassword(ctx, h.mapper.ToResetPasswordInput(req), md)
+	return &emptypb.Empty{}, err
+}
+
 func (h *handler) SignOut(ctx context.Context, msg *authv1.SignOutRequest) (*emptypb.Empty, error) {
 	req := h.mapper.ToSignOutRequest(msg)
 	err := h.validation.Parse(ctx, req)

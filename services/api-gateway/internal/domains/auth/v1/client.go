@@ -19,6 +19,8 @@ type Client interface {
 	SignIn(ctx context.Context, req *SignInInput) (*SignInResult, error)
 	SignUp(ctx context.Context, req *SignUpInput) error
 	SendSignUpOtp(ctx context.Context, req *SendSignUpOtpInput) error
+	ForgotPassword(ctx context.Context, req *ForgotPasswordInput) error
+	ResetPassword(ctx context.Context, req *ResetPasswordInput) error
 	SignOut(ctx context.Context, req *SignOutInput) error
 	RefreshToken(ctx context.Context, req *RefreshTokenInput) (*RefreshTokenResult, error)
 	ChangePassword(ctx context.Context, req *ChangePasswordInput) error
@@ -84,6 +86,20 @@ func (c *client) SignUp(ctx context.Context, req *SignUpInput) error {
 func (c *client) SendSignUpOtp(ctx context.Context, req *SendSignUpOtpInput) error {
 	return c.grpcCall(ctx, c.timeout.SendSignUpOtp, c.timeWait.SendSignUpOtp, func(grpcCtx context.Context) error {
 		_, err := c.client.SendSignUpOtp(grpcCtx, c.mapper.ToSendSignUpOtpRequest(req))
+		return err
+	})
+}
+
+func (c *client) ForgotPassword(ctx context.Context, req *ForgotPasswordInput) error {
+	return c.grpcCall(ctx, c.timeout.SendForgotPasswordOtp, c.timeWait.SendForgotPasswordOtp, func(grpcCtx context.Context) error {
+		_, err := c.client.SendForgotPasswordOtp(grpcCtx, c.mapper.ToSendForgotPasswordOtpRequest(req))
+		return err
+	})
+}
+
+func (c *client) ResetPassword(ctx context.Context, req *ResetPasswordInput) error {
+	return c.grpcCall(ctx, c.timeout.ResetPassword, c.timeWait.ResetPassword, func(grpcCtx context.Context) error {
+		_, err := c.client.ResetPassword(grpcCtx, c.mapper.ToResetPasswordRequest(req))
 		return err
 	})
 }

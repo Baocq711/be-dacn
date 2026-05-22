@@ -249,36 +249,6 @@ WHERE
   AND p.coupon_code IS NULL
   AND p.target_type = 'order';
 
--- name: GetActivePromotionsByProductId :many
-SELECT
-  p.id AS promotion_id,
-  p.name,
-  p.description,
-  p.discount_type,
-  p.discount_value,
-  p.target_type,
-  p.coupon_code,
-  p.min_order_amount,
-  p.max_discount_amount,
-  p.usage_limit,
-  p.per_user_limit,
-  p.usage_count,
-  p.start_date,
-  p.end_date,
-  p.is_active,
-  p.created_at,
-  p.updated_at
-FROM
-  promotions p
-  INNER JOIN promotion_products pp ON pp.promotion_id = p.id
-WHERE
-  p.is_active = TRUE
-  AND p.deleted_at IS NULL
-  AND p.start_date <= NOW()
-  AND p.end_date > NOW()
-  AND p.coupon_code IS NULL
-  AND pp.product_id = sqlc.arg ('product_id');
-
 -- name: IncrementPromotionUsageCount :exec
 UPDATE promotions
 SET

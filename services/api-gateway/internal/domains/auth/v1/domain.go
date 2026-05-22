@@ -25,6 +25,17 @@ type SendSignUpOtpInput struct {
 	Email string
 }
 
+type ForgotPasswordInput struct {
+	Email string
+}
+
+type ResetPasswordInput struct {
+	Email           string
+	Otp             string
+	NewPassword     string
+	ConfirmPassword string
+}
+
 type SignOutInput struct {
 	RefreshTokenId string
 }

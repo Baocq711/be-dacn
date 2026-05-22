@@ -470,6 +470,118 @@ func (x *SendSignUpOtpRequest) GetEmail() string {
 	return ""
 }
 
+type SendForgotPasswordOtpRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendForgotPasswordOtpRequest) Reset() {
+	*x = SendForgotPasswordOtpRequest{}
+	mi := &file_auth_v1_auth_message_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendForgotPasswordOtpRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendForgotPasswordOtpRequest) ProtoMessage() {}
+
+func (x *SendForgotPasswordOtpRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_message_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendForgotPasswordOtpRequest.ProtoReflect.Descriptor instead.
+func (*SendForgotPasswordOtpRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SendForgotPasswordOtpRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type ResetPasswordRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Email           string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Otp             string                 `protobuf:"bytes,2,opt,name=otp,proto3" json:"otp,omitempty"`
+	NewPassword     string                 `protobuf:"bytes,3,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	ConfirmPassword string                 `protobuf:"bytes,4,opt,name=confirm_password,json=confirmPassword,proto3" json:"confirm_password,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ResetPasswordRequest) Reset() {
+	*x = ResetPasswordRequest{}
+	mi := &file_auth_v1_auth_message_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordRequest) ProtoMessage() {}
+
+func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_message_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordRequest.ProtoReflect.Descriptor instead.
+func (*ResetPasswordRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ResetPasswordRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *ResetPasswordRequest) GetOtp() string {
+	if x != nil {
+		return x.Otp
+	}
+	return ""
+}
+
+func (x *ResetPasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+func (x *ResetPasswordRequest) GetConfirmPassword() string {
+	if x != nil {
+		return x.ConfirmPassword
+	}
+	return ""
+}
+
 type GetGoogleAuthUrlRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional: Url frontend muon redirect ve sau khi dang nhap thanh cong.
@@ -481,7 +593,7 @@ type GetGoogleAuthUrlRequest struct {
 
 func (x *GetGoogleAuthUrlRequest) Reset() {
 	*x = GetGoogleAuthUrlRequest{}
-	mi := &file_auth_v1_auth_message_proto_msgTypes[8]
+	mi := &file_auth_v1_auth_message_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -493,7 +605,7 @@ func (x *GetGoogleAuthUrlRequest) String() string {
 func (*GetGoogleAuthUrlRequest) ProtoMessage() {}
 
 func (x *GetGoogleAuthUrlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_message_proto_msgTypes[8]
+	mi := &file_auth_v1_auth_message_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -506,7 +618,7 @@ func (x *GetGoogleAuthUrlRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoogleAuthUrlRequest.ProtoReflect.Descriptor instead.
 func (*GetGoogleAuthUrlRequest) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{8}
+	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetGoogleAuthUrlRequest) GetRedirectUri() string {
@@ -526,7 +638,7 @@ type GetGoogleAuthUrlResponse struct {
 
 func (x *GetGoogleAuthUrlResponse) Reset() {
 	*x = GetGoogleAuthUrlResponse{}
-	mi := &file_auth_v1_auth_message_proto_msgTypes[9]
+	mi := &file_auth_v1_auth_message_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -538,7 +650,7 @@ func (x *GetGoogleAuthUrlResponse) String() string {
 func (*GetGoogleAuthUrlResponse) ProtoMessage() {}
 
 func (x *GetGoogleAuthUrlResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_message_proto_msgTypes[9]
+	mi := &file_auth_v1_auth_message_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -551,7 +663,7 @@ func (x *GetGoogleAuthUrlResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoogleAuthUrlResponse.ProtoReflect.Descriptor instead.
 func (*GetGoogleAuthUrlResponse) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{9}
+	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetGoogleAuthUrlResponse) GetAuthUrl() string {
@@ -578,7 +690,7 @@ type GoogleCallbackRequest struct {
 
 func (x *GoogleCallbackRequest) Reset() {
 	*x = GoogleCallbackRequest{}
-	mi := &file_auth_v1_auth_message_proto_msgTypes[10]
+	mi := &file_auth_v1_auth_message_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -590,7 +702,7 @@ func (x *GoogleCallbackRequest) String() string {
 func (*GoogleCallbackRequest) ProtoMessage() {}
 
 func (x *GoogleCallbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_message_proto_msgTypes[10]
+	mi := &file_auth_v1_auth_message_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -603,7 +715,7 @@ func (x *GoogleCallbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GoogleCallbackRequest.ProtoReflect.Descriptor instead.
 func (*GoogleCallbackRequest) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{10}
+	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GoogleCallbackRequest) GetCode() string {
@@ -633,7 +745,7 @@ type GoogleCallbackResponse struct {
 
 func (x *GoogleCallbackResponse) Reset() {
 	*x = GoogleCallbackResponse{}
-	mi := &file_auth_v1_auth_message_proto_msgTypes[11]
+	mi := &file_auth_v1_auth_message_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -645,7 +757,7 @@ func (x *GoogleCallbackResponse) String() string {
 func (*GoogleCallbackResponse) ProtoMessage() {}
 
 func (x *GoogleCallbackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_message_proto_msgTypes[11]
+	mi := &file_auth_v1_auth_message_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -658,7 +770,7 @@ func (x *GoogleCallbackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GoogleCallbackResponse.ProtoReflect.Descriptor instead.
 func (*GoogleCallbackResponse) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{11}
+	return file_auth_v1_auth_message_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GoogleCallbackResponse) GetAccessToken() string {
@@ -728,7 +840,14 @@ const file_auth_v1_auth_message_proto_rawDesc = "" +
 	"\x10confirm_password\x18\x02 \x01(\tR\x0fconfirmPassword\x12!\n" +
 	"\fnew_password\x18\x03 \x01(\tR\vnewPassword\",\n" +
 	"\x14SendSignUpOtpRequest\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\tR\x05email\"<\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"4\n" +
+	"\x1cSendForgotPasswordOtpRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"\x8c\x01\n" +
+	"\x14ResetPasswordRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x10\n" +
+	"\x03otp\x18\x02 \x01(\tR\x03otp\x12!\n" +
+	"\fnew_password\x18\x03 \x01(\tR\vnewPassword\x12)\n" +
+	"\x10confirm_password\x18\x04 \x01(\tR\x0fconfirmPassword\"<\n" +
 	"\x17GetGoogleAuthUrlRequest\x12!\n" +
 	"\fredirect_uri\x18\x01 \x01(\tR\vredirectUri\"K\n" +
 	"\x18GetGoogleAuthUrlResponse\x12\x19\n" +
@@ -756,29 +875,31 @@ func file_auth_v1_auth_message_proto_rawDescGZIP() []byte {
 	return file_auth_v1_auth_message_proto_rawDescData
 }
 
-var file_auth_v1_auth_message_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_auth_v1_auth_message_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_auth_v1_auth_message_proto_goTypes = []any{
-	(*SignInRequest)(nil),            // 0: auth.v1.SignInRequest
-	(*SignInResponse)(nil),           // 1: auth.v1.SignInResponse
-	(*SignUpRequest)(nil),            // 2: auth.v1.SignUpRequest
-	(*SignOutRequest)(nil),           // 3: auth.v1.SignOutRequest
-	(*RefreshTokenRequest)(nil),      // 4: auth.v1.RefreshTokenRequest
-	(*RefreshTokenResponse)(nil),     // 5: auth.v1.RefreshTokenResponse
-	(*ChangePasswordRequest)(nil),    // 6: auth.v1.ChangePasswordRequest
-	(*SendSignUpOtpRequest)(nil),     // 7: auth.v1.SendSignUpOtpRequest
-	(*GetGoogleAuthUrlRequest)(nil),  // 8: auth.v1.GetGoogleAuthUrlRequest
-	(*GetGoogleAuthUrlResponse)(nil), // 9: auth.v1.GetGoogleAuthUrlResponse
-	(*GoogleCallbackRequest)(nil),    // 10: auth.v1.GoogleCallbackRequest
-	(*GoogleCallbackResponse)(nil),   // 11: auth.v1.GoogleCallbackResponse
-	(*timestamppb.Timestamp)(nil),    // 12: google.protobuf.Timestamp
+	(*SignInRequest)(nil),                // 0: auth.v1.SignInRequest
+	(*SignInResponse)(nil),               // 1: auth.v1.SignInResponse
+	(*SignUpRequest)(nil),                // 2: auth.v1.SignUpRequest
+	(*SignOutRequest)(nil),               // 3: auth.v1.SignOutRequest
+	(*RefreshTokenRequest)(nil),          // 4: auth.v1.RefreshTokenRequest
+	(*RefreshTokenResponse)(nil),         // 5: auth.v1.RefreshTokenResponse
+	(*ChangePasswordRequest)(nil),        // 6: auth.v1.ChangePasswordRequest
+	(*SendSignUpOtpRequest)(nil),         // 7: auth.v1.SendSignUpOtpRequest
+	(*SendForgotPasswordOtpRequest)(nil), // 8: auth.v1.SendForgotPasswordOtpRequest
+	(*ResetPasswordRequest)(nil),         // 9: auth.v1.ResetPasswordRequest
+	(*GetGoogleAuthUrlRequest)(nil),      // 10: auth.v1.GetGoogleAuthUrlRequest
+	(*GetGoogleAuthUrlResponse)(nil),     // 11: auth.v1.GetGoogleAuthUrlResponse
+	(*GoogleCallbackRequest)(nil),        // 12: auth.v1.GoogleCallbackRequest
+	(*GoogleCallbackResponse)(nil),       // 13: auth.v1.GoogleCallbackResponse
+	(*timestamppb.Timestamp)(nil),        // 14: google.protobuf.Timestamp
 }
 var file_auth_v1_auth_message_proto_depIdxs = []int32{
-	12, // 0: auth.v1.SignInResponse.access_token_expires_at:type_name -> google.protobuf.Timestamp
-	12, // 1: auth.v1.SignInResponse.refresh_token_expires_at:type_name -> google.protobuf.Timestamp
-	12, // 2: auth.v1.RefreshTokenResponse.access_token_expires_at:type_name -> google.protobuf.Timestamp
-	12, // 3: auth.v1.RefreshTokenResponse.refresh_token_expires_at:type_name -> google.protobuf.Timestamp
-	12, // 4: auth.v1.GoogleCallbackResponse.access_token_expires_at:type_name -> google.protobuf.Timestamp
-	12, // 5: auth.v1.GoogleCallbackResponse.refresh_token_expires_at:type_name -> google.protobuf.Timestamp
+	14, // 0: auth.v1.SignInResponse.access_token_expires_at:type_name -> google.protobuf.Timestamp
+	14, // 1: auth.v1.SignInResponse.refresh_token_expires_at:type_name -> google.protobuf.Timestamp
+	14, // 2: auth.v1.RefreshTokenResponse.access_token_expires_at:type_name -> google.protobuf.Timestamp
+	14, // 3: auth.v1.RefreshTokenResponse.refresh_token_expires_at:type_name -> google.protobuf.Timestamp
+	14, // 4: auth.v1.GoogleCallbackResponse.access_token_expires_at:type_name -> google.protobuf.Timestamp
+	14, // 5: auth.v1.GoogleCallbackResponse.refresh_token_expires_at:type_name -> google.protobuf.Timestamp
 	6,  // [6:6] is the sub-list for method output_type
 	6,  // [6:6] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
@@ -797,7 +918,7 @@ func file_auth_v1_auth_message_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_v1_auth_message_proto_rawDesc), len(file_auth_v1_auth_message_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

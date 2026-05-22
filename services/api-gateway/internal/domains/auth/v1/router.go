@@ -15,6 +15,9 @@ func RegisterRoutes(rg *gin.RouterGroup, h Handler, authMw gin.HandlerFunc) {
 				signUpGroup.POST("/otp", h.SendSignUpOtp)
 			}
 
+			authGroup.POST("/forgot-password", h.ForgotPassword)
+			authGroup.POST("/reset-password", h.ResetPassword)
+
 			authGroup.POST("/refresh-token", h.RefreshToken)
 
 			googleGroup := authGroup.Group("/google")

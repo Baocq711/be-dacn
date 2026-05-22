@@ -141,10 +141,7 @@ func (c *HandlerMapperImpl) ToGetActivePromotionsInput(source *GetActivePromotio
 	var pDtoGetActivePromotionsInput *GetActivePromotionsInput
 	if source != nil {
 		var dtoGetActivePromotionsInput GetActivePromotionsInput
-		if (*source).ProductId != nil {
-			uuidUUID := converter.StringToUUID(*(*source).ProductId)
-			dtoGetActivePromotionsInput.ProductId = &uuidUUID
-		}
+		_ = (*source)
 		pDtoGetActivePromotionsInput = &dtoGetActivePromotionsInput
 	}
 	return pDtoGetActivePromotionsInput
@@ -153,10 +150,7 @@ func (c *HandlerMapperImpl) ToGetActivePromotionsRequest(source *v1.GetActivePro
 	var pDtoGetActivePromotionsRequest *GetActivePromotionsRequest
 	if source != nil {
 		var dtoGetActivePromotionsRequest GetActivePromotionsRequest
-		if (*source).ProductId != nil {
-			xstring := *(*source).ProductId
-			dtoGetActivePromotionsRequest.ProductId = &xstring
-		}
+		_ = (*source)
 		pDtoGetActivePromotionsRequest = &dtoGetActivePromotionsRequest
 	}
 	return pDtoGetActivePromotionsRequest
@@ -840,25 +834,6 @@ func (c *RepositoryMapperImpl) ToDeletePromotionParams(source *DeletePromotionPa
 	}
 	return pSqlcDeletePromotionParams
 }
-func (c *RepositoryMapperImpl) ToGetActivePromotionsByProductIdParams(source *GetActivePromotionsByProductIdParams) *sqlc.GetActivePromotionsByProductIdParams {
-	var pSqlcGetActivePromotionsByProductIdParams *sqlc.GetActivePromotionsByProductIdParams
-	if source != nil {
-		var sqlcGetActivePromotionsByProductIdParams sqlc.GetActivePromotionsByProductIdParams
-		sqlcGetActivePromotionsByProductIdParams.ProductId = c.uuidUUIDToUuidUUID((*source).ProductId)
-		pSqlcGetActivePromotionsByProductIdParams = &sqlcGetActivePromotionsByProductIdParams
-	}
-	return pSqlcGetActivePromotionsByProductIdParams
-}
-func (c *RepositoryMapperImpl) ToGetActivePromotionsByProductIdResult(source []*sqlc.GetActivePromotionsByProductIdRow) []*GetActivePromotionsByProductIdResult {
-	var pDtoGetActivePromotionsByProductIdResultList []*GetActivePromotionsByProductIdResult
-	if source != nil {
-		pDtoGetActivePromotionsByProductIdResultList = make([]*GetActivePromotionsByProductIdResult, len(source))
-		for i := 0; i < len(source); i++ {
-			pDtoGetActivePromotionsByProductIdResultList[i] = c.pSqlcGetActivePromotionsByProductIdRowToPDtoGetActivePromotionsByProductIdResult(source[i])
-		}
-	}
-	return pDtoGetActivePromotionsByProductIdResultList
-}
 func (c *RepositoryMapperImpl) ToGetActivePromotionsResult(source []*sqlc.GetActivePromotionsRow) []*GetActivePromotionsResult {
 	var pDtoGetActivePromotionsResultList []*GetActivePromotionsResult
 	if source != nil {
@@ -1203,46 +1178,6 @@ func (c *RepositoryMapperImpl) enumPromotionTargetTypeToEnumPromotionTargetType2
 	default: // ignored
 	}
 	return enumPromotionTargetType
-}
-func (c *RepositoryMapperImpl) pSqlcGetActivePromotionsByProductIdRowToPDtoGetActivePromotionsByProductIdResult(source *sqlc.GetActivePromotionsByProductIdRow) *GetActivePromotionsByProductIdResult {
-	var pDtoGetActivePromotionsByProductIdResult *GetActivePromotionsByProductIdResult
-	if source != nil {
-		var dtoGetActivePromotionsByProductIdResult GetActivePromotionsByProductIdResult
-		dtoGetActivePromotionsByProductIdResult.PromotionId = c.uuidUUIDToUuidUUID((*source).PromotionId)
-		dtoGetActivePromotionsByProductIdResult.Name = (*source).Name
-		if (*source).Description != nil {
-			xstring := *(*source).Description
-			dtoGetActivePromotionsByProductIdResult.Description = &xstring
-		}
-		dtoGetActivePromotionsByProductIdResult.DiscountType = c.enumDiscountTypeToEnumDiscountType2((*source).DiscountType)
-		dtoGetActivePromotionsByProductIdResult.DiscountValue = (*source).DiscountValue
-		dtoGetActivePromotionsByProductIdResult.TargetType = c.enumPromotionTargetTypeToEnumPromotionTargetType2((*source).TargetType)
-		if (*source).CouponCode != nil {
-			xstring2 := *(*source).CouponCode
-			dtoGetActivePromotionsByProductIdResult.CouponCode = &xstring2
-		}
-		dtoGetActivePromotionsByProductIdResult.MinOrderAmount = (*source).MinOrderAmount
-		if (*source).MaxDiscountAmount != nil {
-			xint64 := *(*source).MaxDiscountAmount
-			dtoGetActivePromotionsByProductIdResult.MaxDiscountAmount = &xint64
-		}
-		if (*source).UsageLimit != nil {
-			xint642 := *(*source).UsageLimit
-			dtoGetActivePromotionsByProductIdResult.UsageLimit = &xint642
-		}
-		if (*source).PerUserLimit != nil {
-			xint643 := *(*source).PerUserLimit
-			dtoGetActivePromotionsByProductIdResult.PerUserLimit = &xint643
-		}
-		dtoGetActivePromotionsByProductIdResult.UsageCount = (*source).UsageCount
-		dtoGetActivePromotionsByProductIdResult.StartDate = converter.TimeToTime((*source).StartDate)
-		dtoGetActivePromotionsByProductIdResult.EndDate = converter.TimeToTime((*source).EndDate)
-		dtoGetActivePromotionsByProductIdResult.IsActive = (*source).IsActive
-		dtoGetActivePromotionsByProductIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
-		dtoGetActivePromotionsByProductIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
-		pDtoGetActivePromotionsByProductIdResult = &dtoGetActivePromotionsByProductIdResult
-	}
-	return pDtoGetActivePromotionsByProductIdResult
 }
 func (c *RepositoryMapperImpl) pSqlcGetActivePromotionsRowToPDtoGetActivePromotionsResult(source *sqlc.GetActivePromotionsRow) *GetActivePromotionsResult {
 	var pDtoGetActivePromotionsResult *GetActivePromotionsResult

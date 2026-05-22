@@ -19,7 +19,7 @@ SELECT
   p.slug,
   p.base_price,
   p.images,
-  similarity(p.name, $1::text) AS sim_score
+  similarity (p.name, $1::text) AS sim_score
 FROM
   products p
 WHERE
@@ -30,7 +30,7 @@ WHERE
     OR p.name % $1::text
   )
 ORDER BY
-  similarity(p.name, $1::text) DESC,
+  similarity (p.name, $1::text) DESC,
   p.name ASC
 LIMIT
   $2::BIGINT
@@ -58,7 +58,7 @@ type AutocompleteProductsRow struct {
 //	  p.slug,
 //	  p.base_price,
 //	  p.images,
-//	  similarity(p.name, $1::text) AS sim_score
+//	  similarity (p.name, $1::text) AS sim_score
 //	FROM
 //	  products p
 //	WHERE
@@ -69,7 +69,7 @@ type AutocompleteProductsRow struct {
 //	    OR p.name % $1::text
 //	  )
 //	ORDER BY
-//	  similarity(p.name, $1::text) DESC,
+//	  similarity (p.name, $1::text) DESC,
 //	  p.name ASC
 //	LIMIT
 //	  $2::BIGINT
@@ -250,7 +250,7 @@ FROM
 WHERE
   (
     $1::text IS NULL
-    OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+    OR p.search_vector @@ PLAINTO_TSQUERY('simple', unaccent ($1::text))
     OR p.name ILIKE '%' || $1 || '%'
   )
   AND (
@@ -278,7 +278,7 @@ WHERE
     OR p.base_price <= $5::bigint
   )
   AND (
-    $6::uuid[] IS NULL
+    $6::UUID[] IS NULL
     OR EXISTS (
       SELECT
         1
@@ -286,7 +286,7 @@ WHERE
         product_tags pt
       WHERE
         pt.product_id = p.id
-        AND pt.tag_id = ANY ($6::uuid[])
+        AND pt.tag_id = ANY ($6::UUID[])
     )
   )
   AND (
@@ -361,7 +361,7 @@ type CountSearchProductsParams struct {
 //	WHERE
 //	  (
 //	    $1::text IS NULL
-//	    OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+//	    OR p.search_vector @@ PLAINTO_TSQUERY('simple', unaccent ($1::text))
 //	    OR p.name ILIKE '%' || $1 || '%'
 //	  )
 //	  AND (
@@ -389,7 +389,7 @@ type CountSearchProductsParams struct {
 //	    OR p.base_price <= $5::bigint
 //	  )
 //	  AND (
-//	    $6::uuid[] IS NULL
+//	    $6::UUID[] IS NULL
 //	    OR EXISTS (
 //	      SELECT
 //	        1
@@ -397,7 +397,7 @@ type CountSearchProductsParams struct {
 //	        product_tags pt
 //	      WHERE
 //	        pt.product_id = p.id
-//	        AND pt.tag_id = ANY ($6::uuid[])
+//	        AND pt.tag_id = ANY ($6::UUID[])
 //	    )
 //	  )
 //	  AND (
@@ -1051,7 +1051,7 @@ FROM
 WHERE
   (
     $1::text IS NULL
-    OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+    OR p.search_vector @@ PLAINTO_TSQUERY('simple', unaccent ($1::text))
     OR p.name ILIKE '%' || $1 || '%'
   )
   AND (
@@ -1079,7 +1079,7 @@ WHERE
     OR p.base_price <= $5::bigint
   )
   AND (
-    $6::uuid[] IS NULL
+    $6::UUID[] IS NULL
     OR EXISTS (
       SELECT
         1
@@ -1087,7 +1087,7 @@ WHERE
         product_tags pt
       WHERE
         pt.product_id = p.id
-        AND pt.tag_id = ANY ($6::uuid[])
+        AND pt.tag_id = ANY ($6::UUID[])
     )
   )
   AND (
@@ -1142,22 +1142,21 @@ WHERE
 ORDER BY
   CASE
     WHEN $10::text = 'relevance'
-      AND $1::text IS NOT NULL
-    THEN ts_rank(p.search_vector, plainto_tsquery('simple', unaccent($1::text)))
+    AND $1::text IS NOT NULL THEN TS_RANK(
+      p.search_vector,
+      PLAINTO_TSQUERY('simple', unaccent ($1::text))
+    )
   END DESC,
   CASE
     WHEN $10::text = 'price'
-      AND $11::text = 'asc'
-    THEN p.base_price
+    AND $11::text = 'asc' THEN p.base_price
   END ASC,
   CASE
     WHEN $10::text = 'price'
-      AND $11::text = 'desc'
-    THEN p.base_price
+    AND $11::text = 'desc' THEN p.base_price
   END DESC,
   CASE
-    WHEN $10::text = 'newest'
-    THEN p.created_at
+    WHEN $10::text = 'newest' THEN p.created_at
   END DESC,
   p.created_at DESC
 LIMIT
@@ -1209,7 +1208,7 @@ type SearchProductsRow struct {
 //	WHERE
 //	  (
 //	    $1::text IS NULL
-//	    OR p.search_vector @@ plainto_tsquery('simple', unaccent($1::text))
+//	    OR p.search_vector @@ PLAINTO_TSQUERY('simple', unaccent ($1::text))
 //	    OR p.name ILIKE '%' || $1 || '%'
 //	  )
 //	  AND (
@@ -1237,7 +1236,7 @@ type SearchProductsRow struct {
 //	    OR p.base_price <= $5::bigint
 //	  )
 //	  AND (
-//	    $6::uuid[] IS NULL
+//	    $6::UUID[] IS NULL
 //	    OR EXISTS (
 //	      SELECT
 //	        1
@@ -1245,7 +1244,7 @@ type SearchProductsRow struct {
 //	        product_tags pt
 //	      WHERE
 //	        pt.product_id = p.id
-//	        AND pt.tag_id = ANY ($6::uuid[])
+//	        AND pt.tag_id = ANY ($6::UUID[])
 //	    )
 //	  )
 //	  AND (
@@ -1300,22 +1299,21 @@ type SearchProductsRow struct {
 //	ORDER BY
 //	  CASE
 //	    WHEN $10::text = 'relevance'
-//	      AND $1::text IS NOT NULL
-//	    THEN ts_rank(p.search_vector, plainto_tsquery('simple', unaccent($1::text)))
+//	    AND $1::text IS NOT NULL THEN TS_RANK(
+//	      p.search_vector,
+//	      PLAINTO_TSQUERY('simple', unaccent ($1::text))
+//	    )
 //	  END DESC,
 //	  CASE
 //	    WHEN $10::text = 'price'
-//	      AND $11::text = 'asc'
-//	    THEN p.base_price
+//	    AND $11::text = 'asc' THEN p.base_price
 //	  END ASC,
 //	  CASE
 //	    WHEN $10::text = 'price'
-//	      AND $11::text = 'desc'
-//	    THEN p.base_price
+//	    AND $11::text = 'desc' THEN p.base_price
 //	  END DESC,
 //	  CASE
-//	    WHEN $10::text = 'newest'
-//	    THEN p.created_at
+//	    WHEN $10::text = 'newest' THEN p.created_at
 //	  END DESC,
 //	  p.created_at DESC
 //	LIMIT

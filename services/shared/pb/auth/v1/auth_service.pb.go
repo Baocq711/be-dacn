@@ -25,31 +25,35 @@ var File_auth_v1_auth_service_proto protoreflect.FileDescriptor
 
 const file_auth_v1_auth_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1aauth/v1/auth_service.proto\x12\aauth.v1\x1a\x1aauth/v1/auth_message.proto\x1a\x1bgoogle/protobuf/empty.proto2\xc9\x04\n" +
+	"\x1aauth/v1/auth_service.proto\x12\aauth.v1\x1a\x1aauth/v1/auth_message.proto\x1a\x1bgoogle/protobuf/empty.proto2\xe9\x05\n" +
 	"\vAuthService\x129\n" +
 	"\x06SignIn\x12\x16.auth.v1.SignInRequest\x1a\x17.auth.v1.SignInResponse\x128\n" +
 	"\x06SignUp\x12\x16.auth.v1.SignUpRequest\x1a\x16.google.protobuf.Empty\x12:\n" +
 	"\aSignOut\x12\x17.auth.v1.SignOutRequest\x1a\x16.google.protobuf.Empty\x12K\n" +
 	"\fRefreshToken\x12\x1c.auth.v1.RefreshTokenRequest\x1a\x1d.auth.v1.RefreshTokenResponse\x12H\n" +
 	"\x0eChangePassword\x12\x1e.auth.v1.ChangePasswordRequest\x1a\x16.google.protobuf.Empty\x12F\n" +
-	"\rSendSignUpOtp\x12\x1d.auth.v1.SendSignUpOtpRequest\x1a\x16.google.protobuf.Empty\x12W\n" +
+	"\rSendSignUpOtp\x12\x1d.auth.v1.SendSignUpOtpRequest\x1a\x16.google.protobuf.Empty\x12V\n" +
+	"\x15SendForgotPasswordOtp\x12%.auth.v1.SendForgotPasswordOtpRequest\x1a\x16.google.protobuf.Empty\x12F\n" +
+	"\rResetPassword\x12\x1d.auth.v1.ResetPasswordRequest\x1a\x16.google.protobuf.Empty\x12W\n" +
 	"\x10GetGoogleAuthUrl\x12 .auth.v1.GetGoogleAuthUrlRequest\x1a!.auth.v1.GetGoogleAuthUrlResponse\x12Q\n" +
 	"\x0eGoogleCallback\x12\x1e.auth.v1.GoogleCallbackRequest\x1a\x1f.auth.v1.GoogleCallbackResponseB6Z4github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1b\x06proto3"
 
 var file_auth_v1_auth_service_proto_goTypes = []any{
-	(*SignInRequest)(nil),            // 0: auth.v1.SignInRequest
-	(*SignUpRequest)(nil),            // 1: auth.v1.SignUpRequest
-	(*SignOutRequest)(nil),           // 2: auth.v1.SignOutRequest
-	(*RefreshTokenRequest)(nil),      // 3: auth.v1.RefreshTokenRequest
-	(*ChangePasswordRequest)(nil),    // 4: auth.v1.ChangePasswordRequest
-	(*SendSignUpOtpRequest)(nil),     // 5: auth.v1.SendSignUpOtpRequest
-	(*GetGoogleAuthUrlRequest)(nil),  // 6: auth.v1.GetGoogleAuthUrlRequest
-	(*GoogleCallbackRequest)(nil),    // 7: auth.v1.GoogleCallbackRequest
-	(*SignInResponse)(nil),           // 8: auth.v1.SignInResponse
-	(*emptypb.Empty)(nil),            // 9: google.protobuf.Empty
-	(*RefreshTokenResponse)(nil),     // 10: auth.v1.RefreshTokenResponse
-	(*GetGoogleAuthUrlResponse)(nil), // 11: auth.v1.GetGoogleAuthUrlResponse
-	(*GoogleCallbackResponse)(nil),   // 12: auth.v1.GoogleCallbackResponse
+	(*SignInRequest)(nil),                // 0: auth.v1.SignInRequest
+	(*SignUpRequest)(nil),                // 1: auth.v1.SignUpRequest
+	(*SignOutRequest)(nil),               // 2: auth.v1.SignOutRequest
+	(*RefreshTokenRequest)(nil),          // 3: auth.v1.RefreshTokenRequest
+	(*ChangePasswordRequest)(nil),        // 4: auth.v1.ChangePasswordRequest
+	(*SendSignUpOtpRequest)(nil),         // 5: auth.v1.SendSignUpOtpRequest
+	(*SendForgotPasswordOtpRequest)(nil), // 6: auth.v1.SendForgotPasswordOtpRequest
+	(*ResetPasswordRequest)(nil),         // 7: auth.v1.ResetPasswordRequest
+	(*GetGoogleAuthUrlRequest)(nil),      // 8: auth.v1.GetGoogleAuthUrlRequest
+	(*GoogleCallbackRequest)(nil),        // 9: auth.v1.GoogleCallbackRequest
+	(*SignInResponse)(nil),               // 10: auth.v1.SignInResponse
+	(*emptypb.Empty)(nil),                // 11: google.protobuf.Empty
+	(*RefreshTokenResponse)(nil),         // 12: auth.v1.RefreshTokenResponse
+	(*GetGoogleAuthUrlResponse)(nil),     // 13: auth.v1.GetGoogleAuthUrlResponse
+	(*GoogleCallbackResponse)(nil),       // 14: auth.v1.GoogleCallbackResponse
 }
 var file_auth_v1_auth_service_proto_depIdxs = []int32{
 	0,  // 0: auth.v1.AuthService.SignIn:input_type -> auth.v1.SignInRequest
@@ -58,18 +62,22 @@ var file_auth_v1_auth_service_proto_depIdxs = []int32{
 	3,  // 3: auth.v1.AuthService.RefreshToken:input_type -> auth.v1.RefreshTokenRequest
 	4,  // 4: auth.v1.AuthService.ChangePassword:input_type -> auth.v1.ChangePasswordRequest
 	5,  // 5: auth.v1.AuthService.SendSignUpOtp:input_type -> auth.v1.SendSignUpOtpRequest
-	6,  // 6: auth.v1.AuthService.GetGoogleAuthUrl:input_type -> auth.v1.GetGoogleAuthUrlRequest
-	7,  // 7: auth.v1.AuthService.GoogleCallback:input_type -> auth.v1.GoogleCallbackRequest
-	8,  // 8: auth.v1.AuthService.SignIn:output_type -> auth.v1.SignInResponse
-	9,  // 9: auth.v1.AuthService.SignUp:output_type -> google.protobuf.Empty
-	9,  // 10: auth.v1.AuthService.SignOut:output_type -> google.protobuf.Empty
-	10, // 11: auth.v1.AuthService.RefreshToken:output_type -> auth.v1.RefreshTokenResponse
-	9,  // 12: auth.v1.AuthService.ChangePassword:output_type -> google.protobuf.Empty
-	9,  // 13: auth.v1.AuthService.SendSignUpOtp:output_type -> google.protobuf.Empty
-	11, // 14: auth.v1.AuthService.GetGoogleAuthUrl:output_type -> auth.v1.GetGoogleAuthUrlResponse
-	12, // 15: auth.v1.AuthService.GoogleCallback:output_type -> auth.v1.GoogleCallbackResponse
-	8,  // [8:16] is the sub-list for method output_type
-	0,  // [0:8] is the sub-list for method input_type
+	6,  // 6: auth.v1.AuthService.SendForgotPasswordOtp:input_type -> auth.v1.SendForgotPasswordOtpRequest
+	7,  // 7: auth.v1.AuthService.ResetPassword:input_type -> auth.v1.ResetPasswordRequest
+	8,  // 8: auth.v1.AuthService.GetGoogleAuthUrl:input_type -> auth.v1.GetGoogleAuthUrlRequest
+	9,  // 9: auth.v1.AuthService.GoogleCallback:input_type -> auth.v1.GoogleCallbackRequest
+	10, // 10: auth.v1.AuthService.SignIn:output_type -> auth.v1.SignInResponse
+	11, // 11: auth.v1.AuthService.SignUp:output_type -> google.protobuf.Empty
+	11, // 12: auth.v1.AuthService.SignOut:output_type -> google.protobuf.Empty
+	12, // 13: auth.v1.AuthService.RefreshToken:output_type -> auth.v1.RefreshTokenResponse
+	11, // 14: auth.v1.AuthService.ChangePassword:output_type -> google.protobuf.Empty
+	11, // 15: auth.v1.AuthService.SendSignUpOtp:output_type -> google.protobuf.Empty
+	11, // 16: auth.v1.AuthService.SendForgotPasswordOtp:output_type -> google.protobuf.Empty
+	11, // 17: auth.v1.AuthService.ResetPassword:output_type -> google.protobuf.Empty
+	13, // 18: auth.v1.AuthService.GetGoogleAuthUrl:output_type -> auth.v1.GetGoogleAuthUrlResponse
+	14, // 19: auth.v1.AuthService.GoogleCallback:output_type -> auth.v1.GoogleCallbackResponse
+	10, // [10:20] is the sub-list for method output_type
+	0,  // [0:10] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

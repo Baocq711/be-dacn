@@ -25,6 +25,10 @@ type HandlerMapper interface {
 	ToChangePasswordInput(*ChangePasswordRequest) *ChangePasswordInput
 	// goverter:autoMap Body
 	ToSendSignUpOtpInput(*SendSignUpOtpRequest) *SendSignUpOtpInput
+	// goverter:autoMap Body
+	ToForgotPasswordInput(*ForgotPasswordRequest) *ForgotPasswordInput
+	// goverter:autoMap Body
+	ToResetPasswordInput(*ResetPasswordRequest) *ResetPasswordInput
 	// goverter:autoMap Query
 	ToGetGoogleAuthUrlInput(*GetGoogleAuthUrlRequest) *GetGoogleAuthUrlInput
 	// goverter:autoMap Query
@@ -49,6 +53,8 @@ type ClientMapper interface {
 	ToRefreshTokenRequest(*RefreshTokenInput) *authv1.RefreshTokenRequest
 	ToChangePasswordRequest(*ChangePasswordInput) *authv1.ChangePasswordRequest
 	ToSendSignUpOtpRequest(*SendSignUpOtpInput) *authv1.SendSignUpOtpRequest
+	ToSendForgotPasswordOtpRequest(*ForgotPasswordInput) *authv1.SendForgotPasswordOtpRequest
+	ToResetPasswordRequest(*ResetPasswordInput) *authv1.ResetPasswordRequest
 	ToGetGoogleAuthUrlRequest(*GetGoogleAuthUrlInput) *authv1.GetGoogleAuthUrlRequest
 	ToGoogleCallbackRequest(*GoogleCallbackInput) *authv1.GoogleCallbackRequest
 
