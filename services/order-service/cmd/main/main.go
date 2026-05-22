@@ -72,6 +72,13 @@ func main() {
 	}
 	defer cartConn.Close()
 
+	authConn, err := newGRPCClientConn(env.AuthServiceAddr)
+	if err != nil {
+		log.Error("Lỗi khi kết nối auth-service", logger.Attr("error", err))
+		return
+	}
+	defer authConn.Close()
+
 	natsPub, err := newNatsLazyPublisher(env, rootLog)
 	if err != nil {
 		log.Error("Lỗi khi khởi tạo NATS lazy publisher", logger.Attr("error", err))
@@ -84,9 +91,11 @@ func main() {
 		Pool:          pool,
 		ProductConn:   productConn,
 		CartConn:      cartConn,
+		AuthConn:      authConn,
 		Validation:    v,
 		Env:           env,
 		NatsPublisher: natsPub,
+		Logger:        rootLog,
 	})
 
 	// Background reconciliation worker — closes payment/order desync gaps.

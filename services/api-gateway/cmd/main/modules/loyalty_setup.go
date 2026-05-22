@@ -35,17 +35,13 @@ func InitLoyaltyModule(deps LoyaltyModuleDeps) (LoyaltyModule, func()) {
 		Timeout: loyaltyV1.ClientTimeoutConfig{
 			GetPointsBalance: 300 * time.Second,
 			GetPointHistory:  300 * time.Second,
-			EarnPoints:       300 * time.Second,
 			RedeemPoints:     300 * time.Second,
-			RefundPoints:     300 * time.Second,
 			AdjustPoints:     300 * time.Second,
 		},
 		TimeWait: loyaltyV1.ClientTimeWaitConfig{
 			GetPointsBalance: 200 * time.Millisecond,
 			GetPointHistory:  200 * time.Millisecond,
-			EarnPoints:       200 * time.Millisecond,
 			RedeemPoints:     200 * time.Millisecond,
-			RefundPoints:     200 * time.Millisecond,
 			AdjustPoints:     200 * time.Millisecond,
 		},
 		Logger: deps.Logger,

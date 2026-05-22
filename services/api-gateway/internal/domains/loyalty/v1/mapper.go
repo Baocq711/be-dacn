@@ -18,19 +18,13 @@ type HandlerMapper interface {
 	// goverter:autoMap Query
 	ToGetPointHistoryInput(*GetPointHistoryRequest) *GetPointHistoryInput
 	// goverter:autoMap Body
-	ToEarnPointsInput(*EarnPointsRequest) *EarnPointsInput
-	// goverter:autoMap Body
 	ToRedeemPointsInput(*RedeemPointsRequest) *RedeemPointsInput
-	// goverter:autoMap Body
-	ToRefundPointsInput(*RefundPointsRequest) *RefundPointsInput
 	// goverter:autoMap Body
 	ToAdjustPointsInput(*AdjustPointsRequest) *AdjustPointsInput
 
 	ToGetPointsBalanceResponse(*GetPointsBalanceResult) *GetPointsBalanceResponse
 	ToGetPointHistoryResponse(*GetPointHistoryResult) *GetPointHistoryResponse
-	ToEarnPointsResponse(*EarnPointsResult) *EarnPointsResponse
 	ToRedeemPointsResponse(*RedeemPointsResult) *RedeemPointsResponse
-	ToRefundPointsResponse(*RefundPointsResult) *RefundPointsResponse
 	ToAdjustPointsResponse(*AdjustPointsResult) *AdjustPointsResponse
 
 	pointTransactionToResponse(*PointTransaction) *PointTransactionResponse
@@ -45,16 +39,12 @@ type HandlerMapper interface {
 type ClientMapper interface {
 	ToGetPointsBalanceRequest(*GetPointsBalanceInput) *authv1.GetPointsBalanceRequest
 	ToGetPointHistoryRequest(*GetPointHistoryInput) *authv1.GetPointHistoryRequest
-	ToEarnPointsRequest(*EarnPointsInput) *authv1.EarnPointsRequest
 	ToRedeemPointsRequest(*RedeemPointsInput) *authv1.RedeemPointsRequest
-	ToRefundPointsRequest(*RefundPointsInput) *authv1.RefundPointsRequest
 	ToAdjustPointsRequest(*AdjustPointsInput) *authv1.AdjustPointsRequest
 
 	ToGetPointsBalanceResult(*authv1.GetPointsBalanceResponse) *GetPointsBalanceResult
 	ToGetPointHistoryResult(*authv1.GetPointHistoryResponse) *GetPointHistoryResult
-	ToEarnPointsResult(*authv1.EarnPointsResponse) *EarnPointsResult
 	ToRedeemPointsResult(*authv1.RedeemPointsResponse) *RedeemPointsResult
-	ToRefundPointsResult(*authv1.RefundPointsResponse) *RefundPointsResult
 	ToAdjustPointsResult(*authv1.AdjustPointsResponse) *AdjustPointsResult
 
 	pointTransactionToResult(*authv1.PointTransaction) *PointTransaction

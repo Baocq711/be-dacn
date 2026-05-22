@@ -14,15 +14,7 @@ type GetPointHistoryResponse struct {
 	TotalPages   int64                       `json:"totalPages"`
 }
 
-type EarnPointsResponse struct {
-	BalanceAfter int64 `json:"balanceAfter"`
-}
-
 type RedeemPointsResponse struct {
-	BalanceAfter int64 `json:"balanceAfter"`
-}
-
-type RefundPointsResponse struct {
 	BalanceAfter int64 `json:"balanceAfter"`
 }
 

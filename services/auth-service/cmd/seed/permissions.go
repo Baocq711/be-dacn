@@ -150,6 +150,15 @@ var permissions = []permissionSeed{
 
 	{"image", "upload", "Tải ảnh", "Cho phép tải ảnh", true, true},
 	{"image", "delete", "Xoá ảnh", "Cho phép xoá ảnh", true, true},
+
+	{"return", "create", "Tạo yêu cầu trả hàng", "Cho phép tạo yêu cầu trả hàng", true, true},
+	{"return", "read", "Xem yêu cầu trả hàng", "Cho phép xem yêu cầu trả hàng", true, true},
+	{"return", "cancel", "Huỷ yêu cầu trả hàng", "Cho phép huỷ yêu cầu trả hàng của chính mình", true, true},
+	{"return", "list", "Danh sách yêu cầu trả hàng", "Cho phép xem danh sách toàn bộ yêu cầu trả hàng", true, true},
+	{"return", "approve", "Duyệt yêu cầu trả hàng", "Cho phép duyệt yêu cầu trả hàng", true, true},
+	{"return", "reject", "Từ chối yêu cầu trả hàng", "Cho phép từ chối yêu cầu trả hàng", true, true},
+	{"return", "confirm_received", "Xác nhận đã nhận hàng trả", "Cho phép xác nhận đã nhận hàng trả", true, true},
+	{"return", "refund", "Hoàn tiền yêu cầu trả hàng", "Cho phép hoàn tiền cho yêu cầu trả hàng", true, true},
 }
 
 func permissionCode(resource, action string) string {

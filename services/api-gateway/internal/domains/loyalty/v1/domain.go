@@ -24,18 +24,6 @@ type GetPointHistoryResult struct {
 	TotalPages   int64
 }
 
-type EarnPointsInput struct {
-	UserId        string
-	Points        int64
-	ReferenceType *string
-	ReferenceId   *string
-	Description   *string
-}
-
-type EarnPointsResult struct {
-	BalanceAfter int64
-}
-
 type RedeemPointsInput struct {
 	UserId        string
 	Points        int64
@@ -45,16 +33,6 @@ type RedeemPointsInput struct {
 }
 
 type RedeemPointsResult struct {
-	BalanceAfter int64
-}
-
-type RefundPointsInput struct {
-	UserId        string
-	ReferenceType string
-	ReferenceId   string
-}
-
-type RefundPointsResult struct {
 	BalanceAfter int64
 }
 

@@ -9,6 +9,7 @@ import (
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	cartV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/cart/v1"
 	inventoryV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/inventory/v1"
+	loyaltyV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/loyalty/v1"
 	natsClient "github.com/Baocq711/be-dacn/order-service/internal/clients/nats"
 	productV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
 	promotionV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/promotion/v1"
@@ -24,9 +25,12 @@ import (
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
+	"github.com/Baocq711/be-dacn/shared/pkg/logger"
 	"github.com/google/uuid"
 	"google.golang.org/grpc/status"
 )
+
+const loyaltyReferenceTypeOrder = "order"
 
 type ServiceDeps struct {
 	Repository               Repository
@@ -39,9 +43,12 @@ type ServiceDeps struct {
 	CartClient               cartV1.Client
 	InventoryClient          inventoryV1.Client
 	PromotionClient          promotionV1.Client
+	LoyaltyClient            loyaltyV1.Client
 	NatsPublisher            *natsClient.LazyPublisher
 	Tx                       db.TxManager
 	Grpc                     *grpc.Error
+	Logger                   *logger.Logger
+	LoyaltyPointsPerVnd      int64
 }
 
 type PaymentRepository interface {
@@ -83,9 +90,12 @@ type service struct {
 	cartClient               cartV1.Client
 	inventoryClient          inventoryV1.Client
 	promotionClient          promotionV1.Client
+	loyaltyClient            loyaltyV1.Client
 	natsPublisher            *natsClient.LazyPublisher
 	tx                       db.TxManager
 	grpc                     *grpc.Error
+	logger                   *logger.Logger
+	loyaltyPointsPerVnd      int64
 }
 
 func NewService(deps ServiceDeps) Service {
@@ -100,9 +110,12 @@ func NewService(deps ServiceDeps) Service {
 		cartClient:               deps.CartClient,
 		inventoryClient:          deps.InventoryClient,
 		promotionClient:          deps.PromotionClient,
+		loyaltyClient:            deps.LoyaltyClient,
 		natsPublisher:            deps.NatsPublisher,
 		tx:                       deps.Tx,
 		grpc:                     deps.Grpc,
+		logger:                   deps.Logger,
+		loyaltyPointsPerVnd:      deps.LoyaltyPointsPerVnd,
 	}
 }
 
@@ -118,6 +131,32 @@ func (s *service) publishStatusChange(ctx context.Context, orderId, userId uuid.
 		Reason:     reason,
 		OccurredAt: time.Now(),
 	})
+}
+
+// earnLoyaltyPoints credits loyalty points for a completed order.
+// Side-effect, best-effort: failure must NOT block the order status update.
+func (s *service) earnLoyaltyPoints(ctx context.Context, userId, orderId uuid.UUID, finalAmount int64) {
+	if s.loyaltyClient == nil || s.loyaltyPointsPerVnd <= 0 || finalAmount <= 0 {
+		return
+	}
+	points := finalAmount / s.loyaltyPointsPerVnd
+	if points <= 0 {
+		return
+	}
+	if _, err := s.loyaltyClient.EarnPoints(ctx, &loyaltyV1.EarnPointsRequest{
+		UserId:        userId,
+		Points:        points,
+		ReferenceType: loyaltyReferenceTypeOrder,
+		ReferenceId:   orderId,
+		Description:   "Cộng điểm từ đơn hàng hoàn tất",
+	}); err != nil && s.logger != nil {
+		s.logger.Warn("Lỗi cộng điểm loyalty cho đơn hoàn tất",
+			logger.Attr("orderId", orderId.String()),
+			logger.Attr("userId", userId.String()),
+			logger.Attr("points", points),
+			logger.Attr("error", err),
+		)
+	}
 }
 
 func (s *service) CreateOrder(ctx context.Context, input *dto.CreateOrderInput, md metadata.RequestMetadata) (*dto.CreateOrderResponse, error) {
@@ -1486,6 +1525,10 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 	}
 
 	s.publishStatusChange(ctx, updatedOrder.OrderId, updatedOrder.UserId, input.Status, updatedOrder.Status, updatedOrder.Reason)
+
+	if input.Status == orderEnum.OrderStatusCOMPLETED && updatedOrder.OrderType == orderEnum.OrderTypeSTANDARD {
+		s.earnLoyaltyPoints(ctx, updatedOrder.UserId, updatedOrder.OrderId, updatedOrder.FinalAmount)
+	}
 
 	return &dto.UpdateOrderStatusResponse{Order: &dto.OrderResponse{
 		OrderId:            updatedOrder.OrderId,

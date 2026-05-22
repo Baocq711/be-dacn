@@ -18,9 +18,7 @@ import (
 type Client interface {
 	GetPointsBalance(context.Context, *GetPointsBalanceInput) (*GetPointsBalanceResult, error)
 	GetPointHistory(context.Context, *GetPointHistoryInput) (*GetPointHistoryResult, error)
-	EarnPoints(context.Context, *EarnPointsInput) (*EarnPointsResult, error)
 	RedeemPoints(context.Context, *RedeemPointsInput) (*RedeemPointsResult, error)
-	RefundPoints(context.Context, *RefundPointsInput) (*RefundPointsResult, error)
 	AdjustPoints(context.Context, *AdjustPointsInput) (*AdjustPointsResult, error)
 }
 
@@ -90,25 +88,6 @@ func (c *client) GetPointHistory(ctx context.Context, input *GetPointHistoryInpu
 	return c.mapper.ToGetPointHistoryResult(resp), nil
 }
 
-func (c *client) EarnPoints(ctx context.Context, input *EarnPointsInput) (*EarnPointsResult, error) {
-	var resp *authv1.EarnPointsResponse
-
-	err := c.grpcCall(ctx, c.timeout.EarnPoints, c.timeWait.EarnPoints, func(grpcCtx context.Context) error {
-		var err error
-		resp, err = c.loyalty.EarnPoints(grpcCtx, c.mapper.ToEarnPointsRequest(input))
-		return err
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	if resp == nil {
-		return nil, c.nilResponseError()
-	}
-
-	return c.mapper.ToEarnPointsResult(resp), nil
-}
-
 func (c *client) RedeemPoints(ctx context.Context, input *RedeemPointsInput) (*RedeemPointsResult, error) {
 	var resp *authv1.RedeemPointsResponse
 
@@ -126,25 +105,6 @@ func (c *client) RedeemPoints(ctx context.Context, input *RedeemPointsInput) (*R
 	}
 
 	return c.mapper.ToRedeemPointsResult(resp), nil
-}
-
-func (c *client) RefundPoints(ctx context.Context, input *RefundPointsInput) (*RefundPointsResult, error) {
-	var resp *authv1.RefundPointsResponse
-
-	err := c.grpcCall(ctx, c.timeout.RefundPoints, c.timeWait.RefundPoints, func(grpcCtx context.Context) error {
-		var err error
-		resp, err = c.loyalty.RefundPoints(grpcCtx, c.mapper.ToRefundPointsRequest(input))
-		return err
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	if resp == nil {
-		return nil, c.nilResponseError()
-	}
-
-	return c.mapper.ToRefundPointsResult(resp), nil
 }
 
 func (c *client) AdjustPoints(ctx context.Context, input *AdjustPointsInput) (*AdjustPointsResult, error) {

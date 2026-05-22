@@ -22,18 +22,6 @@ type GetPointHistoryRequest struct {
 	Query GetPointHistoryQuery
 }
 
-type EarnPointsBody struct {
-	UserId        string  `json:"userId" validate:"required,uuidv7"`
-	Points        int64   `json:"points" validate:"required,min=1"`
-	ReferenceType *string `json:"referenceType,omitempty" validate:"omitempty,min=1,max=255"`
-	ReferenceId   *string `json:"referenceId,omitempty" validate:"omitempty,uuidv7"`
-	Description   *string `json:"description,omitempty" validate:"omitempty,max=1000"`
-}
-
-type EarnPointsRequest struct {
-	Body EarnPointsBody
-}
-
 type RedeemPointsBody struct {
 	UserId        string  `json:"userId" validate:"required,uuidv7"`
 	Points        int64   `json:"points" validate:"required,min=1"`
@@ -44,16 +32,6 @@ type RedeemPointsBody struct {
 
 type RedeemPointsRequest struct {
 	Body RedeemPointsBody
-}
-
-type RefundPointsBody struct {
-	UserId        string `json:"userId" validate:"required,uuidv7"`
-	ReferenceType string `json:"referenceType" validate:"required,min=1,max=255"`
-	ReferenceId   string `json:"referenceId" validate:"required,uuidv7"`
-}
-
-type RefundPointsRequest struct {
-	Body RefundPointsBody
 }
 
 type AdjustPointsBody struct {

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
+	loyaltyV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/loyalty/v1"
 	orderDtoV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/dto"
 	orderEnumV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/order/v1/enum"
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/dto"
@@ -17,18 +18,24 @@ import (
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	grpcDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
+	"github.com/Baocq711/be-dacn/shared/pkg/logger"
 	"github.com/Baocq711/be-dacn/shared/pkg/vnpay"
 	"github.com/google/uuid"
 )
+
+const loyaltyReferenceTypeOrder = "order"
 
 type ServiceDeps struct {
 	Repository             Repository
 	RepositoryMapper       dto.RepositoryMapper
 	OrderRepositoryFactory OrderRepositoryFactory
+	OrderRepository        OrderRepository
+	LoyaltyClient          loyaltyV1.Client
 	Tx                     db.TxManager
 	Grpc                   *grpc.Error
 	VnpayClient            *vnpay.Client
 	VnpayFrontendReturnUrl string
+	Logger                 *logger.Logger
 }
 
 type OrderRepository interface {
@@ -58,10 +65,13 @@ type service struct {
 	repository             Repository
 	repositoryMapper       dto.RepositoryMapper
 	orderRepositoryFactory OrderRepositoryFactory
+	orderRepository        OrderRepository
+	loyaltyClient          loyaltyV1.Client
 	tx                     db.TxManager
 	grpc                   *grpc.Error
 	vnpayClient            *vnpay.Client
 	vnpayFrontendReturnUrl string
+	logger                 *logger.Logger
 }
 
 func NewService(deps ServiceDeps) Service {
@@ -69,10 +79,45 @@ func NewService(deps ServiceDeps) Service {
 		repository:             deps.Repository,
 		repositoryMapper:       deps.RepositoryMapper,
 		orderRepositoryFactory: deps.OrderRepositoryFactory,
+		orderRepository:        deps.OrderRepository,
+		loyaltyClient:          deps.LoyaltyClient,
 		tx:                     deps.Tx,
 		grpc:                   deps.Grpc,
 		vnpayClient:            deps.VnpayClient,
 		vnpayFrontendReturnUrl: deps.VnpayFrontendReturnUrl,
+		logger:                 deps.Logger,
+	}
+}
+
+// refundLoyaltyPoints reverses any loyalty points the user redeemed against this order.
+// Side-effect, best-effort: failure must NOT block the payment refund flow.
+func (s *service) refundLoyaltyPoints(ctx context.Context, orderId uuid.UUID) {
+	if s.loyaltyClient == nil || s.orderRepository == nil {
+		return
+	}
+	order, err := s.orderRepository.GetOrderById(ctx, &orderDtoV1.GetOrderByIdParams{OrderId: orderId})
+	if err != nil {
+		if s.logger != nil {
+			s.logger.Warn("Lỗi lấy đơn hàng để hoàn điểm loyalty",
+				logger.Attr("orderId", orderId.String()),
+				logger.Attr("error", err),
+			)
+		}
+		return
+	}
+	if order.PointDiscount <= 0 {
+		return
+	}
+	if _, err := s.loyaltyClient.RefundPoints(ctx, &loyaltyV1.RefundPointsRequest{
+		UserId:        order.UserId,
+		ReferenceType: loyaltyReferenceTypeOrder,
+		ReferenceId:   orderId,
+	}); err != nil && s.logger != nil {
+		s.logger.Warn("Lỗi hoàn điểm loyalty khi refund payment",
+			logger.Attr("orderId", orderId.String()),
+			logger.Attr("userId", order.UserId.String()),
+			logger.Attr("error", err),
+		)
 	}
 }
 
@@ -861,6 +906,8 @@ func (s *service) RefundPayment(ctx context.Context, input *dto.RefundPaymentInp
 		}
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi xử lý thanh toán")
 	}
+
+	s.refundLoyaltyPoints(ctx, updated.OrderId)
 
 	return &dto.RefundPaymentResponse{
 		Payment: &dto.PaymentResponse{

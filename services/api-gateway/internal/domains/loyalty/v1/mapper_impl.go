@@ -34,37 +34,6 @@ func (c *ClientMapperImpl) ToAdjustPointsResult(source *v1.AdjustPointsResponse)
 	}
 	return pV1AdjustPointsResult
 }
-func (c *ClientMapperImpl) ToEarnPointsRequest(source *EarnPointsInput) *v1.EarnPointsRequest {
-	var pAuthv1EarnPointsRequest *v1.EarnPointsRequest
-	if source != nil {
-		var authv1EarnPointsRequest v1.EarnPointsRequest
-		authv1EarnPointsRequest.UserId = (*source).UserId
-		authv1EarnPointsRequest.Points = (*source).Points
-		if (*source).ReferenceType != nil {
-			xstring := *(*source).ReferenceType
-			authv1EarnPointsRequest.ReferenceType = &xstring
-		}
-		if (*source).ReferenceId != nil {
-			xstring2 := *(*source).ReferenceId
-			authv1EarnPointsRequest.ReferenceId = &xstring2
-		}
-		if (*source).Description != nil {
-			xstring3 := *(*source).Description
-			authv1EarnPointsRequest.Description = &xstring3
-		}
-		pAuthv1EarnPointsRequest = &authv1EarnPointsRequest
-	}
-	return pAuthv1EarnPointsRequest
-}
-func (c *ClientMapperImpl) ToEarnPointsResult(source *v1.EarnPointsResponse) *EarnPointsResult {
-	var pV1EarnPointsResult *EarnPointsResult
-	if source != nil {
-		var v1EarnPointsResult EarnPointsResult
-		v1EarnPointsResult.BalanceAfter = (*source).BalanceAfter
-		pV1EarnPointsResult = &v1EarnPointsResult
-	}
-	return pV1EarnPointsResult
-}
 func (c *ClientMapperImpl) ToGetPointHistoryRequest(source *GetPointHistoryInput) *v1.GetPointHistoryRequest {
 	var pAuthv1GetPointHistoryRequest *v1.GetPointHistoryRequest
 	if source != nil {
@@ -149,26 +118,6 @@ func (c *ClientMapperImpl) ToRedeemPointsResult(source *v1.RedeemPointsResponse)
 	}
 	return pV1RedeemPointsResult
 }
-func (c *ClientMapperImpl) ToRefundPointsRequest(source *RefundPointsInput) *v1.RefundPointsRequest {
-	var pAuthv1RefundPointsRequest *v1.RefundPointsRequest
-	if source != nil {
-		var authv1RefundPointsRequest v1.RefundPointsRequest
-		authv1RefundPointsRequest.UserId = (*source).UserId
-		authv1RefundPointsRequest.ReferenceType = (*source).ReferenceType
-		authv1RefundPointsRequest.ReferenceId = (*source).ReferenceId
-		pAuthv1RefundPointsRequest = &authv1RefundPointsRequest
-	}
-	return pAuthv1RefundPointsRequest
-}
-func (c *ClientMapperImpl) ToRefundPointsResult(source *v1.RefundPointsResponse) *RefundPointsResult {
-	var pV1RefundPointsResult *RefundPointsResult
-	if source != nil {
-		var v1RefundPointsResult RefundPointsResult
-		v1RefundPointsResult.BalanceAfter = (*source).BalanceAfter
-		pV1RefundPointsResult = &v1RefundPointsResult
-	}
-	return pV1RefundPointsResult
-}
 func (c *ClientMapperImpl) pointTransactionToResult(source *v1.PointTransaction) *PointTransaction {
 	var pV1PointTransaction *PointTransaction
 	if source != nil {
@@ -220,37 +169,6 @@ func (c *HandlerMapperImpl) ToAdjustPointsResponse(source *AdjustPointsResult) *
 		pV1AdjustPointsResponse = &v1AdjustPointsResponse
 	}
 	return pV1AdjustPointsResponse
-}
-func (c *HandlerMapperImpl) ToEarnPointsInput(source *EarnPointsRequest) *EarnPointsInput {
-	var pV1EarnPointsInput *EarnPointsInput
-	if source != nil {
-		var v1EarnPointsInput EarnPointsInput
-		v1EarnPointsInput.UserId = (*source).Body.UserId
-		v1EarnPointsInput.Points = (*source).Body.Points
-		if (*source).Body.ReferenceType != nil {
-			xstring := *(*source).Body.ReferenceType
-			v1EarnPointsInput.ReferenceType = &xstring
-		}
-		if (*source).Body.ReferenceId != nil {
-			xstring2 := *(*source).Body.ReferenceId
-			v1EarnPointsInput.ReferenceId = &xstring2
-		}
-		if (*source).Body.Description != nil {
-			xstring3 := *(*source).Body.Description
-			v1EarnPointsInput.Description = &xstring3
-		}
-		pV1EarnPointsInput = &v1EarnPointsInput
-	}
-	return pV1EarnPointsInput
-}
-func (c *HandlerMapperImpl) ToEarnPointsResponse(source *EarnPointsResult) *EarnPointsResponse {
-	var pV1EarnPointsResponse *EarnPointsResponse
-	if source != nil {
-		var v1EarnPointsResponse EarnPointsResponse
-		v1EarnPointsResponse.BalanceAfter = (*source).BalanceAfter
-		pV1EarnPointsResponse = &v1EarnPointsResponse
-	}
-	return pV1EarnPointsResponse
 }
 func (c *HandlerMapperImpl) ToGetPointHistoryInput(source *GetPointHistoryRequest) *GetPointHistoryInput {
 	var pV1GetPointHistoryInput *GetPointHistoryInput
@@ -335,26 +253,6 @@ func (c *HandlerMapperImpl) ToRedeemPointsResponse(source *RedeemPointsResult) *
 		pV1RedeemPointsResponse = &v1RedeemPointsResponse
 	}
 	return pV1RedeemPointsResponse
-}
-func (c *HandlerMapperImpl) ToRefundPointsInput(source *RefundPointsRequest) *RefundPointsInput {
-	var pV1RefundPointsInput *RefundPointsInput
-	if source != nil {
-		var v1RefundPointsInput RefundPointsInput
-		v1RefundPointsInput.UserId = (*source).Body.UserId
-		v1RefundPointsInput.ReferenceType = (*source).Body.ReferenceType
-		v1RefundPointsInput.ReferenceId = (*source).Body.ReferenceId
-		pV1RefundPointsInput = &v1RefundPointsInput
-	}
-	return pV1RefundPointsInput
-}
-func (c *HandlerMapperImpl) ToRefundPointsResponse(source *RefundPointsResult) *RefundPointsResponse {
-	var pV1RefundPointsResponse *RefundPointsResponse
-	if source != nil {
-		var v1RefundPointsResponse RefundPointsResponse
-		v1RefundPointsResponse.BalanceAfter = (*source).BalanceAfter
-		pV1RefundPointsResponse = &v1RefundPointsResponse
-	}
-	return pV1RefundPointsResponse
 }
 func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 	var pTimeTime *time.Time

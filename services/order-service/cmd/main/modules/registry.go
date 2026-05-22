@@ -5,6 +5,7 @@ import (
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	cartClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/cart/v1"
 	inventoryClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/inventory/v1"
+	loyaltyClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/loyalty/v1"
 	natsClient "github.com/Baocq711/be-dacn/order-service/internal/clients/nats"
 	productClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/product/v1"
 	promotionClientV1 "github.com/Baocq711/be-dacn/order-service/internal/clients/promotion/v1"
@@ -18,6 +19,7 @@ import (
 	shipmentDtoV1 "github.com/Baocq711/be-dacn/order-service/internal/domains/shipment/v1/dto"
 	"github.com/Baocq711/be-dacn/order-service/internal/platform/db"
 	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
+	"github.com/Baocq711/be-dacn/shared/pkg/logger"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 	"github.com/Baocq711/be-dacn/shared/pkg/vnpay"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -29,9 +31,11 @@ type RegisterAllServicesDeps struct {
 	Pool          *pgxpool.Pool
 	ProductConn   *grpc.ClientConn
 	CartConn      *grpc.ClientConn
+	AuthConn      *grpc.ClientConn
 	Validation    *validation.Validation
 	Env           *config.Env
 	NatsPublisher *natsClient.LazyPublisher
+	Logger        *logger.Logger
 }
 
 type repositories struct {
@@ -114,6 +118,7 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 	cartClient := cartClientV1.NewClient(deps.CartConn)
 	inventoryClient := inventoryClientV1.NewClient(deps.ProductConn)
 	promotionClient := promotionClientV1.NewClient(deps.ProductConn)
+	loyaltyClient := loyaltyClientV1.NewClient(deps.AuthConn)
 	vnpayClient := vnpay.New(vnpay.Config{
 		TmnCode:    deps.Env.VnpayTmnCode,
 		HashSecret: deps.Env.VnpayHashSecret,
@@ -135,9 +140,12 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 			CartClient:               cartClient,
 			InventoryClient:          inventoryClient,
 			PromotionClient:          promotionClient,
+			LoyaltyClient:            loyaltyClient,
 			NatsPublisher:            deps.NatsPublisher,
 			Tx:                       transactionManager,
 			Grpc:                     grpcErr,
+			Logger:                   deps.Logger,
+			LoyaltyPointsPerVnd:      deps.Env.LoyaltyPointsPerVnd,
 		}),
 		PaymentService: paymentV1.NewService(paymentV1.ServiceDeps{
 			Repository:       repositories.PaymentRepository,
@@ -145,10 +153,13 @@ func newServices(deps RegisterAllServicesDeps, repositories repositories, mapper
 			OrderRepositoryFactory: func(querier sqlc.Querier) paymentV1.OrderRepository {
 				return orderV1.NewRepository(querier, mappers.OrderRepositoryMapper)
 			},
+			OrderRepository:        repositories.OrderRepository,
+			LoyaltyClient:          loyaltyClient,
 			Tx:                     transactionManager,
 			Grpc:                   grpcErr,
 			VnpayClient:            vnpayClient,
 			VnpayFrontendReturnUrl: deps.Env.VnpayFrontendReturnUrl,
+			Logger:                 deps.Logger,
 		}),
 		ShipmentService: shipmentV1.NewService(shipmentV1.ServiceDeps{
 			Repository: repositories.ShipmentRepository,

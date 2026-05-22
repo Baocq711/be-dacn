@@ -45,6 +45,9 @@ var userPermissionCodes = map[string]bool{
 	"bulk_discount:read":    true,
 	"loyalty:read":          true,
 	"loyalty:list":          true,
+	"return:create":         true,
+	"return:read":           true,
+	"return:cancel":         true,
 }
 
 var staffExtraPermissionCodes = map[string]bool{
@@ -99,6 +102,11 @@ var staffExtraPermissionCodes = map[string]bool{
 	"loyalty:adjust":                    true,
 	"image:upload":                      true,
 	"image:delete":                      true,
+	"return:list":                       true,
+	"return:approve":                    true,
+	"return:reject":                     true,
+	"return:confirm_received":           true,
+	"return:refund":                     true,
 }
 
 var adminExtraPermissionCodes = map[string]bool{

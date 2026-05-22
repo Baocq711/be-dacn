@@ -27,6 +27,9 @@ type Env struct {
 
 	ProductServiceAddr string `env:"PRODUCT_SERVICE_ADDR,required"`
 	CartServiceAddr    string `env:"CART_SERVICE_ADDR,required"`
+	AuthServiceAddr    string `env:"AUTH_SERVICE_ADDR,required"`
+
+	LoyaltyPointsPerVnd int64 `env:"LOYALTY_POINTS_PER_VND" envDefault:"10000"`
 
 	VnpayTmnCode           string `env:"VNPAY_TMN_CODE,required"`
 	VnpayHashSecret        string `env:"VNPAY_HASH_SECRET,required"`

@@ -1,6 +1,8 @@
 package v1
 
 import (
+	"github.com/Baocq711/be-dacn/shared/pkg/errors/http"
+	httpmetadata "github.com/Baocq711/be-dacn/shared/pkg/http/metadata"
 	"github.com/Baocq711/be-dacn/shared/pkg/http/response"
 	"github.com/Baocq711/be-dacn/shared/pkg/http/validate"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
@@ -10,9 +12,7 @@ import (
 type Handler interface {
 	GetPointsBalance(*gin.Context)
 	GetPointHistory(*gin.Context)
-	EarnPoints(*gin.Context)
 	RedeemPoints(*gin.Context)
-	RefundPoints(*gin.Context)
 }
 
 type ManagementHandler interface {
@@ -53,9 +53,25 @@ func NewManagementHandler(deps HandlerDeps) ManagementHandler {
 	}
 }
 
+func ensureSelf(c *gin.Context, targetUserId string) error {
+	md, ok := httpmetadata.GetRequestMetadata(c.Request.Context())
+	if !ok {
+		return http.New().InternalServerError().AsError().WithLoggerMessage("Không thể lấy metadata từ request")
+	}
+	if md.UserId.String() != targetUserId {
+		return http.New().ForbiddenError("Bạn không có quyền thực hiện hành động này").AsWarn()
+	}
+	return nil
+}
+
 func (h *handler) GetPointsBalance(c *gin.Context) {
 	uri, err := validate.URI[GetPointsBalanceUri](c, h.validation)
 	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	if err := ensureSelf(c, uri.UserId); err != nil {
 		c.Error(err)
 		return
 	}
@@ -80,6 +96,11 @@ func (h *handler) GetPointHistory(c *gin.Context) {
 		return
 	}
 
+	if err := ensureSelf(c, uri.UserId); err != nil {
+		c.Error(err)
+		return
+	}
+
 	query, err := validate.Query[GetPointHistoryQuery](c, h.validation)
 	if err != nil {
 		c.Error(err)
@@ -100,29 +121,14 @@ func (h *handler) GetPointHistory(c *gin.Context) {
 	response.Ok(c, h.mapper.ToGetPointHistoryResponse(res))
 }
 
-func (h *handler) EarnPoints(c *gin.Context) {
-	body, err := validate.JSON[EarnPointsBody](c, h.validation)
-	if err != nil {
-		c.Error(err)
-		return
-	}
-
-	req := &EarnPointsRequest{
-		Body: *body,
-	}
-
-	res, err := h.service.EarnPoints(c.Request.Context(), h.mapper.ToEarnPointsInput(req))
-	if err != nil {
-		c.Error(err)
-		return
-	}
-
-	response.Ok(c, h.mapper.ToEarnPointsResponse(res))
-}
-
 func (h *handler) RedeemPoints(c *gin.Context) {
 	body, err := validate.JSON[RedeemPointsBody](c, h.validation)
 	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	if err := ensureSelf(c, body.UserId); err != nil {
 		c.Error(err)
 		return
 	}
@@ -138,26 +144,6 @@ func (h *handler) RedeemPoints(c *gin.Context) {
 	}
 
 	response.Ok(c, h.mapper.ToRedeemPointsResponse(res))
-}
-
-func (h *handler) RefundPoints(c *gin.Context) {
-	body, err := validate.JSON[RefundPointsBody](c, h.validation)
-	if err != nil {
-		c.Error(err)
-		return
-	}
-
-	req := &RefundPointsRequest{
-		Body: *body,
-	}
-
-	res, err := h.service.RefundPoints(c.Request.Context(), h.mapper.ToRefundPointsInput(req))
-	if err != nil {
-		c.Error(err)
-		return
-	}
-
-	response.Ok(c, h.mapper.ToRefundPointsResponse(res))
 }
 
 func (h *managementHandler) AdjustPoints(c *gin.Context) {
