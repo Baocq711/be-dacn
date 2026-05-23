@@ -30,28 +30,31 @@ const file_auth_v1_user_service_proto_rawDesc = "" +
 	"\x05GetMe\x12\x16.google.protobuf.Empty\x1a\x16.auth.v1.GetMeResponse\x12M\n" +
 	"\x10GetMyPermissions\x12\x16.google.protobuf.Empty\x1a!.auth.v1.GetMyPermissionsResponse\x12?\n" +
 	"\bUpdateMe\x12\x18.auth.v1.UpdateMeRequest\x1a\x19.auth.v1.UpdateMeResponse\x12K\n" +
-	"\fUploadAvatar\x12\x1c.auth.v1.UploadAvatarRequest\x1a\x1d.auth.v1.UploadAvatarResponse2\xc2\x02\n" +
+	"\fUploadAvatar\x12\x1c.auth.v1.UploadAvatarRequest\x1a\x1d.auth.v1.UploadAvatarResponse2\x9e\x03\n" +
 	"\x15UserManagementService\x12B\n" +
 	"\tListUsers\x12\x19.auth.v1.ListUsersRequest\x1a\x1a.auth.v1.ListUsersResponse\x12H\n" +
-	"\vGetUserById\x12\x1b.auth.v1.GetUserByIdRequest\x1a\x1c.auth.v1.GetUserByIdResponse\x12Q\n" +
+	"\vGetUserById\x12\x1b.auth.v1.GetUserByIdRequest\x1a\x1c.auth.v1.GetUserByIdResponse\x12Z\n" +
+	"\x11CreateUserByAdmin\x12!.auth.v1.CreateUserByAdminRequest\x1a\".auth.v1.CreateUserByAdminResponse\x12Q\n" +
 	"\x0eUpdateUserById\x12\x1e.auth.v1.UpdateUserByIdRequest\x1a\x1f.auth.v1.UpdateUserByIdResponse\x12H\n" +
 	"\x0eDeleteUserById\x12\x1e.auth.v1.DeleteUserByIdRequest\x1a\x16.google.protobuf.EmptyB6Z4github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1b\x06proto3"
 
 var file_auth_v1_user_service_proto_goTypes = []any{
-	(*emptypb.Empty)(nil),            // 0: google.protobuf.Empty
-	(*UpdateMeRequest)(nil),          // 1: auth.v1.UpdateMeRequest
-	(*UploadAvatarRequest)(nil),      // 2: auth.v1.UploadAvatarRequest
-	(*ListUsersRequest)(nil),         // 3: auth.v1.ListUsersRequest
-	(*GetUserByIdRequest)(nil),       // 4: auth.v1.GetUserByIdRequest
-	(*UpdateUserByIdRequest)(nil),    // 5: auth.v1.UpdateUserByIdRequest
-	(*DeleteUserByIdRequest)(nil),    // 6: auth.v1.DeleteUserByIdRequest
-	(*GetMeResponse)(nil),            // 7: auth.v1.GetMeResponse
-	(*GetMyPermissionsResponse)(nil), // 8: auth.v1.GetMyPermissionsResponse
-	(*UpdateMeResponse)(nil),         // 9: auth.v1.UpdateMeResponse
-	(*UploadAvatarResponse)(nil),     // 10: auth.v1.UploadAvatarResponse
-	(*ListUsersResponse)(nil),        // 11: auth.v1.ListUsersResponse
-	(*GetUserByIdResponse)(nil),      // 12: auth.v1.GetUserByIdResponse
-	(*UpdateUserByIdResponse)(nil),   // 13: auth.v1.UpdateUserByIdResponse
+	(*emptypb.Empty)(nil),             // 0: google.protobuf.Empty
+	(*UpdateMeRequest)(nil),           // 1: auth.v1.UpdateMeRequest
+	(*UploadAvatarRequest)(nil),       // 2: auth.v1.UploadAvatarRequest
+	(*ListUsersRequest)(nil),          // 3: auth.v1.ListUsersRequest
+	(*GetUserByIdRequest)(nil),        // 4: auth.v1.GetUserByIdRequest
+	(*CreateUserByAdminRequest)(nil),  // 5: auth.v1.CreateUserByAdminRequest
+	(*UpdateUserByIdRequest)(nil),     // 6: auth.v1.UpdateUserByIdRequest
+	(*DeleteUserByIdRequest)(nil),     // 7: auth.v1.DeleteUserByIdRequest
+	(*GetMeResponse)(nil),             // 8: auth.v1.GetMeResponse
+	(*GetMyPermissionsResponse)(nil),  // 9: auth.v1.GetMyPermissionsResponse
+	(*UpdateMeResponse)(nil),          // 10: auth.v1.UpdateMeResponse
+	(*UploadAvatarResponse)(nil),      // 11: auth.v1.UploadAvatarResponse
+	(*ListUsersResponse)(nil),         // 12: auth.v1.ListUsersResponse
+	(*GetUserByIdResponse)(nil),       // 13: auth.v1.GetUserByIdResponse
+	(*CreateUserByAdminResponse)(nil), // 14: auth.v1.CreateUserByAdminResponse
+	(*UpdateUserByIdResponse)(nil),    // 15: auth.v1.UpdateUserByIdResponse
 }
 var file_auth_v1_user_service_proto_depIdxs = []int32{
 	0,  // 0: auth.v1.UserService.GetMe:input_type -> google.protobuf.Empty
@@ -60,18 +63,20 @@ var file_auth_v1_user_service_proto_depIdxs = []int32{
 	2,  // 3: auth.v1.UserService.UploadAvatar:input_type -> auth.v1.UploadAvatarRequest
 	3,  // 4: auth.v1.UserManagementService.ListUsers:input_type -> auth.v1.ListUsersRequest
 	4,  // 5: auth.v1.UserManagementService.GetUserById:input_type -> auth.v1.GetUserByIdRequest
-	5,  // 6: auth.v1.UserManagementService.UpdateUserById:input_type -> auth.v1.UpdateUserByIdRequest
-	6,  // 7: auth.v1.UserManagementService.DeleteUserById:input_type -> auth.v1.DeleteUserByIdRequest
-	7,  // 8: auth.v1.UserService.GetMe:output_type -> auth.v1.GetMeResponse
-	8,  // 9: auth.v1.UserService.GetMyPermissions:output_type -> auth.v1.GetMyPermissionsResponse
-	9,  // 10: auth.v1.UserService.UpdateMe:output_type -> auth.v1.UpdateMeResponse
-	10, // 11: auth.v1.UserService.UploadAvatar:output_type -> auth.v1.UploadAvatarResponse
-	11, // 12: auth.v1.UserManagementService.ListUsers:output_type -> auth.v1.ListUsersResponse
-	12, // 13: auth.v1.UserManagementService.GetUserById:output_type -> auth.v1.GetUserByIdResponse
-	13, // 14: auth.v1.UserManagementService.UpdateUserById:output_type -> auth.v1.UpdateUserByIdResponse
-	0,  // 15: auth.v1.UserManagementService.DeleteUserById:output_type -> google.protobuf.Empty
-	8,  // [8:16] is the sub-list for method output_type
-	0,  // [0:8] is the sub-list for method input_type
+	5,  // 6: auth.v1.UserManagementService.CreateUserByAdmin:input_type -> auth.v1.CreateUserByAdminRequest
+	6,  // 7: auth.v1.UserManagementService.UpdateUserById:input_type -> auth.v1.UpdateUserByIdRequest
+	7,  // 8: auth.v1.UserManagementService.DeleteUserById:input_type -> auth.v1.DeleteUserByIdRequest
+	8,  // 9: auth.v1.UserService.GetMe:output_type -> auth.v1.GetMeResponse
+	9,  // 10: auth.v1.UserService.GetMyPermissions:output_type -> auth.v1.GetMyPermissionsResponse
+	10, // 11: auth.v1.UserService.UpdateMe:output_type -> auth.v1.UpdateMeResponse
+	11, // 12: auth.v1.UserService.UploadAvatar:output_type -> auth.v1.UploadAvatarResponse
+	12, // 13: auth.v1.UserManagementService.ListUsers:output_type -> auth.v1.ListUsersResponse
+	13, // 14: auth.v1.UserManagementService.GetUserById:output_type -> auth.v1.GetUserByIdResponse
+	14, // 15: auth.v1.UserManagementService.CreateUserByAdmin:output_type -> auth.v1.CreateUserByAdminResponse
+	15, // 16: auth.v1.UserManagementService.UpdateUserById:output_type -> auth.v1.UpdateUserByIdResponse
+	0,  // 17: auth.v1.UserManagementService.DeleteUserById:output_type -> google.protobuf.Empty
+	9,  // [9:18] is the sub-list for method output_type
+	0,  // [0:9] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

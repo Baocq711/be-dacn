@@ -177,3 +177,49 @@ SET
 WHERE
   id = sqlc.arg ('user_id')
   AND deleted_at IS NULL;
+
+-- name: AdminCreateUser :one
+INSERT INTO
+  users (
+    email,
+    name,
+    phone,
+    date_of_birth,
+    gender,
+    role_id,
+    email_verified,
+    phone_verified
+  )
+VALUES
+  (
+    sqlc.arg ('email'),
+    sqlc.narg ('name'),
+    sqlc.narg ('phone'),
+    sqlc.narg ('date_of_birth'),
+    sqlc.narg ('gender'),
+    sqlc.arg ('role_id'),
+    COALESCE(sqlc.narg ('email_verified')::boolean, false),
+    COALESCE(sqlc.narg ('phone_verified')::boolean, false)
+  )
+RETURNING
+  id AS user_id,
+  email,
+  name,
+  phone,
+  avatar,
+  date_of_birth,
+  gender,
+  email_verified,
+  phone_verified,
+  role_id,
+  created_at,
+  updated_at;
+
+-- name: GetRoleNameCodeById :one
+SELECT
+  code,
+  name
+FROM
+  roles
+WHERE
+  id = sqlc.arg ('role_id');

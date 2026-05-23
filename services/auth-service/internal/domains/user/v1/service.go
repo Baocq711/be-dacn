@@ -6,18 +6,30 @@ import (
 	"fmt"
 	"path/filepath"
 
+	"github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/dto"
+	"github.com/Baocq711/be-dacn/auth-service/internal/platform/db"
 	"github.com/Baocq711/be-dacn/shared/pkg/cloudinary"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	sharedDto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/metadata"
+	"github.com/Baocq711/be-dacn/shared/pkg/utils/hasher"
 	"github.com/google/uuid"
 )
 
+// AuthCreator tạo auth record (provider local) trong cùng transaction với việc tạo user.
+// Implementation thực sự sống ở domain auth/v1 để tránh circular import giữa user và auth.
+type AuthCreator interface {
+	CreateLocalAuth(ctx context.Context, q sqlc.Querier, userId uuid.UUID, passwordHash string) error
+}
+
 type ServiceDeps struct {
-	Repository Repository
-	Grpc       *grpc.Error
-	Cloudinary *cloudinary.Client
+	Repository  Repository
+	Grpc        *grpc.Error
+	Cloudinary  *cloudinary.Client
+	Tx          db.TxManager
+	Hasher      hasher.PasswordHasher
+	AuthCreator AuthCreator
 }
 
 type Service interface {
@@ -29,19 +41,26 @@ type Service interface {
 	AdminGetUserById(context.Context, *dto.AdminGetUserByIdInput, metadata.RequestMetadata) (*dto.AdminGetUserByIdResponse, error)
 	AdminUpdateUserById(context.Context, *dto.AdminUpdateUserByIdInput, metadata.RequestMetadata) (*dto.AdminUpdateUserByIdResponse, error)
 	DeleteUser(context.Context, *dto.DeleteUserInput, metadata.RequestMetadata) error
+	AdminCreateUser(context.Context, *dto.AdminCreateUserInput, metadata.RequestMetadata) (*dto.AdminCreateUserResponse, error)
 }
 
 type service struct {
-	repository Repository
-	grpc       *grpc.Error
-	cloudinary *cloudinary.Client
+	repository  Repository
+	grpc        *grpc.Error
+	cloudinary  *cloudinary.Client
+	tx          db.TxManager
+	hasher      hasher.PasswordHasher
+	authCreator AuthCreator
 }
 
 func NewService(deps ServiceDeps) Service {
 	return &service{
-		repository: deps.Repository,
-		grpc:       deps.Grpc,
-		cloudinary: deps.Cloudinary,
+		repository:  deps.Repository,
+		grpc:        deps.Grpc,
+		cloudinary:  deps.Cloudinary,
+		tx:          deps.Tx,
+		hasher:      deps.Hasher,
+		authCreator: deps.AuthCreator,
 	}
 }
 
@@ -144,16 +163,6 @@ func (s *service) GetMyPermissions(ctx context.Context, md metadata.RequestMetad
 }
 
 func (s *service) ListUsers(ctx context.Context, input *dto.ListUsersInput, md metadata.RequestMetadata) (*dto.ListUsersResponse, error) {
-	roleId := input.RoleId
-	var roleIdUUID *uuid.UUID
-	if roleId != nil {
-		parsed, err := uuid.Parse(*roleId)
-		if err != nil {
-			return nil, s.grpc.InvalidArgument("Role ID không hợp lệ")
-		}
-		roleIdUUID = &parsed
-	}
-
 	limit := input.Pagination.Limit
 	if limit == nil || *limit <= 0 {
 		limit = new(int64(10))
@@ -166,7 +175,7 @@ func (s *service) ListUsers(ctx context.Context, input *dto.ListUsersInput, md m
 
 	users, err := s.repository.ListUsers(ctx, &dto.ListUsersParams{
 		Search: input.Search,
-		RoleId: roleIdUUID,
+		RoleId: input.RoleId,
 		Limit:  *limit,
 		Offset: offset,
 	})
@@ -176,7 +185,7 @@ func (s *service) ListUsers(ctx context.Context, input *dto.ListUsersInput, md m
 
 	total, err := s.repository.CountUsers(ctx, &dto.CountUsersParams{
 		Search: input.Search,
-		RoleId: roleIdUUID,
+		RoleId: input.RoleId,
 	})
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm users")
@@ -216,12 +225,7 @@ func (s *service) ListUsers(ctx context.Context, input *dto.ListUsersInput, md m
 }
 
 func (s *service) AdminGetUserById(ctx context.Context, input *dto.AdminGetUserByIdInput, md metadata.RequestMetadata) (*dto.AdminGetUserByIdResponse, error) {
-	userId, err := uuid.Parse(input.UserId)
-	if err != nil {
-		return nil, s.grpc.InvalidArgument("User ID không hợp lệ")
-	}
-
-	user, err := s.repository.GetUserById(ctx, &dto.GetUserByIdParams{UserId: userId})
+	user, err := s.repository.GetUserById(ctx, &dto.GetUserByIdParams{UserId: input.UserId})
 	if err != nil {
 		if errors.Is(err, ErrUserNotFound) {
 			return nil, s.grpc.NotFound("Người dùng không tồn tại")
@@ -247,13 +251,8 @@ func (s *service) AdminGetUserById(ctx context.Context, input *dto.AdminGetUserB
 }
 
 func (s *service) AdminUpdateUserById(ctx context.Context, input *dto.AdminUpdateUserByIdInput, md metadata.RequestMetadata) (*dto.AdminUpdateUserByIdResponse, error) {
-	userId, err := uuid.Parse(input.UserId)
-	if err != nil {
-		return nil, s.grpc.InvalidArgument("User ID không hợp lệ")
-	}
-
 	result, err := s.repository.AdminUpdateUserById(ctx, &dto.AdminUpdateUserByIdParams{
-		UserId:        userId,
+		UserId:        input.UserId,
 		Name:          input.Name,
 		Phone:         input.Phone,
 		DateOfBirth:   input.DateOfBirth,
@@ -285,13 +284,66 @@ func (s *service) AdminUpdateUserById(ctx context.Context, input *dto.AdminUpdat
 	}, nil
 }
 
-func (s *service) DeleteUser(ctx context.Context, input *dto.DeleteUserInput, md metadata.RequestMetadata) error {
-	userId, err := uuid.Parse(input.UserId)
+func (s *service) AdminCreateUser(ctx context.Context, input *dto.AdminCreateUserInput, md metadata.RequestMetadata) (*dto.AdminCreateUserResponse, error) {
+	passwordHash, err := s.hasher.HashPassword(input.Password)
 	if err != nil {
-		return s.grpc.InvalidArgument("User ID không hợp lệ")
+		return nil, s.grpc.WithLoggerMessage("Lỗi khi băm mật khẩu").WithErr(err).Internal()
 	}
 
-	err = s.repository.SoftDeleteUser(ctx, &dto.SoftDeleteUserParams{UserId: userId})
+	var result *dto.AdminCreateUserResult
+	err = s.tx.ExecTx(ctx, func(q *sqlc.Queries) error {
+		txRepo := NewRepository(q)
+		createParams := &dto.AdminCreateUserParams{
+			Email:         input.Email,
+			RoleId:        input.RoleId,
+			Name:          input.Name,
+			Phone:         input.Phone,
+			DateOfBirth:   input.DateOfBirth,
+			Gender:        input.Gender,
+			EmailVerified: input.EmailVerified,
+			PhoneVerified: input.PhoneVerified,
+		}
+		createResult, err := txRepo.AdminCreateUser(ctx, createParams)
+		if err != nil {
+			return err
+		}
+		if err := s.authCreator.CreateLocalAuth(ctx, q, createResult.UserId, passwordHash); err != nil {
+			return err
+		}
+		result = createResult
+		return nil
+	})
+	if err != nil {
+		if errors.Is(err, ErrEmailAlreadyExists) {
+			return nil, s.grpc.AlreadyExists("Email đã tồn tại")
+		}
+		return nil, s.grpc.MapDBToGRPC(err, "Không thể tạo user")
+	}
+
+	return &dto.AdminCreateUserResponse{
+		User: &dto.UserResponse{
+			UserId:        result.UserId,
+			Email:         result.Email,
+			Name:          result.Name,
+			Phone:         result.Phone,
+			Avatar:        result.Avatar,
+			Gender:        result.Gender,
+			DateOfBirth:   result.DateOfBirth,
+			EmailVerified: result.EmailVerified,
+			PhoneVerified: result.PhoneVerified,
+			Role: &dto.Role{
+				RoleId: result.RoleId,
+				Name:   result.RoleName,
+				Code:   result.RoleCode,
+			},
+			CreatedAt: &result.CreatedAt,
+			UpdatedAt: &result.UpdatedAt,
+		},
+	}, nil
+}
+
+func (s *service) DeleteUser(ctx context.Context, input *dto.DeleteUserInput, md metadata.RequestMetadata) error {
+	err := s.repository.SoftDeleteUser(ctx, &dto.SoftDeleteUserParams{UserId: input.UserId})
 	if err != nil {
 		if errors.Is(err, ErrUserNotFound) {
 			return s.grpc.NotFound("Người dùng không tồn tại")

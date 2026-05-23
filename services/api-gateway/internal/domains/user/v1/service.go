@@ -13,6 +13,7 @@ type Service interface {
 	AdminGetUserById(ctx context.Context, req *AdminGetUserByIdInput) (*AdminGetUserByIdResult, error)
 	AdminUpdateUserById(ctx context.Context, req *AdminUpdateUserByIdInput) (*AdminUpdateUserByIdResult, error)
 	DeleteUserById(ctx context.Context, req *DeleteUserByIdInput) error
+	AdminCreateUser(ctx context.Context, req *AdminCreateUserInput) (*AdminCreateUserResult, error)
 }
 
 type ServiceDeps struct {
@@ -59,4 +60,8 @@ func (s *service) AdminUpdateUserById(ctx context.Context, req *AdminUpdateUserB
 
 func (s *service) DeleteUserById(ctx context.Context, req *DeleteUserByIdInput) error {
 	return s.client.DeleteUserById(ctx, req)
+}
+
+func (s *service) AdminCreateUser(ctx context.Context, req *AdminCreateUserInput) (*AdminCreateUserResult, error) {
+	return s.client.AdminCreateUser(ctx, req)
 }

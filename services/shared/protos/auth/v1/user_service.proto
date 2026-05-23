@@ -17,6 +17,7 @@ service UserService {
 service UserManagementService {
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
   rpc GetUserById(GetUserByIdRequest) returns (GetUserByIdResponse);
+  rpc CreateUserByAdmin(CreateUserByAdminRequest) returns (CreateUserByAdminResponse);
   rpc UpdateUserById(UpdateUserByIdRequest) returns (UpdateUserByIdResponse);
   rpc DeleteUserById(DeleteUserByIdRequest) returns (google.protobuf.Empty);
 }

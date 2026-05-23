@@ -91,3 +91,19 @@ type AdminUpdateUserByIdResult struct {
 type DeleteUserByIdInput struct {
 	UserId string
 }
+
+type AdminCreateUserInput struct {
+	Email         string
+	Password      string
+	RoleId        string
+	Name          *string
+	Phone         *string
+	DateOfBirth   *time.Time
+	Gender        *enum.Gender
+	EmailVerified *bool
+	PhoneVerified *bool
+}
+
+type AdminCreateUserResult struct {
+	User *User
+}

@@ -71,6 +71,21 @@ func (h *managementHandler) UpdateUserById(ctx context.Context, req *authv1.Upda
 	return h.mapper.ToUpdateUserByIdResponse(res), nil
 }
 
+func (h *managementHandler) CreateUserByAdmin(ctx context.Context, req *authv1.CreateUserByAdminRequest) (*authv1.CreateUserByAdminResponse, error) {
+	request := h.mapper.ToCreateUserByAdminRequest(req)
+	if err := h.validation.Parse(ctx, request); err != nil {
+		return nil, grpc.HandleValidateErrors(ctx, err)
+	}
+
+	md := metadata.GetRequestMetadataFromContext(ctx)
+	res, err := h.service.AdminCreateUser(ctx, h.mapper.ToAdminCreateUserInput(request), md)
+	if err != nil {
+		return nil, err
+	}
+
+	return h.mapper.ToCreateUserByAdminResponse(res), nil
+}
+
 func (h *managementHandler) DeleteUserById(ctx context.Context, req *authv1.DeleteUserByIdRequest) (*emptypb.Empty, error) {
 	request := h.mapper.ToDeleteUserByIdRequest(req)
 	if err := h.validation.Parse(ctx, request); err != nil {

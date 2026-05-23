@@ -19,6 +19,7 @@ func RegisterRoutes(rg *gin.RouterGroup, h Handler, authMw gin.HandlerFunc, auth
 		adminGroup.Use(authMw, authorizationMw)
 		{
 			adminGroup.GET("", h.ListUsers)
+			adminGroup.POST("", h.AdminCreateUser)
 			adminGroup.GET("/:userId", h.AdminGetUserById)
 			adminGroup.PATCH("/:userId", h.AdminUpdateUserById)
 			adminGroup.DELETE("/:userId", h.DeleteUserById)

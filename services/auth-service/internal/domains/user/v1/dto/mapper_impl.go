@@ -17,11 +17,43 @@ import (
 
 type HandlerMapperImpl struct{}
 
+func (c *HandlerMapperImpl) ToAdminCreateUserInput(source *CreateUserByAdminRequest) *AdminCreateUserInput {
+	var pDtoAdminCreateUserInput *AdminCreateUserInput
+	if source != nil {
+		var dtoAdminCreateUserInput AdminCreateUserInput
+		dtoAdminCreateUserInput.Email = (*source).Email
+		dtoAdminCreateUserInput.Password = (*source).Password
+		dtoAdminCreateUserInput.RoleId = converter.StringToUUID((*source).RoleId)
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoAdminCreateUserInput.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoAdminCreateUserInput.Phone = &xstring2
+		}
+		dtoAdminCreateUserInput.DateOfBirth = c.pTimeTimeToPTimeTime((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender(*(*source).Gender)
+			dtoAdminCreateUserInput.Gender = &enumGender
+		}
+		if (*source).EmailVerified != nil {
+			xbool := *(*source).EmailVerified
+			dtoAdminCreateUserInput.EmailVerified = &xbool
+		}
+		if (*source).PhoneVerified != nil {
+			xbool2 := *(*source).PhoneVerified
+			dtoAdminCreateUserInput.PhoneVerified = &xbool2
+		}
+		pDtoAdminCreateUserInput = &dtoAdminCreateUserInput
+	}
+	return pDtoAdminCreateUserInput
+}
 func (c *HandlerMapperImpl) ToAdminGetUserByIdInput(source *GetUserByIdRequest) *AdminGetUserByIdInput {
 	var pDtoAdminGetUserByIdInput *AdminGetUserByIdInput
 	if source != nil {
 		var dtoAdminGetUserByIdInput AdminGetUserByIdInput
-		dtoAdminGetUserByIdInput.UserId = (*source).UserId
+		dtoAdminGetUserByIdInput.UserId = converter.StringToUUID((*source).UserId)
 		pDtoAdminGetUserByIdInput = &dtoAdminGetUserByIdInput
 	}
 	return pDtoAdminGetUserByIdInput
@@ -30,7 +62,7 @@ func (c *HandlerMapperImpl) ToAdminUpdateUserByIdInput(source *UpdateUserByIdReq
 	var pDtoAdminUpdateUserByIdInput *AdminUpdateUserByIdInput
 	if source != nil {
 		var dtoAdminUpdateUserByIdInput AdminUpdateUserByIdInput
-		dtoAdminUpdateUserByIdInput.UserId = (*source).UserId
+		dtoAdminUpdateUserByIdInput.UserId = converter.StringToUUID((*source).UserId)
 		if (*source).Name != nil {
 			xstring := *(*source).Name
 			dtoAdminUpdateUserByIdInput.Name = &xstring
@@ -56,6 +88,47 @@ func (c *HandlerMapperImpl) ToAdminUpdateUserByIdInput(source *UpdateUserByIdReq
 	}
 	return pDtoAdminUpdateUserByIdInput
 }
+func (c *HandlerMapperImpl) ToCreateUserByAdminRequest(source *v1.CreateUserByAdminRequest) *CreateUserByAdminRequest {
+	var pDtoCreateUserByAdminRequest *CreateUserByAdminRequest
+	if source != nil {
+		var dtoCreateUserByAdminRequest CreateUserByAdminRequest
+		dtoCreateUserByAdminRequest.Email = (*source).Email
+		dtoCreateUserByAdminRequest.Password = (*source).Password
+		dtoCreateUserByAdminRequest.RoleId = (*source).RoleId
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoCreateUserByAdminRequest.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoCreateUserByAdminRequest.Phone = &xstring2
+		}
+		dtoCreateUserByAdminRequest.DateOfBirth = converter.TimestampToTimePtr((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := ProtoToEnumGender(*(*source).Gender)
+			dtoCreateUserByAdminRequest.Gender = &enumGender
+		}
+		if (*source).EmailVerified != nil {
+			xbool := *(*source).EmailVerified
+			dtoCreateUserByAdminRequest.EmailVerified = &xbool
+		}
+		if (*source).PhoneVerified != nil {
+			xbool2 := *(*source).PhoneVerified
+			dtoCreateUserByAdminRequest.PhoneVerified = &xbool2
+		}
+		pDtoCreateUserByAdminRequest = &dtoCreateUserByAdminRequest
+	}
+	return pDtoCreateUserByAdminRequest
+}
+func (c *HandlerMapperImpl) ToCreateUserByAdminResponse(source *AdminCreateUserResponse) *v1.CreateUserByAdminResponse {
+	var pAuthv1CreateUserByAdminResponse *v1.CreateUserByAdminResponse
+	if source != nil {
+		var authv1CreateUserByAdminResponse v1.CreateUserByAdminResponse
+		authv1CreateUserByAdminResponse.User = c.pDtoUserResponseToPAuthv1User((*source).User)
+		pAuthv1CreateUserByAdminResponse = &authv1CreateUserByAdminResponse
+	}
+	return pAuthv1CreateUserByAdminResponse
+}
 func (c *HandlerMapperImpl) ToDeleteUserByIdRequest(source *v1.DeleteUserByIdRequest) *DeleteUserByIdRequest {
 	var pDtoDeleteUserByIdRequest *DeleteUserByIdRequest
 	if source != nil {
@@ -69,7 +142,7 @@ func (c *HandlerMapperImpl) ToDeleteUserInput(source *DeleteUserByIdRequest) *De
 	var pDtoDeleteUserInput *DeleteUserInput
 	if source != nil {
 		var dtoDeleteUserInput DeleteUserInput
-		dtoDeleteUserInput.UserId = (*source).UserId
+		dtoDeleteUserInput.UserId = converter.StringToUUID((*source).UserId)
 		pDtoDeleteUserInput = &dtoDeleteUserInput
 	}
 	return pDtoDeleteUserInput
@@ -111,8 +184,8 @@ func (c *HandlerMapperImpl) ToListUsersInput(source *ListUsersRequest) *ListUser
 			dtoListUsersInput.Search = &xstring
 		}
 		if (*source).RoleId != nil {
-			xstring2 := *(*source).RoleId
-			dtoListUsersInput.RoleId = &xstring2
+			uuidUUID := converter.StringToUUID(*(*source).RoleId)
+			dtoListUsersInput.RoleId = &uuidUUID
 		}
 		pDtoListUsersInput = &dtoListUsersInput
 	}
@@ -391,6 +464,69 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) 
 
 type RepositoryMapperImpl struct{}
 
+func (c *RepositoryMapperImpl) ToAdminCreateUserParams(source *AdminCreateUserParams) *sqlc.AdminCreateUserParams {
+	var pSqlcAdminCreateUserParams *sqlc.AdminCreateUserParams
+	if source != nil {
+		var sqlcAdminCreateUserParams sqlc.AdminCreateUserParams
+		sqlcAdminCreateUserParams.Email = (*source).Email
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			sqlcAdminCreateUserParams.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			sqlcAdminCreateUserParams.Phone = &xstring2
+		}
+		sqlcAdminCreateUserParams.DateOfBirth = c.pTimeTimeToPTimeTime2((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender2(*(*source).Gender)
+			sqlcAdminCreateUserParams.Gender = &enumGender
+		}
+		sqlcAdminCreateUserParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		if (*source).EmailVerified != nil {
+			xbool := *(*source).EmailVerified
+			sqlcAdminCreateUserParams.EmailVerified = &xbool
+		}
+		if (*source).PhoneVerified != nil {
+			xbool2 := *(*source).PhoneVerified
+			sqlcAdminCreateUserParams.PhoneVerified = &xbool2
+		}
+		pSqlcAdminCreateUserParams = &sqlcAdminCreateUserParams
+	}
+	return pSqlcAdminCreateUserParams
+}
+func (c *RepositoryMapperImpl) ToAdminCreateUserResult(source *sqlc.AdminCreateUserRow) *AdminCreateUserResult {
+	var pDtoAdminCreateUserResult *AdminCreateUserResult
+	if source != nil {
+		var dtoAdminCreateUserResult AdminCreateUserResult
+		dtoAdminCreateUserResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoAdminCreateUserResult.Email = (*source).Email
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoAdminCreateUserResult.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoAdminCreateUserResult.Phone = &xstring2
+		}
+		if (*source).Avatar != nil {
+			xstring3 := *(*source).Avatar
+			dtoAdminCreateUserResult.Avatar = &xstring3
+		}
+		dtoAdminCreateUserResult.DateOfBirth = c.pTimeTimeToPTimeTime2((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender2(*(*source).Gender)
+			dtoAdminCreateUserResult.Gender = &enumGender
+		}
+		dtoAdminCreateUserResult.EmailVerified = (*source).EmailVerified
+		dtoAdminCreateUserResult.PhoneVerified = (*source).PhoneVerified
+		dtoAdminCreateUserResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		dtoAdminCreateUserResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoAdminCreateUserResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
+		pDtoAdminCreateUserResult = &dtoAdminCreateUserResult
+	}
+	return pDtoAdminCreateUserResult
+}
 func (c *RepositoryMapperImpl) ToAdminUpdateUserByIdParams(source *AdminUpdateUserByIdParams) *sqlc.AdminUpdateUserByIdParams {
 	var pSqlcAdminUpdateUserByIdParams *sqlc.AdminUpdateUserByIdParams
 	if source != nil {
@@ -533,6 +669,15 @@ func (c *RepositoryMapperImpl) ToCreateUserResult(source *sqlc.CreateUserRow) *C
 		pDtoCreateUserResult = &dtoCreateUserResult
 	}
 	return pDtoCreateUserResult
+}
+func (c *RepositoryMapperImpl) ToGetRoleNameCodeByIdParams(source *GetRoleNameCodeByIdParams) *sqlc.GetRoleNameCodeByIdParams {
+	var pSqlcGetRoleNameCodeByIdParams *sqlc.GetRoleNameCodeByIdParams
+	if source != nil {
+		var sqlcGetRoleNameCodeByIdParams sqlc.GetRoleNameCodeByIdParams
+		sqlcGetRoleNameCodeByIdParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		pSqlcGetRoleNameCodeByIdParams = &sqlcGetRoleNameCodeByIdParams
+	}
+	return pSqlcGetRoleNameCodeByIdParams
 }
 func (c *RepositoryMapperImpl) ToGetUserByIdParams(source *GetUserByIdParams) *sqlc.GetUserByIdParams {
 	var pSqlcGetUserByIdParams *sqlc.GetUserByIdParams

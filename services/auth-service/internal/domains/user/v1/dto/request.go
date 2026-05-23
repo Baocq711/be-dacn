@@ -42,3 +42,15 @@ type UpdateUserByIdRequest struct {
 type DeleteUserByIdRequest struct {
 	UserId string `field:"userId" validate:"required,uuid" mod:"trim"`
 }
+
+type CreateUserByAdminRequest struct {
+	Email         string       `field:"email" validate:"required,email" mod:"trim"`
+	Password      string       `field:"password" validate:"required,min=8"`
+	RoleId        string       `field:"roleId" validate:"required,uuid" mod:"trim"`
+	Name          *string      `field:"name" validate:"omitempty" mod:"trim"`
+	Phone         *string      `field:"phone" validate:"omitempty,e164" mod:"trim"`
+	DateOfBirth   *time.Time   `field:"dateOfBirth" validate:"omitempty"`
+	Gender        *enum.Gender `field:"gender" validate:"omitempty,oneof=0 1 2"`
+	EmailVerified *bool        `field:"emailVerified" validate:"omitempty"`
+	PhoneVerified *bool        `field:"phoneVerified" validate:"omitempty"`
+}

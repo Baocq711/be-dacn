@@ -35,6 +35,44 @@ type Querier interface {
 	//    product_id,
 	//    created_at
 	AddToWishlist(ctx context.Context, arg *AddToWishlistParams) ([]*AddToWishlistRow, error)
+	//AdminCreateUser
+	//
+	//  INSERT INTO
+	//    users (
+	//      email,
+	//      name,
+	//      phone,
+	//      date_of_birth,
+	//      gender,
+	//      role_id,
+	//      email_verified,
+	//      phone_verified
+	//    )
+	//  VALUES
+	//    (
+	//      $1,
+	//      $2,
+	//      $3,
+	//      $4,
+	//      $5,
+	//      $6,
+	//      COALESCE($7::boolean, false),
+	//      COALESCE($8::boolean, false)
+	//    )
+	//  RETURNING
+	//    id AS user_id,
+	//    email,
+	//    name,
+	//    phone,
+	//    avatar,
+	//    date_of_birth,
+	//    gender,
+	//    email_verified,
+	//    phone_verified,
+	//    role_id,
+	//    created_at,
+	//    updated_at
+	AdminCreateUser(ctx context.Context, arg *AdminCreateUserParams) (*AdminCreateUserRow, error)
 	//AdminUpdateUserById
 	//
 	//  UPDATE users
@@ -678,6 +716,16 @@ type Querier interface {
 	//    id = $1::UUID
 	//    AND deleted_at IS NULL
 	GetRoleById(ctx context.Context, arg *GetRoleByIdParams) (*GetRoleByIdRow, error)
+	//GetRoleNameCodeById
+	//
+	//  SELECT
+	//    code,
+	//    name
+	//  FROM
+	//    roles
+	//  WHERE
+	//    id = $1
+	GetRoleNameCodeById(ctx context.Context, arg *GetRoleNameCodeByIdParams) (*GetRoleNameCodeByIdRow, error)
 	//GetUserById
 	//
 	//  SELECT

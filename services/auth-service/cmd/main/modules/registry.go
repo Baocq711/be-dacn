@@ -66,6 +66,8 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 		Grpc:       grpc,
 		Validation: deps.Validation,
 		Cloudinary: cloudinaryClient,
+		Tx:         txManager,
+		Hasher:     deps.Hasher,
 	})
 
 	authHandler := InitAuthModule(AuthModuleDeps{

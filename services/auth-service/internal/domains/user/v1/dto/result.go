@@ -77,3 +77,20 @@ type AdminUpdateUserByIdResult struct {
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 }
+
+type AdminCreateUserResult struct {
+	UserId        uuid.UUID
+	Email         string
+	Name          *string
+	Phone         *string
+	Avatar        *string
+	DateOfBirth   *time.Time
+	Gender        *userEnum.Gender
+	EmailVerified bool
+	PhoneVerified bool
+	RoleId        uuid.UUID
+	RoleCode      string
+	RoleName      string
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}

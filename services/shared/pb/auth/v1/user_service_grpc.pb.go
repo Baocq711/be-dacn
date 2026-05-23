@@ -236,10 +236,11 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	UserManagementService_ListUsers_FullMethodName      = "/auth.v1.UserManagementService/ListUsers"
-	UserManagementService_GetUserById_FullMethodName    = "/auth.v1.UserManagementService/GetUserById"
-	UserManagementService_UpdateUserById_FullMethodName = "/auth.v1.UserManagementService/UpdateUserById"
-	UserManagementService_DeleteUserById_FullMethodName = "/auth.v1.UserManagementService/DeleteUserById"
+	UserManagementService_ListUsers_FullMethodName         = "/auth.v1.UserManagementService/ListUsers"
+	UserManagementService_GetUserById_FullMethodName       = "/auth.v1.UserManagementService/GetUserById"
+	UserManagementService_CreateUserByAdmin_FullMethodName = "/auth.v1.UserManagementService/CreateUserByAdmin"
+	UserManagementService_UpdateUserById_FullMethodName    = "/auth.v1.UserManagementService/UpdateUserById"
+	UserManagementService_DeleteUserById_FullMethodName    = "/auth.v1.UserManagementService/DeleteUserById"
 )
 
 // UserManagementServiceClient is the client API for UserManagementService service.
@@ -248,6 +249,7 @@ const (
 type UserManagementServiceClient interface {
 	ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersResponse, error)
 	GetUserById(ctx context.Context, in *GetUserByIdRequest, opts ...grpc.CallOption) (*GetUserByIdResponse, error)
+	CreateUserByAdmin(ctx context.Context, in *CreateUserByAdminRequest, opts ...grpc.CallOption) (*CreateUserByAdminResponse, error)
 	UpdateUserById(ctx context.Context, in *UpdateUserByIdRequest, opts ...grpc.CallOption) (*UpdateUserByIdResponse, error)
 	DeleteUserById(ctx context.Context, in *DeleteUserByIdRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
@@ -280,6 +282,16 @@ func (c *userManagementServiceClient) GetUserById(ctx context.Context, in *GetUs
 	return out, nil
 }
 
+func (c *userManagementServiceClient) CreateUserByAdmin(ctx context.Context, in *CreateUserByAdminRequest, opts ...grpc.CallOption) (*CreateUserByAdminResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateUserByAdminResponse)
+	err := c.cc.Invoke(ctx, UserManagementService_CreateUserByAdmin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *userManagementServiceClient) UpdateUserById(ctx context.Context, in *UpdateUserByIdRequest, opts ...grpc.CallOption) (*UpdateUserByIdResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpdateUserByIdResponse)
@@ -306,6 +318,7 @@ func (c *userManagementServiceClient) DeleteUserById(ctx context.Context, in *De
 type UserManagementServiceServer interface {
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error)
 	GetUserById(context.Context, *GetUserByIdRequest) (*GetUserByIdResponse, error)
+	CreateUserByAdmin(context.Context, *CreateUserByAdminRequest) (*CreateUserByAdminResponse, error)
 	UpdateUserById(context.Context, *UpdateUserByIdRequest) (*UpdateUserByIdResponse, error)
 	DeleteUserById(context.Context, *DeleteUserByIdRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedUserManagementServiceServer()
@@ -323,6 +336,9 @@ func (UnimplementedUserManagementServiceServer) ListUsers(context.Context, *List
 }
 func (UnimplementedUserManagementServiceServer) GetUserById(context.Context, *GetUserByIdRequest) (*GetUserByIdResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetUserById not implemented")
+}
+func (UnimplementedUserManagementServiceServer) CreateUserByAdmin(context.Context, *CreateUserByAdminRequest) (*CreateUserByAdminResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateUserByAdmin not implemented")
 }
 func (UnimplementedUserManagementServiceServer) UpdateUserById(context.Context, *UpdateUserByIdRequest) (*UpdateUserByIdResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateUserById not implemented")
@@ -387,6 +403,24 @@ func _UserManagementService_GetUserById_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserManagementService_CreateUserByAdmin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateUserByAdminRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserManagementServiceServer).CreateUserByAdmin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserManagementService_CreateUserByAdmin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserManagementServiceServer).CreateUserByAdmin(ctx, req.(*CreateUserByAdminRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _UserManagementService_UpdateUserById_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UpdateUserByIdRequest)
 	if err := dec(in); err != nil {
@@ -437,6 +471,10 @@ var UserManagementService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetUserById",
 			Handler:    _UserManagementService_GetUserById_Handler,
+		},
+		{
+			MethodName: "CreateUserByAdmin",
+			Handler:    _UserManagementService_CreateUserByAdmin_Handler,
 		},
 		{
 			MethodName: "UpdateUserById",

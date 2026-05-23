@@ -5,6 +5,7 @@ import (
 
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum"
 	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
+	uuid "github.com/google/uuid"
 )
 
 type UpdateMeInput struct {
@@ -22,15 +23,15 @@ type UploadAvatarInput struct {
 type ListUsersInput struct {
 	Pagination *dto.PaginationRequest
 	Search     *string
-	RoleId     *string
+	RoleId     *uuid.UUID
 }
 
 type AdminGetUserByIdInput struct {
-	UserId string
+	UserId uuid.UUID
 }
 
 type AdminUpdateUserByIdInput struct {
-	UserId        string
+	UserId        uuid.UUID
 	Name          *string
 	Phone         *string
 	DateOfBirth   *time.Time
@@ -40,5 +41,17 @@ type AdminUpdateUserByIdInput struct {
 }
 
 type DeleteUserInput struct {
-	UserId string
+	UserId uuid.UUID
+}
+
+type AdminCreateUserInput struct {
+	Email         string
+	Password      string
+	RoleId        uuid.UUID
+	Name          *string
+	Phone         *string
+	DateOfBirth   *time.Time
+	Gender        *enum.Gender
+	EmailVerified *bool
+	PhoneVerified *bool
 }

@@ -14,6 +14,136 @@ import (
 	"github.com/google/uuid"
 )
 
+const adminCreateUser = `-- name: AdminCreateUser :one
+INSERT INTO
+  users (
+    email,
+    name,
+    phone,
+    date_of_birth,
+    gender,
+    role_id,
+    email_verified,
+    phone_verified
+  )
+VALUES
+  (
+    $1,
+    $2,
+    $3,
+    $4,
+    $5,
+    $6,
+    COALESCE($7::boolean, false),
+    COALESCE($8::boolean, false)
+  )
+RETURNING
+  id AS user_id,
+  email,
+  name,
+  phone,
+  avatar,
+  date_of_birth,
+  gender,
+  email_verified,
+  phone_verified,
+  role_id,
+  created_at,
+  updated_at
+`
+
+type AdminCreateUserParams struct {
+	Email         string           `db:"email"`
+	Name          *string          `db:"name"`
+	Phone         *string          `db:"phone"`
+	DateOfBirth   *time.Time       `db:"date_of_birth"`
+	Gender        *userEnum.Gender `db:"gender"`
+	RoleId        uuid.UUID        `db:"role_id"`
+	EmailVerified *bool            `db:"email_verified"`
+	PhoneVerified *bool            `db:"phone_verified"`
+}
+
+type AdminCreateUserRow struct {
+	UserId        uuid.UUID        `db:"user_id"`
+	Email         string           `db:"email"`
+	Name          *string          `db:"name"`
+	Phone         *string          `db:"phone"`
+	Avatar        *string          `db:"avatar"`
+	DateOfBirth   *time.Time       `db:"date_of_birth"`
+	Gender        *userEnum.Gender `db:"gender"`
+	EmailVerified bool             `db:"email_verified"`
+	PhoneVerified bool             `db:"phone_verified"`
+	RoleId        uuid.UUID        `db:"role_id"`
+	CreatedAt     time.Time        `db:"created_at"`
+	UpdatedAt     time.Time        `db:"updated_at"`
+}
+
+// AdminCreateUser
+//
+//	INSERT INTO
+//	  users (
+//	    email,
+//	    name,
+//	    phone,
+//	    date_of_birth,
+//	    gender,
+//	    role_id,
+//	    email_verified,
+//	    phone_verified
+//	  )
+//	VALUES
+//	  (
+//	    $1,
+//	    $2,
+//	    $3,
+//	    $4,
+//	    $5,
+//	    $6,
+//	    COALESCE($7::boolean, false),
+//	    COALESCE($8::boolean, false)
+//	  )
+//	RETURNING
+//	  id AS user_id,
+//	  email,
+//	  name,
+//	  phone,
+//	  avatar,
+//	  date_of_birth,
+//	  gender,
+//	  email_verified,
+//	  phone_verified,
+//	  role_id,
+//	  created_at,
+//	  updated_at
+func (q *Queries) AdminCreateUser(ctx context.Context, arg *AdminCreateUserParams) (*AdminCreateUserRow, error) {
+	row := q.db.QueryRow(ctx, adminCreateUser,
+		arg.Email,
+		arg.Name,
+		arg.Phone,
+		arg.DateOfBirth,
+		arg.Gender,
+		arg.RoleId,
+		arg.EmailVerified,
+		arg.PhoneVerified,
+	)
+	var i AdminCreateUserRow
+	err := row.Scan(
+		&i.UserId,
+		&i.Email,
+		&i.Name,
+		&i.Phone,
+		&i.Avatar,
+		&i.DateOfBirth,
+		&i.Gender,
+		&i.EmailVerified,
+		&i.PhoneVerified,
+		&i.RoleId,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return &i, err
+}
+
 const adminUpdateUserById = `-- name: AdminUpdateUserById :one
 UPDATE users
 SET
@@ -266,6 +396,41 @@ func (q *Queries) CreateUser(ctx context.Context, arg *CreateUserParams) (*Creat
 	row := q.db.QueryRow(ctx, createUser, arg.Email, arg.Name, arg.RoleId)
 	var i CreateUserRow
 	err := row.Scan(&i.UserId, &i.RoleId)
+	return &i, err
+}
+
+const getRoleNameCodeById = `-- name: GetRoleNameCodeById :one
+SELECT
+  code,
+  name
+FROM
+  roles
+WHERE
+  id = $1
+`
+
+type GetRoleNameCodeByIdParams struct {
+	RoleId uuid.UUID `db:"role_id"`
+}
+
+type GetRoleNameCodeByIdRow struct {
+	Code string `db:"code"`
+	Name string `db:"name"`
+}
+
+// GetRoleNameCodeById
+//
+//	SELECT
+//	  code,
+//	  name
+//	FROM
+//	  roles
+//	WHERE
+//	  id = $1
+func (q *Queries) GetRoleNameCodeById(ctx context.Context, arg *GetRoleNameCodeByIdParams) (*GetRoleNameCodeByIdRow, error) {
+	row := q.db.QueryRow(ctx, getRoleNameCodeById, arg.RoleId)
+	var i GetRoleNameCodeByIdRow
+	err := row.Scan(&i.Code, &i.Name)
 	return &i, err
 }
 

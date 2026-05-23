@@ -55,3 +55,7 @@ type AdminGetUserByIdResponse struct {
 type AdminUpdateUserByIdResponse struct {
 	User *UserResponse `json:"user"`
 }
+
+type AdminCreateUserResponse struct {
+	User *UserResponse `json:"user"`
+}

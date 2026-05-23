@@ -34,6 +34,7 @@ type HandlerMapper interface {
 	ToGetUserByIdRequest(*authv1.GetUserByIdRequest) *GetUserByIdRequest
 	ToUpdateUserByIdRequest(*authv1.UpdateUserByIdRequest) *UpdateUserByIdRequest
 	ToDeleteUserByIdRequest(*authv1.DeleteUserByIdRequest) *DeleteUserByIdRequest
+	ToCreateUserByAdminRequest(*authv1.CreateUserByAdminRequest) *CreateUserByAdminRequest
 
 	ToGetMeResponse(*GetMeResponse) *authv1.GetMeResponse
 	ToUpdateMeResponse(*UpdateMeResponse) *authv1.UpdateMeResponse
@@ -41,6 +42,7 @@ type HandlerMapper interface {
 	ToListUsersResponse(*ListUsersResponse) *authv1.ListUsersResponse
 	ToGetUserByIdResponse(*AdminGetUserByIdResponse) *authv1.GetUserByIdResponse
 	ToUpdateUserByIdResponse(*AdminUpdateUserByIdResponse) *authv1.UpdateUserByIdResponse
+	ToCreateUserByAdminResponse(*AdminCreateUserResponse) *authv1.CreateUserByAdminResponse
 
 	ToUpdateMeInput(*UpdateMeRequest) *UpdateMeInput
 	ToUploadAvatarInput(*UploadAvatarRequest) *UploadAvatarInput
@@ -48,6 +50,7 @@ type HandlerMapper interface {
 	ToAdminGetUserByIdInput(*GetUserByIdRequest) *AdminGetUserByIdInput
 	ToAdminUpdateUserByIdInput(*UpdateUserByIdRequest) *AdminUpdateUserByIdInput
 	ToDeleteUserInput(*DeleteUserByIdRequest) *DeleteUserInput
+	ToAdminCreateUserInput(*CreateUserByAdminRequest) *AdminCreateUserInput
 }
 
 // goverter:converter
@@ -78,10 +81,14 @@ type RepositoryMapper interface {
 	ToCountUsersParams(*CountUsersParams) *sqlc.CountUsersParams
 	ToAdminUpdateUserByIdParams(*AdminUpdateUserByIdParams) *sqlc.AdminUpdateUserByIdParams
 	ToSoftDeleteUserParams(*SoftDeleteUserParams) *sqlc.SoftDeleteUserParams
+	ToAdminCreateUserParams(*AdminCreateUserParams) *sqlc.AdminCreateUserParams
+	ToGetRoleNameCodeByIdParams(*GetRoleNameCodeByIdParams) *sqlc.GetRoleNameCodeByIdParams
 
 	ToCreateUserResult(*sqlc.CreateUserRow) *CreateUserResult
 	ToGetUserByIdResult(*sqlc.GetUserByIdRow) *GetUserByIdResult
 	ToUpdateUserByIdResult(*sqlc.UpdateUserByIdRow) *UpdateUserByIdResult
 	ToAdminUpdateUserByIdResult(*sqlc.AdminUpdateUserByIdRow) *AdminUpdateUserByIdResult
 	ToAdminUserResult(*sqlc.ListUsersRow) *AdminUserResult
+	// goverter:ignore RoleCode RoleName
+	ToAdminCreateUserResult(*sqlc.AdminCreateUserRow) *AdminCreateUserResult
 }

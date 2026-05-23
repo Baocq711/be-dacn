@@ -22,6 +22,7 @@ type Handler interface {
 	AdminGetUserById(c *gin.Context)
 	AdminUpdateUserById(c *gin.Context)
 	DeleteUserById(c *gin.Context)
+	AdminCreateUser(c *gin.Context)
 }
 
 type handler struct {
@@ -192,6 +193,24 @@ func (h *handler) AdminUpdateUserById(c *gin.Context) {
 	}
 
 	response.Ok(c, h.mapper.ToAdminUpdateUserByIdResponse(res))
+}
+
+func (h *handler) AdminCreateUser(c *gin.Context) {
+	body, err := validate.JSON[AdminCreateUserBody](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &AdminCreateUserRequest{Body: *body}
+
+	res, err := h.service.AdminCreateUser(c.Request.Context(), h.mapper.ToAdminCreateUserInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Created(c, h.mapper.ToAdminCreateUserResponse(res))
 }
 
 func (h *handler) DeleteUserById(c *gin.Context) {

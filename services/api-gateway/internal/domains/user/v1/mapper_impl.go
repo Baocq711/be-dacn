@@ -13,6 +13,15 @@ import (
 
 type ClientMapperImpl struct{}
 
+func (c *ClientMapperImpl) ToAdminCreateUserResult(source *v1.CreateUserByAdminResponse) *AdminCreateUserResult {
+	var pV1AdminCreateUserResult *AdminCreateUserResult
+	if source != nil {
+		var v1AdminCreateUserResult AdminCreateUserResult
+		v1AdminCreateUserResult.User = c.userToResult((*source).User)
+		pV1AdminCreateUserResult = &v1AdminCreateUserResult
+	}
+	return pV1AdminCreateUserResult
+}
 func (c *ClientMapperImpl) ToAdminGetUserByIdResult(source *v1.GetUserByIdResponse) *AdminGetUserByIdResult {
 	var pV1AdminGetUserByIdResult *AdminGetUserByIdResult
 	if source != nil {
@@ -30,6 +39,38 @@ func (c *ClientMapperImpl) ToAdminUpdateUserByIdResult(source *v1.UpdateUserById
 		pV1AdminUpdateUserByIdResult = &v1AdminUpdateUserByIdResult
 	}
 	return pV1AdminUpdateUserByIdResult
+}
+func (c *ClientMapperImpl) ToCreateUserByAdminRequest(source *AdminCreateUserInput) *v1.CreateUserByAdminRequest {
+	var pAuthv1CreateUserByAdminRequest *v1.CreateUserByAdminRequest
+	if source != nil {
+		var authv1CreateUserByAdminRequest v1.CreateUserByAdminRequest
+		authv1CreateUserByAdminRequest.Email = (*source).Email
+		authv1CreateUserByAdminRequest.Password = (*source).Password
+		authv1CreateUserByAdminRequest.RoleId = (*source).RoleId
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			authv1CreateUserByAdminRequest.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			authv1CreateUserByAdminRequest.Phone = &xstring2
+		}
+		authv1CreateUserByAdminRequest.DateOfBirth = c.pTimeTimeToPTimestamppbTimestamp((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			authv1Gender := EnumToProtoGender(*(*source).Gender)
+			authv1CreateUserByAdminRequest.Gender = &authv1Gender
+		}
+		if (*source).EmailVerified != nil {
+			xbool := *(*source).EmailVerified
+			authv1CreateUserByAdminRequest.EmailVerified = &xbool
+		}
+		if (*source).PhoneVerified != nil {
+			xbool2 := *(*source).PhoneVerified
+			authv1CreateUserByAdminRequest.PhoneVerified = &xbool2
+		}
+		pAuthv1CreateUserByAdminRequest = &authv1CreateUserByAdminRequest
+	}
+	return pAuthv1CreateUserByAdminRequest
 }
 func (c *ClientMapperImpl) ToDeleteUserByIdRequest(source *DeleteUserByIdInput) *v1.DeleteUserByIdRequest {
 	var pAuthv1DeleteUserByIdRequest *v1.DeleteUserByIdRequest
@@ -232,6 +273,50 @@ func (c *ClientMapperImpl) userToResult(source *v1.User) *User {
 
 type HandlerMapperImpl struct{}
 
+func (c *HandlerMapperImpl) ToAdminCreateUserInput(source *AdminCreateUserRequest) *AdminCreateUserInput {
+	var pV1AdminCreateUserInput *AdminCreateUserInput
+	if source != nil {
+		var v1AdminCreateUserInput AdminCreateUserInput
+		v1AdminCreateUserInput.Email = (*source).Body.Email
+		v1AdminCreateUserInput.Password = (*source).Body.Password
+		v1AdminCreateUserInput.RoleId = (*source).Body.RoleId
+		if (*source).Body.Name != nil {
+			xstring := *(*source).Body.Name
+			v1AdminCreateUserInput.Name = &xstring
+		}
+		if (*source).Body.Phone != nil {
+			xstring2 := *(*source).Body.Phone
+			v1AdminCreateUserInput.Phone = &xstring2
+		}
+		if (*source).Body.DateOfBirth != nil {
+			timeTime := converter.StringToTime(*(*source).Body.DateOfBirth)
+			v1AdminCreateUserInput.DateOfBirth = &timeTime
+		}
+		if (*source).Body.Gender != nil {
+			enumGender := GenderStringToEnum(*(*source).Body.Gender)
+			v1AdminCreateUserInput.Gender = &enumGender
+		}
+		if (*source).Body.EmailVerified != nil {
+			xbool := *(*source).Body.EmailVerified
+			v1AdminCreateUserInput.EmailVerified = &xbool
+		}
+		if (*source).Body.PhoneVerified != nil {
+			xbool2 := *(*source).Body.PhoneVerified
+			v1AdminCreateUserInput.PhoneVerified = &xbool2
+		}
+		pV1AdminCreateUserInput = &v1AdminCreateUserInput
+	}
+	return pV1AdminCreateUserInput
+}
+func (c *HandlerMapperImpl) ToAdminCreateUserResponse(source *AdminCreateUserResult) *AdminCreateUserResponse {
+	var pV1AdminCreateUserResponse *AdminCreateUserResponse
+	if source != nil {
+		var v1AdminCreateUserResponse AdminCreateUserResponse
+		v1AdminCreateUserResponse.User = c.userToResponse((*source).User)
+		pV1AdminCreateUserResponse = &v1AdminCreateUserResponse
+	}
+	return pV1AdminCreateUserResponse
+}
 func (c *HandlerMapperImpl) ToAdminGetUserByIdInput(source *AdminGetUserByIdRequest) *AdminGetUserByIdInput {
 	var pV1AdminGetUserByIdInput *AdminGetUserByIdInput
 	if source != nil {

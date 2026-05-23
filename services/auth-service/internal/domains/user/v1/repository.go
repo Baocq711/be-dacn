@@ -21,6 +21,8 @@ type Repository interface {
 	CountUsers(context.Context, *dto.CountUsersParams) (int64, error)
 	AdminUpdateUserById(context.Context, *dto.AdminUpdateUserByIdParams) (*dto.AdminUpdateUserByIdResult, error)
 	SoftDeleteUser(context.Context, *dto.SoftDeleteUserParams) error
+	AdminCreateUser(context.Context, *dto.AdminCreateUserParams) (*dto.AdminCreateUserResult, error)
+	GetRoleNameCodeById(context.Context, uuid.UUID) (code, name string, err error)
 }
 
 type repository struct {
@@ -136,4 +138,38 @@ func (r *repository) SoftDeleteUser(ctx context.Context, params *dto.SoftDeleteU
 		return dbError
 	}
 	return nil
+}
+
+func (r *repository) AdminCreateUser(ctx context.Context, params *dto.AdminCreateUserParams) (*dto.AdminCreateUserResult, error) {
+	row, err := r.q.AdminCreateUser(ctx, r.mapper.ToAdminCreateUserParams(params))
+	if err != nil {
+		if dbError := db.HandleDBError(err); dbError != nil {
+			if errors.Is(dbError, db.ErrUniqueViolation) {
+				return nil, ErrEmailAlreadyExists
+			}
+			return nil, dbError
+		}
+	}
+
+	result := r.mapper.ToAdminCreateUserResult(row)
+
+	code, name, err := r.GetRoleNameCodeById(ctx, result.RoleId)
+	if err != nil {
+		return nil, err
+	}
+	result.RoleCode = code
+	result.RoleName = name
+
+	return result, nil
+}
+
+func (r *repository) GetRoleNameCodeById(ctx context.Context, roleId uuid.UUID) (string, string, error) {
+	row, err := r.q.GetRoleNameCodeById(ctx, r.mapper.ToGetRoleNameCodeByIdParams(&dto.GetRoleNameCodeByIdParams{RoleId: roleId}))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return "", "", ErrUserNotFound
+		}
+		return "", "", dbError
+	}
+	return row.Code, row.Name, nil
 }

@@ -34,6 +34,8 @@ type HandlerMapper interface {
 	ToAdminUpdateUserByIdInput(*AdminUpdateUserByIdRequest) *AdminUpdateUserByIdInput
 	// goverter:autoMap Uri
 	ToDeleteUserByIdInput(*DeleteUserByIdRequest) *DeleteUserByIdInput
+	// goverter:autoMap Body
+	ToAdminCreateUserInput(*AdminCreateUserRequest) *AdminCreateUserInput
 
 	ToGetMeResponse(*GetMeResult) *GetMeResponse
 	ToUpdateMeResponse(*UpdateMeResult) *UpdateMeResponse
@@ -41,6 +43,7 @@ type HandlerMapper interface {
 	ToListUsersResponse(*ListUsersResult) *ListUsersResponse
 	ToAdminGetUserByIdResponse(*AdminGetUserByIdResult) *AdminGetUserByIdResponse
 	ToAdminUpdateUserByIdResponse(*AdminUpdateUserByIdResult) *AdminUpdateUserByIdResponse
+	ToAdminCreateUserResponse(*AdminCreateUserResult) *AdminCreateUserResponse
 
 	userToResponse(*User) *UserResponse
 }
@@ -70,6 +73,7 @@ type ClientMapper interface {
 	ToGetUserByIdRequest(*AdminGetUserByIdInput) *authv1.GetUserByIdRequest
 	ToUpdateUserByIdRequest(*AdminUpdateUserByIdInput) *authv1.UpdateUserByIdRequest
 	ToDeleteUserByIdRequest(*DeleteUserByIdInput) *authv1.DeleteUserByIdRequest
+	ToCreateUserByAdminRequest(*AdminCreateUserInput) *authv1.CreateUserByAdminRequest
 
 	ToGetMeResult(*authv1.GetMeResponse) *GetMeResult
 	ToUpdateMeResult(*authv1.UpdateMeResponse) *UpdateMeResult
@@ -78,6 +82,7 @@ type ClientMapper interface {
 	ToListUsersResult(*authv1.ListUsersResponse) *ListUsersResult
 	ToAdminGetUserByIdResult(*authv1.GetUserByIdResponse) *AdminGetUserByIdResult
 	ToAdminUpdateUserByIdResult(*authv1.UpdateUserByIdResponse) *AdminUpdateUserByIdResult
+	ToAdminCreateUserResult(*authv1.CreateUserByAdminResponse) *AdminCreateUserResult
 
 	userToResult(*authv1.User) *User
 }

@@ -25,6 +25,7 @@ type Client interface {
 	AdminGetUserById(ctx context.Context, req *AdminGetUserByIdInput) (*AdminGetUserByIdResult, error)
 	AdminUpdateUserById(ctx context.Context, req *AdminUpdateUserByIdInput) (*AdminUpdateUserByIdResult, error)
 	DeleteUserById(ctx context.Context, req *DeleteUserByIdInput) error
+	AdminCreateUser(ctx context.Context, req *AdminCreateUserInput) (*AdminCreateUserResult, error)
 }
 
 type ClientDeps struct {
@@ -207,6 +208,28 @@ func (c *client) AdminUpdateUserById(ctx context.Context, req *AdminUpdateUserBy
 	}
 
 	return c.mapper.ToAdminUpdateUserByIdResult(resp), nil
+}
+
+func (c *client) AdminCreateUser(ctx context.Context, req *AdminCreateUserInput) (*AdminCreateUserResult, error) {
+	var resp *authv1.CreateUserByAdminResponse
+
+	err := c.grpcCall(ctx, c.timeout.AdminCreateUser, c.timeWait.AdminCreateUser, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.managementClient.CreateUserByAdmin(grpcCtx, c.mapper.ToCreateUserByAdminRequest(req))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if resp == nil || resp.User == nil {
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
+	}
+
+	return c.mapper.ToAdminCreateUserResult(resp), nil
 }
 
 func (c *client) DeleteUserById(ctx context.Context, req *DeleteUserByIdInput) error {
