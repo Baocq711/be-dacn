@@ -1114,14 +1114,15 @@ func (q *Queries) UpdatePaymentMethodByOrderId(ctx context.Context, arg *UpdateP
 const updatePaymentStatusById = `-- name: UpdatePaymentStatusById :one
 UPDATE payments
 SET
-  status = $1,
+  status = $1::payment_status,
   paid_at = CASE
-    WHEN $1 = 'paid' THEN COALESCE(paid_at, NOW())
+    WHEN $1::payment_status = 'paid'::payment_status
+      THEN COALESCE(paid_at, NOW())
     ELSE paid_at
   END
 WHERE
-  id = $2
-  AND status = $3
+  id = $2::uuid
+  AND status = $3::payment_status
   AND deleted_at IS NULL
 RETURNING
   id AS payment_id,
@@ -1168,14 +1169,15 @@ type UpdatePaymentStatusByIdRow struct {
 //
 //	UPDATE payments
 //	SET
-//	  status = $1,
+//	  status = $1::payment_status,
 //	  paid_at = CASE
-//	    WHEN $1 = 'paid' THEN COALESCE(paid_at, NOW())
+//	    WHEN $1::payment_status = 'paid'::payment_status
+//	      THEN COALESCE(paid_at, NOW())
 //	    ELSE paid_at
 //	  END
 //	WHERE
-//	  id = $2
-//	  AND status = $3
+//	  id = $2::uuid
+//	  AND status = $3::payment_status
 //	  AND deleted_at IS NULL
 //	RETURNING
 //	  id AS payment_id,

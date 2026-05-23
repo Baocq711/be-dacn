@@ -15,6 +15,7 @@ var allowedOrderTransitions = map[OrderStatus]map[OrderStatus]struct{}{
 		OrderStatusREFUNDED:  {},
 	},
 	OrderStatusPACKING: {
+		OrderStatusDELIVERING:        {},
 		OrderStatusHANDED_TO_CARRIER: {},
 		OrderStatusCANCELLED:         {},
 	},

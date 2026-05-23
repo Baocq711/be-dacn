@@ -1649,7 +1649,7 @@ SELECT
 FROM
   orders o
   JOIN payments p ON p.order_id = o.id
-    AND p.deleted_at IS NULL
+  AND p.deleted_at IS NULL
 WHERE
   o.status = 'pending'
   AND p.status = 'paid'
@@ -1681,7 +1681,7 @@ type ListOrdersStuckPendingWithPaidPaymentRow struct {
 //	FROM
 //	  orders o
 //	  JOIN payments p ON p.order_id = o.id
-//	    AND p.deleted_at IS NULL
+//	  AND p.deleted_at IS NULL
 //	WHERE
 //	  o.status = 'pending'
 //	  AND p.status = 'paid'

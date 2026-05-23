@@ -139,7 +139,7 @@ VALUES
     $3::uuid,
     $4::return_reason_code,
     $5,
-    $6::text[],
+    $6::TEXT[],
     $7::refund_method,
     $8::bigint
   )
@@ -204,7 +204,7 @@ type CreateReturnRequestRow struct {
 //	    $3::uuid,
 //	    $4::return_reason_code,
 //	    $5,
-//	    $6::text[],
+//	    $6::TEXT[],
 //	    $7::refund_method,
 //	    $8::bigint
 //	  )

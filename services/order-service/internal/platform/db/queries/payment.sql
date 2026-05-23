@@ -187,14 +187,15 @@ RETURNING
 -- from_status. Returns 0 rows on a stale read or concurrent update.
 UPDATE payments
 SET
-  status = sqlc.arg ('status'),
+  status = sqlc.arg('status')::payment_status,
   paid_at = CASE
-    WHEN sqlc.arg ('status') = 'paid' THEN COALESCE(paid_at, NOW())
+    WHEN sqlc.arg('status')::payment_status = 'paid'::payment_status
+      THEN COALESCE(paid_at, NOW())
     ELSE paid_at
   END
 WHERE
-  id = sqlc.arg ('payment_id')
-  AND status = sqlc.arg ('from_status')
+  id = sqlc.arg('payment_id')::uuid
+  AND status = sqlc.arg('from_status')::payment_status
   AND deleted_at IS NULL
 RETURNING
   id AS payment_id,

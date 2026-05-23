@@ -3,6 +3,7 @@ package v1
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/order-service/internal/domains/payment/v1/dto"
@@ -93,6 +94,7 @@ func (r *repository) UpdatePaymentMethodByOrderId(ctx context.Context, params *d
 
 func (r *repository) UpdatePaymentStatusById(ctx context.Context, params *dto.UpdatePaymentStatusByIdParams) (*dto.UpdatePaymentStatusByIdResult, error) {
 	res, err := r.querier.UpdatePaymentStatusById(ctx, r.mapper.ToUpdatePaymentStatusByIdParams(params))
+	fmt.Printf("%+v\n", err)
 	if dbError := db.HandleDBError(err); dbError != nil {
 		// 0 rows means another tx already advanced the payment past
 		// from_status. Caller has just read the payment, so a true

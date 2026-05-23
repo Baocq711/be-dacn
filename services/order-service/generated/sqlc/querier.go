@@ -356,7 +356,7 @@ type Querier interface {
 	//      $3::uuid,
 	//      $4::return_reason_code,
 	//      $5,
-	//      $6::text[],
+	//      $6::TEXT[],
 	//      $7::refund_method,
 	//      $8::bigint
 	//    )
@@ -894,7 +894,7 @@ type Querier interface {
 	//  FROM
 	//    orders o
 	//    JOIN payments p ON p.order_id = o.id
-	//      AND p.deleted_at IS NULL
+	//    AND p.deleted_at IS NULL
 	//  WHERE
 	//    o.status = 'pending'
 	//    AND p.status = 'paid'
@@ -1361,14 +1361,15 @@ type Querier interface {
 	//
 	//  UPDATE payments
 	//  SET
-	//    status = $1,
+	//    status = $1::payment_status,
 	//    paid_at = CASE
-	//      WHEN $1 = 'paid' THEN COALESCE(paid_at, NOW())
+	//      WHEN $1::payment_status = 'paid'::payment_status
+	//        THEN COALESCE(paid_at, NOW())
 	//      ELSE paid_at
 	//    END
 	//  WHERE
-	//    id = $2
-	//    AND status = $3
+	//    id = $2::uuid
+	//    AND status = $3::payment_status
 	//    AND deleted_at IS NULL
 	//  RETURNING
 	//    id AS payment_id,

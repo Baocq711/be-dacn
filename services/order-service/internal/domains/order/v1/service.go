@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/Baocq711/be-dacn/order-service/generated/sqlc"
@@ -1403,6 +1404,8 @@ func (s *service) UpdateOrderStatus(ctx context.Context, input *dto.UpdateOrderS
 		}
 
 		if !orderEnum.CanTransitionOrder(existingOrder.Status, input.Status) {
+			fmt.Printf("%+v\n", existingOrder)
+			fmt.Printf("%+v\n", input.Status)
 			return ErrInvalidStatusTransition
 		}
 
