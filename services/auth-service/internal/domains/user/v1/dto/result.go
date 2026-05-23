@@ -12,12 +12,6 @@ type CreateUserResult struct {
 	RoleId uuid.UUID
 }
 
-type Role struct {
-	RoleId uuid.UUID
-	Code   string
-	Name   string
-}
-
 type GetUserByIdResult struct {
 	UserId        uuid.UUID
 	Email         string
@@ -28,6 +22,9 @@ type GetUserByIdResult struct {
 	Gender        *userEnum.Gender
 	EmailVerified bool
 	PhoneVerified bool
+	RoleId        uuid.UUID
+	RoleCode      string
+	RoleName      string
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 }

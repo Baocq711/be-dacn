@@ -15,8 +15,8 @@ import (
 )
 
 const adminCreateUser = `-- name: AdminCreateUser :one
-INSERT INTO
-  users (
+WITH created_user AS (
+  INSERT INTO users (
     email,
     name,
     phone,
@@ -26,8 +26,7 @@ INSERT INTO
     email_verified,
     phone_verified
   )
-VALUES
-  (
+  VALUES (
     $1,
     $2,
     $3,
@@ -37,19 +36,37 @@ VALUES
     COALESCE($7::boolean, false),
     COALESCE($8::boolean, false)
   )
-RETURNING
-  id AS user_id,
-  email,
-  name,
-  phone,
-  avatar,
-  date_of_birth,
-  gender,
-  email_verified,
-  phone_verified,
-  role_id,
-  created_at,
-  updated_at
+  RETURNING
+    id,
+    email,
+    name,
+    phone,
+    avatar,
+    date_of_birth,
+    gender,
+    email_verified,
+    phone_verified,
+    role_id,
+    created_at,
+    updated_at
+)
+SELECT
+  u.id AS user_id,
+  u.email,
+  u.name,
+  u.phone,
+  u.avatar,
+  u.date_of_birth,
+  u.gender,
+  u.email_verified,
+  u.phone_verified,
+  u.role_id,
+  r.code AS role_code,
+  r.name AS role_name,
+  u.created_at,
+  u.updated_at
+FROM created_user u
+JOIN roles r ON r.id = u.role_id
 `
 
 type AdminCreateUserParams struct {
@@ -74,14 +91,16 @@ type AdminCreateUserRow struct {
 	EmailVerified bool             `db:"email_verified"`
 	PhoneVerified bool             `db:"phone_verified"`
 	RoleId        uuid.UUID        `db:"role_id"`
+	RoleCode      string           `db:"role_code"`
+	RoleName      string           `db:"role_name"`
 	CreatedAt     time.Time        `db:"created_at"`
 	UpdatedAt     time.Time        `db:"updated_at"`
 }
 
 // AdminCreateUser
 //
-//	INSERT INTO
-//	  users (
+//	WITH created_user AS (
+//	  INSERT INTO users (
 //	    email,
 //	    name,
 //	    phone,
@@ -91,8 +110,7 @@ type AdminCreateUserRow struct {
 //	    email_verified,
 //	    phone_verified
 //	  )
-//	VALUES
-//	  (
+//	  VALUES (
 //	    $1,
 //	    $2,
 //	    $3,
@@ -102,19 +120,37 @@ type AdminCreateUserRow struct {
 //	    COALESCE($7::boolean, false),
 //	    COALESCE($8::boolean, false)
 //	  )
-//	RETURNING
-//	  id AS user_id,
-//	  email,
-//	  name,
-//	  phone,
-//	  avatar,
-//	  date_of_birth,
-//	  gender,
-//	  email_verified,
-//	  phone_verified,
-//	  role_id,
-//	  created_at,
-//	  updated_at
+//	  RETURNING
+//	    id,
+//	    email,
+//	    name,
+//	    phone,
+//	    avatar,
+//	    date_of_birth,
+//	    gender,
+//	    email_verified,
+//	    phone_verified,
+//	    role_id,
+//	    created_at,
+//	    updated_at
+//	)
+//	SELECT
+//	  u.id AS user_id,
+//	  u.email,
+//	  u.name,
+//	  u.phone,
+//	  u.avatar,
+//	  u.date_of_birth,
+//	  u.gender,
+//	  u.email_verified,
+//	  u.phone_verified,
+//	  u.role_id,
+//	  r.code AS role_code,
+//	  r.name AS role_name,
+//	  u.created_at,
+//	  u.updated_at
+//	FROM created_user u
+//	JOIN roles r ON r.id = u.role_id
 func (q *Queries) AdminCreateUser(ctx context.Context, arg *AdminCreateUserParams) (*AdminCreateUserRow, error) {
 	row := q.db.QueryRow(ctx, adminCreateUser,
 		arg.Email,
@@ -138,6 +174,8 @@ func (q *Queries) AdminCreateUser(ctx context.Context, arg *AdminCreateUserParam
 		&i.EmailVerified,
 		&i.PhoneVerified,
 		&i.RoleId,
+		&i.RoleCode,
+		&i.RoleName,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)

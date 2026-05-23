@@ -179,8 +179,8 @@ WHERE
   AND deleted_at IS NULL;
 
 -- name: AdminCreateUser :one
-INSERT INTO
-  users (
+WITH created_user AS (
+  INSERT INTO users (
     email,
     name,
     phone,
@@ -190,30 +190,47 @@ INSERT INTO
     email_verified,
     phone_verified
   )
-VALUES
-  (
-    sqlc.arg ('email'),
-    sqlc.narg ('name'),
-    sqlc.narg ('phone'),
-    sqlc.narg ('date_of_birth'),
-    sqlc.narg ('gender'),
-    sqlc.arg ('role_id'),
-    COALESCE(sqlc.narg ('email_verified')::boolean, false),
-    COALESCE(sqlc.narg ('phone_verified')::boolean, false)
+  VALUES (
+    sqlc.arg('email'),
+    sqlc.narg('name'),
+    sqlc.narg('phone'),
+    sqlc.narg('date_of_birth'),
+    sqlc.narg('gender'),
+    sqlc.arg('role_id'),
+    COALESCE(sqlc.narg('email_verified')::boolean, false),
+    COALESCE(sqlc.narg('phone_verified')::boolean, false)
   )
-RETURNING
-  id AS user_id,
-  email,
-  name,
-  phone,
-  avatar,
-  date_of_birth,
-  gender,
-  email_verified,
-  phone_verified,
-  role_id,
-  created_at,
-  updated_at;
+  RETURNING
+    id,
+    email,
+    name,
+    phone,
+    avatar,
+    date_of_birth,
+    gender,
+    email_verified,
+    phone_verified,
+    role_id,
+    created_at,
+    updated_at
+)
+SELECT
+  u.id AS user_id,
+  u.email,
+  u.name,
+  u.phone,
+  u.avatar,
+  u.date_of_birth,
+  u.gender,
+  u.email_verified,
+  u.phone_verified,
+  u.role_id,
+  r.code AS role_code,
+  r.name AS role_name,
+  u.created_at,
+  u.updated_at
+FROM created_user u
+JOIN roles r ON r.id = u.role_id;
 
 -- name: GetRoleNameCodeById :one
 SELECT

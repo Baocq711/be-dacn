@@ -89,6 +89,5 @@ type RepositoryMapper interface {
 	ToUpdateUserByIdResult(*sqlc.UpdateUserByIdRow) *UpdateUserByIdResult
 	ToAdminUpdateUserByIdResult(*sqlc.AdminUpdateUserByIdRow) *AdminUpdateUserByIdResult
 	ToAdminUserResult(*sqlc.ListUsersRow) *AdminUserResult
-	// goverter:ignore RoleCode RoleName
 	ToAdminCreateUserResult(*sqlc.AdminCreateUserRow) *AdminCreateUserResult
 }

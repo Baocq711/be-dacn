@@ -24,6 +24,12 @@ type GetMyPermissionsResponse struct {
 	Permissions []string
 }
 
+type RoleResponse struct {
+	RoleId uuid.UUID
+	Code   string
+	Name   string
+}
+
 type UserResponse struct {
 	UserId        uuid.UUID
 	Email         string
@@ -34,7 +40,7 @@ type UserResponse struct {
 	Gender        *enum.Gender
 	EmailVerified bool
 	PhoneVerified bool
-	Role          *Role
+	Role          *RoleResponse
 	CreatedAt     *time.Time
 	UpdatedAt     *time.Time
 }

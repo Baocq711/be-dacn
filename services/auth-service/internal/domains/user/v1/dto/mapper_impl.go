@@ -402,7 +402,7 @@ func (c *HandlerMapperImpl) pDtoPaginationRequestToPDtoPaginationRequest(source 
 	}
 	return pDtoPaginationRequest
 }
-func (c *HandlerMapperImpl) pDtoRoleToPAuthv1User_Role(source *Role) *v1.User_Role {
+func (c *HandlerMapperImpl) pDtoRoleResponseToPAuthv1User_Role(source *RoleResponse) *v1.User_Role {
 	var pAuthv1User_Role *v1.User_Role
 	if source != nil {
 		var authv1User_Role v1.User_Role
@@ -438,7 +438,7 @@ func (c *HandlerMapperImpl) pDtoUserResponseToPAuthv1User(source *UserResponse) 
 		}
 		authv1User.EmailVerified = (*source).EmailVerified
 		authv1User.PhoneVerified = (*source).PhoneVerified
-		authv1User.Role = c.pDtoRoleToPAuthv1User_Role((*source).Role)
+		authv1User.Role = c.pDtoRoleResponseToPAuthv1User_Role((*source).Role)
 		authv1User.CreatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).CreatedAt)
 		authv1User.UpdatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
 		pAuthv1User = &authv1User
@@ -521,6 +521,8 @@ func (c *RepositoryMapperImpl) ToAdminCreateUserResult(source *sqlc.AdminCreateU
 		dtoAdminCreateUserResult.EmailVerified = (*source).EmailVerified
 		dtoAdminCreateUserResult.PhoneVerified = (*source).PhoneVerified
 		dtoAdminCreateUserResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		dtoAdminCreateUserResult.RoleCode = (*source).RoleCode
+		dtoAdminCreateUserResult.RoleName = (*source).RoleName
 		dtoAdminCreateUserResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoAdminCreateUserResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		pDtoAdminCreateUserResult = &dtoAdminCreateUserResult
@@ -713,6 +715,9 @@ func (c *RepositoryMapperImpl) ToGetUserByIdResult(source *sqlc.GetUserByIdRow) 
 		}
 		dtoGetUserByIdResult.EmailVerified = (*source).EmailVerified
 		dtoGetUserByIdResult.PhoneVerified = (*source).PhoneVerified
+		dtoGetUserByIdResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		dtoGetUserByIdResult.RoleCode = (*source).RoleCode
+		dtoGetUserByIdResult.RoleName = (*source).RoleName
 		dtoGetUserByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoGetUserByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		pDtoGetUserByIdResult = &dtoGetUserByIdResult

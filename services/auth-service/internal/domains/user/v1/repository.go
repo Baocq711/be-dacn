@@ -3,6 +3,7 @@ package v1
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/dto"
@@ -60,6 +61,8 @@ func (r *repository) CreateUser(ctx context.Context, params *dto.CreateUserParam
 
 func (r *repository) GetUserById(ctx context.Context, params *dto.GetUserByIdParams) (*dto.GetUserByIdResult, error) {
 	res, err := r.q.GetUserById(ctx, r.mapper.ToGetUserByIdParams(params))
+	fmt.Printf("%+v\n", res)
+	fmt.Printf("%+v\n", r.mapper.ToGetUserByIdResult(res))
 	if dbError := db.HandleDBError(err); dbError != nil {
 		if errors.Is(dbError, db.ErrNotFound) {
 			return nil, ErrUserNotFound

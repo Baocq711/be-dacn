@@ -37,8 +37,8 @@ type Querier interface {
 	AddToWishlist(ctx context.Context, arg *AddToWishlistParams) ([]*AddToWishlistRow, error)
 	//AdminCreateUser
 	//
-	//  INSERT INTO
-	//    users (
+	//  WITH created_user AS (
+	//    INSERT INTO users (
 	//      email,
 	//      name,
 	//      phone,
@@ -48,8 +48,7 @@ type Querier interface {
 	//      email_verified,
 	//      phone_verified
 	//    )
-	//  VALUES
-	//    (
+	//    VALUES (
 	//      $1,
 	//      $2,
 	//      $3,
@@ -59,19 +58,37 @@ type Querier interface {
 	//      COALESCE($7::boolean, false),
 	//      COALESCE($8::boolean, false)
 	//    )
-	//  RETURNING
-	//    id AS user_id,
-	//    email,
-	//    name,
-	//    phone,
-	//    avatar,
-	//    date_of_birth,
-	//    gender,
-	//    email_verified,
-	//    phone_verified,
-	//    role_id,
-	//    created_at,
-	//    updated_at
+	//    RETURNING
+	//      id,
+	//      email,
+	//      name,
+	//      phone,
+	//      avatar,
+	//      date_of_birth,
+	//      gender,
+	//      email_verified,
+	//      phone_verified,
+	//      role_id,
+	//      created_at,
+	//      updated_at
+	//  )
+	//  SELECT
+	//    u.id AS user_id,
+	//    u.email,
+	//    u.name,
+	//    u.phone,
+	//    u.avatar,
+	//    u.date_of_birth,
+	//    u.gender,
+	//    u.email_verified,
+	//    u.phone_verified,
+	//    u.role_id,
+	//    r.code AS role_code,
+	//    r.name AS role_name,
+	//    u.created_at,
+	//    u.updated_at
+	//  FROM created_user u
+	//  JOIN roles r ON r.id = u.role_id
 	AdminCreateUser(ctx context.Context, arg *AdminCreateUserParams) (*AdminCreateUserRow, error)
 	//AdminUpdateUserById
 	//

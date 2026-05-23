@@ -88,6 +88,11 @@ func (s *service) GetMe(ctx context.Context, md metadata.RequestMetadata) (*dto.
 			PhoneVerified: getUserByIdResult.PhoneVerified,
 			CreatedAt:     &getUserByIdResult.CreatedAt,
 			UpdatedAt:     &getUserByIdResult.UpdatedAt,
+			Role: &dto.RoleResponse{
+				RoleId: getUserByIdResult.RoleId,
+				Name:   getUserByIdResult.RoleName,
+				Code:   getUserByIdResult.RoleCode,
+			},
 		}}, nil
 }
 
@@ -203,7 +208,7 @@ func (s *service) ListUsers(ctx context.Context, input *dto.ListUsersInput, md m
 			DateOfBirth:   u.DateOfBirth,
 			EmailVerified: u.EmailVerified,
 			PhoneVerified: u.PhoneVerified,
-			Role: &dto.Role{
+			Role: &dto.RoleResponse{
 				RoleId: u.RoleId,
 				Name:   u.RoleName,
 				Code:   u.RoleCode,
@@ -331,7 +336,7 @@ func (s *service) AdminCreateUser(ctx context.Context, input *dto.AdminCreateUse
 			DateOfBirth:   result.DateOfBirth,
 			EmailVerified: result.EmailVerified,
 			PhoneVerified: result.PhoneVerified,
-			Role: &dto.Role{
+			Role: &dto.RoleResponse{
 				RoleId: result.RoleId,
 				Name:   result.RoleName,
 				Code:   result.RoleCode,
