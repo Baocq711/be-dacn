@@ -681,22 +681,26 @@ type Querier interface {
 	//GetUserById
 	//
 	//  SELECT
-	//    id AS user_id,
-	//    email,
-	//    name,
-	//    phone,
-	//    avatar,
-	//    date_of_birth,
-	//    gender,
-	//    email_verified,
-	//    phone_verified,
-	//    created_at,
-	//    updated_at
+	//    u.id AS user_id,
+	//    u.email,
+	//    u.name,
+	//    u.phone,
+	//    u.avatar,
+	//    u.date_of_birth,
+	//    u.gender,
+	//    u.email_verified,
+	//    u.phone_verified,
+	//    u.role_id,
+	//    r.code AS role_code,
+	//    r.name AS role_name,
+	//    u.created_at,
+	//    u.updated_at
 	//  FROM
-	//    users
+	//    users u
+	//    JOIN roles r ON r.id = u.role_id
 	//  WHERE
-	//    id = $1
-	//    AND deleted_at IS NULL
+	//    u.id = $1
+	//    AND u.deleted_at IS NULL
 	GetUserById(ctx context.Context, arg *GetUserByIdParams) (*GetUserByIdRow, error)
 	//GetUserIdByEmail
 	//
@@ -965,33 +969,36 @@ type Querier interface {
 	//ListUsers
 	//
 	//  SELECT
-	//    id AS user_id,
-	//    email,
-	//    name,
-	//    phone,
-	//    avatar,
-	//    date_of_birth,
-	//    gender,
-	//    email_verified,
-	//    phone_verified,
-	//    role_id,
-	//    created_at,
-	//    updated_at
+	//    u.id AS user_id,
+	//    u.email,
+	//    u.name,
+	//    u.phone,
+	//    u.avatar,
+	//    u.date_of_birth,
+	//    u.gender,
+	//    u.email_verified,
+	//    u.phone_verified,
+	//    u.role_id,
+	//    r.code AS role_code,
+	//    r.name AS role_name,
+	//    u.created_at,
+	//    u.updated_at
 	//  FROM
-	//    users
+	//    users u
+	//    JOIN roles r ON r.id = u.role_id
 	//  WHERE
 	//    (
 	//      $1::text IS NULL
-	//      OR email ILIKE '%' || $1 || '%'
-	//      OR name ILIKE '%' || $1 || '%'
+	//      OR u.email ILIKE '%' || $1 || '%'
+	//      OR u.name ILIKE '%' || $1 || '%'
 	//    )
 	//    AND (
 	//      $2::uuid IS NULL
-	//      OR role_id = $2
+	//      OR u.role_id = $2
 	//    )
-	//    AND deleted_at IS NULL
+	//    AND u.deleted_at IS NULL
 	//  ORDER BY
-	//    created_at DESC
+	//    u.created_at DESC
 	//  LIMIT
 	//    $4::BIGINT
 	//  OFFSET

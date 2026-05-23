@@ -27,22 +27,26 @@ SELECT
 
 -- name: GetUserById :one
 SELECT
-  id AS user_id,
-  email,
-  name,
-  phone,
-  avatar,
-  date_of_birth,
-  gender,
-  email_verified,
-  phone_verified,
-  created_at,
-  updated_at
+  u.id AS user_id,
+  u.email,
+  u.name,
+  u.phone,
+  u.avatar,
+  u.date_of_birth,
+  u.gender,
+  u.email_verified,
+  u.phone_verified,
+  u.role_id,
+  r.code AS role_code,
+  r.name AS role_name,
+  u.created_at,
+  u.updated_at
 FROM
-  users
+  users u
+  JOIN roles r ON r.id = u.role_id
 WHERE
-  id = sqlc.arg (user_id)
-  AND deleted_at IS NULL;
+  u.id = sqlc.arg (user_id)
+  AND u.deleted_at IS NULL;
 
 -- name: UpdateUserById :one
 UPDATE users
@@ -79,33 +83,36 @@ RETURNING
 
 -- name: ListUsers :many
 SELECT
-  id AS user_id,
-  email,
-  name,
-  phone,
-  avatar,
-  date_of_birth,
-  gender,
-  email_verified,
-  phone_verified,
-  role_id,
-  created_at,
-  updated_at
+  u.id AS user_id,
+  u.email,
+  u.name,
+  u.phone,
+  u.avatar,
+  u.date_of_birth,
+  u.gender,
+  u.email_verified,
+  u.phone_verified,
+  u.role_id,
+  r.code AS role_code,
+  r.name AS role_name,
+  u.created_at,
+  u.updated_at
 FROM
-  users
+  users u
+  JOIN roles r ON r.id = u.role_id
 WHERE
   (
     sqlc.narg ('search')::text IS NULL
-    OR email ILIKE '%' || sqlc.narg ('search') || '%'
-    OR name ILIKE '%' || sqlc.narg ('search') || '%'
+    OR u.email ILIKE '%' || sqlc.narg ('search') || '%'
+    OR u.name ILIKE '%' || sqlc.narg ('search') || '%'
   )
   AND (
     sqlc.narg ('role_id')::uuid IS NULL
-    OR role_id = sqlc.narg ('role_id')
+    OR u.role_id = sqlc.narg ('role_id')
   )
-  AND deleted_at IS NULL
+  AND u.deleted_at IS NULL
 ORDER BY
-  created_at DESC
+  u.created_at DESC
 LIMIT
   sqlc.arg ('limit')::BIGINT
 OFFSET

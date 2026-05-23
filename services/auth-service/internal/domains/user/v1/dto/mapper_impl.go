@@ -329,6 +329,17 @@ func (c *HandlerMapperImpl) pDtoPaginationRequestToPDtoPaginationRequest(source 
 	}
 	return pDtoPaginationRequest
 }
+func (c *HandlerMapperImpl) pDtoRoleToPAuthv1User_Role(source *Role) *v1.User_Role {
+	var pAuthv1User_Role *v1.User_Role
+	if source != nil {
+		var authv1User_Role v1.User_Role
+		authv1User_Role.RoleId = converter.UUIDToString((*source).RoleId)
+		authv1User_Role.Code = (*source).Code
+		authv1User_Role.Name = (*source).Name
+		pAuthv1User_Role = &authv1User_Role
+	}
+	return pAuthv1User_Role
+}
 func (c *HandlerMapperImpl) pDtoUserResponseToPAuthv1User(source *UserResponse) *v1.User {
 	var pAuthv1User *v1.User
 	if source != nil {
@@ -354,7 +365,7 @@ func (c *HandlerMapperImpl) pDtoUserResponseToPAuthv1User(source *UserResponse) 
 		}
 		authv1User.EmailVerified = (*source).EmailVerified
 		authv1User.PhoneVerified = (*source).PhoneVerified
-		authv1User.RoleId = converter.UUIDToString((*source).RoleId)
+		authv1User.Role = c.pDtoRoleToPAuthv1User_Role((*source).Role)
 		authv1User.CreatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).CreatedAt)
 		authv1User.UpdatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
 		pAuthv1User = &authv1User
@@ -468,6 +479,8 @@ func (c *RepositoryMapperImpl) ToAdminUserResult(source *sqlc.ListUsersRow) *Adm
 		dtoAdminUserResult.EmailVerified = (*source).EmailVerified
 		dtoAdminUserResult.PhoneVerified = (*source).PhoneVerified
 		dtoAdminUserResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		dtoAdminUserResult.RoleName = (*source).RoleName
+		dtoAdminUserResult.RoleCode = (*source).RoleCode
 		dtoAdminUserResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
 		dtoAdminUserResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
 		pDtoAdminUserResult = &dtoAdminUserResult

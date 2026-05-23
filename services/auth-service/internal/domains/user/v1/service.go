@@ -194,9 +194,13 @@ func (s *service) ListUsers(ctx context.Context, input *dto.ListUsersInput, md m
 			DateOfBirth:   u.DateOfBirth,
 			EmailVerified: u.EmailVerified,
 			PhoneVerified: u.PhoneVerified,
-			RoleId:        u.RoleId,
-			CreatedAt:     &u.CreatedAt,
-			UpdatedAt:     &u.UpdatedAt,
+			Role: &dto.Role{
+				RoleId: u.RoleId,
+				Name:   u.RoleName,
+				Code:   u.RoleCode,
+			},
+			CreatedAt: &u.CreatedAt,
+			UpdatedAt: &u.UpdatedAt,
 		}
 	}
 

@@ -35,6 +35,12 @@ type UploadAvatarResult struct {
 	AvatarUrl string
 }
 
+type Role struct {
+	RoleId string
+	Code   string
+	Name   string
+}
+
 type User struct {
 	UserId        string
 	Email         string
@@ -45,7 +51,7 @@ type User struct {
 	Gender        *enum.Gender
 	EmailVerified bool
 	PhoneVerified bool
-	RoleId        *string
+	Role          *Role
 	CreatedAt     *time.Time
 	UpdatedAt     *time.Time
 }

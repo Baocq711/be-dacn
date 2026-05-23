@@ -86,7 +86,7 @@ type User struct {
 	Gender        *Gender                `protobuf:"varint,7,opt,name=gender,proto3,enum=auth.v1.Gender,oneof" json:"gender,omitempty"`
 	EmailVerified bool                   `protobuf:"varint,8,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
 	PhoneVerified bool                   `protobuf:"varint,9,opt,name=phone_verified,json=phoneVerified,proto3" json:"phone_verified,omitempty"`
-	RoleId        string                 `protobuf:"bytes,10,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
+	Role          *User_Role             `protobuf:"bytes,10,opt,name=role,proto3" json:"role,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -186,11 +186,11 @@ func (x *User) GetPhoneVerified() bool {
 	return false
 }
 
-func (x *User) GetRoleId() string {
+func (x *User) GetRole() *User_Role {
 	if x != nil {
-		return x.RoleId
+		return x.Role
 	}
-	return ""
+	return nil
 }
 
 func (x *User) GetCreatedAt() *timestamppb.Timestamp {
@@ -883,11 +883,71 @@ func (x *DeleteUserByIdRequest) GetUserId() string {
 	return ""
 }
 
+type User_Role struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RoleId        string                 `protobuf:"bytes,1,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *User_Role) Reset() {
+	*x = User_Role{}
+	mi := &file_auth_v1_user_message_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *User_Role) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*User_Role) ProtoMessage() {}
+
+func (x *User_Role) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_user_message_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use User_Role.ProtoReflect.Descriptor instead.
+func (*User_Role) Descriptor() ([]byte, []int) {
+	return file_auth_v1_user_message_proto_rawDescGZIP(), []int{0, 0}
+}
+
+func (x *User_Role) GetRoleId() string {
+	if x != nil {
+		return x.RoleId
+	}
+	return ""
+}
+
+func (x *User_Role) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *User_Role) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 var File_auth_v1_user_message_proto protoreflect.FileDescriptor
 
 const file_auth_v1_user_message_proto_rawDesc = "" +
 	"\n" +
-	"\x1aauth/v1/user_message.proto\x12\aauth.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1acommon/v1/pagination.proto\"\x91\x04\n" +
+	"\x1aauth/v1/user_message.proto\x12\aauth.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1acommon/v1/pagination.proto\"\xe9\x04\n" +
 	"\x04User\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x17\n" +
@@ -897,13 +957,17 @@ const file_auth_v1_user_message_proto_rawDesc = "" +
 	"\rdate_of_birth\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x03R\vdateOfBirth\x88\x01\x01\x12,\n" +
 	"\x06gender\x18\a \x01(\x0e2\x0f.auth.v1.GenderH\x04R\x06gender\x88\x01\x01\x12%\n" +
 	"\x0eemail_verified\x18\b \x01(\bR\remailVerified\x12%\n" +
-	"\x0ephone_verified\x18\t \x01(\bR\rphoneVerified\x12\x17\n" +
-	"\arole_id\x18\n" +
-	" \x01(\tR\x06roleId\x129\n" +
+	"\x0ephone_verified\x18\t \x01(\bR\rphoneVerified\x12&\n" +
+	"\x04role\x18\n" +
+	" \x01(\v2\x12.auth.v1.User.RoleR\x04role\x129\n" +
 	"\n" +
 	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\a\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x1aG\n" +
+	"\x04Role\x12\x17\n" +
+	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04nameB\a\n" +
 	"\x05_nameB\b\n" +
 	"\x06_phoneB\t\n" +
 	"\a_avatarB\x10\n" +
@@ -985,7 +1049,7 @@ func file_auth_v1_user_message_proto_rawDescGZIP() []byte {
 }
 
 var file_auth_v1_user_message_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_auth_v1_user_message_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_auth_v1_user_message_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_auth_v1_user_message_proto_goTypes = []any{
 	(Gender)(0),                      // 0: auth.v1.Gender
 	(*User)(nil),                     // 1: auth.v1.User
@@ -1002,31 +1066,33 @@ var file_auth_v1_user_message_proto_goTypes = []any{
 	(*UpdateUserByIdRequest)(nil),    // 12: auth.v1.UpdateUserByIdRequest
 	(*UpdateUserByIdResponse)(nil),   // 13: auth.v1.UpdateUserByIdResponse
 	(*DeleteUserByIdRequest)(nil),    // 14: auth.v1.DeleteUserByIdRequest
-	(*timestamppb.Timestamp)(nil),    // 15: google.protobuf.Timestamp
-	(*v1.PaginationRequest)(nil),     // 16: common.v1.PaginationRequest
-	(*v1.PaginationResponse)(nil),    // 17: common.v1.PaginationResponse
+	(*User_Role)(nil),                // 15: auth.v1.User.Role
+	(*timestamppb.Timestamp)(nil),    // 16: google.protobuf.Timestamp
+	(*v1.PaginationRequest)(nil),     // 17: common.v1.PaginationRequest
+	(*v1.PaginationResponse)(nil),    // 18: common.v1.PaginationResponse
 }
 var file_auth_v1_user_message_proto_depIdxs = []int32{
-	15, // 0: auth.v1.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	16, // 0: auth.v1.User.date_of_birth:type_name -> google.protobuf.Timestamp
 	0,  // 1: auth.v1.User.gender:type_name -> auth.v1.Gender
-	15, // 2: auth.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	15, // 3: auth.v1.User.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 4: auth.v1.GetMeResponse.user:type_name -> auth.v1.User
-	15, // 5: auth.v1.UpdateMeRequest.date_of_birth:type_name -> google.protobuf.Timestamp
-	0,  // 6: auth.v1.UpdateMeRequest.gender:type_name -> auth.v1.Gender
-	1,  // 7: auth.v1.UpdateMeResponse.user:type_name -> auth.v1.User
-	16, // 8: auth.v1.ListUsersRequest.pagination:type_name -> common.v1.PaginationRequest
-	1,  // 9: auth.v1.ListUsersResponse.users:type_name -> auth.v1.User
-	17, // 10: auth.v1.ListUsersResponse.pagination:type_name -> common.v1.PaginationResponse
-	1,  // 11: auth.v1.GetUserByIdResponse.user:type_name -> auth.v1.User
-	15, // 12: auth.v1.UpdateUserByIdRequest.date_of_birth:type_name -> google.protobuf.Timestamp
-	0,  // 13: auth.v1.UpdateUserByIdRequest.gender:type_name -> auth.v1.Gender
-	1,  // 14: auth.v1.UpdateUserByIdResponse.user:type_name -> auth.v1.User
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	15, // 2: auth.v1.User.role:type_name -> auth.v1.User.Role
+	16, // 3: auth.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	16, // 4: auth.v1.User.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 5: auth.v1.GetMeResponse.user:type_name -> auth.v1.User
+	16, // 6: auth.v1.UpdateMeRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	0,  // 7: auth.v1.UpdateMeRequest.gender:type_name -> auth.v1.Gender
+	1,  // 8: auth.v1.UpdateMeResponse.user:type_name -> auth.v1.User
+	17, // 9: auth.v1.ListUsersRequest.pagination:type_name -> common.v1.PaginationRequest
+	1,  // 10: auth.v1.ListUsersResponse.users:type_name -> auth.v1.User
+	18, // 11: auth.v1.ListUsersResponse.pagination:type_name -> common.v1.PaginationResponse
+	1,  // 12: auth.v1.GetUserByIdResponse.user:type_name -> auth.v1.User
+	16, // 13: auth.v1.UpdateUserByIdRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	0,  // 14: auth.v1.UpdateUserByIdRequest.gender:type_name -> auth.v1.Gender
+	1,  // 15: auth.v1.UpdateUserByIdResponse.user:type_name -> auth.v1.User
+	16, // [16:16] is the sub-list for method output_type
+	16, // [16:16] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_auth_v1_user_message_proto_init() }
@@ -1044,7 +1110,7 @@ func file_auth_v1_user_message_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_v1_user_message_proto_rawDesc), len(file_auth_v1_user_message_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   14,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

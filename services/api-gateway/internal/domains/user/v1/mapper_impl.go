@@ -178,6 +178,17 @@ func (c *ClientMapperImpl) ToUploadAvatarResult(source *v1.UploadAvatarResponse)
 	}
 	return pV1UploadAvatarResult
 }
+func (c *ClientMapperImpl) pAuthv1User_RoleToPV1Role(source *v1.User_Role) *Role {
+	var pV1Role *Role
+	if source != nil {
+		var v1Role Role
+		v1Role.RoleId = (*source).RoleId
+		v1Role.Code = (*source).Code
+		v1Role.Name = (*source).Name
+		pV1Role = &v1Role
+	}
+	return pV1Role
+}
 func (c *ClientMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) *timestamppb.Timestamp {
 	var pTimestamppbTimestamp *timestamppb.Timestamp
 	if source != nil {
@@ -211,8 +222,7 @@ func (c *ClientMapperImpl) userToResult(source *v1.User) *User {
 		}
 		v1User.EmailVerified = (*source).EmailVerified
 		v1User.PhoneVerified = (*source).PhoneVerified
-		pString := (*source).RoleId
-		v1User.RoleId = &pString
+		v1User.Role = c.pAuthv1User_RoleToPV1Role((*source).Role)
 		v1User.CreatedAt = converter.TimestampToTimePtr((*source).CreatedAt)
 		v1User.UpdatedAt = converter.TimestampToTimePtr((*source).UpdatedAt)
 		pV1User = &v1User
@@ -442,6 +452,17 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 	}
 	return pTimeTime
 }
+func (c *HandlerMapperImpl) pV1RoleToPV1RoleResponse(source *Role) *RoleResponse {
+	var pV1RoleResponse *RoleResponse
+	if source != nil {
+		var v1RoleResponse RoleResponse
+		v1RoleResponse.RoleId = (*source).RoleId
+		v1RoleResponse.Code = (*source).Code
+		v1RoleResponse.Name = (*source).Name
+		pV1RoleResponse = &v1RoleResponse
+	}
+	return pV1RoleResponse
+}
 func (c *HandlerMapperImpl) userToResponse(source *User) *UserResponse {
 	var pV1UserResponse *UserResponse
 	if source != nil {
@@ -467,10 +488,7 @@ func (c *HandlerMapperImpl) userToResponse(source *User) *UserResponse {
 		}
 		v1UserResponse.EmailVerified = (*source).EmailVerified
 		v1UserResponse.PhoneVerified = (*source).PhoneVerified
-		if (*source).RoleId != nil {
-			xstring5 := *(*source).RoleId
-			v1UserResponse.RoleId = &xstring5
-		}
+		v1UserResponse.Role = c.pV1RoleToPV1RoleResponse((*source).Role)
 		v1UserResponse.CreatedAt = c.pTimeTimeToPTimeTime((*source).CreatedAt)
 		v1UserResponse.UpdatedAt = c.pTimeTimeToPTimeTime((*source).UpdatedAt)
 		pV1UserResponse = &v1UserResponse

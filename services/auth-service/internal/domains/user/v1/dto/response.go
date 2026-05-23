@@ -34,7 +34,7 @@ type UserResponse struct {
 	Gender        *enum.Gender
 	EmailVerified bool
 	PhoneVerified bool
-	RoleId        uuid.UUID
+	Role          *Role
 	CreatedAt     *time.Time
 	UpdatedAt     *time.Time
 }

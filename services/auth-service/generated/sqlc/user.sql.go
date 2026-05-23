@@ -271,22 +271,26 @@ func (q *Queries) CreateUser(ctx context.Context, arg *CreateUserParams) (*Creat
 
 const getUserById = `-- name: GetUserById :one
 SELECT
-  id AS user_id,
-  email,
-  name,
-  phone,
-  avatar,
-  date_of_birth,
-  gender,
-  email_verified,
-  phone_verified,
-  created_at,
-  updated_at
+  u.id AS user_id,
+  u.email,
+  u.name,
+  u.phone,
+  u.avatar,
+  u.date_of_birth,
+  u.gender,
+  u.email_verified,
+  u.phone_verified,
+  u.role_id,
+  r.code AS role_code,
+  r.name AS role_name,
+  u.created_at,
+  u.updated_at
 FROM
-  users
+  users u
+  JOIN roles r ON r.id = u.role_id
 WHERE
-  id = $1
-  AND deleted_at IS NULL
+  u.id = $1
+  AND u.deleted_at IS NULL
 `
 
 type GetUserByIdParams struct {
@@ -303,6 +307,9 @@ type GetUserByIdRow struct {
 	Gender        *userEnum.Gender `db:"gender"`
 	EmailVerified bool             `db:"email_verified"`
 	PhoneVerified bool             `db:"phone_verified"`
+	RoleId        uuid.UUID        `db:"role_id"`
+	RoleCode      string           `db:"role_code"`
+	RoleName      string           `db:"role_name"`
 	CreatedAt     time.Time        `db:"created_at"`
 	UpdatedAt     time.Time        `db:"updated_at"`
 }
@@ -310,22 +317,26 @@ type GetUserByIdRow struct {
 // GetUserById
 //
 //	SELECT
-//	  id AS user_id,
-//	  email,
-//	  name,
-//	  phone,
-//	  avatar,
-//	  date_of_birth,
-//	  gender,
-//	  email_verified,
-//	  phone_verified,
-//	  created_at,
-//	  updated_at
+//	  u.id AS user_id,
+//	  u.email,
+//	  u.name,
+//	  u.phone,
+//	  u.avatar,
+//	  u.date_of_birth,
+//	  u.gender,
+//	  u.email_verified,
+//	  u.phone_verified,
+//	  u.role_id,
+//	  r.code AS role_code,
+//	  r.name AS role_name,
+//	  u.created_at,
+//	  u.updated_at
 //	FROM
-//	  users
+//	  users u
+//	  JOIN roles r ON r.id = u.role_id
 //	WHERE
-//	  id = $1
-//	  AND deleted_at IS NULL
+//	  u.id = $1
+//	  AND u.deleted_at IS NULL
 func (q *Queries) GetUserById(ctx context.Context, arg *GetUserByIdParams) (*GetUserByIdRow, error) {
 	row := q.db.QueryRow(ctx, getUserById, arg.UserId)
 	var i GetUserByIdRow
@@ -339,6 +350,9 @@ func (q *Queries) GetUserById(ctx context.Context, arg *GetUserByIdParams) (*Get
 		&i.Gender,
 		&i.EmailVerified,
 		&i.PhoneVerified,
+		&i.RoleId,
+		&i.RoleCode,
+		&i.RoleName,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -347,33 +361,36 @@ func (q *Queries) GetUserById(ctx context.Context, arg *GetUserByIdParams) (*Get
 
 const listUsers = `-- name: ListUsers :many
 SELECT
-  id AS user_id,
-  email,
-  name,
-  phone,
-  avatar,
-  date_of_birth,
-  gender,
-  email_verified,
-  phone_verified,
-  role_id,
-  created_at,
-  updated_at
+  u.id AS user_id,
+  u.email,
+  u.name,
+  u.phone,
+  u.avatar,
+  u.date_of_birth,
+  u.gender,
+  u.email_verified,
+  u.phone_verified,
+  u.role_id,
+  r.code AS role_code,
+  r.name AS role_name,
+  u.created_at,
+  u.updated_at
 FROM
-  users
+  users u
+  JOIN roles r ON r.id = u.role_id
 WHERE
   (
     $1::text IS NULL
-    OR email ILIKE '%' || $1 || '%'
-    OR name ILIKE '%' || $1 || '%'
+    OR u.email ILIKE '%' || $1 || '%'
+    OR u.name ILIKE '%' || $1 || '%'
   )
   AND (
     $2::uuid IS NULL
-    OR role_id = $2
+    OR u.role_id = $2
   )
-  AND deleted_at IS NULL
+  AND u.deleted_at IS NULL
 ORDER BY
-  created_at DESC
+  u.created_at DESC
 LIMIT
   $4::BIGINT
 OFFSET
@@ -398,6 +415,8 @@ type ListUsersRow struct {
 	EmailVerified bool             `db:"email_verified"`
 	PhoneVerified bool             `db:"phone_verified"`
 	RoleId        uuid.UUID        `db:"role_id"`
+	RoleCode      string           `db:"role_code"`
+	RoleName      string           `db:"role_name"`
 	CreatedAt     time.Time        `db:"created_at"`
 	UpdatedAt     time.Time        `db:"updated_at"`
 }
@@ -405,33 +424,36 @@ type ListUsersRow struct {
 // ListUsers
 //
 //	SELECT
-//	  id AS user_id,
-//	  email,
-//	  name,
-//	  phone,
-//	  avatar,
-//	  date_of_birth,
-//	  gender,
-//	  email_verified,
-//	  phone_verified,
-//	  role_id,
-//	  created_at,
-//	  updated_at
+//	  u.id AS user_id,
+//	  u.email,
+//	  u.name,
+//	  u.phone,
+//	  u.avatar,
+//	  u.date_of_birth,
+//	  u.gender,
+//	  u.email_verified,
+//	  u.phone_verified,
+//	  u.role_id,
+//	  r.code AS role_code,
+//	  r.name AS role_name,
+//	  u.created_at,
+//	  u.updated_at
 //	FROM
-//	  users
+//	  users u
+//	  JOIN roles r ON r.id = u.role_id
 //	WHERE
 //	  (
 //	    $1::text IS NULL
-//	    OR email ILIKE '%' || $1 || '%'
-//	    OR name ILIKE '%' || $1 || '%'
+//	    OR u.email ILIKE '%' || $1 || '%'
+//	    OR u.name ILIKE '%' || $1 || '%'
 //	  )
 //	  AND (
 //	    $2::uuid IS NULL
-//	    OR role_id = $2
+//	    OR u.role_id = $2
 //	  )
-//	  AND deleted_at IS NULL
+//	  AND u.deleted_at IS NULL
 //	ORDER BY
-//	  created_at DESC
+//	  u.created_at DESC
 //	LIMIT
 //	  $4::BIGINT
 //	OFFSET
@@ -461,6 +483,8 @@ func (q *Queries) ListUsers(ctx context.Context, arg *ListUsersParams) ([]*ListU
 			&i.EmailVerified,
 			&i.PhoneVerified,
 			&i.RoleId,
+			&i.RoleCode,
+			&i.RoleName,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {
