@@ -1,6 +1,10 @@
 package v1
 
-import "time"
+import (
+	"time"
+
+	"github.com/Baocq711/be-dacn/shared/pkg/http/dto"
+)
 
 type GetMeResponse struct {
 	User *UserResponse `json:"user"`
@@ -28,6 +32,20 @@ type UserResponse struct {
 	Gender        *string    `json:"gender,omitempty"`
 	EmailVerified bool       `json:"emailVerified"`
 	PhoneVerified bool       `json:"phoneVerified"`
+	RoleId        *string    `json:"roleId,omitempty"`
 	CreatedAt     *time.Time `json:"createdAt,omitempty"`
 	UpdatedAt     *time.Time `json:"updatedAt,omitempty"`
+}
+
+type ListUsersResponse struct {
+	Users              []*UserResponse         `json:"users"`
+	PaginationResponse *dto.PaginationResponse `json:"pagination"`
+}
+
+type AdminGetUserByIdResponse struct {
+	User *UserResponse `json:"user"`
+}
+
+type AdminUpdateUserByIdResponse struct {
+	User *UserResponse `json:"user"`
 }

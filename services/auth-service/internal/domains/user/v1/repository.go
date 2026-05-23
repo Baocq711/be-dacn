@@ -17,6 +17,10 @@ type Repository interface {
 	ListPermissionCodesByRoleId(context.Context, uuid.UUID) ([]*string, error)
 	UpdateUserAvatar(context.Context, *dto.UpdateUserAvatarParams) (*string, error)
 	UpdateUserById(context.Context, *dto.UpdateUserByIdParams) (*dto.UpdateUserByIdResult, error)
+	ListUsers(context.Context, *dto.ListUsersParams) ([]*dto.AdminUserResult, error)
+	CountUsers(context.Context, *dto.CountUsersParams) (int64, error)
+	AdminUpdateUserById(context.Context, *dto.AdminUpdateUserByIdParams) (*dto.AdminUpdateUserByIdResult, error)
+	SoftDeleteUser(context.Context, *dto.SoftDeleteUserParams) error
 }
 
 type repository struct {
@@ -90,4 +94,46 @@ func (r *repository) UpdateUserById(ctx context.Context, params *dto.UpdateUserB
 func (r *repository) ListPermissionCodesByRoleId(ctx context.Context, roleId uuid.UUID) ([]*string, error) {
 	codes, err := r.q.ListPermissionCodesByRoleId(ctx, &sqlc.ListPermissionCodesByRoleIdParams{RoleId: roleId})
 	return codes, db.HandleDBError(err)
+}
+
+func (r *repository) ListUsers(ctx context.Context, params *dto.ListUsersParams) ([]*dto.AdminUserResult, error) {
+	rows, err := r.q.ListUsers(ctx, r.mapper.ToListUsersParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return nil, dbError
+	}
+	results := make([]*dto.AdminUserResult, len(rows))
+	for i, row := range rows {
+		results[i] = r.mapper.ToAdminUserResult(row)
+	}
+	return results, nil
+}
+
+func (r *repository) CountUsers(ctx context.Context, params *dto.CountUsersParams) (int64, error) {
+	count, err := r.q.CountUsers(ctx, r.mapper.ToCountUsersParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		return 0, dbError
+	}
+	return count, nil
+}
+
+func (r *repository) AdminUpdateUserById(ctx context.Context, params *dto.AdminUpdateUserByIdParams) (*dto.AdminUpdateUserByIdResult, error) {
+	res, err := r.q.AdminUpdateUserById(ctx, r.mapper.ToAdminUpdateUserByIdParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return nil, ErrUserNotFound
+		}
+		return nil, dbError
+	}
+	return r.mapper.ToAdminUpdateUserByIdResult(res), nil
+}
+
+func (r *repository) SoftDeleteUser(ctx context.Context, params *dto.SoftDeleteUserParams) error {
+	err := r.q.SoftDeleteUser(ctx, r.mapper.ToSoftDeleteUserParams(params))
+	if dbError := db.HandleDBError(err); dbError != nil {
+		if errors.Is(dbError, db.ErrNotFound) {
+			return ErrUserNotFound
+		}
+		return dbError
+	}
+	return nil
 }

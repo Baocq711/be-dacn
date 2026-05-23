@@ -13,3 +13,10 @@ service UserService {
   rpc UpdateMe(UpdateMeRequest) returns (UpdateMeResponse);
   rpc UploadAvatar(UploadAvatarRequest) returns (UploadAvatarResponse);
 }
+
+service UserManagementService {
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc GetUserById(GetUserByIdRequest) returns (GetUserByIdResponse);
+  rpc UpdateUserById(UpdateUserByIdRequest) returns (UpdateUserByIdResponse);
+  rpc DeleteUserById(DeleteUserByIdRequest) returns (google.protobuf.Empty);
+}

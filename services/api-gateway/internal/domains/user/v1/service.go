@@ -2,7 +2,6 @@ package v1
 
 import (
 	"context"
-	"fmt"
 )
 
 type Service interface {
@@ -10,6 +9,10 @@ type Service interface {
 	GetMyPermissions(ctx context.Context) (*GetMyPermissionsResult, error)
 	UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error)
 	UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*UploadAvatarResult, error)
+	ListUsers(ctx context.Context, req *ListUsersInput) (*ListUsersResult, error)
+	AdminGetUserById(ctx context.Context, req *AdminGetUserByIdInput) (*AdminGetUserByIdResult, error)
+	AdminUpdateUserById(ctx context.Context, req *AdminUpdateUserByIdInput) (*AdminUpdateUserByIdResult, error)
+	DeleteUserById(ctx context.Context, req *DeleteUserByIdInput) error
 }
 
 type ServiceDeps struct {
@@ -35,10 +38,25 @@ func (s *service) GetMyPermissions(ctx context.Context) (*GetMyPermissionsResult
 }
 
 func (s *service) UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error) {
-	fmt.Printf("%+v\n", req)
 	return s.client.UpdateMe(ctx, req)
 }
 
 func (s *service) UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*UploadAvatarResult, error) {
 	return s.client.UploadAvatar(ctx, req)
+}
+
+func (s *service) ListUsers(ctx context.Context, req *ListUsersInput) (*ListUsersResult, error) {
+	return s.client.ListUsers(ctx, req)
+}
+
+func (s *service) AdminGetUserById(ctx context.Context, req *AdminGetUserByIdInput) (*AdminGetUserByIdResult, error) {
+	return s.client.AdminGetUserById(ctx, req)
+}
+
+func (s *service) AdminUpdateUserById(ctx context.Context, req *AdminUpdateUserByIdInput) (*AdminUpdateUserByIdResult, error) {
+	return s.client.AdminUpdateUserById(ctx, req)
+}
+
+func (s *service) DeleteUserById(ctx context.Context, req *DeleteUserByIdInput) error {
+	return s.client.DeleteUserById(ctx, req)
 }

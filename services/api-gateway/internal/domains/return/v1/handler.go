@@ -26,25 +26,28 @@ type ManagementHandler interface {
 
 type handler struct {
 	service    Service
+	mapper     HandlerMapper
 	validation *validation.Validation
 }
 
 type managementHandler struct {
 	service    Service
+	mapper     HandlerMapper
 	validation *validation.Validation
 }
 
 type HandlerDeps struct {
 	Service    Service
+	Mapper     HandlerMapper
 	Validation *validation.Validation
 }
 
 func NewHandler(deps HandlerDeps) Handler {
-	return &handler{service: deps.Service, validation: deps.Validation}
+	return &handler{service: deps.Service, mapper: deps.Mapper, validation: deps.Validation}
 }
 
 func NewManagementHandler(deps HandlerDeps) ManagementHandler {
-	return &managementHandler{service: deps.Service, validation: deps.Validation}
+	return &managementHandler{service: deps.Service, mapper: deps.Mapper, validation: deps.Validation}
 }
 
 func (h *handler) CreateReturnRequest(c *gin.Context) {
@@ -53,27 +56,13 @@ func (h *handler) CreateReturnRequest(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	input := &CreateReturnRequestInput{
-		OrderId:      body.OrderId,
-		ReasonCode:   body.ReasonCode,
-		ReasonText:   body.ReasonText,
-		Photos:       body.Photos,
-		RefundMethod: body.RefundMethod,
-	}
-	input.Items = make([]*CreateReturnRequestItemInput, len(body.Items))
-	for i, it := range body.Items {
-		input.Items[i] = &CreateReturnRequestItemInput{
-			OrderItemId:   it.OrderItemId,
-			Quantity:      it.Quantity,
-			ItemCondition: it.ItemCondition,
-		}
-	}
-	res, err := h.service.CreateReturnRequest(c.Request.Context(), input, "")
+	req := &CreateReturnRequestRequest{Body: *body}
+	res, err := h.service.CreateReturnRequest(c.Request.Context(), h.mapper.ToCreateReturnRequestInput(req), "")
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	response.Created(c, buildResponseWithItems(res.ReturnRequest, res.Items))
+	response.Created(c, h.mapper.ToReturnRequestWithItemsResponseFromCreate(res))
 }
 
 func (h *handler) GetReturnRequestById(c *gin.Context) {
@@ -82,12 +71,13 @@ func (h *handler) GetReturnRequestById(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	res, err := h.service.GetReturnRequestById(c.Request.Context(), &GetReturnRequestByIdInput{ReturnRequestId: uri.ReturnRequestId})
+	req := &GetReturnRequest{Uri: *uri}
+	res, err := h.service.GetReturnRequestById(c.Request.Context(), h.mapper.ToGetReturnRequestByIdInput(req))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	response.Ok(c, buildResponseWithItems(res.ReturnRequest, res.Items))
+	response.Ok(c, h.mapper.ToReturnRequestWithItemsResponseFromGet(res))
 }
 
 func (h *handler) ListMyReturnRequests(c *gin.Context) {
@@ -96,15 +86,13 @@ func (h *handler) ListMyReturnRequests(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	res, err := h.service.ListMyReturnRequests(c.Request.Context(), &ListReturnRequestsInput{
-		PaginationRequest: query.PaginationRequest,
-		Status:            query.Status,
-	})
+	req := &ListReturnsRequest{Query: *query}
+	res, err := h.service.ListMyReturnRequests(c.Request.Context(), h.mapper.ToListReturnRequestsInput(req))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	response.Ok(c, buildListResponse(res))
+	response.Ok(c, h.mapper.ToListReturnsResponse(res))
 }
 
 func (h *handler) CancelReturnRequest(c *gin.Context) {
@@ -113,7 +101,8 @@ func (h *handler) CancelReturnRequest(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	if err := h.service.CancelReturnRequest(c.Request.Context(), &CancelReturnInput{ReturnRequestId: uri.ReturnRequestId}); err != nil {
+	req := &CancelReturnRequest{Uri: *uri}
+	if err := h.service.CancelReturnRequest(c.Request.Context(), h.mapper.ToCancelReturnInput(req)); err != nil {
 		c.Error(err)
 		return
 	}
@@ -126,73 +115,47 @@ func (h *managementHandler) ListReturnRequestsForAdmin(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	res, err := h.service.ListReturnRequestsForAdmin(c.Request.Context(), &ListReturnRequestsInput{
-		PaginationRequest: query.PaginationRequest,
-		Status:            query.Status,
-	})
+	req := &ListReturnsRequest{Query: *query}
+	res, err := h.service.ListReturnRequestsForAdmin(c.Request.Context(), h.mapper.ToListReturnRequestsInput(req))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	response.Ok(c, buildListResponse(res))
+	response.Ok(c, h.mapper.ToListReturnsResponse(res))
 }
 
 func (h *managementHandler) ApproveReturnRequest(c *gin.Context) {
-	handleAdminAction(c, h.validation, h.service.ApproveReturnRequest)
+	h.handleAdminAction(c, h.service.ApproveReturnRequest)
 }
 
 func (h *managementHandler) RejectReturnRequest(c *gin.Context) {
-	handleAdminAction(c, h.validation, h.service.RejectReturnRequest)
+	h.handleAdminAction(c, h.service.RejectReturnRequest)
 }
 
 func (h *managementHandler) ConfirmReturnReceived(c *gin.Context) {
-	handleAdminAction(c, h.validation, h.service.ConfirmReturnReceived)
+	h.handleAdminAction(c, h.service.ConfirmReturnReceived)
 }
 
 func (h *managementHandler) ProcessRefund(c *gin.Context) {
-	handleAdminAction(c, h.validation, h.service.ProcessRefund)
+	h.handleAdminAction(c, h.service.ProcessRefund)
 }
 
-func handleAdminAction(c *gin.Context, v *validation.Validation, action func(ctx context.Context, input *AdminActionInput) (*GetReturnRequestByIdResult, error)) {
-	uri, err := validate.URI[GetReturnUri](c, v)
+func (h *managementHandler) handleAdminAction(c *gin.Context, action func(ctx context.Context, input *AdminActionInput) (*GetReturnRequestByIdResult, error)) {
+	uri, err := validate.URI[GetReturnUri](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	body, err := validate.JSON[AdminActionBody](c, v)
+	body, err := validate.JSON[AdminActionBody](c, h.validation)
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	res, err := action(c.Request.Context(), &AdminActionInput{
-		ReturnRequestId: uri.ReturnRequestId,
-		AdminNote:       body.AdminNote,
-	})
+	req := &AdminActionRequest{Uri: *uri, Body: *body}
+	res, err := action(c.Request.Context(), h.mapper.ToAdminActionInput(req))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	response.Ok(c, buildResponseWithItems(res.ReturnRequest, res.Items))
-}
-
-func buildResponseWithItems(r *ReturnRequest, items []*ReturnRequestItem) *ReturnRequestWithItemsResponse {
-	itemResponses := make([]*ReturnRequestItemResponse, len(items))
-	for i, it := range items {
-		itemResponses[i] = ReturnRequestItemToResponse(it)
-	}
-	return &ReturnRequestWithItemsResponse{
-		ReturnRequest: ReturnRequestToResponse(r),
-		Items:         itemResponses,
-	}
-}
-
-func buildListResponse(res *ListReturnRequestsResult) *ListReturnsResponse {
-	out := &ListReturnsResponse{
-		PaginationResponse: res.PaginationResponse,
-	}
-	out.ReturnRequests = make([]*ReturnRequestResponse, len(res.ReturnRequests))
-	for i, r := range res.ReturnRequests {
-		out.ReturnRequests[i] = ReturnRequestToResponse(r)
-	}
-	return out
+	response.Ok(c, h.mapper.ToReturnRequestWithItemsResponseFromGet(res))
 }

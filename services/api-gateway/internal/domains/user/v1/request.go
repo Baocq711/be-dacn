@@ -1,5 +1,7 @@
 package v1
 
+import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
+
 type UpdateMeBody struct {
 	Name        *string `json:"name,omitempty" validate:"omitempty,min=1"`
 	Phone       *string `json:"phone,omitempty" validate:"omitempty,e164"`
@@ -18,4 +20,43 @@ type UploadAvatarForm struct {
 
 type UploadAvatarRequest struct {
 	Form UploadAvatarForm
+}
+
+type ListUsersQuery struct {
+	*dto.PaginationRequest
+	RoleId *string `form:"roleId" validate:"omitempty,uuid"`
+}
+
+type ListUsersRequest struct {
+	Query ListUsersQuery
+}
+
+type GetUserByIdUri struct {
+	UserId string `uri:"userId" validate:"required,uuid"`
+}
+
+type AdminGetUserByIdRequest struct {
+	Uri GetUserByIdUri
+}
+
+type AdminUpdateUserBody struct {
+	Name          *string `json:"name,omitempty" validate:"omitempty,min=1"`
+	Phone         *string `json:"phone,omitempty" validate:"omitempty,e164"`
+	DateOfBirth   *string `json:"dateOfBirth,omitempty" validate:"omitempty"`
+	Gender        *string `json:"gender,omitempty" validate:"omitempty"`
+	EmailVerified *bool   `json:"emailVerified,omitempty"`
+	PhoneVerified *bool   `json:"phoneVerified,omitempty"`
+}
+
+type AdminUpdateUserByIdRequest struct {
+	Uri  GetUserByIdUri
+	Body AdminUpdateUserBody
+}
+
+type DeleteUserByIdUri struct {
+	UserId string `uri:"userId" validate:"required,uuid"`
+}
+
+type DeleteUserByIdRequest struct {
+	Uri DeleteUserByIdUri
 }

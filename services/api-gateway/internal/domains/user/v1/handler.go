@@ -18,6 +18,10 @@ type Handler interface {
 	GetMyPermissions(c *gin.Context)
 	UpdateMe(c *gin.Context)
 	UploadAvatar(c *gin.Context)
+	ListUsers(c *gin.Context)
+	AdminGetUserById(c *gin.Context)
+	AdminUpdateUserById(c *gin.Context)
+	DeleteUserById(c *gin.Context)
 }
 
 type handler struct {
@@ -66,9 +70,7 @@ func (h *handler) UpdateMe(c *gin.Context) {
 		return
 	}
 
-	req := &UpdateMeRequest{
-		Body: *body,
-	}
+	req := &UpdateMeRequest{Body: *body}
 
 	res, err := h.service.UpdateMe(c.Request.Context(), h.mapper.ToUpdateMeInput(req))
 	if err != nil {
@@ -130,4 +132,81 @@ func (h *handler) parseUploadAvatarRequest(c *gin.Context) (*UploadAvatarRequest
 			FileName: header.Filename,
 		},
 	}, nil
+}
+
+func (h *handler) ListUsers(c *gin.Context) {
+	query, err := validate.Query[ListUsersQuery](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &ListUsersRequest{Query: *query}
+
+	res, err := h.service.ListUsers(c.Request.Context(), h.mapper.ToListUsersInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Ok(c, h.mapper.ToListUsersResponse(res))
+}
+
+func (h *handler) AdminGetUserById(c *gin.Context) {
+	uri, err := validate.URI[GetUserByIdUri](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &AdminGetUserByIdRequest{Uri: *uri}
+
+	res, err := h.service.AdminGetUserById(c.Request.Context(), h.mapper.ToAdminGetUserByIdInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Ok(c, h.mapper.ToAdminGetUserByIdResponse(res))
+}
+
+func (h *handler) AdminUpdateUserById(c *gin.Context) {
+	uri, err := validate.URI[GetUserByIdUri](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	body, err := validate.JSON[AdminUpdateUserBody](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &AdminUpdateUserByIdRequest{Uri: *uri, Body: *body}
+
+	res, err := h.service.AdminUpdateUserById(c.Request.Context(), h.mapper.ToAdminUpdateUserByIdInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Ok(c, h.mapper.ToAdminUpdateUserByIdResponse(res))
+}
+
+func (h *handler) DeleteUserById(c *gin.Context) {
+	uri, err := validate.URI[DeleteUserByIdUri](c, h.validation)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	req := &DeleteUserByIdRequest{Uri: *uri}
+
+	if err := h.service.DeleteUserById(c.Request.Context(), h.mapper.ToDeleteUserByIdInput(req)); err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.NoContent(c)
 }

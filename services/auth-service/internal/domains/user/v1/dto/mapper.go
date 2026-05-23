@@ -30,13 +30,24 @@ import (
 type HandlerMapper interface {
 	ToUpdateMeRequest(*authv1.UpdateMeRequest) *UpdateMeRequest
 	ToUploadAvatarRequest(*authv1.UploadAvatarRequest) *UploadAvatarRequest
+	ToListUsersRequest(*authv1.ListUsersRequest) *ListUsersRequest
+	ToGetUserByIdRequest(*authv1.GetUserByIdRequest) *GetUserByIdRequest
+	ToUpdateUserByIdRequest(*authv1.UpdateUserByIdRequest) *UpdateUserByIdRequest
+	ToDeleteUserByIdRequest(*authv1.DeleteUserByIdRequest) *DeleteUserByIdRequest
 
 	ToGetMeResponse(*GetMeResponse) *authv1.GetMeResponse
 	ToUpdateMeResponse(*UpdateMeResponse) *authv1.UpdateMeResponse
 	ToUploadAvatarResponse(*UploadAvatarResponse) *authv1.UploadAvatarResponse
+	ToListUsersResponse(*ListUsersResponse) *authv1.ListUsersResponse
+	ToGetUserByIdResponse(*AdminGetUserByIdResponse) *authv1.GetUserByIdResponse
+	ToUpdateUserByIdResponse(*AdminUpdateUserByIdResponse) *authv1.UpdateUserByIdResponse
 
 	ToUpdateMeInput(*UpdateMeRequest) *UpdateMeInput
 	ToUploadAvatarInput(*UploadAvatarRequest) *UploadAvatarInput
+	ToListUsersInput(*ListUsersRequest) *ListUsersInput
+	ToAdminGetUserByIdInput(*GetUserByIdRequest) *AdminGetUserByIdInput
+	ToAdminUpdateUserByIdInput(*UpdateUserByIdRequest) *AdminUpdateUserByIdInput
+	ToDeleteUserInput(*DeleteUserByIdRequest) *DeleteUserInput
 }
 
 // goverter:converter
@@ -63,8 +74,14 @@ type RepositoryMapper interface {
 	ToGetUserByIdParams(*GetUserByIdParams) *sqlc.GetUserByIdParams
 	ToUpdateUserAvatarParams(*UpdateUserAvatarParams) *sqlc.UpdateUserAvatarParams
 	ToUpdateUserByIdParams(*UpdateUserByIdParams) *sqlc.UpdateUserByIdParams
+	ToListUsersParams(*ListUsersParams) *sqlc.ListUsersParams
+	ToCountUsersParams(*CountUsersParams) *sqlc.CountUsersParams
+	ToAdminUpdateUserByIdParams(*AdminUpdateUserByIdParams) *sqlc.AdminUpdateUserByIdParams
+	ToSoftDeleteUserParams(*SoftDeleteUserParams) *sqlc.SoftDeleteUserParams
 
 	ToCreateUserResult(*sqlc.CreateUserRow) *CreateUserResult
 	ToGetUserByIdResult(*sqlc.GetUserByIdRow) *GetUserByIdResult
 	ToUpdateUserByIdResult(*sqlc.UpdateUserByIdRow) *UpdateUserByIdResult
+	ToAdminUpdateUserByIdResult(*sqlc.AdminUpdateUserByIdRow) *AdminUpdateUserByIdResult
+	ToAdminUserResult(*sqlc.ListUsersRow) *AdminUserResult
 }

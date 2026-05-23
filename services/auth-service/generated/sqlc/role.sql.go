@@ -13,19 +13,23 @@ import (
 )
 
 const assignUserRole = `-- name: AssignUserRole :one
-WITH updated_user AS (
-  UPDATE users
-  SET role_id = $1::UUID
-  WHERE id = $2::UUID AND deleted_at IS NULL
-  RETURNING
-    id AS user_id,
-    email,
-    name,
-    avatar,
-    role_id,
-    created_at,
-    updated_at
-)
+WITH
+  updated_user AS (
+    UPDATE users
+    SET
+      role_id = $1::UUID
+    WHERE
+      id = $2::UUID
+      AND deleted_at IS NULL
+    RETURNING
+      id AS user_id,
+      email,
+      name,
+      avatar,
+      role_id,
+      created_at,
+      updated_at
+  )
 SELECT
   u.user_id,
   u.email,
@@ -35,13 +39,14 @@ SELECT
   r.code AS role_code,
   u.created_at,
   u.updated_at
-FROM updated_user u
-JOIN roles r ON r.id = u.role_id
+FROM
+  updated_user u
+  JOIN roles r ON r.id = u.role_id
 `
 
 type AssignUserRoleParams struct {
-	RoleId uuid.UUID `db:"role_id"`
-	UserId uuid.UUID `db:"user_id"`
+	RoleId *uuid.UUID `db:"role_id"`
+	UserId *uuid.UUID `db:"user_id"`
 }
 
 type AssignUserRoleRow struct {
@@ -57,19 +62,23 @@ type AssignUserRoleRow struct {
 
 // AssignUserRole
 //
-//	WITH updated_user AS (
-//	  UPDATE users
-//	  SET role_id = $1::UUID
-//	  WHERE id = $2::UUID AND deleted_at IS NULL
-//	  RETURNING
-//	    id AS user_id,
-//	    email,
-//	    name,
-//	    avatar,
-//	    role_id,
-//	    created_at,
-//	    updated_at
-//	)
+//	WITH
+//	  updated_user AS (
+//	    UPDATE users
+//	    SET
+//	      role_id = $1::UUID
+//	    WHERE
+//	      id = $2::UUID
+//	      AND deleted_at IS NULL
+//	    RETURNING
+//	      id AS user_id,
+//	      email,
+//	      name,
+//	      avatar,
+//	      role_id,
+//	      created_at,
+//	      updated_at
+//	  )
 //	SELECT
 //	  u.user_id,
 //	  u.email,
@@ -79,8 +88,9 @@ type AssignUserRoleRow struct {
 //	  r.code AS role_code,
 //	  u.created_at,
 //	  u.updated_at
-//	FROM updated_user u
-//	JOIN roles r ON r.id = u.role_id
+//	FROM
+//	  updated_user u
+//	  JOIN roles r ON r.id = u.role_id
 func (q *Queries) AssignUserRole(ctx context.Context, arg *AssignUserRoleParams) (*AssignUserRoleRow, error) {
 	row := q.db.QueryRow(ctx, assignUserRole, arg.RoleId, arg.UserId)
 	var i AssignUserRoleRow
@@ -98,9 +108,11 @@ func (q *Queries) AssignUserRole(ctx context.Context, arg *AssignUserRoleParams)
 }
 
 const countActiveSuperAdmins = `-- name: CountActiveSuperAdmins :one
-SELECT COUNT(*)::BIGINT
-FROM users u
-JOIN roles r ON r.id = u.role_id
+SELECT
+  COUNT(*)::BIGINT
+FROM
+  users u
+  JOIN roles r ON r.id = u.role_id
 WHERE
   r.code = 'SUPER_ADMIN'::TEXT
   AND r.is_active = TRUE
@@ -110,9 +122,11 @@ WHERE
 
 // CountActiveSuperAdmins
 //
-//	SELECT COUNT(*)::BIGINT
-//	FROM users u
-//	JOIN roles r ON r.id = u.role_id
+//	SELECT
+//	  COUNT(*)::BIGINT
+//	FROM
+//	  users u
+//	  JOIN roles r ON r.id = u.role_id
 //	WHERE
 //	  r.code = 'SUPER_ADMIN'::TEXT
 //	  AND r.is_active = TRUE
@@ -126,20 +140,28 @@ func (q *Queries) CountActiveSuperAdmins(ctx context.Context) (int64, error) {
 }
 
 const countListUsersByRole = `-- name: CountListUsersByRole :one
-SELECT COUNT(*)::BIGINT
-FROM users
-WHERE role_id = $1::UUID AND deleted_at IS NULL
+SELECT
+  COUNT(*)::BIGINT
+FROM
+  users
+WHERE
+  role_id = $1::UUID
+  AND deleted_at IS NULL
 `
 
 type CountListUsersByRoleParams struct {
-	RoleId uuid.UUID `db:"role_id"`
+	RoleId *uuid.UUID `db:"role_id"`
 }
 
 // CountListUsersByRole
 //
-//	SELECT COUNT(*)::BIGINT
-//	FROM users
-//	WHERE role_id = $1::UUID AND deleted_at IS NULL
+//	SELECT
+//	  COUNT(*)::BIGINT
+//	FROM
+//	  users
+//	WHERE
+//	  role_id = $1::UUID
+//	  AND deleted_at IS NULL
 func (q *Queries) CountListUsersByRole(ctx context.Context, arg *CountListUsersByRoleParams) (int64, error) {
 	row := q.db.QueryRow(ctx, countListUsersByRole, arg.RoleId)
 	var column_1 int64
@@ -148,12 +170,20 @@ func (q *Queries) CountListUsersByRole(ctx context.Context, arg *CountListUsersB
 }
 
 const countRoles = `-- name: CountRoles :one
-SELECT COUNT(*)::BIGINT
-FROM roles r
+SELECT
+  COUNT(*)::BIGINT
+FROM
+  roles r
 WHERE
   r.deleted_at IS NULL
-  AND ($1::TEXT IS NULL OR r.code = $1::TEXT)
-  AND ($2::BOOLEAN IS NULL OR r.is_active = $2::BOOLEAN)
+  AND (
+    $1::TEXT IS NULL
+    OR r.code = $1::TEXT
+  )
+  AND (
+    $2::BOOLEAN IS NULL
+    OR r.is_active = $2::BOOLEAN
+  )
   AND (
     $3::TEXT IS NULL
     OR r.name ILIKE '%' || $3::TEXT || '%'
@@ -170,12 +200,20 @@ type CountRolesParams struct {
 
 // CountRoles
 //
-//	SELECT COUNT(*)::BIGINT
-//	FROM roles r
+//	SELECT
+//	  COUNT(*)::BIGINT
+//	FROM
+//	  roles r
 //	WHERE
 //	  r.deleted_at IS NULL
-//	  AND ($1::TEXT IS NULL OR r.code = $1::TEXT)
-//	  AND ($2::BOOLEAN IS NULL OR r.is_active = $2::BOOLEAN)
+//	  AND (
+//	    $1::TEXT IS NULL
+//	    OR r.code = $1::TEXT
+//	  )
+//	  AND (
+//	    $2::BOOLEAN IS NULL
+//	    OR r.is_active = $2::BOOLEAN
+//	  )
 //	  AND (
 //	    $3::TEXT IS NULL
 //	    OR r.name ILIKE '%' || $3::TEXT || '%'
@@ -190,20 +228,28 @@ func (q *Queries) CountRoles(ctx context.Context, arg *CountRolesParams) (int64,
 }
 
 const countUsersByRoleId = `-- name: CountUsersByRoleId :one
-SELECT COUNT(*)::BIGINT
-FROM users
-WHERE role_id = $1::UUID AND deleted_at IS NULL
+SELECT
+  COUNT(*)::BIGINT
+FROM
+  users
+WHERE
+  role_id = $1::UUID
+  AND deleted_at IS NULL
 `
 
 type CountUsersByRoleIdParams struct {
-	RoleId uuid.UUID `db:"role_id"`
+	RoleId *uuid.UUID `db:"role_id"`
 }
 
 // CountUsersByRoleId
 //
-//	SELECT COUNT(*)::BIGINT
-//	FROM users
-//	WHERE role_id = $1::UUID AND deleted_at IS NULL
+//	SELECT
+//	  COUNT(*)::BIGINT
+//	FROM
+//	  users
+//	WHERE
+//	  role_id = $1::UUID
+//	  AND deleted_at IS NULL
 func (q *Queries) CountUsersByRoleId(ctx context.Context, arg *CountUsersByRoleIdParams) (int64, error) {
 	row := q.db.QueryRow(ctx, countUsersByRoleId, arg.RoleId)
 	var column_1 int64
@@ -212,24 +258,26 @@ func (q *Queries) CountUsersByRoleId(ctx context.Context, arg *CountUsersByRoleI
 }
 
 const createRole = `-- name: CreateRole :one
-INSERT INTO roles (
-  code,
-  name,
-  description,
-  is_system,
-  is_active,
-  created_by,
-  updated_by
-)
-VALUES (
-  $1::TEXT,
-  $2::TEXT,
-  $3::TEXT,
-  $4::BOOLEAN,
-  $5::BOOLEAN,
-  $6::UUID,
-  $7::UUID
-)
+INSERT INTO
+  roles (
+    code,
+    name,
+    description,
+    is_system,
+    is_active,
+    created_by,
+    updated_by
+  )
+VALUES
+  (
+    $1::TEXT,
+    $2::TEXT,
+    $3::TEXT,
+    $4::BOOLEAN,
+    $5::BOOLEAN,
+    $6::UUID,
+    $7::UUID
+  )
 RETURNING
   id AS role_id,
   code,
@@ -246,11 +294,11 @@ RETURNING
 `
 
 type CreateRoleParams struct {
-	Code        string     `db:"code"`
-	Name        string     `db:"name"`
+	Code        *string    `db:"code"`
+	Name        *string    `db:"name"`
 	Description *string    `db:"description"`
-	IsSystem    bool       `db:"is_system"`
-	IsActive    bool       `db:"is_active"`
+	IsSystem    *bool      `db:"is_system"`
+	IsActive    *bool      `db:"is_active"`
 	CreatedBy   *uuid.UUID `db:"created_by"`
 	UpdatedBy   *uuid.UUID `db:"updated_by"`
 }
@@ -272,24 +320,26 @@ type CreateRoleRow struct {
 
 // CreateRole
 //
-//	INSERT INTO roles (
-//	  code,
-//	  name,
-//	  description,
-//	  is_system,
-//	  is_active,
-//	  created_by,
-//	  updated_by
-//	)
-//	VALUES (
-//	  $1::TEXT,
-//	  $2::TEXT,
-//	  $3::TEXT,
-//	  $4::BOOLEAN,
-//	  $5::BOOLEAN,
-//	  $6::UUID,
-//	  $7::UUID
-//	)
+//	INSERT INTO
+//	  roles (
+//	    code,
+//	    name,
+//	    description,
+//	    is_system,
+//	    is_active,
+//	    created_by,
+//	    updated_by
+//	  )
+//	VALUES
+//	  (
+//	    $1::TEXT,
+//	    $2::TEXT,
+//	    $3::TEXT,
+//	    $4::BOOLEAN,
+//	    $5::BOOLEAN,
+//	    $6::UUID,
+//	    $7::UUID
+//	  )
 //	RETURNING
 //	  id AS role_id,
 //	  code,
@@ -345,12 +395,15 @@ SELECT
   created_at,
   updated_at,
   deleted_at
-FROM roles
-WHERE code = $1::TEXT AND deleted_at IS NULL
+FROM
+  roles
+WHERE
+  code = $1::TEXT
+  AND deleted_at IS NULL
 `
 
 type GetRoleByCodeParams struct {
-	Code string `db:"code"`
+	Code *string `db:"code"`
 }
 
 type GetRoleByCodeRow struct {
@@ -383,8 +436,11 @@ type GetRoleByCodeRow struct {
 //	  created_at,
 //	  updated_at,
 //	  deleted_at
-//	FROM roles
-//	WHERE code = $1::TEXT AND deleted_at IS NULL
+//	FROM
+//	  roles
+//	WHERE
+//	  code = $1::TEXT
+//	  AND deleted_at IS NULL
 func (q *Queries) GetRoleByCode(ctx context.Context, arg *GetRoleByCodeParams) (*GetRoleByCodeRow, error) {
 	row := q.db.QueryRow(ctx, getRoleByCode, arg.Code)
 	var i GetRoleByCodeRow
@@ -419,12 +475,15 @@ SELECT
   created_at,
   updated_at,
   deleted_at
-FROM roles
-WHERE id = $1::UUID AND deleted_at IS NULL
+FROM
+  roles
+WHERE
+  id = $1::UUID
+  AND deleted_at IS NULL
 `
 
 type GetRoleByIdParams struct {
-	RoleId uuid.UUID `db:"role_id"`
+	RoleId *uuid.UUID `db:"role_id"`
 }
 
 type GetRoleByIdRow struct {
@@ -457,8 +516,11 @@ type GetRoleByIdRow struct {
 //	  created_at,
 //	  updated_at,
 //	  deleted_at
-//	FROM roles
-//	WHERE id = $1::UUID AND deleted_at IS NULL
+//	FROM
+//	  roles
+//	WHERE
+//	  id = $1::UUID
+//	  AND deleted_at IS NULL
 func (q *Queries) GetRoleById(ctx context.Context, arg *GetRoleByIdParams) (*GetRoleByIdRow, error) {
 	row := q.db.QueryRow(ctx, getRoleById, arg.RoleId)
 	var i GetRoleByIdRow
@@ -485,13 +547,17 @@ SELECT
   u.role_id,
   r.code AS role_code,
   r.is_active AS role_is_active
-FROM users u
-JOIN roles r ON r.id = u.role_id
-WHERE u.id = $1::UUID AND u.deleted_at IS NULL AND r.deleted_at IS NULL
+FROM
+  users u
+  JOIN roles r ON r.id = u.role_id
+WHERE
+  u.id = $1::UUID
+  AND u.deleted_at IS NULL
+  AND r.deleted_at IS NULL
 `
 
 type GetUserRoleParams struct {
-	UserId uuid.UUID `db:"user_id"`
+	UserId *uuid.UUID `db:"user_id"`
 }
 
 type GetUserRoleRow struct {
@@ -508,9 +574,13 @@ type GetUserRoleRow struct {
 //	  u.role_id,
 //	  r.code AS role_code,
 //	  r.is_active AS role_is_active
-//	FROM users u
-//	JOIN roles r ON r.id = u.role_id
-//	WHERE u.id = $1::UUID AND u.deleted_at IS NULL AND r.deleted_at IS NULL
+//	FROM
+//	  users u
+//	  JOIN roles r ON r.id = u.role_id
+//	WHERE
+//	  u.id = $1::UUID
+//	  AND u.deleted_at IS NULL
+//	  AND r.deleted_at IS NULL
 func (q *Queries) GetUserRole(ctx context.Context, arg *GetUserRoleParams) (*GetUserRoleRow, error) {
 	row := q.db.QueryRow(ctx, getUserRole, arg.UserId)
 	var i GetUserRoleRow
@@ -541,38 +611,60 @@ SELECT
     WHEN $1::BOOLEAN THEN COUNT(rp.permission_id)::BIGINT
     ELSE 0::BIGINT
   END AS permission_count
-FROM roles r
-LEFT JOIN role_permissions rp ON rp.role_id = r.id
+FROM
+  roles r
+  LEFT JOIN role_permissions rp ON rp.role_id = r.id
 WHERE
   r.deleted_at IS NULL
-  AND ($2::TEXT IS NULL OR r.code = $2::TEXT)
-  AND ($3::BOOLEAN IS NULL OR r.is_active = $3::BOOLEAN)
+  AND (
+    $2::TEXT IS NULL
+    OR r.code = $2::TEXT
+  )
+  AND (
+    $3::BOOLEAN IS NULL
+    OR r.is_active = $3::BOOLEAN
+  )
   AND (
     $4::TEXT IS NULL
     OR r.name ILIKE '%' || $4::TEXT || '%'
     OR r.description ILIKE '%' || $4::TEXT || '%'
     OR r.code::TEXT ILIKE '%' || $4::TEXT || '%'
   )
-GROUP BY r.id
+GROUP BY
+  r.id
 ORDER BY
-  CASE WHEN $5::TEXT = 'name' AND $6::TEXT = 'asc' THEN r.name END ASC,
-  CASE WHEN $5::TEXT = 'name' AND $6::TEXT = 'desc' THEN r.name END DESC,
-  CASE WHEN $5::TEXT = 'created_at' AND $6::TEXT = 'asc' THEN r.created_at END ASC,
-  CASE WHEN $5::TEXT = 'created_at' AND $6::TEXT = 'desc' THEN r.created_at END DESC,
+  CASE
+    WHEN $5::TEXT = 'name'
+    AND $6::TEXT = 'asc' THEN r.name
+  END ASC,
+  CASE
+    WHEN $5::TEXT = 'name'
+    AND $6::TEXT = 'desc' THEN r.name
+  END DESC,
+  CASE
+    WHEN $5::TEXT = 'created_at'
+    AND $6::TEXT = 'asc' THEN r.created_at
+  END ASC,
+  CASE
+    WHEN $5::TEXT = 'created_at'
+    AND $6::TEXT = 'desc' THEN r.created_at
+  END DESC,
   r.created_at DESC
-LIMIT $8::BIGINT
-OFFSET $7::BIGINT
+LIMIT
+  $8::BIGINT
+OFFSET
+  $7::BIGINT
 `
 
 type ListRolesParams struct {
-	IncludePermissionCount bool    `db:"include_permission_count"`
+	IncludePermissionCount *bool   `db:"include_permission_count"`
 	Code                   *string `db:"code"`
 	IsActive               *bool   `db:"is_active"`
 	Search                 *string `db:"search"`
-	OrderBy                string  `db:"order_by"`
-	OrderDir               string  `db:"order_dir"`
-	OffsetValue            int64   `db:"offset_value"`
-	LimitValue             int64   `db:"limit_value"`
+	OrderBy                *string `db:"order_by"`
+	OrderDir               *string `db:"order_dir"`
+	OffsetValue            *int64  `db:"offset_value"`
+	LimitValue             *int64  `db:"limit_value"`
 }
 
 type ListRolesRow struct {
@@ -610,27 +702,49 @@ type ListRolesRow struct {
 //	    WHEN $1::BOOLEAN THEN COUNT(rp.permission_id)::BIGINT
 //	    ELSE 0::BIGINT
 //	  END AS permission_count
-//	FROM roles r
-//	LEFT JOIN role_permissions rp ON rp.role_id = r.id
+//	FROM
+//	  roles r
+//	  LEFT JOIN role_permissions rp ON rp.role_id = r.id
 //	WHERE
 //	  r.deleted_at IS NULL
-//	  AND ($2::TEXT IS NULL OR r.code = $2::TEXT)
-//	  AND ($3::BOOLEAN IS NULL OR r.is_active = $3::BOOLEAN)
+//	  AND (
+//	    $2::TEXT IS NULL
+//	    OR r.code = $2::TEXT
+//	  )
+//	  AND (
+//	    $3::BOOLEAN IS NULL
+//	    OR r.is_active = $3::BOOLEAN
+//	  )
 //	  AND (
 //	    $4::TEXT IS NULL
 //	    OR r.name ILIKE '%' || $4::TEXT || '%'
 //	    OR r.description ILIKE '%' || $4::TEXT || '%'
 //	    OR r.code::TEXT ILIKE '%' || $4::TEXT || '%'
 //	  )
-//	GROUP BY r.id
+//	GROUP BY
+//	  r.id
 //	ORDER BY
-//	  CASE WHEN $5::TEXT = 'name' AND $6::TEXT = 'asc' THEN r.name END ASC,
-//	  CASE WHEN $5::TEXT = 'name' AND $6::TEXT = 'desc' THEN r.name END DESC,
-//	  CASE WHEN $5::TEXT = 'created_at' AND $6::TEXT = 'asc' THEN r.created_at END ASC,
-//	  CASE WHEN $5::TEXT = 'created_at' AND $6::TEXT = 'desc' THEN r.created_at END DESC,
+//	  CASE
+//	    WHEN $5::TEXT = 'name'
+//	    AND $6::TEXT = 'asc' THEN r.name
+//	  END ASC,
+//	  CASE
+//	    WHEN $5::TEXT = 'name'
+//	    AND $6::TEXT = 'desc' THEN r.name
+//	  END DESC,
+//	  CASE
+//	    WHEN $5::TEXT = 'created_at'
+//	    AND $6::TEXT = 'asc' THEN r.created_at
+//	  END ASC,
+//	  CASE
+//	    WHEN $5::TEXT = 'created_at'
+//	    AND $6::TEXT = 'desc' THEN r.created_at
+//	  END DESC,
 //	  r.created_at DESC
-//	LIMIT $8::BIGINT
-//	OFFSET $7::BIGINT
+//	LIMIT
+//	  $8::BIGINT
+//	OFFSET
+//	  $7::BIGINT
 func (q *Queries) ListRoles(ctx context.Context, arg *ListRolesParams) ([]*ListRolesRow, error) {
 	rows, err := q.db.Query(ctx, listRoles,
 		arg.IncludePermissionCount,
@@ -684,20 +798,24 @@ SELECT
   r.code AS role_code,
   u.created_at,
   u.updated_at
-FROM users u
-JOIN roles r ON r.id = u.role_id
+FROM
+  users u
+  JOIN roles r ON r.id = u.role_id
 WHERE
   u.role_id = $1::UUID
   AND u.deleted_at IS NULL
-ORDER BY u.created_at DESC
-LIMIT $3::BIGINT
-OFFSET $2::BIGINT
+ORDER BY
+  u.created_at DESC
+LIMIT
+  $3::BIGINT
+OFFSET
+  $2::BIGINT
 `
 
 type ListUsersByRoleParams struct {
-	RoleId      uuid.UUID `db:"role_id"`
-	OffsetValue int64     `db:"offset_value"`
-	LimitValue  int64     `db:"limit_value"`
+	RoleId      *uuid.UUID `db:"role_id"`
+	OffsetValue *int64     `db:"offset_value"`
+	LimitValue  *int64     `db:"limit_value"`
 }
 
 type ListUsersByRoleRow struct {
@@ -722,14 +840,18 @@ type ListUsersByRoleRow struct {
 //	  r.code AS role_code,
 //	  u.created_at,
 //	  u.updated_at
-//	FROM users u
-//	JOIN roles r ON r.id = u.role_id
+//	FROM
+//	  users u
+//	  JOIN roles r ON r.id = u.role_id
 //	WHERE
 //	  u.role_id = $1::UUID
 //	  AND u.deleted_at IS NULL
-//	ORDER BY u.created_at DESC
-//	LIMIT $3::BIGINT
-//	OFFSET $2::BIGINT
+//	ORDER BY
+//	  u.created_at DESC
+//	LIMIT
+//	  $3::BIGINT
+//	OFFSET
+//	  $2::BIGINT
 func (q *Queries) ListUsersByRole(ctx context.Context, arg *ListUsersByRoleParams) ([]*ListUsersByRoleRow, error) {
 	rows, err := q.db.Query(ctx, listUsersByRole, arg.RoleId, arg.OffsetValue, arg.LimitValue)
 	if err != nil {
@@ -766,7 +888,9 @@ SET
   deleted_by = NULL,
   is_active = TRUE,
   updated_by = $1::UUID
-WHERE id = $2::UUID AND deleted_at IS NOT NULL
+WHERE
+  id = $2::UUID
+  AND deleted_at IS NOT NULL
 RETURNING
   id AS role_id,
   code,
@@ -784,7 +908,7 @@ RETURNING
 
 type RestoreRoleParams struct {
 	UpdatedBy *uuid.UUID `db:"updated_by"`
-	RoleId    uuid.UUID  `db:"role_id"`
+	RoleId    *uuid.UUID `db:"role_id"`
 }
 
 type RestoreRoleRow struct {
@@ -810,7 +934,9 @@ type RestoreRoleRow struct {
 //	  deleted_by = NULL,
 //	  is_active = TRUE,
 //	  updated_by = $1::UUID
-//	WHERE id = $2::UUID AND deleted_at IS NOT NULL
+//	WHERE
+//	  id = $2::UUID
+//	  AND deleted_at IS NOT NULL
 //	RETURNING
 //	  id AS role_id,
 //	  code,
@@ -850,12 +976,15 @@ SET
   deleted_at = NOW(),
   deleted_by = $1::UUID,
   is_active = FALSE
-WHERE id = $2::UUID AND deleted_at IS NULL AND is_system = FALSE
+WHERE
+  id = $2::UUID
+  AND deleted_at IS NULL
+  AND is_system = FALSE
 `
 
 type SoftDeleteRoleParams struct {
 	DeletedBy *uuid.UUID `db:"deleted_by"`
-	RoleId    uuid.UUID  `db:"role_id"`
+	RoleId    *uuid.UUID `db:"role_id"`
 }
 
 // SoftDeleteRole
@@ -865,7 +994,10 @@ type SoftDeleteRoleParams struct {
 //	  deleted_at = NOW(),
 //	  deleted_by = $1::UUID,
 //	  is_active = FALSE
-//	WHERE id = $2::UUID AND deleted_at IS NULL AND is_system = FALSE
+//	WHERE
+//	  id = $2::UUID
+//	  AND deleted_at IS NULL
+//	  AND is_system = FALSE
 func (q *Queries) SoftDeleteRole(ctx context.Context, arg *SoftDeleteRoleParams) (int64, error) {
 	result, err := q.db.Exec(ctx, softDeleteRole, arg.DeletedBy, arg.RoleId)
 	if err != nil {
@@ -881,7 +1013,10 @@ SET
   description = COALESCE($2::TEXT, description),
   is_active = COALESCE($3::BOOLEAN, is_active),
   updated_by = $4::UUID
-WHERE id = $5::UUID AND deleted_at IS NULL AND is_system = FALSE
+WHERE
+  id = $5::UUID
+  AND deleted_at IS NULL
+  AND is_system = FALSE
 RETURNING
   id AS role_id,
   code,
@@ -902,7 +1037,7 @@ type UpdateRoleParams struct {
 	Description *string    `db:"description"`
 	IsActive    *bool      `db:"is_active"`
 	UpdatedBy   *uuid.UUID `db:"updated_by"`
-	RoleId      uuid.UUID  `db:"role_id"`
+	RoleId      *uuid.UUID `db:"role_id"`
 }
 
 type UpdateRoleRow struct {
@@ -928,7 +1063,10 @@ type UpdateRoleRow struct {
 //	  description = COALESCE($2::TEXT, description),
 //	  is_active = COALESCE($3::BOOLEAN, is_active),
 //	  updated_by = $4::UUID
-//	WHERE id = $5::UUID AND deleted_at IS NULL AND is_system = FALSE
+//	WHERE
+//	  id = $5::UUID
+//	  AND deleted_at IS NULL
+//	  AND is_system = FALSE
 //	RETURNING
 //	  id AS role_id,
 //	  code,

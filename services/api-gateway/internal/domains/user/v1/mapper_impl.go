@@ -5,6 +5,7 @@ package v1
 
 import (
 	v1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
+	dto "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 	converter "github.com/Baocq711/be-dacn/shared/pkg/utils/converter"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	"time"
@@ -12,6 +13,33 @@ import (
 
 type ClientMapperImpl struct{}
 
+func (c *ClientMapperImpl) ToAdminGetUserByIdResult(source *v1.GetUserByIdResponse) *AdminGetUserByIdResult {
+	var pV1AdminGetUserByIdResult *AdminGetUserByIdResult
+	if source != nil {
+		var v1AdminGetUserByIdResult AdminGetUserByIdResult
+		v1AdminGetUserByIdResult.User = c.userToResult((*source).User)
+		pV1AdminGetUserByIdResult = &v1AdminGetUserByIdResult
+	}
+	return pV1AdminGetUserByIdResult
+}
+func (c *ClientMapperImpl) ToAdminUpdateUserByIdResult(source *v1.UpdateUserByIdResponse) *AdminUpdateUserByIdResult {
+	var pV1AdminUpdateUserByIdResult *AdminUpdateUserByIdResult
+	if source != nil {
+		var v1AdminUpdateUserByIdResult AdminUpdateUserByIdResult
+		v1AdminUpdateUserByIdResult.User = c.userToResult((*source).User)
+		pV1AdminUpdateUserByIdResult = &v1AdminUpdateUserByIdResult
+	}
+	return pV1AdminUpdateUserByIdResult
+}
+func (c *ClientMapperImpl) ToDeleteUserByIdRequest(source *DeleteUserByIdInput) *v1.DeleteUserByIdRequest {
+	var pAuthv1DeleteUserByIdRequest *v1.DeleteUserByIdRequest
+	if source != nil {
+		var authv1DeleteUserByIdRequest v1.DeleteUserByIdRequest
+		authv1DeleteUserByIdRequest.UserId = (*source).UserId
+		pAuthv1DeleteUserByIdRequest = &authv1DeleteUserByIdRequest
+	}
+	return pAuthv1DeleteUserByIdRequest
+}
 func (c *ClientMapperImpl) ToGetMeResult(source *v1.GetMeResponse) *GetMeResult {
 	var pV1GetMeResult *GetMeResult
 	if source != nil {
@@ -20,6 +48,51 @@ func (c *ClientMapperImpl) ToGetMeResult(source *v1.GetMeResponse) *GetMeResult 
 		pV1GetMeResult = &v1GetMeResult
 	}
 	return pV1GetMeResult
+}
+func (c *ClientMapperImpl) ToGetUserByIdRequest(source *AdminGetUserByIdInput) *v1.GetUserByIdRequest {
+	var pAuthv1GetUserByIdRequest *v1.GetUserByIdRequest
+	if source != nil {
+		var authv1GetUserByIdRequest v1.GetUserByIdRequest
+		authv1GetUserByIdRequest.UserId = (*source).UserId
+		pAuthv1GetUserByIdRequest = &authv1GetUserByIdRequest
+	}
+	return pAuthv1GetUserByIdRequest
+}
+func (c *ClientMapperImpl) ToListUsersRequest(source *ListUsersInput) *v1.ListUsersRequest {
+	var pAuthv1ListUsersRequest *v1.ListUsersRequest
+	if source != nil {
+		var authv1ListUsersRequest v1.ListUsersRequest
+		authv1ListUsersRequest.Pagination = dto.ToPaginationRequest((*source).PaginationRequest)
+		var pString *string
+		if (*source).PaginationRequest != nil {
+			pString = (*source).PaginationRequest.Search
+		}
+		if pString != nil {
+			xstring := *pString
+			authv1ListUsersRequest.Search = &xstring
+		}
+		if (*source).RoleId != nil {
+			xstring2 := *(*source).RoleId
+			authv1ListUsersRequest.RoleId = &xstring2
+		}
+		pAuthv1ListUsersRequest = &authv1ListUsersRequest
+	}
+	return pAuthv1ListUsersRequest
+}
+func (c *ClientMapperImpl) ToListUsersResult(source *v1.ListUsersResponse) *ListUsersResult {
+	var pV1ListUsersResult *ListUsersResult
+	if source != nil {
+		var v1ListUsersResult ListUsersResult
+		if (*source).Users != nil {
+			v1ListUsersResult.Users = make([]*User, len((*source).Users))
+			for i := 0; i < len((*source).Users); i++ {
+				v1ListUsersResult.Users[i] = c.userToResult((*source).Users[i])
+			}
+		}
+		v1ListUsersResult.PaginationResponse = dto.ToPaginationResponse((*source).Pagination)
+		pV1ListUsersResult = &v1ListUsersResult
+	}
+	return pV1ListUsersResult
 }
 func (c *ClientMapperImpl) ToUpdateMeRequest(source *UpdateMeInput) *v1.UpdateMeRequest {
 	var pAuthv1UpdateMeRequest *v1.UpdateMeRequest
@@ -50,6 +123,36 @@ func (c *ClientMapperImpl) ToUpdateMeResult(source *v1.UpdateMeResponse) *Update
 		pV1UpdateMeResult = &v1UpdateMeResult
 	}
 	return pV1UpdateMeResult
+}
+func (c *ClientMapperImpl) ToUpdateUserByIdRequest(source *AdminUpdateUserByIdInput) *v1.UpdateUserByIdRequest {
+	var pAuthv1UpdateUserByIdRequest *v1.UpdateUserByIdRequest
+	if source != nil {
+		var authv1UpdateUserByIdRequest v1.UpdateUserByIdRequest
+		authv1UpdateUserByIdRequest.UserId = (*source).UserId
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			authv1UpdateUserByIdRequest.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			authv1UpdateUserByIdRequest.Phone = &xstring2
+		}
+		authv1UpdateUserByIdRequest.DateOfBirth = c.pTimeTimeToPTimestamppbTimestamp((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			authv1Gender := EnumToProtoGender(*(*source).Gender)
+			authv1UpdateUserByIdRequest.Gender = &authv1Gender
+		}
+		if (*source).EmailVerified != nil {
+			xbool := *(*source).EmailVerified
+			authv1UpdateUserByIdRequest.EmailVerified = &xbool
+		}
+		if (*source).PhoneVerified != nil {
+			xbool2 := *(*source).PhoneVerified
+			authv1UpdateUserByIdRequest.PhoneVerified = &xbool2
+		}
+		pAuthv1UpdateUserByIdRequest = &authv1UpdateUserByIdRequest
+	}
+	return pAuthv1UpdateUserByIdRequest
 }
 func (c *ClientMapperImpl) ToUploadAvatarRequest(source *UploadAvatarInput) *v1.UploadAvatarRequest {
 	var pAuthv1UploadAvatarRequest *v1.UploadAvatarRequest
@@ -108,6 +211,8 @@ func (c *ClientMapperImpl) userToResult(source *v1.User) *User {
 		}
 		v1User.EmailVerified = (*source).EmailVerified
 		v1User.PhoneVerified = (*source).PhoneVerified
+		pString := (*source).RoleId
+		v1User.RoleId = &pString
 		v1User.CreatedAt = converter.TimestampToTimePtr((*source).CreatedAt)
 		v1User.UpdatedAt = converter.TimestampToTimePtr((*source).UpdatedAt)
 		pV1User = &v1User
@@ -117,6 +222,75 @@ func (c *ClientMapperImpl) userToResult(source *v1.User) *User {
 
 type HandlerMapperImpl struct{}
 
+func (c *HandlerMapperImpl) ToAdminGetUserByIdInput(source *AdminGetUserByIdRequest) *AdminGetUserByIdInput {
+	var pV1AdminGetUserByIdInput *AdminGetUserByIdInput
+	if source != nil {
+		var v1AdminGetUserByIdInput AdminGetUserByIdInput
+		v1AdminGetUserByIdInput.UserId = (*source).Uri.UserId
+		pV1AdminGetUserByIdInput = &v1AdminGetUserByIdInput
+	}
+	return pV1AdminGetUserByIdInput
+}
+func (c *HandlerMapperImpl) ToAdminGetUserByIdResponse(source *AdminGetUserByIdResult) *AdminGetUserByIdResponse {
+	var pV1AdminGetUserByIdResponse *AdminGetUserByIdResponse
+	if source != nil {
+		var v1AdminGetUserByIdResponse AdminGetUserByIdResponse
+		v1AdminGetUserByIdResponse.User = c.userToResponse((*source).User)
+		pV1AdminGetUserByIdResponse = &v1AdminGetUserByIdResponse
+	}
+	return pV1AdminGetUserByIdResponse
+}
+func (c *HandlerMapperImpl) ToAdminUpdateUserByIdInput(source *AdminUpdateUserByIdRequest) *AdminUpdateUserByIdInput {
+	var pV1AdminUpdateUserByIdInput *AdminUpdateUserByIdInput
+	if source != nil {
+		var v1AdminUpdateUserByIdInput AdminUpdateUserByIdInput
+		v1AdminUpdateUserByIdInput.UserId = (*source).Uri.UserId
+		if (*source).Body.Name != nil {
+			xstring := *(*source).Body.Name
+			v1AdminUpdateUserByIdInput.Name = &xstring
+		}
+		if (*source).Body.Phone != nil {
+			xstring2 := *(*source).Body.Phone
+			v1AdminUpdateUserByIdInput.Phone = &xstring2
+		}
+		if (*source).Body.DateOfBirth != nil {
+			timeTime := converter.StringToTime(*(*source).Body.DateOfBirth)
+			v1AdminUpdateUserByIdInput.DateOfBirth = &timeTime
+		}
+		if (*source).Body.Gender != nil {
+			enumGender := GenderStringToEnum(*(*source).Body.Gender)
+			v1AdminUpdateUserByIdInput.Gender = &enumGender
+		}
+		if (*source).Body.EmailVerified != nil {
+			xbool := *(*source).Body.EmailVerified
+			v1AdminUpdateUserByIdInput.EmailVerified = &xbool
+		}
+		if (*source).Body.PhoneVerified != nil {
+			xbool2 := *(*source).Body.PhoneVerified
+			v1AdminUpdateUserByIdInput.PhoneVerified = &xbool2
+		}
+		pV1AdminUpdateUserByIdInput = &v1AdminUpdateUserByIdInput
+	}
+	return pV1AdminUpdateUserByIdInput
+}
+func (c *HandlerMapperImpl) ToAdminUpdateUserByIdResponse(source *AdminUpdateUserByIdResult) *AdminUpdateUserByIdResponse {
+	var pV1AdminUpdateUserByIdResponse *AdminUpdateUserByIdResponse
+	if source != nil {
+		var v1AdminUpdateUserByIdResponse AdminUpdateUserByIdResponse
+		v1AdminUpdateUserByIdResponse.User = c.userToResponse((*source).User)
+		pV1AdminUpdateUserByIdResponse = &v1AdminUpdateUserByIdResponse
+	}
+	return pV1AdminUpdateUserByIdResponse
+}
+func (c *HandlerMapperImpl) ToDeleteUserByIdInput(source *DeleteUserByIdRequest) *DeleteUserByIdInput {
+	var pV1DeleteUserByIdInput *DeleteUserByIdInput
+	if source != nil {
+		var v1DeleteUserByIdInput DeleteUserByIdInput
+		v1DeleteUserByIdInput.UserId = (*source).Uri.UserId
+		pV1DeleteUserByIdInput = &v1DeleteUserByIdInput
+	}
+	return pV1DeleteUserByIdInput
+}
 func (c *HandlerMapperImpl) ToGetMeResponse(source *GetMeResult) *GetMeResponse {
 	var pV1GetMeResponse *GetMeResponse
 	if source != nil {
@@ -125,6 +299,34 @@ func (c *HandlerMapperImpl) ToGetMeResponse(source *GetMeResult) *GetMeResponse 
 		pV1GetMeResponse = &v1GetMeResponse
 	}
 	return pV1GetMeResponse
+}
+func (c *HandlerMapperImpl) ToListUsersInput(source *ListUsersRequest) *ListUsersInput {
+	var pV1ListUsersInput *ListUsersInput
+	if source != nil {
+		var v1ListUsersInput ListUsersInput
+		v1ListUsersInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
+		if (*source).Query.RoleId != nil {
+			xstring := *(*source).Query.RoleId
+			v1ListUsersInput.RoleId = &xstring
+		}
+		pV1ListUsersInput = &v1ListUsersInput
+	}
+	return pV1ListUsersInput
+}
+func (c *HandlerMapperImpl) ToListUsersResponse(source *ListUsersResult) *ListUsersResponse {
+	var pV1ListUsersResponse *ListUsersResponse
+	if source != nil {
+		var v1ListUsersResponse ListUsersResponse
+		if (*source).Users != nil {
+			v1ListUsersResponse.Users = make([]*UserResponse, len((*source).Users))
+			for i := 0; i < len((*source).Users); i++ {
+				v1ListUsersResponse.Users[i] = c.userToResponse((*source).Users[i])
+			}
+		}
+		v1ListUsersResponse.PaginationResponse = c.pDtoPaginationResponseToPDtoPaginationResponse((*source).PaginationResponse)
+		pV1ListUsersResponse = &v1ListUsersResponse
+	}
+	return pV1ListUsersResponse
 }
 func (c *HandlerMapperImpl) ToUpdateMeInput(source *UpdateMeRequest) *UpdateMeInput {
 	var pV1UpdateMeInput *UpdateMeInput
@@ -183,6 +385,55 @@ func (c *HandlerMapperImpl) ToUploadAvatarResponse(source *UploadAvatarResult) *
 	}
 	return pV1UploadAvatarResponse
 }
+func (c *HandlerMapperImpl) dtoOrderToDtoOrder(source dto.Order) dto.Order {
+	var dtoOrder dto.Order
+	switch source {
+	case dto.Order_ASC:
+		dtoOrder = dto.Order_ASC
+	case dto.Order_DESC:
+		dtoOrder = dto.Order_DESC
+	default: // ignored
+	}
+	return dtoOrder
+}
+func (c *HandlerMapperImpl) pDtoPaginationRequestToPDtoPaginationRequest(source *dto.PaginationRequest) *dto.PaginationRequest {
+	var pDtoPaginationRequest *dto.PaginationRequest
+	if source != nil {
+		var dtoPaginationRequest dto.PaginationRequest
+		if (*source).Page != nil {
+			xint64 := *(*source).Page
+			dtoPaginationRequest.Page = &xint64
+		}
+		if (*source).Limit != nil {
+			xint642 := *(*source).Limit
+			dtoPaginationRequest.Limit = &xint642
+		}
+		if (*source).Order != nil {
+			dtoOrder := c.dtoOrderToDtoOrder(*(*source).Order)
+			dtoPaginationRequest.Order = &dtoOrder
+		}
+		if (*source).Search != nil {
+			xstring := *(*source).Search
+			dtoPaginationRequest.Search = &xstring
+		}
+		dtoPaginationRequest.CreatedFrom = c.pTimeTimeToPTimeTime((*source).CreatedFrom)
+		dtoPaginationRequest.CreatedTo = c.pTimeTimeToPTimeTime((*source).CreatedTo)
+		pDtoPaginationRequest = &dtoPaginationRequest
+	}
+	return pDtoPaginationRequest
+}
+func (c *HandlerMapperImpl) pDtoPaginationResponseToPDtoPaginationResponse(source *dto.PaginationResponse) *dto.PaginationResponse {
+	var pDtoPaginationResponse *dto.PaginationResponse
+	if source != nil {
+		var dtoPaginationResponse dto.PaginationResponse
+		dtoPaginationResponse.CurrentPage = (*source).CurrentPage
+		dtoPaginationResponse.PageSize = (*source).PageSize
+		dtoPaginationResponse.TotalItems = (*source).TotalItems
+		dtoPaginationResponse.TotalPages = (*source).TotalPages
+		pDtoPaginationResponse = &dtoPaginationResponse
+	}
+	return pDtoPaginationResponse
+}
 func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 	var pTimeTime *time.Time
 	if source != nil {
@@ -216,6 +467,10 @@ func (c *HandlerMapperImpl) userToResponse(source *User) *UserResponse {
 		}
 		v1UserResponse.EmailVerified = (*source).EmailVerified
 		v1UserResponse.PhoneVerified = (*source).PhoneVerified
+		if (*source).RoleId != nil {
+			xstring5 := *(*source).RoleId
+			v1UserResponse.RoleId = &xstring5
+		}
 		v1UserResponse.CreatedAt = c.pTimeTimeToPTimeTime((*source).CreatedAt)
 		v1UserResponse.UpdatedAt = c.pTimeTimeToPTimeTime((*source).UpdatedAt)
 		pV1UserResponse = &v1UserResponse

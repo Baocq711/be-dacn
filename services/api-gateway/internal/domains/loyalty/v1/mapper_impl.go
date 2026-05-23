@@ -5,6 +5,7 @@ package v1
 
 import (
 	v1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
+	dto "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 	converter "github.com/Baocq711/be-dacn/shared/pkg/utils/converter"
 	"time"
 )
@@ -39,12 +40,20 @@ func (c *ClientMapperImpl) ToGetPointHistoryRequest(source *GetPointHistoryInput
 	if source != nil {
 		var authv1GetPointHistoryRequest v1.GetPointHistoryRequest
 		authv1GetPointHistoryRequest.UserId = (*source).UserId
-		if (*source).Page != nil {
-			xint64 := *(*source).Page
+		var pInt64 *int64
+		if (*source).PaginationRequest != nil {
+			pInt64 = (*source).PaginationRequest.Page
+		}
+		if pInt64 != nil {
+			xint64 := *pInt64
 			authv1GetPointHistoryRequest.Page = &xint64
 		}
-		if (*source).PerPage != nil {
-			xint642 := *(*source).PerPage
+		var pInt642 *int64
+		if (*source).PaginationRequest != nil {
+			pInt642 = (*source).PaginationRequest.Limit
+		}
+		if pInt642 != nil {
+			xint642 := *pInt642
 			authv1GetPointHistoryRequest.PerPage = &xint642
 		}
 		pAuthv1GetPointHistoryRequest = &authv1GetPointHistoryRequest
@@ -61,10 +70,7 @@ func (c *ClientMapperImpl) ToGetPointHistoryResult(source *v1.GetPointHistoryRes
 				v1GetPointHistoryResult.Transactions[i] = c.pointTransactionToResult((*source).Transactions[i])
 			}
 		}
-		v1GetPointHistoryResult.TotalItems = (*source).TotalItems
-		v1GetPointHistoryResult.CurrentPage = (*source).CurrentPage
-		v1GetPointHistoryResult.PageSize = (*source).PageSize
-		v1GetPointHistoryResult.TotalPages = (*source).TotalPages
+		v1GetPointHistoryResult.PaginationResponse = PointHistoryPaginationResponse(source)
 		pV1GetPointHistoryResult = &v1GetPointHistoryResult
 	}
 	return pV1GetPointHistoryResult
@@ -175,14 +181,7 @@ func (c *HandlerMapperImpl) ToGetPointHistoryInput(source *GetPointHistoryReques
 	if source != nil {
 		var v1GetPointHistoryInput GetPointHistoryInput
 		v1GetPointHistoryInput.UserId = (*source).Uri.UserId
-		if (*source).Query.Page != nil {
-			xint64 := *(*source).Query.Page
-			v1GetPointHistoryInput.Page = &xint64
-		}
-		if (*source).Query.PerPage != nil {
-			xint642 := *(*source).Query.PerPage
-			v1GetPointHistoryInput.PerPage = &xint642
-		}
+		v1GetPointHistoryInput.PaginationRequest = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Query.PaginationRequest)
 		pV1GetPointHistoryInput = &v1GetPointHistoryInput
 	}
 	return pV1GetPointHistoryInput
@@ -197,10 +196,7 @@ func (c *HandlerMapperImpl) ToGetPointHistoryResponse(source *GetPointHistoryRes
 				v1GetPointHistoryResponse.Transactions[i] = c.pointTransactionToResponse((*source).Transactions[i])
 			}
 		}
-		v1GetPointHistoryResponse.TotalItems = (*source).TotalItems
-		v1GetPointHistoryResponse.CurrentPage = (*source).CurrentPage
-		v1GetPointHistoryResponse.PageSize = (*source).PageSize
-		v1GetPointHistoryResponse.TotalPages = (*source).TotalPages
+		v1GetPointHistoryResponse.PaginationResponse = c.pDtoPaginationResponseToPDtoPaginationResponse((*source).PaginationResponse)
 		pV1GetPointHistoryResponse = &v1GetPointHistoryResponse
 	}
 	return pV1GetPointHistoryResponse
@@ -253,6 +249,55 @@ func (c *HandlerMapperImpl) ToRedeemPointsResponse(source *RedeemPointsResult) *
 		pV1RedeemPointsResponse = &v1RedeemPointsResponse
 	}
 	return pV1RedeemPointsResponse
+}
+func (c *HandlerMapperImpl) dtoOrderToDtoOrder(source dto.Order) dto.Order {
+	var dtoOrder dto.Order
+	switch source {
+	case dto.Order_ASC:
+		dtoOrder = dto.Order_ASC
+	case dto.Order_DESC:
+		dtoOrder = dto.Order_DESC
+	default: // ignored
+	}
+	return dtoOrder
+}
+func (c *HandlerMapperImpl) pDtoPaginationRequestToPDtoPaginationRequest(source *dto.PaginationRequest) *dto.PaginationRequest {
+	var pDtoPaginationRequest *dto.PaginationRequest
+	if source != nil {
+		var dtoPaginationRequest dto.PaginationRequest
+		if (*source).Page != nil {
+			xint64 := *(*source).Page
+			dtoPaginationRequest.Page = &xint64
+		}
+		if (*source).Limit != nil {
+			xint642 := *(*source).Limit
+			dtoPaginationRequest.Limit = &xint642
+		}
+		if (*source).Order != nil {
+			dtoOrder := c.dtoOrderToDtoOrder(*(*source).Order)
+			dtoPaginationRequest.Order = &dtoOrder
+		}
+		if (*source).Search != nil {
+			xstring := *(*source).Search
+			dtoPaginationRequest.Search = &xstring
+		}
+		dtoPaginationRequest.CreatedFrom = c.pTimeTimeToPTimeTime((*source).CreatedFrom)
+		dtoPaginationRequest.CreatedTo = c.pTimeTimeToPTimeTime((*source).CreatedTo)
+		pDtoPaginationRequest = &dtoPaginationRequest
+	}
+	return pDtoPaginationRequest
+}
+func (c *HandlerMapperImpl) pDtoPaginationResponseToPDtoPaginationResponse(source *dto.PaginationResponse) *dto.PaginationResponse {
+	var pDtoPaginationResponse *dto.PaginationResponse
+	if source != nil {
+		var dtoPaginationResponse dto.PaginationResponse
+		dtoPaginationResponse.CurrentPage = (*source).CurrentPage
+		dtoPaginationResponse.PageSize = (*source).PageSize
+		dtoPaginationResponse.TotalItems = (*source).TotalItems
+		dtoPaginationResponse.TotalPages = (*source).TotalPages
+		pDtoPaginationResponse = &dtoPaginationResponse
+	}
+	return pDtoPaginationResponse
 }
 func (c *HandlerMapperImpl) pTimeTimeToPTimeTime(source *time.Time) *time.Time {
 	var pTimeTime *time.Time

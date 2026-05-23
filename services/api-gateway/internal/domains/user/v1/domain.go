@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/api-gateway/internal/domains/user/v1/enum"
+	"github.com/Baocq711/be-dacn/shared/pkg/http/dto"
 )
 
 type GetMeResult struct {
@@ -44,6 +45,43 @@ type User struct {
 	Gender        *enum.Gender
 	EmailVerified bool
 	PhoneVerified bool
+	RoleId        *string
 	CreatedAt     *time.Time
 	UpdatedAt     *time.Time
+}
+
+type ListUsersInput struct {
+	*dto.PaginationRequest
+	RoleId *string
+}
+
+type ListUsersResult struct {
+	Users              []*User
+	PaginationResponse *dto.PaginationResponse
+}
+
+type AdminGetUserByIdInput struct {
+	UserId string
+}
+
+type AdminGetUserByIdResult struct {
+	User *User
+}
+
+type AdminUpdateUserByIdInput struct {
+	UserId        string
+	Name          *string
+	Phone         *string
+	DateOfBirth   *time.Time
+	Gender        *enum.Gender
+	EmailVerified *bool
+	PhoneVerified *bool
+}
+
+type AdminUpdateUserByIdResult struct {
+	User *User
+}
+
+type DeleteUserByIdInput struct {
+	UserId string
 }

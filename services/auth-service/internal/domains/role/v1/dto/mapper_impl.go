@@ -627,8 +627,8 @@ func (c *RepositoryMapperImpl) ToAssignUserRoleParams(source *AssignUserRolePara
 	var pSqlcAssignUserRoleParams *sqlc.AssignUserRoleParams
 	if source != nil {
 		var sqlcAssignUserRoleParams sqlc.AssignUserRoleParams
-		sqlcAssignUserRoleParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
-		sqlcAssignUserRoleParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		sqlcAssignUserRoleParams.RoleId = c.uuidUUIDToPUuidUUID((*source).RoleId)
+		sqlcAssignUserRoleParams.UserId = c.uuidUUIDToPUuidUUID((*source).UserId)
 		pSqlcAssignUserRoleParams = &sqlcAssignUserRoleParams
 	}
 	return pSqlcAssignUserRoleParams
@@ -659,7 +659,7 @@ func (c *RepositoryMapperImpl) ToCountListUsersByRoleParams(source *CountListUse
 	var pSqlcCountListUsersByRoleParams *sqlc.CountListUsersByRoleParams
 	if source != nil {
 		var sqlcCountListUsersByRoleParams sqlc.CountListUsersByRoleParams
-		sqlcCountListUsersByRoleParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		sqlcCountListUsersByRoleParams.RoleId = c.uuidUUIDToPUuidUUID((*source).RoleId)
 		pSqlcCountListUsersByRoleParams = &sqlcCountListUsersByRoleParams
 	}
 	return pSqlcCountListUsersByRoleParams
@@ -703,7 +703,7 @@ func (c *RepositoryMapperImpl) ToCountUsersByRoleIdParams(source *CountUsersByRo
 	var pSqlcCountUsersByRoleIdParams *sqlc.CountUsersByRoleIdParams
 	if source != nil {
 		var sqlcCountUsersByRoleIdParams sqlc.CountUsersByRoleIdParams
-		sqlcCountUsersByRoleIdParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		sqlcCountUsersByRoleIdParams.RoleId = c.uuidUUIDToPUuidUUID((*source).RoleId)
 		pSqlcCountUsersByRoleIdParams = &sqlcCountUsersByRoleIdParams
 	}
 	return pSqlcCountUsersByRoleIdParams
@@ -712,14 +712,18 @@ func (c *RepositoryMapperImpl) ToCreateRoleParams(source *CreateRoleParams) *sql
 	var pSqlcCreateRoleParams *sqlc.CreateRoleParams
 	if source != nil {
 		var sqlcCreateRoleParams sqlc.CreateRoleParams
-		sqlcCreateRoleParams.Code = (*source).Code
-		sqlcCreateRoleParams.Name = (*source).Name
+		pString := (*source).Code
+		sqlcCreateRoleParams.Code = &pString
+		pString2 := (*source).Name
+		sqlcCreateRoleParams.Name = &pString2
 		if (*source).Description != nil {
 			xstring := *(*source).Description
 			sqlcCreateRoleParams.Description = &xstring
 		}
-		sqlcCreateRoleParams.IsSystem = (*source).IsSystem
-		sqlcCreateRoleParams.IsActive = (*source).IsActive
+		pBool := (*source).IsSystem
+		sqlcCreateRoleParams.IsSystem = &pBool
+		pBool2 := (*source).IsActive
+		sqlcCreateRoleParams.IsActive = &pBool2
 		sqlcCreateRoleParams.CreatedBy = c.pUuidUUIDToPUuidUUID((*source).CreatedBy)
 		sqlcCreateRoleParams.UpdatedBy = c.pUuidUUIDToPUuidUUID((*source).UpdatedBy)
 		pSqlcCreateRoleParams = &sqlcCreateRoleParams
@@ -771,7 +775,8 @@ func (c *RepositoryMapperImpl) ToGetRoleByCodeParams(source *GetRoleByCodeParams
 	var pSqlcGetRoleByCodeParams *sqlc.GetRoleByCodeParams
 	if source != nil {
 		var sqlcGetRoleByCodeParams sqlc.GetRoleByCodeParams
-		sqlcGetRoleByCodeParams.Code = (*source).Code
+		pString := (*source).Code
+		sqlcGetRoleByCodeParams.Code = &pString
 		pSqlcGetRoleByCodeParams = &sqlcGetRoleByCodeParams
 	}
 	return pSqlcGetRoleByCodeParams
@@ -803,7 +808,7 @@ func (c *RepositoryMapperImpl) ToGetRoleByIdParams(source *GetRoleByIdParams) *s
 	var pSqlcGetRoleByIdParams *sqlc.GetRoleByIdParams
 	if source != nil {
 		var sqlcGetRoleByIdParams sqlc.GetRoleByIdParams
-		sqlcGetRoleByIdParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		sqlcGetRoleByIdParams.RoleId = c.uuidUUIDToPUuidUUID((*source).RoleId)
 		pSqlcGetRoleByIdParams = &sqlcGetRoleByIdParams
 	}
 	return pSqlcGetRoleByIdParams
@@ -835,7 +840,7 @@ func (c *RepositoryMapperImpl) ToGetUserRoleParams(source *GetUserRoleParams) *s
 	var pSqlcGetUserRoleParams *sqlc.GetUserRoleParams
 	if source != nil {
 		var sqlcGetUserRoleParams sqlc.GetUserRoleParams
-		sqlcGetUserRoleParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		sqlcGetUserRoleParams.UserId = c.uuidUUIDToPUuidUUID((*source).UserId)
 		pSqlcGetUserRoleParams = &sqlcGetUserRoleParams
 	}
 	return pSqlcGetUserRoleParams
@@ -884,7 +889,8 @@ func (c *RepositoryMapperImpl) ToListRolesParams(source *ListRolesParams) *sqlc.
 	var pSqlcListRolesParams *sqlc.ListRolesParams
 	if source != nil {
 		var sqlcListRolesParams sqlc.ListRolesParams
-		sqlcListRolesParams.IncludePermissionCount = (*source).IncludePermissionCount
+		pBool := (*source).IncludePermissionCount
+		sqlcListRolesParams.IncludePermissionCount = &pBool
 		if (*source).Code != nil {
 			xstring := *(*source).Code
 			sqlcListRolesParams.Code = &xstring
@@ -897,10 +903,14 @@ func (c *RepositoryMapperImpl) ToListRolesParams(source *ListRolesParams) *sqlc.
 			xstring2 := *(*source).Search
 			sqlcListRolesParams.Search = &xstring2
 		}
-		sqlcListRolesParams.OrderBy = (*source).OrderBy
-		sqlcListRolesParams.OrderDir = (*source).OrderDir
-		sqlcListRolesParams.OffsetValue = (*source).OffsetValue
-		sqlcListRolesParams.LimitValue = (*source).LimitValue
+		pString := (*source).OrderBy
+		sqlcListRolesParams.OrderBy = &pString
+		pString2 := (*source).OrderDir
+		sqlcListRolesParams.OrderDir = &pString2
+		pInt64 := (*source).OffsetValue
+		sqlcListRolesParams.OffsetValue = &pInt64
+		pInt642 := (*source).LimitValue
+		sqlcListRolesParams.LimitValue = &pInt642
 		pSqlcListRolesParams = &sqlcListRolesParams
 	}
 	return pSqlcListRolesParams
@@ -919,9 +929,11 @@ func (c *RepositoryMapperImpl) ToListUsersByRoleParams(source *ListUsersByRolePa
 	var pSqlcListUsersByRoleParams *sqlc.ListUsersByRoleParams
 	if source != nil {
 		var sqlcListUsersByRoleParams sqlc.ListUsersByRoleParams
-		sqlcListUsersByRoleParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
-		sqlcListUsersByRoleParams.OffsetValue = (*source).OffsetValue
-		sqlcListUsersByRoleParams.LimitValue = (*source).LimitValue
+		sqlcListUsersByRoleParams.RoleId = c.uuidUUIDToPUuidUUID((*source).RoleId)
+		pInt64 := (*source).OffsetValue
+		sqlcListUsersByRoleParams.OffsetValue = &pInt64
+		pInt642 := (*source).LimitValue
+		sqlcListUsersByRoleParams.LimitValue = &pInt642
 		pSqlcListUsersByRoleParams = &sqlcListUsersByRoleParams
 	}
 	return pSqlcListUsersByRoleParams
@@ -941,7 +953,7 @@ func (c *RepositoryMapperImpl) ToRestoreRoleParams(source *RestoreRoleParams) *s
 	if source != nil {
 		var sqlcRestoreRoleParams sqlc.RestoreRoleParams
 		sqlcRestoreRoleParams.UpdatedBy = c.pUuidUUIDToPUuidUUID((*source).UpdatedBy)
-		sqlcRestoreRoleParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		sqlcRestoreRoleParams.RoleId = c.uuidUUIDToPUuidUUID((*source).RoleId)
 		pSqlcRestoreRoleParams = &sqlcRestoreRoleParams
 	}
 	return pSqlcRestoreRoleParams
@@ -974,7 +986,7 @@ func (c *RepositoryMapperImpl) ToSoftDeleteRoleParams(source *SoftDeleteRolePara
 	if source != nil {
 		var sqlcSoftDeleteRoleParams sqlc.SoftDeleteRoleParams
 		sqlcSoftDeleteRoleParams.DeletedBy = c.pUuidUUIDToPUuidUUID((*source).DeletedBy)
-		sqlcSoftDeleteRoleParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		sqlcSoftDeleteRoleParams.RoleId = c.uuidUUIDToPUuidUUID((*source).RoleId)
 		pSqlcSoftDeleteRoleParams = &sqlcSoftDeleteRoleParams
 	}
 	return pSqlcSoftDeleteRoleParams
@@ -996,7 +1008,7 @@ func (c *RepositoryMapperImpl) ToUpdateRoleParams(source *UpdateRoleParams) *sql
 			sqlcUpdateRoleParams.IsActive = &xbool
 		}
 		sqlcUpdateRoleParams.UpdatedBy = c.pUuidUUIDToPUuidUUID((*source).UpdatedBy)
-		sqlcUpdateRoleParams.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		sqlcUpdateRoleParams.RoleId = c.uuidUUIDToPUuidUUID((*source).RoleId)
 		pSqlcUpdateRoleParams = &sqlcUpdateRoleParams
 	}
 	return pSqlcUpdateRoleParams
@@ -1123,6 +1135,10 @@ func (c *RepositoryMapperImpl) pUuidUUIDToPUuidUUID(source *uuid.UUID) *uuid.UUI
 		pUuidUUID = &uuidUUID
 	}
 	return pUuidUUID
+}
+func (c *RepositoryMapperImpl) uuidUUIDToPUuidUUID(source uuid.UUID) *uuid.UUID {
+	uuidUUID := c.uuidUUIDToUuidUUID(source)
+	return &uuidUUID
 }
 func (c *RepositoryMapperImpl) uuidUUIDToUuidUUID(source uuid.UUID) uuid.UUID {
 	var uuidUUID uuid.UUID

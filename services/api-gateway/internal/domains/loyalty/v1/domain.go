@@ -1,6 +1,10 @@
 package v1
 
-import "time"
+import (
+	"time"
+
+	"github.com/Baocq711/be-dacn/shared/pkg/http/dto"
+)
 
 type GetPointsBalanceInput struct {
 	UserId string
@@ -11,17 +15,13 @@ type GetPointsBalanceResult struct {
 }
 
 type GetPointHistoryInput struct {
-	UserId  string
-	Page    *int64
-	PerPage *int64
+	UserId string
+	*dto.PaginationRequest
 }
 
 type GetPointHistoryResult struct {
-	Transactions []*PointTransaction
-	TotalItems   int64
-	CurrentPage  int64
-	PageSize     int64
-	TotalPages   int64
+	Transactions       []*PointTransaction
+	PaginationResponse *dto.PaginationResponse
 }
 
 type RedeemPointsInput struct {

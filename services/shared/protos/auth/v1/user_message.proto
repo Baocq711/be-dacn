@@ -5,6 +5,7 @@ package auth.v1;
 option go_package = "github.com/Baocq711/be-dacn/shared/pb/auth/v1;authv1";
 
 import "google/protobuf/timestamp.proto";
+import "common/v1/pagination.proto";
 
 enum Gender {
   GENDER_UNSPECIFIED = 0;
@@ -23,8 +24,9 @@ message User {
   optional Gender                    gender         = 7;
   bool                               email_verified = 8;
   bool                               phone_verified = 9;
-  google.protobuf.Timestamp          created_at     = 10;
-  google.protobuf.Timestamp          updated_at     = 11;
+  string                             role_id        = 10;
+  google.protobuf.Timestamp          created_at     = 11;
+  google.protobuf.Timestamp          updated_at     = 12;
 }
 
 message GetMeResponse {
@@ -53,4 +55,41 @@ message UploadAvatarResponse {
 
 message GetMyPermissionsResponse {
   repeated string permissions = 1;
+}
+
+message ListUsersRequest {
+  common.v1.PaginationRequest pagination = 1;
+  optional string             search     = 2;
+  optional string             role_id    = 3;
+}
+
+message ListUsersResponse {
+  repeated User                   users      = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetUserByIdRequest {
+  string user_id = 1;
+}
+
+message GetUserByIdResponse {
+  User user = 1;
+}
+
+message UpdateUserByIdRequest {
+  string                             user_id        = 1;
+  optional string                    name           = 2;
+  optional string                    phone          = 3;
+  optional google.protobuf.Timestamp date_of_birth  = 4;
+  optional Gender                    gender         = 5;
+  optional bool                      email_verified = 6;
+  optional bool                      phone_verified = 7;
+}
+
+message UpdateUserByIdResponse {
+  User user = 1;
+}
+
+message DeleteUserByIdRequest {
+  string user_id = 1;
 }

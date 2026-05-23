@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum"
+	"github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	uuid "github.com/google/uuid"
 )
 
@@ -33,6 +34,20 @@ type UserResponse struct {
 	Gender        *enum.Gender
 	EmailVerified bool
 	PhoneVerified bool
+	RoleId        uuid.UUID
 	CreatedAt     *time.Time
 	UpdatedAt     *time.Time
+}
+
+type ListUsersResponse struct {
+	Users      []*UserResponse
+	Pagination *dto.PaginationResponse
+}
+
+type AdminGetUserByIdResponse struct {
+	User *UserResponse
+}
+
+type AdminUpdateUserByIdResponse struct {
+	User *UserResponse
 }

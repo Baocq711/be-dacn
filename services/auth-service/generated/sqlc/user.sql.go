@@ -14,6 +14,130 @@ import (
 	"github.com/google/uuid"
 )
 
+const adminUpdateUserById = `-- name: AdminUpdateUserById :one
+UPDATE users
+SET
+  name = COALESCE($1, name),
+  phone = COALESCE($2, phone),
+  date_of_birth = COALESCE(
+    $3,
+    date_of_birth
+  ),
+  gender = COALESCE($4, gender),
+  email_verified = COALESCE(
+    $5,
+    email_verified
+  ),
+  phone_verified = COALESCE(
+    $6,
+    phone_verified
+  )
+WHERE
+  id = $7
+  AND deleted_at IS NULL
+RETURNING
+  id AS user_id,
+  email,
+  name,
+  phone,
+  avatar,
+  date_of_birth,
+  gender,
+  email_verified,
+  phone_verified,
+  role_id,
+  created_at,
+  updated_at
+`
+
+type AdminUpdateUserByIdParams struct {
+	Name          *string          `db:"name"`
+	Phone         *string          `db:"phone"`
+	DateOfBirth   *time.Time       `db:"date_of_birth"`
+	Gender        *userEnum.Gender `db:"gender"`
+	EmailVerified *bool            `db:"email_verified"`
+	PhoneVerified *bool            `db:"phone_verified"`
+	UserId        uuid.UUID        `db:"user_id"`
+}
+
+type AdminUpdateUserByIdRow struct {
+	UserId        uuid.UUID        `db:"user_id"`
+	Email         string           `db:"email"`
+	Name          *string          `db:"name"`
+	Phone         *string          `db:"phone"`
+	Avatar        *string          `db:"avatar"`
+	DateOfBirth   *time.Time       `db:"date_of_birth"`
+	Gender        *userEnum.Gender `db:"gender"`
+	EmailVerified bool             `db:"email_verified"`
+	PhoneVerified bool             `db:"phone_verified"`
+	RoleId        uuid.UUID        `db:"role_id"`
+	CreatedAt     time.Time        `db:"created_at"`
+	UpdatedAt     time.Time        `db:"updated_at"`
+}
+
+// AdminUpdateUserById
+//
+//	UPDATE users
+//	SET
+//	  name = COALESCE($1, name),
+//	  phone = COALESCE($2, phone),
+//	  date_of_birth = COALESCE(
+//	    $3,
+//	    date_of_birth
+//	  ),
+//	  gender = COALESCE($4, gender),
+//	  email_verified = COALESCE(
+//	    $5,
+//	    email_verified
+//	  ),
+//	  phone_verified = COALESCE(
+//	    $6,
+//	    phone_verified
+//	  )
+//	WHERE
+//	  id = $7
+//	  AND deleted_at IS NULL
+//	RETURNING
+//	  id AS user_id,
+//	  email,
+//	  name,
+//	  phone,
+//	  avatar,
+//	  date_of_birth,
+//	  gender,
+//	  email_verified,
+//	  phone_verified,
+//	  role_id,
+//	  created_at,
+//	  updated_at
+func (q *Queries) AdminUpdateUserById(ctx context.Context, arg *AdminUpdateUserByIdParams) (*AdminUpdateUserByIdRow, error) {
+	row := q.db.QueryRow(ctx, adminUpdateUserById,
+		arg.Name,
+		arg.Phone,
+		arg.DateOfBirth,
+		arg.Gender,
+		arg.EmailVerified,
+		arg.PhoneVerified,
+		arg.UserId,
+	)
+	var i AdminUpdateUserByIdRow
+	err := row.Scan(
+		&i.UserId,
+		&i.Email,
+		&i.Name,
+		&i.Phone,
+		&i.Avatar,
+		&i.DateOfBirth,
+		&i.Gender,
+		&i.EmailVerified,
+		&i.PhoneVerified,
+		&i.RoleId,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return &i, err
+}
+
 const checkUserExistsByEmail = `-- name: CheckUserExistsByEmail :one
 SELECT
   EXISTS (
@@ -53,6 +177,53 @@ func (q *Queries) CheckUserExistsByEmail(ctx context.Context, arg *CheckUserExis
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const countUsers = `-- name: CountUsers :one
+SELECT
+  COUNT(*)
+FROM
+  users
+WHERE
+  (
+    $1::text IS NULL
+    OR email ILIKE '%' || $1 || '%'
+    OR name ILIKE '%' || $1 || '%'
+  )
+  AND (
+    $2::uuid IS NULL
+    OR role_id = $2
+  )
+  AND deleted_at IS NULL
+`
+
+type CountUsersParams struct {
+	Search *string    `db:"search"`
+	RoleId *uuid.UUID `db:"role_id"`
+}
+
+// CountUsers
+//
+//	SELECT
+//	  COUNT(*)
+//	FROM
+//	  users
+//	WHERE
+//	  (
+//	    $1::text IS NULL
+//	    OR email ILIKE '%' || $1 || '%'
+//	    OR name ILIKE '%' || $1 || '%'
+//	  )
+//	  AND (
+//	    $2::uuid IS NULL
+//	    OR role_id = $2
+//	  )
+//	  AND deleted_at IS NULL
+func (q *Queries) CountUsers(ctx context.Context, arg *CountUsersParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countUsers, arg.Search, arg.RoleId)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const createUser = `-- name: CreateUser :one
@@ -172,6 +343,161 @@ func (q *Queries) GetUserById(ctx context.Context, arg *GetUserByIdParams) (*Get
 		&i.UpdatedAt,
 	)
 	return &i, err
+}
+
+const listUsers = `-- name: ListUsers :many
+SELECT
+  id AS user_id,
+  email,
+  name,
+  phone,
+  avatar,
+  date_of_birth,
+  gender,
+  email_verified,
+  phone_verified,
+  role_id,
+  created_at,
+  updated_at
+FROM
+  users
+WHERE
+  (
+    $1::text IS NULL
+    OR email ILIKE '%' || $1 || '%'
+    OR name ILIKE '%' || $1 || '%'
+  )
+  AND (
+    $2::uuid IS NULL
+    OR role_id = $2
+  )
+  AND deleted_at IS NULL
+ORDER BY
+  created_at DESC
+LIMIT
+  $4::BIGINT
+OFFSET
+  $3::BIGINT
+`
+
+type ListUsersParams struct {
+	Search *string    `db:"search"`
+	RoleId *uuid.UUID `db:"role_id"`
+	Offset int64      `db:"offset"`
+	Limit  int64      `db:"limit"`
+}
+
+type ListUsersRow struct {
+	UserId        uuid.UUID        `db:"user_id"`
+	Email         string           `db:"email"`
+	Name          *string          `db:"name"`
+	Phone         *string          `db:"phone"`
+	Avatar        *string          `db:"avatar"`
+	DateOfBirth   *time.Time       `db:"date_of_birth"`
+	Gender        *userEnum.Gender `db:"gender"`
+	EmailVerified bool             `db:"email_verified"`
+	PhoneVerified bool             `db:"phone_verified"`
+	RoleId        uuid.UUID        `db:"role_id"`
+	CreatedAt     time.Time        `db:"created_at"`
+	UpdatedAt     time.Time        `db:"updated_at"`
+}
+
+// ListUsers
+//
+//	SELECT
+//	  id AS user_id,
+//	  email,
+//	  name,
+//	  phone,
+//	  avatar,
+//	  date_of_birth,
+//	  gender,
+//	  email_verified,
+//	  phone_verified,
+//	  role_id,
+//	  created_at,
+//	  updated_at
+//	FROM
+//	  users
+//	WHERE
+//	  (
+//	    $1::text IS NULL
+//	    OR email ILIKE '%' || $1 || '%'
+//	    OR name ILIKE '%' || $1 || '%'
+//	  )
+//	  AND (
+//	    $2::uuid IS NULL
+//	    OR role_id = $2
+//	  )
+//	  AND deleted_at IS NULL
+//	ORDER BY
+//	  created_at DESC
+//	LIMIT
+//	  $4::BIGINT
+//	OFFSET
+//	  $3::BIGINT
+func (q *Queries) ListUsers(ctx context.Context, arg *ListUsersParams) ([]*ListUsersRow, error) {
+	rows, err := q.db.Query(ctx, listUsers,
+		arg.Search,
+		arg.RoleId,
+		arg.Offset,
+		arg.Limit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*ListUsersRow{}
+	for rows.Next() {
+		var i ListUsersRow
+		if err := rows.Scan(
+			&i.UserId,
+			&i.Email,
+			&i.Name,
+			&i.Phone,
+			&i.Avatar,
+			&i.DateOfBirth,
+			&i.Gender,
+			&i.EmailVerified,
+			&i.PhoneVerified,
+			&i.RoleId,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const softDeleteUser = `-- name: SoftDeleteUser :exec
+UPDATE users
+SET
+  deleted_at = NOW()
+WHERE
+  id = $1
+  AND deleted_at IS NULL
+`
+
+type SoftDeleteUserParams struct {
+	UserId uuid.UUID `db:"user_id"`
+}
+
+// SoftDeleteUser
+//
+//	UPDATE users
+//	SET
+//	  deleted_at = NOW()
+//	WHERE
+//	  id = $1
+//	  AND deleted_at IS NULL
+func (q *Queries) SoftDeleteUser(ctx context.Context, arg *SoftDeleteUserParams) error {
+	_, err := q.db.Exec(ctx, softDeleteUser, arg.UserId)
+	return err
 }
 
 const updateUserAvatar = `-- name: UpdateUserAvatar :one

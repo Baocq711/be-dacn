@@ -50,6 +50,10 @@ type Env struct {
 	GoogleOAuthRedirectUrl  string        `env:"GOOGLE_OAUTH_REDIRECT_URL,required"`
 	GoogleOAuthDefaultRole  string        `env:"GOOGLE_OAUTH_DEFAULT_ROLE_ID" envDefault:"019d90d3-68d4-7a48-bc79-e02b9ef22e12"`
 	OAuthStateTTL           time.Duration `env:"OAUTH_STATE_TTL" envDefault:"10m"`
+
+	CloudinaryCloudName string `env:"CLOUDINARY_CLOUD_NAME,required"`
+	CloudinaryAPIKey    string `env:"CLOUDINARY_API_KEY,required"`
+	CloudinaryAPISecret string `env:"CLOUDINARY_API_SECRET,required"`
 }
 
 func NewEnv() (*Env, error) {

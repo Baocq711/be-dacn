@@ -9,6 +9,7 @@ import (
 	"github.com/Baocq711/be-dacn/auth-service/internal/platform/cache"
 	"github.com/Baocq711/be-dacn/auth-service/internal/platform/db"
 	authv1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
+	"github.com/Baocq711/be-dacn/shared/pkg/cloudinary"
 	grpcError "github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	"github.com/Baocq711/be-dacn/shared/pkg/logger"
 	"github.com/Baocq711/be-dacn/shared/pkg/token"
@@ -51,10 +52,20 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 	})
 	googleStateStore := authV1.NewGoogleStateStore(deps.Redis, deps.Env.OAuthStateTTL)
 
+	cloudinaryClient, err := cloudinary.NewClient(cloudinary.Config{
+		CloudName: deps.Env.CloudinaryCloudName,
+		APIKey:    deps.Env.CloudinaryAPIKey,
+		APISecret: deps.Env.CloudinaryAPISecret,
+	})
+	if err != nil {
+		deps.Logger.Error("Lỗi tạo Cloudinary client", logger.Attr("error", err))
+	}
+
 	userModule := InitUserModule(UserModuleDeps{
 		Querier:    querier,
 		Grpc:       grpc,
 		Validation: deps.Validation,
+		Cloudinary: cloudinaryClient,
 	})
 
 	authHandler := InitAuthModule(AuthModuleDeps{
@@ -104,6 +115,7 @@ func RegisterAllServices(deps RegisterAllServicesDeps) {
 
 	authv1.RegisterAuthServiceServer(deps.Server, authHandler)
 	authv1.RegisterUserServiceServer(deps.Server, userModule.Handler)
+	authv1.RegisterUserManagementServiceServer(deps.Server, userModule.ManagementHandler)
 	authv1.RegisterWishlistServiceServer(deps.Server, wishlistHandler)
 	authv1.RegisterLoyaltyServiceServer(deps.Server, loyaltyModule.Handler)
 	authv1.RegisterLoyaltyManagementServiceServer(deps.Server, loyaltyModule.ManagementHandler)

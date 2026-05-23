@@ -1,17 +1,18 @@
 package v1
 
-import "time"
+import (
+	"time"
+
+	"github.com/Baocq711/be-dacn/shared/pkg/http/dto"
+)
 
 type GetPointsBalanceResponse struct {
 	Points int64 `json:"points"`
 }
 
 type GetPointHistoryResponse struct {
-	Transactions []*PointTransactionResponse `json:"transactions"`
-	TotalItems   int64                       `json:"totalItems"`
-	CurrentPage  int64                       `json:"currentPage"`
-	PageSize     int64                       `json:"pageSize"`
-	TotalPages   int64                       `json:"totalPages"`
+	Transactions       []*PointTransactionResponse `json:"transactions"`
+	PaginationResponse *dto.PaginationResponse     `json:"pagination"`
 }
 
 type RedeemPointsResponse struct {

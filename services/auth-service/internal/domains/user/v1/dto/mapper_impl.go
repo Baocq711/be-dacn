@@ -8,6 +8,7 @@ import (
 	enum1 "github.com/Baocq711/be-dacn/auth-service/internal/domains/auth/v1/enum"
 	enum "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/enum"
 	v1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
+	dto "github.com/Baocq711/be-dacn/shared/pkg/grpc/dto"
 	converter "github.com/Baocq711/be-dacn/shared/pkg/utils/converter"
 	uuid "github.com/google/uuid"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -16,6 +17,63 @@ import (
 
 type HandlerMapperImpl struct{}
 
+func (c *HandlerMapperImpl) ToAdminGetUserByIdInput(source *GetUserByIdRequest) *AdminGetUserByIdInput {
+	var pDtoAdminGetUserByIdInput *AdminGetUserByIdInput
+	if source != nil {
+		var dtoAdminGetUserByIdInput AdminGetUserByIdInput
+		dtoAdminGetUserByIdInput.UserId = (*source).UserId
+		pDtoAdminGetUserByIdInput = &dtoAdminGetUserByIdInput
+	}
+	return pDtoAdminGetUserByIdInput
+}
+func (c *HandlerMapperImpl) ToAdminUpdateUserByIdInput(source *UpdateUserByIdRequest) *AdminUpdateUserByIdInput {
+	var pDtoAdminUpdateUserByIdInput *AdminUpdateUserByIdInput
+	if source != nil {
+		var dtoAdminUpdateUserByIdInput AdminUpdateUserByIdInput
+		dtoAdminUpdateUserByIdInput.UserId = (*source).UserId
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoAdminUpdateUserByIdInput.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoAdminUpdateUserByIdInput.Phone = &xstring2
+		}
+		dtoAdminUpdateUserByIdInput.DateOfBirth = c.pTimeTimeToPTimeTime((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender(*(*source).Gender)
+			dtoAdminUpdateUserByIdInput.Gender = &enumGender
+		}
+		if (*source).EmailVerified != nil {
+			xbool := *(*source).EmailVerified
+			dtoAdminUpdateUserByIdInput.EmailVerified = &xbool
+		}
+		if (*source).PhoneVerified != nil {
+			xbool2 := *(*source).PhoneVerified
+			dtoAdminUpdateUserByIdInput.PhoneVerified = &xbool2
+		}
+		pDtoAdminUpdateUserByIdInput = &dtoAdminUpdateUserByIdInput
+	}
+	return pDtoAdminUpdateUserByIdInput
+}
+func (c *HandlerMapperImpl) ToDeleteUserByIdRequest(source *v1.DeleteUserByIdRequest) *DeleteUserByIdRequest {
+	var pDtoDeleteUserByIdRequest *DeleteUserByIdRequest
+	if source != nil {
+		var dtoDeleteUserByIdRequest DeleteUserByIdRequest
+		dtoDeleteUserByIdRequest.UserId = (*source).UserId
+		pDtoDeleteUserByIdRequest = &dtoDeleteUserByIdRequest
+	}
+	return pDtoDeleteUserByIdRequest
+}
+func (c *HandlerMapperImpl) ToDeleteUserInput(source *DeleteUserByIdRequest) *DeleteUserInput {
+	var pDtoDeleteUserInput *DeleteUserInput
+	if source != nil {
+		var dtoDeleteUserInput DeleteUserInput
+		dtoDeleteUserInput.UserId = (*source).UserId
+		pDtoDeleteUserInput = &dtoDeleteUserInput
+	}
+	return pDtoDeleteUserInput
+}
 func (c *HandlerMapperImpl) ToGetMeResponse(source *GetMeResponse) *v1.GetMeResponse {
 	var pAuthv1GetMeResponse *v1.GetMeResponse
 	if source != nil {
@@ -24,6 +82,73 @@ func (c *HandlerMapperImpl) ToGetMeResponse(source *GetMeResponse) *v1.GetMeResp
 		pAuthv1GetMeResponse = &authv1GetMeResponse
 	}
 	return pAuthv1GetMeResponse
+}
+func (c *HandlerMapperImpl) ToGetUserByIdRequest(source *v1.GetUserByIdRequest) *GetUserByIdRequest {
+	var pDtoGetUserByIdRequest *GetUserByIdRequest
+	if source != nil {
+		var dtoGetUserByIdRequest GetUserByIdRequest
+		dtoGetUserByIdRequest.UserId = (*source).UserId
+		pDtoGetUserByIdRequest = &dtoGetUserByIdRequest
+	}
+	return pDtoGetUserByIdRequest
+}
+func (c *HandlerMapperImpl) ToGetUserByIdResponse(source *AdminGetUserByIdResponse) *v1.GetUserByIdResponse {
+	var pAuthv1GetUserByIdResponse *v1.GetUserByIdResponse
+	if source != nil {
+		var authv1GetUserByIdResponse v1.GetUserByIdResponse
+		authv1GetUserByIdResponse.User = c.pDtoUserResponseToPAuthv1User((*source).User)
+		pAuthv1GetUserByIdResponse = &authv1GetUserByIdResponse
+	}
+	return pAuthv1GetUserByIdResponse
+}
+func (c *HandlerMapperImpl) ToListUsersInput(source *ListUsersRequest) *ListUsersInput {
+	var pDtoListUsersInput *ListUsersInput
+	if source != nil {
+		var dtoListUsersInput ListUsersInput
+		dtoListUsersInput.Pagination = c.pDtoPaginationRequestToPDtoPaginationRequest((*source).Pagination)
+		if (*source).Search != nil {
+			xstring := *(*source).Search
+			dtoListUsersInput.Search = &xstring
+		}
+		if (*source).RoleId != nil {
+			xstring2 := *(*source).RoleId
+			dtoListUsersInput.RoleId = &xstring2
+		}
+		pDtoListUsersInput = &dtoListUsersInput
+	}
+	return pDtoListUsersInput
+}
+func (c *HandlerMapperImpl) ToListUsersRequest(source *v1.ListUsersRequest) *ListUsersRequest {
+	var pDtoListUsersRequest *ListUsersRequest
+	if source != nil {
+		var dtoListUsersRequest ListUsersRequest
+		dtoListUsersRequest.Pagination = dto.ToPaginationRequest((*source).Pagination)
+		if (*source).Search != nil {
+			xstring := *(*source).Search
+			dtoListUsersRequest.Search = &xstring
+		}
+		if (*source).RoleId != nil {
+			xstring2 := *(*source).RoleId
+			dtoListUsersRequest.RoleId = &xstring2
+		}
+		pDtoListUsersRequest = &dtoListUsersRequest
+	}
+	return pDtoListUsersRequest
+}
+func (c *HandlerMapperImpl) ToListUsersResponse(source *ListUsersResponse) *v1.ListUsersResponse {
+	var pAuthv1ListUsersResponse *v1.ListUsersResponse
+	if source != nil {
+		var authv1ListUsersResponse v1.ListUsersResponse
+		if (*source).Users != nil {
+			authv1ListUsersResponse.Users = make([]*v1.User, len((*source).Users))
+			for i := 0; i < len((*source).Users); i++ {
+				authv1ListUsersResponse.Users[i] = c.pDtoUserResponseToPAuthv1User((*source).Users[i])
+			}
+		}
+		authv1ListUsersResponse.Pagination = dto.ToPaginationResponse((*source).Pagination)
+		pAuthv1ListUsersResponse = &authv1ListUsersResponse
+	}
+	return pAuthv1ListUsersResponse
 }
 func (c *HandlerMapperImpl) ToUpdateMeInput(source *UpdateMeRequest) *UpdateMeInput {
 	var pDtoUpdateMeInput *UpdateMeInput
@@ -76,6 +201,45 @@ func (c *HandlerMapperImpl) ToUpdateMeResponse(source *UpdateMeResponse) *v1.Upd
 	}
 	return pAuthv1UpdateMeResponse
 }
+func (c *HandlerMapperImpl) ToUpdateUserByIdRequest(source *v1.UpdateUserByIdRequest) *UpdateUserByIdRequest {
+	var pDtoUpdateUserByIdRequest *UpdateUserByIdRequest
+	if source != nil {
+		var dtoUpdateUserByIdRequest UpdateUserByIdRequest
+		dtoUpdateUserByIdRequest.UserId = (*source).UserId
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoUpdateUserByIdRequest.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoUpdateUserByIdRequest.Phone = &xstring2
+		}
+		dtoUpdateUserByIdRequest.DateOfBirth = converter.TimestampToTimePtr((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := ProtoToEnumGender(*(*source).Gender)
+			dtoUpdateUserByIdRequest.Gender = &enumGender
+		}
+		if (*source).EmailVerified != nil {
+			xbool := *(*source).EmailVerified
+			dtoUpdateUserByIdRequest.EmailVerified = &xbool
+		}
+		if (*source).PhoneVerified != nil {
+			xbool2 := *(*source).PhoneVerified
+			dtoUpdateUserByIdRequest.PhoneVerified = &xbool2
+		}
+		pDtoUpdateUserByIdRequest = &dtoUpdateUserByIdRequest
+	}
+	return pDtoUpdateUserByIdRequest
+}
+func (c *HandlerMapperImpl) ToUpdateUserByIdResponse(source *AdminUpdateUserByIdResponse) *v1.UpdateUserByIdResponse {
+	var pAuthv1UpdateUserByIdResponse *v1.UpdateUserByIdResponse
+	if source != nil {
+		var authv1UpdateUserByIdResponse v1.UpdateUserByIdResponse
+		authv1UpdateUserByIdResponse.User = c.pDtoUserResponseToPAuthv1User((*source).User)
+		pAuthv1UpdateUserByIdResponse = &authv1UpdateUserByIdResponse
+	}
+	return pAuthv1UpdateUserByIdResponse
+}
 func (c *HandlerMapperImpl) ToUploadAvatarInput(source *UploadAvatarRequest) *UploadAvatarInput {
 	var pDtoUploadAvatarInput *UploadAvatarInput
 	if source != nil {
@@ -115,6 +279,17 @@ func (c *HandlerMapperImpl) ToUploadAvatarResponse(source *UploadAvatarResponse)
 	}
 	return pAuthv1UploadAvatarResponse
 }
+func (c *HandlerMapperImpl) dtoOrderToDtoOrder(source dto.Order) dto.Order {
+	var dtoOrder dto.Order
+	switch source {
+	case dto.Order_ASC:
+		dtoOrder = dto.Order_ASC
+	case dto.Order_DESC:
+		dtoOrder = dto.Order_DESC
+	default: // ignored
+	}
+	return dtoOrder
+}
 func (c *HandlerMapperImpl) enumGenderToEnumGender(source enum.Gender) enum.Gender {
 	var enumGender enum.Gender
 	switch source {
@@ -127,6 +302,32 @@ func (c *HandlerMapperImpl) enumGenderToEnumGender(source enum.Gender) enum.Gend
 	default: // ignored
 	}
 	return enumGender
+}
+func (c *HandlerMapperImpl) pDtoPaginationRequestToPDtoPaginationRequest(source *dto.PaginationRequest) *dto.PaginationRequest {
+	var pDtoPaginationRequest *dto.PaginationRequest
+	if source != nil {
+		var dtoPaginationRequest dto.PaginationRequest
+		if (*source).Page != nil {
+			xint64 := *(*source).Page
+			dtoPaginationRequest.Page = &xint64
+		}
+		if (*source).Limit != nil {
+			xint642 := *(*source).Limit
+			dtoPaginationRequest.Limit = &xint642
+		}
+		if (*source).Order != nil {
+			dtoOrder := c.dtoOrderToDtoOrder(*(*source).Order)
+			dtoPaginationRequest.Order = &dtoOrder
+		}
+		if (*source).Search != nil {
+			xstring := *(*source).Search
+			dtoPaginationRequest.Search = &xstring
+		}
+		dtoPaginationRequest.CreatedFrom = c.pTimeTimeToPTimeTime((*source).CreatedFrom)
+		dtoPaginationRequest.CreatedTo = c.pTimeTimeToPTimeTime((*source).CreatedTo)
+		pDtoPaginationRequest = &dtoPaginationRequest
+	}
+	return pDtoPaginationRequest
 }
 func (c *HandlerMapperImpl) pDtoUserResponseToPAuthv1User(source *UserResponse) *v1.User {
 	var pAuthv1User *v1.User
@@ -153,6 +354,7 @@ func (c *HandlerMapperImpl) pDtoUserResponseToPAuthv1User(source *UserResponse) 
 		}
 		authv1User.EmailVerified = (*source).EmailVerified
 		authv1User.PhoneVerified = (*source).PhoneVerified
+		authv1User.RoleId = converter.UUIDToString((*source).RoleId)
 		authv1User.CreatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).CreatedAt)
 		authv1User.UpdatedAt = c.pTimeTimeToPTimestamppbTimestamp((*source).UpdatedAt)
 		pAuthv1User = &authv1User
@@ -178,6 +380,100 @@ func (c *HandlerMapperImpl) pTimeTimeToPTimestamppbTimestamp(source *time.Time) 
 
 type RepositoryMapperImpl struct{}
 
+func (c *RepositoryMapperImpl) ToAdminUpdateUserByIdParams(source *AdminUpdateUserByIdParams) *sqlc.AdminUpdateUserByIdParams {
+	var pSqlcAdminUpdateUserByIdParams *sqlc.AdminUpdateUserByIdParams
+	if source != nil {
+		var sqlcAdminUpdateUserByIdParams sqlc.AdminUpdateUserByIdParams
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			sqlcAdminUpdateUserByIdParams.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			sqlcAdminUpdateUserByIdParams.Phone = &xstring2
+		}
+		sqlcAdminUpdateUserByIdParams.DateOfBirth = c.pTimeTimeToPTimeTime2((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender2(*(*source).Gender)
+			sqlcAdminUpdateUserByIdParams.Gender = &enumGender
+		}
+		if (*source).EmailVerified != nil {
+			xbool := *(*source).EmailVerified
+			sqlcAdminUpdateUserByIdParams.EmailVerified = &xbool
+		}
+		if (*source).PhoneVerified != nil {
+			xbool2 := *(*source).PhoneVerified
+			sqlcAdminUpdateUserByIdParams.PhoneVerified = &xbool2
+		}
+		sqlcAdminUpdateUserByIdParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		pSqlcAdminUpdateUserByIdParams = &sqlcAdminUpdateUserByIdParams
+	}
+	return pSqlcAdminUpdateUserByIdParams
+}
+func (c *RepositoryMapperImpl) ToAdminUpdateUserByIdResult(source *sqlc.AdminUpdateUserByIdRow) *AdminUpdateUserByIdResult {
+	var pDtoAdminUpdateUserByIdResult *AdminUpdateUserByIdResult
+	if source != nil {
+		var dtoAdminUpdateUserByIdResult AdminUpdateUserByIdResult
+		dtoAdminUpdateUserByIdResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoAdminUpdateUserByIdResult.Email = (*source).Email
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoAdminUpdateUserByIdResult.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoAdminUpdateUserByIdResult.Phone = &xstring2
+		}
+		if (*source).Avatar != nil {
+			xstring3 := *(*source).Avatar
+			dtoAdminUpdateUserByIdResult.Avatar = &xstring3
+		}
+		dtoAdminUpdateUserByIdResult.DateOfBirth = c.pTimeTimeToPTimeTime2((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender2(*(*source).Gender)
+			dtoAdminUpdateUserByIdResult.Gender = &enumGender
+		}
+		dtoAdminUpdateUserByIdResult.EmailVerified = (*source).EmailVerified
+		dtoAdminUpdateUserByIdResult.PhoneVerified = (*source).PhoneVerified
+		dtoAdminUpdateUserByIdResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		dtoAdminUpdateUserByIdResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoAdminUpdateUserByIdResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
+		pDtoAdminUpdateUserByIdResult = &dtoAdminUpdateUserByIdResult
+	}
+	return pDtoAdminUpdateUserByIdResult
+}
+func (c *RepositoryMapperImpl) ToAdminUserResult(source *sqlc.ListUsersRow) *AdminUserResult {
+	var pDtoAdminUserResult *AdminUserResult
+	if source != nil {
+		var dtoAdminUserResult AdminUserResult
+		dtoAdminUserResult.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		dtoAdminUserResult.Email = (*source).Email
+		if (*source).Name != nil {
+			xstring := *(*source).Name
+			dtoAdminUserResult.Name = &xstring
+		}
+		if (*source).Phone != nil {
+			xstring2 := *(*source).Phone
+			dtoAdminUserResult.Phone = &xstring2
+		}
+		if (*source).Avatar != nil {
+			xstring3 := *(*source).Avatar
+			dtoAdminUserResult.Avatar = &xstring3
+		}
+		dtoAdminUserResult.DateOfBirth = c.pTimeTimeToPTimeTime2((*source).DateOfBirth)
+		if (*source).Gender != nil {
+			enumGender := c.enumGenderToEnumGender2(*(*source).Gender)
+			dtoAdminUserResult.Gender = &enumGender
+		}
+		dtoAdminUserResult.EmailVerified = (*source).EmailVerified
+		dtoAdminUserResult.PhoneVerified = (*source).PhoneVerified
+		dtoAdminUserResult.RoleId = c.uuidUUIDToUuidUUID((*source).RoleId)
+		dtoAdminUserResult.CreatedAt = converter.TimeToTime((*source).CreatedAt)
+		dtoAdminUserResult.UpdatedAt = converter.TimeToTime((*source).UpdatedAt)
+		pDtoAdminUserResult = &dtoAdminUserResult
+	}
+	return pDtoAdminUserResult
+}
 func (c *RepositoryMapperImpl) ToCheckUserExistsByEmailParams(source *CheckUserExistsByEmailParams) *sqlc.CheckUserExistsByEmailParams {
 	var pSqlcCheckUserExistsByEmailParams *sqlc.CheckUserExistsByEmailParams
 	if source != nil {
@@ -187,6 +483,19 @@ func (c *RepositoryMapperImpl) ToCheckUserExistsByEmailParams(source *CheckUserE
 		pSqlcCheckUserExistsByEmailParams = &sqlcCheckUserExistsByEmailParams
 	}
 	return pSqlcCheckUserExistsByEmailParams
+}
+func (c *RepositoryMapperImpl) ToCountUsersParams(source *CountUsersParams) *sqlc.CountUsersParams {
+	var pSqlcCountUsersParams *sqlc.CountUsersParams
+	if source != nil {
+		var sqlcCountUsersParams sqlc.CountUsersParams
+		if (*source).Search != nil {
+			xstring := *(*source).Search
+			sqlcCountUsersParams.Search = &xstring
+		}
+		sqlcCountUsersParams.RoleId = c.pUuidUUIDToPUuidUUID((*source).RoleId)
+		pSqlcCountUsersParams = &sqlcCountUsersParams
+	}
+	return pSqlcCountUsersParams
 }
 func (c *RepositoryMapperImpl) ToCreateUserParams(source *CreateUserParams) *sqlc.CreateUserParams {
 	var pSqlcCreateUserParams *sqlc.CreateUserParams
@@ -251,6 +560,30 @@ func (c *RepositoryMapperImpl) ToGetUserByIdResult(source *sqlc.GetUserByIdRow) 
 		pDtoGetUserByIdResult = &dtoGetUserByIdResult
 	}
 	return pDtoGetUserByIdResult
+}
+func (c *RepositoryMapperImpl) ToListUsersParams(source *ListUsersParams) *sqlc.ListUsersParams {
+	var pSqlcListUsersParams *sqlc.ListUsersParams
+	if source != nil {
+		var sqlcListUsersParams sqlc.ListUsersParams
+		if (*source).Search != nil {
+			xstring := *(*source).Search
+			sqlcListUsersParams.Search = &xstring
+		}
+		sqlcListUsersParams.RoleId = c.pUuidUUIDToPUuidUUID((*source).RoleId)
+		sqlcListUsersParams.Offset = (*source).Offset
+		sqlcListUsersParams.Limit = (*source).Limit
+		pSqlcListUsersParams = &sqlcListUsersParams
+	}
+	return pSqlcListUsersParams
+}
+func (c *RepositoryMapperImpl) ToSoftDeleteUserParams(source *SoftDeleteUserParams) *sqlc.SoftDeleteUserParams {
+	var pSqlcSoftDeleteUserParams *sqlc.SoftDeleteUserParams
+	if source != nil {
+		var sqlcSoftDeleteUserParams sqlc.SoftDeleteUserParams
+		sqlcSoftDeleteUserParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
+		pSqlcSoftDeleteUserParams = &sqlcSoftDeleteUserParams
+	}
+	return pSqlcSoftDeleteUserParams
 }
 func (c *RepositoryMapperImpl) ToUpdateUserAvatarParams(source *UpdateUserAvatarParams) *sqlc.UpdateUserAvatarParams {
 	var pSqlcUpdateUserAvatarParams *sqlc.UpdateUserAvatarParams
@@ -351,6 +684,14 @@ func (c *RepositoryMapperImpl) pTimeTimeToPTimeTime2(source *time.Time) *time.Ti
 		pTimeTime = &timeTime
 	}
 	return pTimeTime
+}
+func (c *RepositoryMapperImpl) pUuidUUIDToPUuidUUID(source *uuid.UUID) *uuid.UUID {
+	var pUuidUUID *uuid.UUID
+	if source != nil {
+		uuidUUID := c.uuidUUIDToUuidUUID((*source))
+		pUuidUUID = &uuidUUID
+	}
+	return pUuidUUID
 }
 func (c *RepositoryMapperImpl) uuidUUIDToUuidUUID(source uuid.UUID) uuid.UUID {
 	var uuidUUID uuid.UUID

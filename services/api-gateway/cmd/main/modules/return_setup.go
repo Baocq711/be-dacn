@@ -56,6 +56,7 @@ func InitReturnModule(deps ReturnModuleDeps) (ReturnModule, func()) {
 
 	client := returnV1.NewClient(returnV1.ClientDeps{
 		Cc:       grpcConn,
+		Mapper:   &returnV1.ClientMapperImpl{},
 		Timeout:  returnTimeoutConfig(),
 		TimeWait: returnTimeWaitConfig(),
 		Logger:   deps.Logger,
@@ -65,6 +66,7 @@ func InitReturnModule(deps ReturnModuleDeps) (ReturnModule, func()) {
 
 	handlerDeps := returnV1.HandlerDeps{
 		Service:    service,
+		Mapper:     &returnV1.HandlerMapperImpl{},
 		Validation: deps.Validation,
 	}
 

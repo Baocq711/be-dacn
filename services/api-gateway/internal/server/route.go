@@ -81,7 +81,7 @@ func RegisterAllRoutes(deps RegisterAllRoutesDeps) {
 	apiGroup := deps.Router.Group("/api")
 	{
 		authV1.RegisterRoutes(apiGroup, deps.AuthHandler, deps.AuthMiddleware)
-		userV1.RegisterRoutes(apiGroup, deps.UserHandler, deps.AuthMiddleware)
+		userV1.RegisterRoutes(apiGroup, deps.UserHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		wishlistV1.RegisterRoutes(apiGroup, deps.WishlistHandler, deps.AuthMiddleware)
 		roleV1.RegisterRoutes(apiGroup, deps.RoleHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)
 		permissionV1.RegisterRoutes(apiGroup, deps.PermissionHandler, deps.AuthMiddleware, deps.AuthorizationMiddleware)

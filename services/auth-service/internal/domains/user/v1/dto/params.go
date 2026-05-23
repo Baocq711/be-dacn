@@ -35,3 +35,29 @@ type UpdateUserByIdParams struct {
 	Gender      *userEnum.Gender
 	UserId      uuid.UUID
 }
+
+type ListUsersParams struct {
+	Search *string
+	RoleId *uuid.UUID
+	Limit  int64
+	Offset int64
+}
+
+type CountUsersParams struct {
+	Search *string
+	RoleId *uuid.UUID
+}
+
+type AdminUpdateUserByIdParams struct {
+	UserId        uuid.UUID
+	Name          *string
+	Phone         *string
+	DateOfBirth   *time.Time
+	Gender        *userEnum.Gender
+	EmailVerified *bool
+	PhoneVerified *bool
+}
+
+type SoftDeleteUserParams struct {
+	UserId uuid.UUID
+}

@@ -408,15 +408,20 @@ func (c *RepositoryMapperImpl) ToCreatePermissionParams(source *CreatePermission
 	var pSqlcCreatePermissionParams *sqlc.CreatePermissionParams
 	if source != nil {
 		var sqlcCreatePermissionParams sqlc.CreatePermissionParams
-		sqlcCreatePermissionParams.Resource = (*source).Resource
-		sqlcCreatePermissionParams.Action = (*source).Action
-		sqlcCreatePermissionParams.Name = (*source).Name
+		pString := (*source).Resource
+		sqlcCreatePermissionParams.Resource = &pString
+		pString2 := (*source).Action
+		sqlcCreatePermissionParams.Action = &pString2
+		pString3 := (*source).Name
+		sqlcCreatePermissionParams.Name = &pString3
 		if (*source).Description != nil {
 			xstring := *(*source).Description
 			sqlcCreatePermissionParams.Description = &xstring
 		}
-		sqlcCreatePermissionParams.IsSystem = (*source).IsSystem
-		sqlcCreatePermissionParams.IsActive = (*source).IsActive
+		pBool := (*source).IsSystem
+		sqlcCreatePermissionParams.IsSystem = &pBool
+		pBool2 := (*source).IsActive
+		sqlcCreatePermissionParams.IsActive = &pBool2
 		sqlcCreatePermissionParams.CreatedBy = c.pUuidUUIDToPUuidUUID((*source).CreatedBy)
 		sqlcCreatePermissionParams.UpdatedBy = c.pUuidUUIDToPUuidUUID((*source).UpdatedBy)
 		pSqlcCreatePermissionParams = &sqlcCreatePermissionParams
@@ -455,7 +460,7 @@ func (c *RepositoryMapperImpl) ToGetPermissionByIdParams(source *GetPermissionBy
 	var pSqlcGetPermissionByIdParams *sqlc.GetPermissionByIdParams
 	if source != nil {
 		var sqlcGetPermissionByIdParams sqlc.GetPermissionByIdParams
-		sqlcGetPermissionByIdParams.PermissionId = c.uuidUUIDToUuidUUID((*source).PermissionId)
+		sqlcGetPermissionByIdParams.PermissionId = c.uuidUUIDToPUuidUUID((*source).PermissionId)
 		pSqlcGetPermissionByIdParams = &sqlcGetPermissionByIdParams
 	}
 	return pSqlcGetPermissionByIdParams
@@ -536,8 +541,10 @@ func (c *RepositoryMapperImpl) ToListPermissionsParams(source *ListPermissionsPa
 			xstring4 := *(*source).Search
 			sqlcListPermissionsParams.Search = &xstring4
 		}
-		sqlcListPermissionsParams.OrderBy = (*source).OrderBy
-		sqlcListPermissionsParams.OrderDir = (*source).OrderDir
+		pString := (*source).OrderBy
+		sqlcListPermissionsParams.OrderBy = &pString
+		pString2 := (*source).OrderDir
+		sqlcListPermissionsParams.OrderDir = &pString2
 		sqlcListPermissionsParams.OffsetValue = (*source).OffsetValue
 		sqlcListPermissionsParams.LimitValue = (*source).LimitValue
 		pSqlcListPermissionsParams = &sqlcListPermissionsParams
@@ -559,7 +566,7 @@ func (c *RepositoryMapperImpl) ToRestorePermissionParams(source *RestorePermissi
 	if source != nil {
 		var sqlcRestorePermissionParams sqlc.RestorePermissionParams
 		sqlcRestorePermissionParams.UpdatedBy = c.pUuidUUIDToPUuidUUID((*source).UpdatedBy)
-		sqlcRestorePermissionParams.PermissionId = c.uuidUUIDToUuidUUID((*source).PermissionId)
+		sqlcRestorePermissionParams.PermissionId = c.uuidUUIDToPUuidUUID((*source).PermissionId)
 		pSqlcRestorePermissionParams = &sqlcRestorePermissionParams
 	}
 	return pSqlcRestorePermissionParams
@@ -597,7 +604,7 @@ func (c *RepositoryMapperImpl) ToSoftDeletePermissionParams(source *SoftDeletePe
 	if source != nil {
 		var sqlcSoftDeletePermissionParams sqlc.SoftDeletePermissionParams
 		sqlcSoftDeletePermissionParams.DeletedBy = c.pUuidUUIDToPUuidUUID((*source).DeletedBy)
-		sqlcSoftDeletePermissionParams.PermissionId = c.uuidUUIDToUuidUUID((*source).PermissionId)
+		sqlcSoftDeletePermissionParams.PermissionId = c.uuidUUIDToPUuidUUID((*source).PermissionId)
 		pSqlcSoftDeletePermissionParams = &sqlcSoftDeletePermissionParams
 	}
 	return pSqlcSoftDeletePermissionParams
@@ -619,7 +626,7 @@ func (c *RepositoryMapperImpl) ToUpdatePermissionParams(source *UpdatePermission
 			sqlcUpdatePermissionParams.IsActive = &xbool
 		}
 		sqlcUpdatePermissionParams.UpdatedBy = c.pUuidUUIDToPUuidUUID((*source).UpdatedBy)
-		sqlcUpdatePermissionParams.PermissionId = c.uuidUUIDToUuidUUID((*source).PermissionId)
+		sqlcUpdatePermissionParams.PermissionId = c.uuidUUIDToPUuidUUID((*source).PermissionId)
 		pSqlcUpdatePermissionParams = &sqlcUpdatePermissionParams
 	}
 	return pSqlcUpdatePermissionParams
@@ -723,6 +730,10 @@ func (c *RepositoryMapperImpl) pUuidUUIDToPUuidUUID(source *uuid.UUID) *uuid.UUI
 		pUuidUUID = &uuidUUID
 	}
 	return pUuidUUID
+}
+func (c *RepositoryMapperImpl) uuidUUIDToPUuidUUID(source uuid.UUID) *uuid.UUID {
+	uuidUUID := c.uuidUUIDToUuidUUID(source)
+	return &uuidUUID
 }
 func (c *RepositoryMapperImpl) uuidUUIDToUuidUUID(source uuid.UUID) uuid.UUID {
 	var uuidUUID uuid.UUID

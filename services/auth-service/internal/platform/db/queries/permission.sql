@@ -42,26 +42,26 @@ WHERE
   )
 ORDER BY
   CASE
-    WHEN @ order_by::TEXT = 'code'
-    AND @ order_dir::TEXT = 'asc' THEN code
+    WHEN sqlc.narg('order_by')::TEXT = 'code'
+    AND sqlc.narg('order_dir')::TEXT = 'asc' THEN code
   END ASC,
   CASE
-    WHEN @ order_by::TEXT = 'code'
-    AND @ order_dir::TEXT = 'desc' THEN code
+    WHEN sqlc.narg('order_by')::TEXT = 'code'
+    AND sqlc.narg('order_dir')::TEXT = 'desc' THEN code
   END DESC,
   CASE
-    WHEN @ order_by::TEXT = 'created_at'
-    AND @ order_dir::TEXT = 'asc' THEN created_at
+    WHEN sqlc.narg('order_by')::TEXT = 'created_at'
+    AND sqlc.narg('order_dir')::TEXT = 'asc' THEN created_at
   END ASC,
   CASE
-    WHEN @ order_by::TEXT = 'created_at'
-    AND @ order_dir::TEXT = 'desc' THEN created_at
+    WHEN sqlc.narg('order_by')::TEXT = 'created_at'
+    AND sqlc.narg('order_dir')::TEXT = 'desc' THEN created_at
   END DESC,
   created_at DESC
 LIMIT
-  @ limit_value::BIGINT
+  sqlc.arg('limit_value')::BIGINT
 OFFSET
-  @ offset_value::BIGINT;
+  sqlc.arg('offset_value')::BIGINT;
 
 -- name: CountPermissions :one
 SELECT
@@ -107,12 +107,12 @@ INSERT INTO
   )
 VALUES
   (
-    @ resource::TEXT,
-    @ action::TEXT,
-    @ name::TEXT,
+    sqlc.narg('resource')::TEXT,
+    sqlc.narg('action')::TEXT,
+    sqlc.narg('name')::TEXT,
     sqlc.narg ('description')::TEXT,
-    @ is_system::BOOLEAN,
-    @ is_active::BOOLEAN,
+    sqlc.narg('is_system')::BOOLEAN,
+    sqlc.narg('is_active')::BOOLEAN,
     sqlc.narg ('created_by')::UUID,
     sqlc.narg ('updated_by')::UUID
   )
@@ -151,7 +151,7 @@ SELECT
 FROM
   permissions
 WHERE
-  id = @ permission_id::UUID
+  id = sqlc.narg('permission_id')::UUID
   AND deleted_at IS NULL;
 
 -- name: GetPermissionsByCodes :many
@@ -173,7 +173,7 @@ SELECT
 FROM
   permissions
 WHERE
-  code = ANY (@ codes::TEXT[])
+  code = ANY (sqlc.narg('codes')::TEXT[])
   AND deleted_at IS NULL;
 
 -- name: UpdatePermission :one
@@ -184,7 +184,7 @@ SET
   is_active = COALESCE(sqlc.narg ('is_active')::BOOLEAN, is_active),
   updated_by = sqlc.narg ('updated_by')::UUID
 WHERE
-  id = @ permission_id::UUID
+  id = sqlc.narg('permission_id')::UUID
   AND deleted_at IS NULL
   AND is_system = FALSE
 RETURNING
@@ -210,7 +210,7 @@ SET
   deleted_by = sqlc.narg ('deleted_by')::UUID,
   is_active = FALSE
 WHERE
-  id = @ permission_id::UUID
+  id = sqlc.narg('permission_id')::UUID
   AND deleted_at IS NULL
   AND is_system = FALSE;
 
@@ -222,7 +222,7 @@ SET
   is_active = TRUE,
   updated_by = sqlc.narg ('updated_by')::UUID
 WHERE
-  id = @ permission_id::UUID
+  id = sqlc.narg('permission_id')::UUID
   AND deleted_at IS NOT NULL
 RETURNING
   id AS permission_id,

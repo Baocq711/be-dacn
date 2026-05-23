@@ -40,6 +40,32 @@ type UpdateUserByIdResult struct {
 	UpdatedAt     time.Time
 }
 
-type UpdateUserAvatarResult struct {
-	AvatarUrl *string
+type AdminUserResult struct {
+	UserId        uuid.UUID
+	Email         string
+	Name          *string
+	Phone         *string
+	Avatar        *string
+	DateOfBirth   *time.Time
+	Gender        *userEnum.Gender
+	EmailVerified bool
+	PhoneVerified bool
+	RoleId        uuid.UUID
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}
+
+type AdminUpdateUserByIdResult struct {
+	UserId        uuid.UUID
+	Email         string
+	Name          *string
+	Phone         *string
+	Avatar        *string
+	DateOfBirth   *time.Time
+	Gender        *userEnum.Gender
+	EmailVerified bool
+	PhoneVerified bool
+	RoleId        uuid.UUID
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }

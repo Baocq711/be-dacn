@@ -1,5 +1,7 @@
 package v1
 
+import "github.com/Baocq711/be-dacn/shared/pkg/http/dto"
+
 type GetPointsBalanceUri struct {
 	UserId string `uri:"userId" validate:"required,uuidv7"`
 }
@@ -13,8 +15,7 @@ type GetPointHistoryUri struct {
 }
 
 type GetPointHistoryQuery struct {
-	Page    *int64 `form:"page" validate:"omitempty,min=1" mod:"default=1"`
-	PerPage *int64 `form:"perPage" validate:"omitempty,min=1,max=100" mod:"default=10"`
+	*dto.PaginationRequest
 }
 
 type GetPointHistoryRequest struct {

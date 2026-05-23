@@ -5,6 +5,7 @@ import (
 	userV1 "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1"
 	userDto "github.com/Baocq711/be-dacn/auth-service/internal/domains/user/v1/dto"
 	authv1 "github.com/Baocq711/be-dacn/shared/pb/auth/v1"
+	"github.com/Baocq711/be-dacn/shared/pkg/cloudinary"
 	"github.com/Baocq711/be-dacn/shared/pkg/errors/grpc"
 	"github.com/Baocq711/be-dacn/shared/pkg/validation"
 )
@@ -13,11 +14,13 @@ type UserModuleDeps struct {
 	Querier    sqlc.Querier
 	Grpc       *grpc.Error
 	Validation *validation.Validation
+	Cloudinary *cloudinary.Client
 }
 
 type UserModuleResult struct {
-	Handler    authv1.UserServiceServer
-	Repository userV1.Repository
+	Handler            authv1.UserServiceServer
+	ManagementHandler  authv1.UserManagementServiceServer
+	Repository         userV1.Repository
 }
 
 func InitUserModule(deps UserModuleDeps) UserModuleResult {
@@ -26,6 +29,7 @@ func InitUserModule(deps UserModuleDeps) UserModuleResult {
 	service := userV1.NewService(userV1.ServiceDeps{
 		Repository: repository,
 		Grpc:       deps.Grpc,
+		Cloudinary: deps.Cloudinary,
 	})
 
 	handler := userV1.NewHandler(userV1.HandlerDeps{
@@ -34,8 +38,11 @@ func InitUserModule(deps UserModuleDeps) UserModuleResult {
 		Mapper:     &userDto.HandlerMapperImpl{},
 	})
 
+	managementHandler := userV1.NewManagementHandler(service, deps.Validation, &userDto.HandlerMapperImpl{})
+
 	return UserModuleResult{
-		Handler:    handler,
-		Repository: repository,
+		Handler:           handler,
+		ManagementHandler: managementHandler,
+		Repository:        repository,
 	}
 }

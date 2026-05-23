@@ -21,6 +21,10 @@ type Client interface {
 	GetMyPermissions(ctx context.Context) (*GetMyPermissionsResult, error)
 	UpdateMe(ctx context.Context, req *UpdateMeInput) (*UpdateMeResult, error)
 	UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*UploadAvatarResult, error)
+	ListUsers(ctx context.Context, req *ListUsersInput) (*ListUsersResult, error)
+	AdminGetUserById(ctx context.Context, req *AdminGetUserByIdInput) (*AdminGetUserByIdResult, error)
+	AdminUpdateUserById(ctx context.Context, req *AdminUpdateUserByIdInput) (*AdminUpdateUserByIdResult, error)
+	DeleteUserById(ctx context.Context, req *DeleteUserByIdInput) error
 }
 
 type ClientDeps struct {
@@ -32,20 +36,22 @@ type ClientDeps struct {
 }
 
 type client struct {
-	client   authv1.UserServiceClient
-	mapper   ClientMapper
-	timeout  ClientTimeoutConfig
-	timeWait ClientTimeWaitConfig
-	logger   *logger.Logger
+	client           authv1.UserServiceClient
+	managementClient authv1.UserManagementServiceClient
+	mapper           ClientMapper
+	timeout          ClientTimeoutConfig
+	timeWait         ClientTimeWaitConfig
+	logger           *logger.Logger
 }
 
 func NewClient(deps ClientDeps) Client {
 	return &client{
-		client:   authv1.NewUserServiceClient(deps.Cc),
-		mapper:   deps.Mapper,
-		timeout:  deps.Timeout,
-		timeWait: deps.TimeWait,
-		logger:   deps.Logger,
+		client:           authv1.NewUserServiceClient(deps.Cc),
+		managementClient: authv1.NewUserManagementServiceClient(deps.Cc),
+		mapper:           deps.Mapper,
+		timeout:          deps.Timeout,
+		timeWait:         deps.TimeWait,
+		logger:           deps.Logger,
 	}
 }
 
@@ -135,6 +141,80 @@ func (c *client) UploadAvatar(ctx context.Context, req *UploadAvatarInput) (*Upl
 	}
 
 	return c.mapper.ToUploadAvatarResult(resp), nil
+}
+
+func (c *client) ListUsers(ctx context.Context, req *ListUsersInput) (*ListUsersResult, error) {
+	var resp *authv1.ListUsersResponse
+
+	err := c.grpcCall(ctx, c.timeout.ListUsers, c.timeWait.ListUsers, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.managementClient.ListUsers(grpcCtx, c.mapper.ToListUsersRequest(req))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if resp == nil {
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
+	}
+
+	return c.mapper.ToListUsersResult(resp), nil
+}
+
+func (c *client) AdminGetUserById(ctx context.Context, req *AdminGetUserByIdInput) (*AdminGetUserByIdResult, error) {
+	var resp *authv1.GetUserByIdResponse
+
+	err := c.grpcCall(ctx, c.timeout.AdminGetUserById, c.timeWait.AdminGetUserById, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.managementClient.GetUserById(grpcCtx, c.mapper.ToGetUserByIdRequest(req))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if resp == nil || resp.User == nil {
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
+	}
+
+	return c.mapper.ToAdminGetUserByIdResult(resp), nil
+}
+
+func (c *client) AdminUpdateUserById(ctx context.Context, req *AdminUpdateUserByIdInput) (*AdminUpdateUserByIdResult, error) {
+	var resp *authv1.UpdateUserByIdResponse
+
+	err := c.grpcCall(ctx, c.timeout.AdminUpdateUserById, c.timeWait.AdminUpdateUserById, func(grpcCtx context.Context) error {
+		var err error
+		resp, err = c.managementClient.UpdateUserById(grpcCtx, c.mapper.ToUpdateUserByIdRequest(req))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if resp == nil || resp.User == nil {
+		return nil, http.New().
+			InternalServerError().
+			WithLoggerMessage("Lỗi không xác định: response từ gRPC là nil").
+			AsError()
+	}
+
+	return c.mapper.ToAdminUpdateUserByIdResult(resp), nil
+}
+
+func (c *client) DeleteUserById(ctx context.Context, req *DeleteUserByIdInput) error {
+	err := c.grpcCall(ctx, c.timeout.DeleteUserById, c.timeWait.DeleteUserById, func(grpcCtx context.Context) error {
+		_, err := c.managementClient.DeleteUserById(grpcCtx, c.mapper.ToDeleteUserByIdRequest(req))
+		return err
+	})
+	return err
 }
 
 func (c *client) grpcCall(ctx context.Context, timeout, timeWait time.Duration, call func(context.Context) error) error {

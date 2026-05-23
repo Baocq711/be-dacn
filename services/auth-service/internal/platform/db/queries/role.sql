@@ -13,7 +13,7 @@ SELECT
   r.updated_at,
   r.deleted_at,
   CASE
-    WHEN @ include_permission_count::BOOLEAN THEN COUNT(rp.permission_id)::BIGINT
+    WHEN sqlc.narg('include_permission_count')::BOOLEAN THEN COUNT(rp.permission_id)::BIGINT
     ELSE 0::BIGINT
   END AS permission_count
 FROM
@@ -39,26 +39,26 @@ GROUP BY
   r.id
 ORDER BY
   CASE
-    WHEN @ order_by::TEXT = 'name'
-    AND @ order_dir::TEXT = 'asc' THEN r.name
+    WHEN sqlc.narg('order_by')::TEXT = 'name'
+    AND sqlc.narg('order_dir')::TEXT = 'asc' THEN r.name
   END ASC,
   CASE
-    WHEN @ order_by::TEXT = 'name'
-    AND @ order_dir::TEXT = 'desc' THEN r.name
+    WHEN sqlc.narg('order_by')::TEXT = 'name'
+    AND sqlc.narg('order_dir')::TEXT = 'desc' THEN r.name
   END DESC,
   CASE
-    WHEN @ order_by::TEXT = 'created_at'
-    AND @ order_dir::TEXT = 'asc' THEN r.created_at
+    WHEN sqlc.narg('order_by')::TEXT = 'created_at'
+    AND sqlc.narg('order_dir')::TEXT = 'asc' THEN r.created_at
   END ASC,
   CASE
-    WHEN @ order_by::TEXT = 'created_at'
-    AND @ order_dir::TEXT = 'desc' THEN r.created_at
+    WHEN sqlc.narg('order_by')::TEXT = 'created_at'
+    AND sqlc.narg('order_dir')::TEXT = 'desc' THEN r.created_at
   END DESC,
   r.created_at DESC
 LIMIT
-  @ limit_value::BIGINT
+  sqlc.narg('limit_value')::BIGINT
 OFFSET
-  @ offset_value::BIGINT;
+  sqlc.narg('offset_value')::BIGINT;
 
 -- name: CountRoles :one
 SELECT
@@ -95,11 +95,11 @@ INSERT INTO
   )
 VALUES
   (
-    @ code::TEXT,
-    @ name::TEXT,
+    sqlc.narg('code')::TEXT,
+    sqlc.narg('name')::TEXT,
     sqlc.narg ('description')::TEXT,
-    @ is_system::BOOLEAN,
-    @ is_active::BOOLEAN,
+    sqlc.narg('is_system')::BOOLEAN,
+    sqlc.narg('is_active')::BOOLEAN,
     sqlc.narg ('created_by')::UUID,
     sqlc.narg ('updated_by')::UUID
   )
@@ -134,7 +134,7 @@ SELECT
 FROM
   roles
 WHERE
-  id = @ role_id::UUID
+  id = sqlc.narg('role_id')::UUID
   AND deleted_at IS NULL;
 
 -- name: GetRoleByCode :one
@@ -154,7 +154,7 @@ SELECT
 FROM
   roles
 WHERE
-  code = @ code::TEXT
+  code = sqlc.narg('code')::TEXT
   AND deleted_at IS NULL;
 
 -- name: UpdateRole :one
@@ -165,7 +165,7 @@ SET
   is_active = COALESCE(sqlc.narg ('is_active')::BOOLEAN, is_active),
   updated_by = sqlc.narg ('updated_by')::UUID
 WHERE
-  id = @ role_id::UUID
+  id = sqlc.narg('role_id')::UUID
   AND deleted_at IS NULL
   AND is_system = FALSE
 RETURNING
@@ -189,7 +189,7 @@ SET
   deleted_by = sqlc.narg ('deleted_by')::UUID,
   is_active = FALSE
 WHERE
-  id = @ role_id::UUID
+  id = sqlc.narg('role_id')::UUID
   AND deleted_at IS NULL
   AND is_system = FALSE;
 
@@ -201,7 +201,7 @@ SET
   is_active = TRUE,
   updated_by = sqlc.narg ('updated_by')::UUID
 WHERE
-  id = @ role_id::UUID
+  id = sqlc.narg('role_id')::UUID
   AND deleted_at IS NOT NULL
 RETURNING
   id AS role_id,
@@ -223,7 +223,7 @@ SELECT
 FROM
   users
 WHERE
-  role_id = @ role_id::UUID
+  role_id = sqlc.narg('role_id')::UUID
   AND deleted_at IS NULL;
 
 -- name: CountActiveSuperAdmins :one
@@ -252,14 +252,14 @@ FROM
   users u
   JOIN roles r ON r.id = u.role_id
 WHERE
-  u.role_id = @ role_id::UUID
+  u.role_id = sqlc.narg('role_id')::UUID
   AND u.deleted_at IS NULL
 ORDER BY
   u.created_at DESC
 LIMIT
-  @ limit_value::BIGINT
+  sqlc.narg('limit_value')::BIGINT
 OFFSET
-  @ offset_value::BIGINT;
+  sqlc.narg('offset_value')::BIGINT;
 
 -- name: CountListUsersByRole :one
 SELECT
@@ -267,7 +267,7 @@ SELECT
 FROM
   users
 WHERE
-  role_id = @ role_id::UUID
+  role_id = sqlc.narg('role_id')::UUID
   AND deleted_at IS NULL;
 
 -- name: AssignUserRole :one
@@ -275,9 +275,9 @@ WITH
   updated_user AS (
     UPDATE users
     SET
-      role_id = @ role_id::UUID
+      role_id = sqlc.narg('role_id')::UUID
     WHERE
-      id = @ user_id::UUID
+      id = sqlc.narg('user_id')::UUID
       AND deleted_at IS NULL
     RETURNING
       id AS user_id,
@@ -311,6 +311,6 @@ FROM
   users u
   JOIN roles r ON r.id = u.role_id
 WHERE
-  u.id = @ user_id::UUID
+  u.id = sqlc.narg('user_id')::UUID
   AND u.deleted_at IS NULL
   AND r.deleted_at IS NULL;

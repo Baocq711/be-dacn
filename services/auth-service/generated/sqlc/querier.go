@@ -35,21 +35,61 @@ type Querier interface {
 	//    product_id,
 	//    created_at
 	AddToWishlist(ctx context.Context, arg *AddToWishlistParams) ([]*AddToWishlistRow, error)
+	//AdminUpdateUserById
+	//
+	//  UPDATE users
+	//  SET
+	//    name = COALESCE($1, name),
+	//    phone = COALESCE($2, phone),
+	//    date_of_birth = COALESCE(
+	//      $3,
+	//      date_of_birth
+	//    ),
+	//    gender = COALESCE($4, gender),
+	//    email_verified = COALESCE(
+	//      $5,
+	//      email_verified
+	//    ),
+	//    phone_verified = COALESCE(
+	//      $6,
+	//      phone_verified
+	//    )
+	//  WHERE
+	//    id = $7
+	//    AND deleted_at IS NULL
+	//  RETURNING
+	//    id AS user_id,
+	//    email,
+	//    name,
+	//    phone,
+	//    avatar,
+	//    date_of_birth,
+	//    gender,
+	//    email_verified,
+	//    phone_verified,
+	//    role_id,
+	//    created_at,
+	//    updated_at
+	AdminUpdateUserById(ctx context.Context, arg *AdminUpdateUserByIdParams) (*AdminUpdateUserByIdRow, error)
 	//AssignUserRole
 	//
-	//  WITH updated_user AS (
-	//    UPDATE users
-	//    SET role_id = $1::UUID
-	//    WHERE id = $2::UUID AND deleted_at IS NULL
-	//    RETURNING
-	//      id AS user_id,
-	//      email,
-	//      name,
-	//      avatar,
-	//      role_id,
-	//      created_at,
-	//      updated_at
-	//  )
+	//  WITH
+	//    updated_user AS (
+	//      UPDATE users
+	//      SET
+	//        role_id = $1::UUID
+	//      WHERE
+	//        id = $2::UUID
+	//        AND deleted_at IS NULL
+	//      RETURNING
+	//        id AS user_id,
+	//        email,
+	//        name,
+	//        avatar,
+	//        role_id,
+	//        created_at,
+	//        updated_at
+	//    )
 	//  SELECT
 	//    u.user_id,
 	//    u.email,
@@ -59,8 +99,9 @@ type Querier interface {
 	//    r.code AS role_code,
 	//    u.created_at,
 	//    u.updated_at
-	//  FROM updated_user u
-	//  JOIN roles r ON r.id = u.role_id
+	//  FROM
+	//    updated_user u
+	//    JOIN roles r ON r.id = u.role_id
 	AssignUserRole(ctx context.Context, arg *AssignUserRoleParams) (*AssignUserRoleRow, error)
 	// Kiểm tra xem email đã tồn tại chưa (tránh lỗi duplicate key hoảng loạn)
 	//
@@ -79,9 +120,11 @@ type Querier interface {
 	CheckUserExistsByEmail(ctx context.Context, arg *CheckUserExistsByEmailParams) (bool, error)
 	//CountActiveSuperAdmins
 	//
-	//  SELECT COUNT(*)::BIGINT
-	//  FROM users u
-	//  JOIN roles r ON r.id = u.role_id
+	//  SELECT
+	//    COUNT(*)::BIGINT
+	//  FROM
+	//    users u
+	//    JOIN roles r ON r.id = u.role_id
 	//  WHERE
 	//    r.code = 'SUPER_ADMIN'::TEXT
 	//    AND r.is_active = TRUE
@@ -90,20 +133,38 @@ type Querier interface {
 	CountActiveSuperAdmins(ctx context.Context) (int64, error)
 	//CountListUsersByRole
 	//
-	//  SELECT COUNT(*)::BIGINT
-	//  FROM users
-	//  WHERE role_id = $1::UUID AND deleted_at IS NULL
+	//  SELECT
+	//    COUNT(*)::BIGINT
+	//  FROM
+	//    users
+	//  WHERE
+	//    role_id = $1::UUID
+	//    AND deleted_at IS NULL
 	CountListUsersByRole(ctx context.Context, arg *CountListUsersByRoleParams) (int64, error)
 	//CountPermissions
 	//
-	//  SELECT COUNT(*)::BIGINT
-	//  FROM permissions
+	//  SELECT
+	//    COUNT(*)::BIGINT
+	//  FROM
+	//    permissions
 	//  WHERE
 	//    deleted_at IS NULL
-	//    AND ($1::TEXT IS NULL OR resource = $1::TEXT)
-	//    AND ($2::TEXT IS NULL OR action = $2::TEXT)
-	//    AND ($3::TEXT IS NULL OR code = $3::TEXT)
-	//    AND ($4::BOOLEAN IS NULL OR is_active = $4::BOOLEAN)
+	//    AND (
+	//      $1::TEXT IS NULL
+	//      OR resource = $1::TEXT
+	//    )
+	//    AND (
+	//      $2::TEXT IS NULL
+	//      OR action = $2::TEXT
+	//    )
+	//    AND (
+	//      $3::TEXT IS NULL
+	//      OR code = $3::TEXT
+	//    )
+	//    AND (
+	//      $4::BOOLEAN IS NULL
+	//      OR is_active = $4::BOOLEAN
+	//    )
 	//    AND (
 	//      $5::TEXT IS NULL
 	//      OR code ILIKE '%' || $5::TEXT || '%'
@@ -138,12 +199,20 @@ type Querier interface {
 	CountRolePermissionsByCodes(ctx context.Context, arg *CountRolePermissionsByCodesParams) (int64, error)
 	//CountRoles
 	//
-	//  SELECT COUNT(*)::BIGINT
-	//  FROM roles r
+	//  SELECT
+	//    COUNT(*)::BIGINT
+	//  FROM
+	//    roles r
 	//  WHERE
 	//    r.deleted_at IS NULL
-	//    AND ($1::TEXT IS NULL OR r.code = $1::TEXT)
-	//    AND ($2::BOOLEAN IS NULL OR r.is_active = $2::BOOLEAN)
+	//    AND (
+	//      $1::TEXT IS NULL
+	//      OR r.code = $1::TEXT
+	//    )
+	//    AND (
+	//      $2::BOOLEAN IS NULL
+	//      OR r.is_active = $2::BOOLEAN
+	//    )
 	//    AND (
 	//      $3::TEXT IS NULL
 	//      OR r.name ILIKE '%' || $3::TEXT || '%'
@@ -151,11 +220,33 @@ type Querier interface {
 	//      OR r.code::TEXT ILIKE '%' || $3::TEXT || '%'
 	//    )
 	CountRoles(ctx context.Context, arg *CountRolesParams) (int64, error)
+	//CountUsers
+	//
+	//  SELECT
+	//    COUNT(*)
+	//  FROM
+	//    users
+	//  WHERE
+	//    (
+	//      $1::text IS NULL
+	//      OR email ILIKE '%' || $1 || '%'
+	//      OR name ILIKE '%' || $1 || '%'
+	//    )
+	//    AND (
+	//      $2::uuid IS NULL
+	//      OR role_id = $2
+	//    )
+	//    AND deleted_at IS NULL
+	CountUsers(ctx context.Context, arg *CountUsersParams) (int64, error)
 	//CountUsersByRoleId
 	//
-	//  SELECT COUNT(*)::BIGINT
-	//  FROM users
-	//  WHERE role_id = $1::UUID AND deleted_at IS NULL
+	//  SELECT
+	//    COUNT(*)::BIGINT
+	//  FROM
+	//    users
+	//  WHERE
+	//    role_id = $1::UUID
+	//    AND deleted_at IS NULL
 	CountUsersByRoleId(ctx context.Context, arg *CountUsersByRoleIdParams) (int64, error)
 	//CountWishlistByUserId
 	//
@@ -204,26 +295,28 @@ type Querier interface {
 	CreateOtp(ctx context.Context, arg *CreateOtpParams) error
 	//CreatePermission
 	//
-	//  INSERT INTO permissions (
-	//    resource,
-	//    action,
-	//    name,
-	//    description,
-	//    is_system,
-	//    is_active,
-	//    created_by,
-	//    updated_by
-	//  )
-	//  VALUES (
-	//    $1::TEXT,
-	//    $2::TEXT,
-	//    $3::TEXT,
-	//    $4::TEXT,
-	//    $5::BOOLEAN,
-	//    $6::BOOLEAN,
-	//    $7::UUID,
-	//    $8::UUID
-	//  )
+	//  INSERT INTO
+	//    permissions (
+	//      resource,
+	//      action,
+	//      name,
+	//      description,
+	//      is_system,
+	//      is_active,
+	//      created_by,
+	//      updated_by
+	//    )
+	//  VALUES
+	//    (
+	//      $1::TEXT,
+	//      $2::TEXT,
+	//      $3::TEXT,
+	//      $4::TEXT,
+	//      $5::BOOLEAN,
+	//      $6::BOOLEAN,
+	//      $7::UUID,
+	//      $8::UUID
+	//    )
 	//  RETURNING
 	//    id AS permission_id,
 	//    code,
@@ -282,24 +375,26 @@ type Querier interface {
 	CreateRefreshToken(ctx context.Context, arg *CreateRefreshTokenParams) (*CreateRefreshTokenRow, error)
 	//CreateRole
 	//
-	//  INSERT INTO roles (
-	//    code,
-	//    name,
-	//    description,
-	//    is_system,
-	//    is_active,
-	//    created_by,
-	//    updated_by
-	//  )
-	//  VALUES (
-	//    $1::TEXT,
-	//    $2::TEXT,
-	//    $3::TEXT,
-	//    $4::BOOLEAN,
-	//    $5::BOOLEAN,
-	//    $6::UUID,
-	//    $7::UUID
-	//  )
+	//  INSERT INTO
+	//    roles (
+	//      code,
+	//      name,
+	//      description,
+	//      is_system,
+	//      is_active,
+	//      created_by,
+	//      updated_by
+	//    )
+	//  VALUES
+	//    (
+	//      $1::TEXT,
+	//      $2::TEXT,
+	//      $3::TEXT,
+	//      $4::BOOLEAN,
+	//      $5::BOOLEAN,
+	//      $6::UUID,
+	//      $7::UUID
+	//    )
 	//  RETURNING
 	//    id AS role_id,
 	//    code,
@@ -491,8 +586,11 @@ type Querier interface {
 	//    created_at,
 	//    updated_at,
 	//    deleted_at
-	//  FROM permissions
-	//  WHERE id = $1::UUID AND deleted_at IS NULL
+	//  FROM
+	//    permissions
+	//  WHERE
+	//    id = $1::UUID
+	//    AND deleted_at IS NULL
 	GetPermissionById(ctx context.Context, arg *GetPermissionByIdParams) (*GetPermissionByIdRow, error)
 	//GetPermissionsByCodes
 	//
@@ -511,8 +609,11 @@ type Querier interface {
 	//    created_at,
 	//    updated_at,
 	//    deleted_at
-	//  FROM permissions
-	//  WHERE code = ANY($1::TEXT[]) AND deleted_at IS NULL
+	//  FROM
+	//    permissions
+	//  WHERE
+	//    code = ANY ($1::TEXT[])
+	//    AND deleted_at IS NULL
 	GetPermissionsByCodes(ctx context.Context, arg *GetPermissionsByCodesParams) ([]*GetPermissionsByCodesRow, error)
 	//GetPointTransactionByReference
 	//
@@ -550,8 +651,11 @@ type Querier interface {
 	//    created_at,
 	//    updated_at,
 	//    deleted_at
-	//  FROM roles
-	//  WHERE code = $1::TEXT AND deleted_at IS NULL
+	//  FROM
+	//    roles
+	//  WHERE
+	//    code = $1::TEXT
+	//    AND deleted_at IS NULL
 	GetRoleByCode(ctx context.Context, arg *GetRoleByCodeParams) (*GetRoleByCodeRow, error)
 	//GetRoleById
 	//
@@ -568,8 +672,11 @@ type Querier interface {
 	//    created_at,
 	//    updated_at,
 	//    deleted_at
-	//  FROM roles
-	//  WHERE id = $1::UUID AND deleted_at IS NULL
+	//  FROM
+	//    roles
+	//  WHERE
+	//    id = $1::UUID
+	//    AND deleted_at IS NULL
 	GetRoleById(ctx context.Context, arg *GetRoleByIdParams) (*GetRoleByIdRow, error)
 	//GetUserById
 	//
@@ -619,9 +726,13 @@ type Querier interface {
 	//    u.role_id,
 	//    r.code AS role_code,
 	//    r.is_active AS role_is_active
-	//  FROM users u
-	//  JOIN roles r ON r.id = u.role_id
-	//  WHERE u.id = $1::UUID AND u.deleted_at IS NULL AND r.deleted_at IS NULL
+	//  FROM
+	//    users u
+	//    JOIN roles r ON r.id = u.role_id
+	//  WHERE
+	//    u.id = $1::UUID
+	//    AND u.deleted_at IS NULL
+	//    AND r.deleted_at IS NULL
 	GetUserRole(ctx context.Context, arg *GetUserRoleParams) (*GetUserRoleRow, error)
 	//GetWishlistByUserId
 	//
@@ -679,13 +790,26 @@ type Querier interface {
 	//    created_at,
 	//    updated_at,
 	//    deleted_at
-	//  FROM permissions
+	//  FROM
+	//    permissions
 	//  WHERE
 	//    deleted_at IS NULL
-	//    AND ($1::TEXT IS NULL OR resource = $1::TEXT)
-	//    AND ($2::TEXT IS NULL OR action = $2::TEXT)
-	//    AND ($3::TEXT IS NULL OR code = $3::TEXT)
-	//    AND ($4::BOOLEAN IS NULL OR is_active = $4::BOOLEAN)
+	//    AND (
+	//      $1::TEXT IS NULL
+	//      OR resource = $1::TEXT
+	//    )
+	//    AND (
+	//      $2::TEXT IS NULL
+	//      OR action = $2::TEXT
+	//    )
+	//    AND (
+	//      $3::TEXT IS NULL
+	//      OR code = $3::TEXT
+	//    )
+	//    AND (
+	//      $4::BOOLEAN IS NULL
+	//      OR is_active = $4::BOOLEAN
+	//    )
 	//    AND (
 	//      $5::TEXT IS NULL
 	//      OR code ILIKE '%' || $5::TEXT || '%'
@@ -693,13 +817,27 @@ type Querier interface {
 	//      OR description ILIKE '%' || $5::TEXT || '%'
 	//    )
 	//  ORDER BY
-	//    CASE WHEN $6::TEXT = 'code' AND $7::TEXT = 'asc' THEN code END ASC,
-	//    CASE WHEN $6::TEXT = 'code' AND $7::TEXT = 'desc' THEN code END DESC,
-	//    CASE WHEN $6::TEXT = 'created_at' AND $7::TEXT = 'asc' THEN created_at END ASC,
-	//    CASE WHEN $6::TEXT = 'created_at' AND $7::TEXT = 'desc' THEN created_at END DESC,
+	//    CASE
+	//      WHEN $6::TEXT = 'code'
+	//      AND $7::TEXT = 'asc' THEN code
+	//    END ASC,
+	//    CASE
+	//      WHEN $6::TEXT = 'code'
+	//      AND $7::TEXT = 'desc' THEN code
+	//    END DESC,
+	//    CASE
+	//      WHEN $6::TEXT = 'created_at'
+	//      AND $7::TEXT = 'asc' THEN created_at
+	//    END ASC,
+	//    CASE
+	//      WHEN $6::TEXT = 'created_at'
+	//      AND $7::TEXT = 'desc' THEN created_at
+	//    END DESC,
 	//    created_at DESC
-	//  LIMIT $9::BIGINT
-	//  OFFSET $8::BIGINT
+	//  LIMIT
+	//    $9::BIGINT
+	//  OFFSET
+	//    $8::BIGINT
 	ListPermissions(ctx context.Context, arg *ListPermissionsParams) ([]*ListPermissionsRow, error)
 	//ListPermissionsByRoleId
 	//
@@ -780,28 +918,85 @@ type Querier interface {
 	//      WHEN $1::BOOLEAN THEN COUNT(rp.permission_id)::BIGINT
 	//      ELSE 0::BIGINT
 	//    END AS permission_count
-	//  FROM roles r
-	//  LEFT JOIN role_permissions rp ON rp.role_id = r.id
+	//  FROM
+	//    roles r
+	//    LEFT JOIN role_permissions rp ON rp.role_id = r.id
 	//  WHERE
 	//    r.deleted_at IS NULL
-	//    AND ($2::TEXT IS NULL OR r.code = $2::TEXT)
-	//    AND ($3::BOOLEAN IS NULL OR r.is_active = $3::BOOLEAN)
+	//    AND (
+	//      $2::TEXT IS NULL
+	//      OR r.code = $2::TEXT
+	//    )
+	//    AND (
+	//      $3::BOOLEAN IS NULL
+	//      OR r.is_active = $3::BOOLEAN
+	//    )
 	//    AND (
 	//      $4::TEXT IS NULL
 	//      OR r.name ILIKE '%' || $4::TEXT || '%'
 	//      OR r.description ILIKE '%' || $4::TEXT || '%'
 	//      OR r.code::TEXT ILIKE '%' || $4::TEXT || '%'
 	//    )
-	//  GROUP BY r.id
+	//  GROUP BY
+	//    r.id
 	//  ORDER BY
-	//    CASE WHEN $5::TEXT = 'name' AND $6::TEXT = 'asc' THEN r.name END ASC,
-	//    CASE WHEN $5::TEXT = 'name' AND $6::TEXT = 'desc' THEN r.name END DESC,
-	//    CASE WHEN $5::TEXT = 'created_at' AND $6::TEXT = 'asc' THEN r.created_at END ASC,
-	//    CASE WHEN $5::TEXT = 'created_at' AND $6::TEXT = 'desc' THEN r.created_at END DESC,
+	//    CASE
+	//      WHEN $5::TEXT = 'name'
+	//      AND $6::TEXT = 'asc' THEN r.name
+	//    END ASC,
+	//    CASE
+	//      WHEN $5::TEXT = 'name'
+	//      AND $6::TEXT = 'desc' THEN r.name
+	//    END DESC,
+	//    CASE
+	//      WHEN $5::TEXT = 'created_at'
+	//      AND $6::TEXT = 'asc' THEN r.created_at
+	//    END ASC,
+	//    CASE
+	//      WHEN $5::TEXT = 'created_at'
+	//      AND $6::TEXT = 'desc' THEN r.created_at
+	//    END DESC,
 	//    r.created_at DESC
-	//  LIMIT $8::BIGINT
-	//  OFFSET $7::BIGINT
+	//  LIMIT
+	//    $8::BIGINT
+	//  OFFSET
+	//    $7::BIGINT
 	ListRoles(ctx context.Context, arg *ListRolesParams) ([]*ListRolesRow, error)
+	//ListUsers
+	//
+	//  SELECT
+	//    id AS user_id,
+	//    email,
+	//    name,
+	//    phone,
+	//    avatar,
+	//    date_of_birth,
+	//    gender,
+	//    email_verified,
+	//    phone_verified,
+	//    role_id,
+	//    created_at,
+	//    updated_at
+	//  FROM
+	//    users
+	//  WHERE
+	//    (
+	//      $1::text IS NULL
+	//      OR email ILIKE '%' || $1 || '%'
+	//      OR name ILIKE '%' || $1 || '%'
+	//    )
+	//    AND (
+	//      $2::uuid IS NULL
+	//      OR role_id = $2
+	//    )
+	//    AND deleted_at IS NULL
+	//  ORDER BY
+	//    created_at DESC
+	//  LIMIT
+	//    $4::BIGINT
+	//  OFFSET
+	//    $3::BIGINT
+	ListUsers(ctx context.Context, arg *ListUsersParams) ([]*ListUsersRow, error)
 	//ListUsersByRole
 	//
 	//  SELECT
@@ -813,14 +1008,18 @@ type Querier interface {
 	//    r.code AS role_code,
 	//    u.created_at,
 	//    u.updated_at
-	//  FROM users u
-	//  JOIN roles r ON r.id = u.role_id
+	//  FROM
+	//    users u
+	//    JOIN roles r ON r.id = u.role_id
 	//  WHERE
 	//    u.role_id = $1::UUID
 	//    AND u.deleted_at IS NULL
-	//  ORDER BY u.created_at DESC
-	//  LIMIT $3::BIGINT
-	//  OFFSET $2::BIGINT
+	//  ORDER BY
+	//    u.created_at DESC
+	//  LIMIT
+	//    $3::BIGINT
+	//  OFFSET
+	//    $2::BIGINT
 	ListUsersByRole(ctx context.Context, arg *ListUsersByRoleParams) ([]*ListUsersByRoleRow, error)
 	//RemoveFromWishlist
 	//
@@ -837,7 +1036,9 @@ type Querier interface {
 	//    deleted_by = NULL,
 	//    is_active = TRUE,
 	//    updated_by = $1::UUID
-	//  WHERE id = $2::UUID AND deleted_at IS NOT NULL
+	//  WHERE
+	//    id = $2::UUID
+	//    AND deleted_at IS NOT NULL
 	//  RETURNING
 	//    id AS permission_id,
 	//    code,
@@ -862,7 +1063,9 @@ type Querier interface {
 	//    deleted_by = NULL,
 	//    is_active = TRUE,
 	//    updated_by = $1::UUID
-	//  WHERE id = $2::UUID AND deleted_at IS NOT NULL
+	//  WHERE
+	//    id = $2::UUID
+	//    AND deleted_at IS NOT NULL
 	//  RETURNING
 	//    id AS role_id,
 	//    code,
@@ -884,7 +1087,10 @@ type Querier interface {
 	//    deleted_at = NOW(),
 	//    deleted_by = $1::UUID,
 	//    is_active = FALSE
-	//  WHERE id = $2::UUID AND deleted_at IS NULL AND is_system = FALSE
+	//  WHERE
+	//    id = $2::UUID
+	//    AND deleted_at IS NULL
+	//    AND is_system = FALSE
 	SoftDeletePermission(ctx context.Context, arg *SoftDeletePermissionParams) (int64, error)
 	//SoftDeleteRole
 	//
@@ -893,8 +1099,20 @@ type Querier interface {
 	//    deleted_at = NOW(),
 	//    deleted_by = $1::UUID,
 	//    is_active = FALSE
-	//  WHERE id = $2::UUID AND deleted_at IS NULL AND is_system = FALSE
+	//  WHERE
+	//    id = $2::UUID
+	//    AND deleted_at IS NULL
+	//    AND is_system = FALSE
 	SoftDeleteRole(ctx context.Context, arg *SoftDeleteRoleParams) (int64, error)
+	//SoftDeleteUser
+	//
+	//  UPDATE users
+	//  SET
+	//    deleted_at = NOW()
+	//  WHERE
+	//    id = $1
+	//    AND deleted_at IS NULL
+	SoftDeleteUser(ctx context.Context, arg *SoftDeleteUserParams) error
 	//UpdateFailedAttemptsOtpById
 	//
 	//  UPDATE email_otp
@@ -919,7 +1137,10 @@ type Querier interface {
 	//    description = COALESCE($2::TEXT, description),
 	//    is_active = COALESCE($3::BOOLEAN, is_active),
 	//    updated_by = $4::UUID
-	//  WHERE id = $5::UUID AND deleted_at IS NULL AND is_system = FALSE
+	//  WHERE
+	//    id = $5::UUID
+	//    AND deleted_at IS NULL
+	//    AND is_system = FALSE
 	//  RETURNING
 	//    id AS permission_id,
 	//    code,
@@ -953,7 +1174,10 @@ type Querier interface {
 	//    description = COALESCE($2::TEXT, description),
 	//    is_active = COALESCE($3::BOOLEAN, is_active),
 	//    updated_by = $4::UUID
-	//  WHERE id = $5::UUID AND deleted_at IS NULL AND is_system = FALSE
+	//  WHERE
+	//    id = $5::UUID
+	//    AND deleted_at IS NULL
+	//    AND is_system = FALSE
 	//  RETURNING
 	//    id AS role_id,
 	//    code,

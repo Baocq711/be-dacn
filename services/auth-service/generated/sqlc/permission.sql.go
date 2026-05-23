@@ -13,14 +13,28 @@ import (
 )
 
 const countPermissions = `-- name: CountPermissions :one
-SELECT COUNT(*)::BIGINT
-FROM permissions
+SELECT
+  COUNT(*)::BIGINT
+FROM
+  permissions
 WHERE
   deleted_at IS NULL
-  AND ($1::TEXT IS NULL OR resource = $1::TEXT)
-  AND ($2::TEXT IS NULL OR action = $2::TEXT)
-  AND ($3::TEXT IS NULL OR code = $3::TEXT)
-  AND ($4::BOOLEAN IS NULL OR is_active = $4::BOOLEAN)
+  AND (
+    $1::TEXT IS NULL
+    OR resource = $1::TEXT
+  )
+  AND (
+    $2::TEXT IS NULL
+    OR action = $2::TEXT
+  )
+  AND (
+    $3::TEXT IS NULL
+    OR code = $3::TEXT
+  )
+  AND (
+    $4::BOOLEAN IS NULL
+    OR is_active = $4::BOOLEAN
+  )
   AND (
     $5::TEXT IS NULL
     OR code ILIKE '%' || $5::TEXT || '%'
@@ -39,14 +53,28 @@ type CountPermissionsParams struct {
 
 // CountPermissions
 //
-//	SELECT COUNT(*)::BIGINT
-//	FROM permissions
+//	SELECT
+//	  COUNT(*)::BIGINT
+//	FROM
+//	  permissions
 //	WHERE
 //	  deleted_at IS NULL
-//	  AND ($1::TEXT IS NULL OR resource = $1::TEXT)
-//	  AND ($2::TEXT IS NULL OR action = $2::TEXT)
-//	  AND ($3::TEXT IS NULL OR code = $3::TEXT)
-//	  AND ($4::BOOLEAN IS NULL OR is_active = $4::BOOLEAN)
+//	  AND (
+//	    $1::TEXT IS NULL
+//	    OR resource = $1::TEXT
+//	  )
+//	  AND (
+//	    $2::TEXT IS NULL
+//	    OR action = $2::TEXT
+//	  )
+//	  AND (
+//	    $3::TEXT IS NULL
+//	    OR code = $3::TEXT
+//	  )
+//	  AND (
+//	    $4::BOOLEAN IS NULL
+//	    OR is_active = $4::BOOLEAN
+//	  )
 //	  AND (
 //	    $5::TEXT IS NULL
 //	    OR code ILIKE '%' || $5::TEXT || '%'
@@ -67,26 +95,28 @@ func (q *Queries) CountPermissions(ctx context.Context, arg *CountPermissionsPar
 }
 
 const createPermission = `-- name: CreatePermission :one
-INSERT INTO permissions (
-  resource,
-  action,
-  name,
-  description,
-  is_system,
-  is_active,
-  created_by,
-  updated_by
-)
-VALUES (
-  $1::TEXT,
-  $2::TEXT,
-  $3::TEXT,
-  $4::TEXT,
-  $5::BOOLEAN,
-  $6::BOOLEAN,
-  $7::UUID,
-  $8::UUID
-)
+INSERT INTO
+  permissions (
+    resource,
+    action,
+    name,
+    description,
+    is_system,
+    is_active,
+    created_by,
+    updated_by
+  )
+VALUES
+  (
+    $1::TEXT,
+    $2::TEXT,
+    $3::TEXT,
+    $4::TEXT,
+    $5::BOOLEAN,
+    $6::BOOLEAN,
+    $7::UUID,
+    $8::UUID
+  )
 RETURNING
   id AS permission_id,
   code,
@@ -105,12 +135,12 @@ RETURNING
 `
 
 type CreatePermissionParams struct {
-	Resource    string     `db:"resource"`
-	Action      string     `db:"action"`
-	Name        string     `db:"name"`
+	Resource    *string    `db:"resource"`
+	Action      *string    `db:"action"`
+	Name        *string    `db:"name"`
 	Description *string    `db:"description"`
-	IsSystem    bool       `db:"is_system"`
-	IsActive    bool       `db:"is_active"`
+	IsSystem    *bool      `db:"is_system"`
+	IsActive    *bool      `db:"is_active"`
 	CreatedBy   *uuid.UUID `db:"created_by"`
 	UpdatedBy   *uuid.UUID `db:"updated_by"`
 }
@@ -134,26 +164,28 @@ type CreatePermissionRow struct {
 
 // CreatePermission
 //
-//	INSERT INTO permissions (
-//	  resource,
-//	  action,
-//	  name,
-//	  description,
-//	  is_system,
-//	  is_active,
-//	  created_by,
-//	  updated_by
-//	)
-//	VALUES (
-//	  $1::TEXT,
-//	  $2::TEXT,
-//	  $3::TEXT,
-//	  $4::TEXT,
-//	  $5::BOOLEAN,
-//	  $6::BOOLEAN,
-//	  $7::UUID,
-//	  $8::UUID
-//	)
+//	INSERT INTO
+//	  permissions (
+//	    resource,
+//	    action,
+//	    name,
+//	    description,
+//	    is_system,
+//	    is_active,
+//	    created_by,
+//	    updated_by
+//	  )
+//	VALUES
+//	  (
+//	    $1::TEXT,
+//	    $2::TEXT,
+//	    $3::TEXT,
+//	    $4::TEXT,
+//	    $5::BOOLEAN,
+//	    $6::BOOLEAN,
+//	    $7::UUID,
+//	    $8::UUID
+//	  )
 //	RETURNING
 //	  id AS permission_id,
 //	  code,
@@ -216,12 +248,15 @@ SELECT
   created_at,
   updated_at,
   deleted_at
-FROM permissions
-WHERE id = $1::UUID AND deleted_at IS NULL
+FROM
+  permissions
+WHERE
+  id = $1::UUID
+  AND deleted_at IS NULL
 `
 
 type GetPermissionByIdParams struct {
-	PermissionId uuid.UUID `db:"permission_id"`
+	PermissionId *uuid.UUID `db:"permission_id"`
 }
 
 type GetPermissionByIdRow struct {
@@ -258,8 +293,11 @@ type GetPermissionByIdRow struct {
 //	  created_at,
 //	  updated_at,
 //	  deleted_at
-//	FROM permissions
-//	WHERE id = $1::UUID AND deleted_at IS NULL
+//	FROM
+//	  permissions
+//	WHERE
+//	  id = $1::UUID
+//	  AND deleted_at IS NULL
 func (q *Queries) GetPermissionById(ctx context.Context, arg *GetPermissionByIdParams) (*GetPermissionByIdRow, error) {
 	row := q.db.QueryRow(ctx, getPermissionById, arg.PermissionId)
 	var i GetPermissionByIdRow
@@ -298,8 +336,11 @@ SELECT
   created_at,
   updated_at,
   deleted_at
-FROM permissions
-WHERE code = ANY($1::TEXT[]) AND deleted_at IS NULL
+FROM
+  permissions
+WHERE
+  code = ANY ($1::TEXT[])
+  AND deleted_at IS NULL
 `
 
 type GetPermissionsByCodesParams struct {
@@ -340,8 +381,11 @@ type GetPermissionsByCodesRow struct {
 //	  created_at,
 //	  updated_at,
 //	  deleted_at
-//	FROM permissions
-//	WHERE code = ANY($1::TEXT[]) AND deleted_at IS NULL
+//	FROM
+//	  permissions
+//	WHERE
+//	  code = ANY ($1::TEXT[])
+//	  AND deleted_at IS NULL
 func (q *Queries) GetPermissionsByCodes(ctx context.Context, arg *GetPermissionsByCodesParams) ([]*GetPermissionsByCodesRow, error) {
 	rows, err := q.db.Query(ctx, getPermissionsByCodes, arg.Codes)
 	if err != nil {
@@ -393,13 +437,26 @@ SELECT
   created_at,
   updated_at,
   deleted_at
-FROM permissions
+FROM
+  permissions
 WHERE
   deleted_at IS NULL
-  AND ($1::TEXT IS NULL OR resource = $1::TEXT)
-  AND ($2::TEXT IS NULL OR action = $2::TEXT)
-  AND ($3::TEXT IS NULL OR code = $3::TEXT)
-  AND ($4::BOOLEAN IS NULL OR is_active = $4::BOOLEAN)
+  AND (
+    $1::TEXT IS NULL
+    OR resource = $1::TEXT
+  )
+  AND (
+    $2::TEXT IS NULL
+    OR action = $2::TEXT
+  )
+  AND (
+    $3::TEXT IS NULL
+    OR code = $3::TEXT
+  )
+  AND (
+    $4::BOOLEAN IS NULL
+    OR is_active = $4::BOOLEAN
+  )
   AND (
     $5::TEXT IS NULL
     OR code ILIKE '%' || $5::TEXT || '%'
@@ -407,13 +464,27 @@ WHERE
     OR description ILIKE '%' || $5::TEXT || '%'
   )
 ORDER BY
-  CASE WHEN $6::TEXT = 'code' AND $7::TEXT = 'asc' THEN code END ASC,
-  CASE WHEN $6::TEXT = 'code' AND $7::TEXT = 'desc' THEN code END DESC,
-  CASE WHEN $6::TEXT = 'created_at' AND $7::TEXT = 'asc' THEN created_at END ASC,
-  CASE WHEN $6::TEXT = 'created_at' AND $7::TEXT = 'desc' THEN created_at END DESC,
+  CASE
+    WHEN $6::TEXT = 'code'
+    AND $7::TEXT = 'asc' THEN code
+  END ASC,
+  CASE
+    WHEN $6::TEXT = 'code'
+    AND $7::TEXT = 'desc' THEN code
+  END DESC,
+  CASE
+    WHEN $6::TEXT = 'created_at'
+    AND $7::TEXT = 'asc' THEN created_at
+  END ASC,
+  CASE
+    WHEN $6::TEXT = 'created_at'
+    AND $7::TEXT = 'desc' THEN created_at
+  END DESC,
   created_at DESC
-LIMIT $9::BIGINT
-OFFSET $8::BIGINT
+LIMIT
+  $9::BIGINT
+OFFSET
+  $8::BIGINT
 `
 
 type ListPermissionsParams struct {
@@ -422,8 +493,8 @@ type ListPermissionsParams struct {
 	Code        *string `db:"code"`
 	IsActive    *bool   `db:"is_active"`
 	Search      *string `db:"search"`
-	OrderBy     string  `db:"order_by"`
-	OrderDir    string  `db:"order_dir"`
+	OrderBy     *string `db:"order_by"`
+	OrderDir    *string `db:"order_dir"`
 	OffsetValue int64   `db:"offset_value"`
 	LimitValue  int64   `db:"limit_value"`
 }
@@ -462,13 +533,26 @@ type ListPermissionsRow struct {
 //	  created_at,
 //	  updated_at,
 //	  deleted_at
-//	FROM permissions
+//	FROM
+//	  permissions
 //	WHERE
 //	  deleted_at IS NULL
-//	  AND ($1::TEXT IS NULL OR resource = $1::TEXT)
-//	  AND ($2::TEXT IS NULL OR action = $2::TEXT)
-//	  AND ($3::TEXT IS NULL OR code = $3::TEXT)
-//	  AND ($4::BOOLEAN IS NULL OR is_active = $4::BOOLEAN)
+//	  AND (
+//	    $1::TEXT IS NULL
+//	    OR resource = $1::TEXT
+//	  )
+//	  AND (
+//	    $2::TEXT IS NULL
+//	    OR action = $2::TEXT
+//	  )
+//	  AND (
+//	    $3::TEXT IS NULL
+//	    OR code = $3::TEXT
+//	  )
+//	  AND (
+//	    $4::BOOLEAN IS NULL
+//	    OR is_active = $4::BOOLEAN
+//	  )
 //	  AND (
 //	    $5::TEXT IS NULL
 //	    OR code ILIKE '%' || $5::TEXT || '%'
@@ -476,13 +560,27 @@ type ListPermissionsRow struct {
 //	    OR description ILIKE '%' || $5::TEXT || '%'
 //	  )
 //	ORDER BY
-//	  CASE WHEN $6::TEXT = 'code' AND $7::TEXT = 'asc' THEN code END ASC,
-//	  CASE WHEN $6::TEXT = 'code' AND $7::TEXT = 'desc' THEN code END DESC,
-//	  CASE WHEN $6::TEXT = 'created_at' AND $7::TEXT = 'asc' THEN created_at END ASC,
-//	  CASE WHEN $6::TEXT = 'created_at' AND $7::TEXT = 'desc' THEN created_at END DESC,
+//	  CASE
+//	    WHEN $6::TEXT = 'code'
+//	    AND $7::TEXT = 'asc' THEN code
+//	  END ASC,
+//	  CASE
+//	    WHEN $6::TEXT = 'code'
+//	    AND $7::TEXT = 'desc' THEN code
+//	  END DESC,
+//	  CASE
+//	    WHEN $6::TEXT = 'created_at'
+//	    AND $7::TEXT = 'asc' THEN created_at
+//	  END ASC,
+//	  CASE
+//	    WHEN $6::TEXT = 'created_at'
+//	    AND $7::TEXT = 'desc' THEN created_at
+//	  END DESC,
 //	  created_at DESC
-//	LIMIT $9::BIGINT
-//	OFFSET $8::BIGINT
+//	LIMIT
+//	  $9::BIGINT
+//	OFFSET
+//	  $8::BIGINT
 func (q *Queries) ListPermissions(ctx context.Context, arg *ListPermissionsParams) ([]*ListPermissionsRow, error) {
 	rows, err := q.db.Query(ctx, listPermissions,
 		arg.Resource,
@@ -535,7 +633,9 @@ SET
   deleted_by = NULL,
   is_active = TRUE,
   updated_by = $1::UUID
-WHERE id = $2::UUID AND deleted_at IS NOT NULL
+WHERE
+  id = $2::UUID
+  AND deleted_at IS NOT NULL
 RETURNING
   id AS permission_id,
   code,
@@ -555,7 +655,7 @@ RETURNING
 
 type RestorePermissionParams struct {
 	UpdatedBy    *uuid.UUID `db:"updated_by"`
-	PermissionId uuid.UUID  `db:"permission_id"`
+	PermissionId *uuid.UUID `db:"permission_id"`
 }
 
 type RestorePermissionRow struct {
@@ -583,7 +683,9 @@ type RestorePermissionRow struct {
 //	  deleted_by = NULL,
 //	  is_active = TRUE,
 //	  updated_by = $1::UUID
-//	WHERE id = $2::UUID AND deleted_at IS NOT NULL
+//	WHERE
+//	  id = $2::UUID
+//	  AND deleted_at IS NOT NULL
 //	RETURNING
 //	  id AS permission_id,
 //	  code,
@@ -627,12 +729,15 @@ SET
   deleted_at = NOW(),
   deleted_by = $1::UUID,
   is_active = FALSE
-WHERE id = $2::UUID AND deleted_at IS NULL AND is_system = FALSE
+WHERE
+  id = $2::UUID
+  AND deleted_at IS NULL
+  AND is_system = FALSE
 `
 
 type SoftDeletePermissionParams struct {
 	DeletedBy    *uuid.UUID `db:"deleted_by"`
-	PermissionId uuid.UUID  `db:"permission_id"`
+	PermissionId *uuid.UUID `db:"permission_id"`
 }
 
 // SoftDeletePermission
@@ -642,7 +747,10 @@ type SoftDeletePermissionParams struct {
 //	  deleted_at = NOW(),
 //	  deleted_by = $1::UUID,
 //	  is_active = FALSE
-//	WHERE id = $2::UUID AND deleted_at IS NULL AND is_system = FALSE
+//	WHERE
+//	  id = $2::UUID
+//	  AND deleted_at IS NULL
+//	  AND is_system = FALSE
 func (q *Queries) SoftDeletePermission(ctx context.Context, arg *SoftDeletePermissionParams) (int64, error) {
 	result, err := q.db.Exec(ctx, softDeletePermission, arg.DeletedBy, arg.PermissionId)
 	if err != nil {
@@ -658,7 +766,10 @@ SET
   description = COALESCE($2::TEXT, description),
   is_active = COALESCE($3::BOOLEAN, is_active),
   updated_by = $4::UUID
-WHERE id = $5::UUID AND deleted_at IS NULL AND is_system = FALSE
+WHERE
+  id = $5::UUID
+  AND deleted_at IS NULL
+  AND is_system = FALSE
 RETURNING
   id AS permission_id,
   code,
@@ -681,7 +792,7 @@ type UpdatePermissionParams struct {
 	Description  *string    `db:"description"`
 	IsActive     *bool      `db:"is_active"`
 	UpdatedBy    *uuid.UUID `db:"updated_by"`
-	PermissionId uuid.UUID  `db:"permission_id"`
+	PermissionId *uuid.UUID `db:"permission_id"`
 }
 
 type UpdatePermissionRow struct {
@@ -709,7 +820,10 @@ type UpdatePermissionRow struct {
 //	  description = COALESCE($2::TEXT, description),
 //	  is_active = COALESCE($3::BOOLEAN, is_active),
 //	  updated_by = $4::UUID
-//	WHERE id = $5::UUID AND deleted_at IS NULL AND is_system = FALSE
+//	WHERE
+//	  id = $5::UUID
+//	  AND deleted_at IS NULL
+//	  AND is_system = FALSE
 //	RETURNING
 //	  id AS permission_id,
 //	  code,

@@ -76,3 +76,97 @@ WHERE
   AND deleted_at IS NULL
 RETURNING
   avatar;
+
+-- name: ListUsers :many
+SELECT
+  id AS user_id,
+  email,
+  name,
+  phone,
+  avatar,
+  date_of_birth,
+  gender,
+  email_verified,
+  phone_verified,
+  role_id,
+  created_at,
+  updated_at
+FROM
+  users
+WHERE
+  (
+    sqlc.narg ('search')::text IS NULL
+    OR email ILIKE '%' || sqlc.narg ('search') || '%'
+    OR name ILIKE '%' || sqlc.narg ('search') || '%'
+  )
+  AND (
+    sqlc.narg ('role_id')::uuid IS NULL
+    OR role_id = sqlc.narg ('role_id')
+  )
+  AND deleted_at IS NULL
+ORDER BY
+  created_at DESC
+LIMIT
+  sqlc.arg ('limit')::BIGINT
+OFFSET
+  sqlc.arg ('offset')::BIGINT;
+
+-- name: CountUsers :one
+SELECT
+  COUNT(*)
+FROM
+  users
+WHERE
+  (
+    sqlc.narg ('search')::text IS NULL
+    OR email ILIKE '%' || sqlc.narg ('search') || '%'
+    OR name ILIKE '%' || sqlc.narg ('search') || '%'
+  )
+  AND (
+    sqlc.narg ('role_id')::uuid IS NULL
+    OR role_id = sqlc.narg ('role_id')
+  )
+  AND deleted_at IS NULL;
+
+-- name: AdminUpdateUserById :one
+UPDATE users
+SET
+  name = COALESCE(sqlc.narg ('name'), name),
+  phone = COALESCE(sqlc.narg ('phone'), phone),
+  date_of_birth = COALESCE(
+    sqlc.narg ('date_of_birth'),
+    date_of_birth
+  ),
+  gender = COALESCE(sqlc.narg ('gender'), gender),
+  email_verified = COALESCE(
+    sqlc.narg ('email_verified'),
+    email_verified
+  ),
+  phone_verified = COALESCE(
+    sqlc.narg ('phone_verified'),
+    phone_verified
+  )
+WHERE
+  id = sqlc.arg ('user_id')
+  AND deleted_at IS NULL
+RETURNING
+  id AS user_id,
+  email,
+  name,
+  phone,
+  avatar,
+  date_of_birth,
+  gender,
+  email_verified,
+  phone_verified,
+  role_id,
+  created_at,
+  updated_at;
+
+-- name: SoftDeleteUser :exec
+UPDATE users
+SET
+  deleted_at = NOW()
+WHERE
+  id = sqlc.arg ('user_id')
+  AND deleted_at IS NULL;
