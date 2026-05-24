@@ -53,7 +53,7 @@ type VirtualTryOnRequest struct {
 	GarmentDescription string `field:"garmentDescription" validate:"required,min=1,max=500" mod:"trim"`
 	IsChecked          *bool  `field:"isChecked" validate:"omitempty"`
 	IsCheckedCrop      *bool  `field:"isCheckedCrop" validate:"omitempty"`
-	DenoiseSteps       int64  `field:"denoiseSteps" validate:"omitempty,gte=1,lte=40"`
+	DenoiseSteps       int64  `field:"denoiseSteps" validate:"omitempty,gte=1,lte=40" mod:"default=40"`
 	Seed               int64  `field:"seed" validate:"omitempty,gte=0"`
 }
 

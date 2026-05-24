@@ -114,6 +114,8 @@ var adminExtraPermissionCodes = map[string]bool{
 	"role:list":        true,
 	"role:list_users":  true,
 	"user:list":        true,
+	"user:create":      true,
+	"user:delete":      true,
 	"user:assign_role": true,
 	"order:delete":     true,
 	"order:restore":    true,

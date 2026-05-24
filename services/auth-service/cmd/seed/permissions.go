@@ -27,7 +27,9 @@ var permissions = []permissionSeed{
 
 	{"user", "read", "Xem người dùng", "Cho phép xem thông tin người dùng", true, true},
 	{"user", "list", "Danh sách người dùng", "Cho phép xem danh sách người dùng", true, true},
+	{"user", "create", "Tạo người dùng", "Cho phép admin tạo tài khoản người dùng mới", true, true},
 	{"user", "update", "Cập nhật người dùng", "Cho phép cập nhật thông tin người dùng", true, true},
+	{"user", "delete", "Xoá người dùng", "Cho phép xoá mềm người dùng", true, true},
 	{"user", "assign_role", "Gán role cho người dùng", "Cho phép gán role cho người dùng", true, true},
 
 	{"role", "create", "Tạo role", "Cho phép tạo role", true, true},

@@ -261,6 +261,12 @@ var permissionsByRoute = map[string][]string{
 	"POST /api/v1/admin/returns/:returnRequestId/confirm-received": {"return:confirm_received"},
 	"POST /api/v1/admin/returns/:returnRequestId/refund":           {"return:refund"},
 
+	"GET /api/v1/users":            {"user:list"},
+	"POST /api/v1/users":           {"user:create"},
+	"GET /api/v1/users/:userId":    {"user:read"},
+	"PATCH /api/v1/users/:userId":  {"user:update"},
+	"DELETE /api/v1/users/:userId": {"user:delete"},
+
 	"GET /api/v1/management/roles":                                  {"role:read"},
 	"POST /api/v1/management/roles":                                 {"role:create"},
 	"GET /api/v1/management/roles/id/:roleId":                       {"role:read"},

@@ -20,7 +20,15 @@ const (
 
 	defaultProductBrand = "Local Studio"
 
-	cloudinaryProductImageBaseURL = "https://res.cloudinary.com/drvlnmnze/image/upload/v1777733314/dacn/products/variants"
+	cloudinaryImageBaseURL = "https://res.cloudinary.com/drvlnmnze/image/upload/v1779628812"
+
+	productImageCountPerProduct = 2
+	productImageIndexStart      = 1
+	productImageIndexCount      = 250
+
+	variantImageCountPerVariant = 10
+	variantImageIndexStart      = 251
+	variantImageIndexCount      = 250
 
 	totalProducts = 120
 	totalVariants = 1200
@@ -496,7 +504,7 @@ func buildProductsAndVariants(rng *rand.Rand, categories []categorySeed, tags []
 		}
 
 		productVariants := buildVariantsForProduct(rng, product, productIndex, len(variants), variantCounts[productIndex], allCombos)
-		product.images = productImageUrls(productVariants)
+		product.images = productImageUrls(productIndex)
 
 		products = append(products, product)
 		variants = append(variants, productVariants...)
@@ -535,7 +543,7 @@ func buildVariantsForProduct(
 			sku:       sku,
 			name:      fmt.Sprintf("Màu %s - Size %s", color, size),
 			price:     product.basePrice + priceDiff,
-			images:    variantImageUrls(variantID, sku),
+			images:    variantImageUrls(variantStartIndex + variantIndex),
 			attributes: mustJSON(map[string]any{
 				"color": color,
 				"size":  size,
@@ -1196,33 +1204,30 @@ func productTypeLabel(productType string) string {
 	return "Áo"
 }
 
-func productImageUrls(variants []variantSeed) []string {
-	if len(variants) == 0 {
-		return []string{}
-	}
-
-	imageLimit := 2
-	if len(variants) < imageLimit {
-		imageLimit = len(variants)
-	}
-
-	images := make([]string, 0, imageLimit)
-	for index := 0; index < imageLimit; index++ {
-		variant := variants[index]
-		images = append(images, cloudinaryProductImageURL(variant.id, variant.sku))
+func productImageUrls(productIndex int) []string {
+	images := make([]string, 0, productImageCountPerProduct)
+	for i := 0; i < productImageCountPerProduct; i++ {
+		offset := (productIndex*productImageCountPerProduct + i) % productImageIndexCount
+		images = append(images, cloudinaryImageURL(productImageIndexStart+offset))
 	}
 
 	return images
 }
 
-func variantImageUrls(variantID uuid.UUID, sku string) []string {
-	return []string{
-		cloudinaryProductImageURL(variantID, sku),
+func variantImageUrls(globalVariantIndex int) []string {
+	offset := globalVariantIndex % variantImageIndexCount
+	url := cloudinaryImageURL(variantImageIndexStart + offset)
+
+	images := make([]string, variantImageCountPerVariant)
+	for i := range images {
+		images[i] = url
 	}
+
+	return images
 }
 
-func cloudinaryProductImageURL(variantID uuid.UUID, sku string) string {
-	return fmt.Sprintf("%s/%s-%s", cloudinaryProductImageBaseURL, variantID.String(), sku)
+func cloudinaryImageURL(index int) string {
+	return fmt.Sprintf("%s/%05d-anh-quan-ao.jpg", cloudinaryImageBaseURL, index)
 }
 
 func skuPart(value string) string {
