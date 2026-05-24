@@ -34,7 +34,20 @@ func NewService(deps ServiceDeps) Service {
 	}
 }
 
+// scopeFolders ánh xạ scope public ("products", "variants") sang đường dẫn folder
+// chuẩn trên Cloudinary. Scope đã được validate ở api-gateway (oneof=products variants),
+// nhưng vẫn fallback an toàn nếu nhận giá trị lạ từ service khác.
+var scopeFolders = map[string]string{
+	"products": "dacn/products/images",
+	"variants": "dacn/products/variants",
+}
+
 func (s *service) UploadImages(ctx context.Context, input *dto.UploadImagesInput, md metadata.RequestMetadata) (*dto.UploadImagesResponse, error) {
+	folder, ok := scopeFolders[input.Folder]
+	if !ok {
+		return nil, s.grpc.InvalidArgument("Folder không hợp lệ")
+	}
+
 	images := make([]*dto.Image, 0, len(input.Files))
 
 	for _, file := range input.Files {
@@ -46,7 +59,7 @@ func (s *service) UploadImages(ctx context.Context, input *dto.UploadImagesInput
 
 		uniqueName := fmt.Sprintf("%s_%s", uuid.New().String(), fileName)
 
-		url, objectKey, err := s.cloudinary.UploadWithObjectKey(ctx, file.Data, input.Folder, uniqueName)
+		url, objectKey, err := s.cloudinary.UploadWithObjectKey(ctx, file.Data, folder, uniqueName)
 		if err != nil {
 			return nil, s.grpc.WithLoggerMessage("Lỗi khi tải ảnh lên").WithErr(err).Internal()
 		}

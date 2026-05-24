@@ -105,7 +105,7 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 	}
 	personUploadCtx, personCancel := context.WithTimeout(ctx, cloudinaryTimeout)
 	defer personCancel()
-	personCloudURL, err := c.Cloudinary.Upload(personUploadCtx, personBytes, "vton-inputs", uuid.NewString())
+	personCloudURL, err := c.Cloudinary.Upload(personUploadCtx, personBytes, "dacn/tryon/persons", uuid.NewString())
 	if err != nil {
 		return nil, fmt.Errorf("upload person image to cloudinary failed: %w", err)
 	}
@@ -116,7 +116,7 @@ func (c *Client) TryOn(ctx context.Context, req *TryOnRequest) (*TryOnResponse, 
 	}
 	clothUploadCtx, clothCancel := context.WithTimeout(ctx, cloudinaryTimeout)
 	defer clothCancel()
-	clothCloudURL, err := c.Cloudinary.Upload(clothUploadCtx, clothBytes, "vton-inputs", uuid.NewString())
+	clothCloudURL, err := c.Cloudinary.Upload(clothUploadCtx, clothBytes, "dacn/tryon/cloths", uuid.NewString())
 	if err != nil {
 		return nil, fmt.Errorf("upload cloth image to cloudinary failed: %w", err)
 	}

@@ -132,7 +132,7 @@ func (s *service) UpdateMe(ctx context.Context, input *dto.UpdateMeInput, md met
 func (s *service) UploadAvatar(ctx context.Context, input *dto.UploadAvatarInput, md metadata.RequestMetadata) (*dto.UploadAvatarResponse, error) {
 	ext := filepath.Ext(input.FileName)
 	uniqueName := fmt.Sprintf("%s%s", md.UserId.String(), ext)
-	avatarUrl, err := s.cloudinary.Upload(ctx, input.Avatar, "avatars", uniqueName)
+	avatarUrl, err := s.cloudinary.Upload(ctx, input.Avatar, "dacn/users/avatars", uniqueName)
 	if err != nil {
 		return nil, s.grpc.Internal("Không thể upload avatar")
 	}

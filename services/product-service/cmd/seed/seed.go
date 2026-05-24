@@ -20,7 +20,7 @@ const (
 
 	defaultProductBrand = "Local Studio"
 
-	cloudinaryProductImageBaseURL = "https://res.cloudinary.com/drvlnmnze/image/upload/v1777733314/products"
+	cloudinaryProductImageBaseURL = "https://res.cloudinary.com/drvlnmnze/image/upload/v1777733314/dacn/products/variants"
 
 	totalProducts = 120
 	totalVariants = 1200
