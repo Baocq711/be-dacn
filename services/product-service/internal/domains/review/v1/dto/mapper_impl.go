@@ -478,10 +478,7 @@ func (c *RepositoryMapperImpl) ToCreateReviewParams(source *CreateReviewParams) 
 				sqlcCreateReviewParams.Images[i] = (*source).Images[i]
 			}
 		}
-		if (*source).Rating != nil {
-			xint64 := *(*source).Rating
-			sqlcCreateReviewParams.Rating = &xint64
-		}
+		sqlcCreateReviewParams.Rating = (*source).Rating
 		pSqlcCreateReviewParams = &sqlcCreateReviewParams
 	}
 	return pSqlcCreateReviewParams

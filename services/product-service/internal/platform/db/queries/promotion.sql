@@ -13,11 +13,12 @@ INSERT INTO
     usage_limit,
     per_user_limit,
     start_date,
-    end_date
+    end_date,
+    is_active
   )
 VALUES
   (
-    sqlc.narg ('promotion_id')::uuid,
+    COALESCE(sqlc.narg ('promotion_id')::uuid, UUIDV7()),
     $1,
     $2,
     $3,
@@ -29,7 +30,8 @@ VALUES
     $9,
     $10,
     $11,
-    $12
+    $12,
+    COALESCE(sqlc.narg ('is_active')::boolean, TRUE)
   )
 RETURNING
   id AS promotion_id,

@@ -10,9 +10,9 @@ import (
 type CreatePromotionRequest struct {
 	Name              string                   `field:"name" validate:"required,min=1,max=255" mod:"trim"`
 	Description       *string                  `field:"description" validate:"omitempty,max=1000" mod:"trim"`
-	DiscountType      enum.DiscountType        `field:"discountType" validate:"required,oneof=1 2"`
+	DiscountType      enum.DiscountType        `field:"discountType" validate:"oneof=0 1"`
 	DiscountValue     int64                    `field:"discountValue" validate:"gt=0"`
-	TargetType        enum.PromotionTargetType `field:"targetType" validate:"required,oneof=1 2 3"`
+	TargetType        enum.PromotionTargetType `field:"targetType" validate:"oneof=0 1 2"`
 	CouponCode        *string                  `field:"couponCode" validate:"omitempty,min=1,max=50" mod:"trim"`
 	MinOrderAmount    int64                    `field:"minOrderAmount" validate:"gte=0"`
 	MaxDiscountAmount *int64                   `field:"maxDiscountAmount" validate:"omitempty,gt=0"`
@@ -47,7 +47,7 @@ type GetPromotionByIdRequest struct {
 type ListPromotionsRequest struct {
 	PaginationRequest *grpcDto.PaginationRequest `field:"pagination"`
 	IsActive          *bool                      `field:"isActive" validate:"omitempty"`
-	TargetType        *enum.PromotionTargetType  `field:"targetType" validate:"omitempty,oneof=1 2 3"`
+	TargetType        *enum.PromotionTargetType  `field:"targetType" validate:"omitempty,oneof=0 1 2"`
 }
 
 type DeletePromotionRequest struct {

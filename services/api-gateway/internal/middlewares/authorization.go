@@ -254,6 +254,7 @@ var permissionsByRoute = map[string][]string{
 	"POST /api/v1/loyalty/management/adjust":               {"loyalty:adjust"},
 	"POST /api/v1/images":                                  {"image:upload"},
 	"DELETE /api/v1/images":                                {"image:delete"},
+	"POST /api/v1/reviews/images":                          {"review:upload_image"},
 
 	"GET /api/v1/admin/returns":                                    {"return:list"},
 	"POST /api/v1/admin/returns/:returnRequestId/approve":          {"return:approve"},

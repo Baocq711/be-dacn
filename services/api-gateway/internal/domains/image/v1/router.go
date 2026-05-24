@@ -10,4 +10,9 @@ func RegisterRoutes(rg *gin.RouterGroup, h Handler, authMw gin.HandlerFunc, auth
 		images.POST("", authMw, authorizationMw, h.UploadImages)
 		images.DELETE("", authMw, authorizationMw, h.DeleteImages)
 	}
+
+	reviews := v1Group.Group("/reviews")
+	{
+		reviews.POST("/images", authMw, authorizationMw, h.UploadReviewImages)
+	}
 }

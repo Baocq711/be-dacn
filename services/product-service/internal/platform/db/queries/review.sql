@@ -9,7 +9,7 @@ INSERT INTO
     images
   )
 VALUES
-  ($1, $2, $3, sqlc.narg ('rating')::BIGINT, $4, $5)
+  ($1, $2, $3, sqlc.arg ('rating')::BIGINT, $4, $5)
 RETURNING
   id AS review_id,
   product_id,

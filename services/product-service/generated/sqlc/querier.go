@@ -676,7 +676,7 @@ type Querier interface {
 	//    )
 	//  VALUES
 	//    (
-	//      $8::uuid,
+	//      COALESCE($8::uuid, UUIDV7()),
 	//      $1,
 	//      $2,
 	//      $3,
@@ -714,11 +714,12 @@ type Querier interface {
 	//      usage_limit,
 	//      per_user_limit,
 	//      start_date,
-	//      end_date
+	//      end_date,
+	//      is_active
 	//    )
 	//  VALUES
 	//    (
-	//      $13::uuid,
+	//      COALESCE($13::uuid, UUIDV7()),
 	//      $1,
 	//      $2,
 	//      $3,
@@ -730,7 +731,8 @@ type Querier interface {
 	//      $9,
 	//      $10,
 	//      $11,
-	//      $12
+	//      $12,
+	//      COALESCE($14::boolean, TRUE)
 	//    )
 	//  RETURNING
 	//    id AS promotion_id,

@@ -97,7 +97,7 @@ INSERT INTO
   )
 VALUES
   (
-    sqlc.narg ('product_id')::uuid,
+    COALESCE(sqlc.narg ('product_id')::uuid, UUIDV7()),
     $1,
     $2,
     $3,

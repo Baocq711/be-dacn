@@ -33,6 +33,7 @@ var userPermissionCodes = map[string]bool{
 	"review:create":         true,
 	"review:read":           true,
 	"review:list":           true,
+	"review:upload_image":   true,
 	"order:create":          true,
 	"order:read":            true,
 	"payment:read":          true,

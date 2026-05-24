@@ -83,7 +83,7 @@ func (s *service) CreateReview(ctx context.Context, input *dto.CreateReviewInput
 		ProductId: input.ProductId,
 		UserId:    md.UserId,
 		OrderId:   input.OrderId,
-		Rating:    &input.Rating,
+		Rating:    input.Rating,
 		Comment:   input.Comment,
 		Images:    input.Images,
 	})

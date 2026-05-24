@@ -256,7 +256,7 @@ type CreateReviewParams struct {
 	OrderId   uuid.UUID `db:"order_id"`
 	Comment   *string   `db:"comment"`
 	Images    []string  `db:"images"`
-	Rating    *int64    `db:"rating"`
+	Rating    int64     `db:"rating"`
 }
 
 type CreateReviewRow struct {

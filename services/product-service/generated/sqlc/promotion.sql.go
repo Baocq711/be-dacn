@@ -291,11 +291,12 @@ INSERT INTO
     usage_limit,
     per_user_limit,
     start_date,
-    end_date
+    end_date,
+    is_active
   )
 VALUES
   (
-    $13::uuid,
+    COALESCE($13::uuid, UUIDV7()),
     $1,
     $2,
     $3,
@@ -307,7 +308,8 @@ VALUES
     $9,
     $10,
     $11,
-    $12
+    $12,
+    COALESCE($14::boolean, TRUE)
   )
 RETURNING
   id AS promotion_id,
@@ -343,6 +345,7 @@ type CreatePromotionParams struct {
 	StartDate         time.Time                `db:"start_date"`
 	EndDate           time.Time                `db:"end_date"`
 	PromotionId       *uuid.UUID               `db:"promotion_id"`
+	IsActive          *bool                    `db:"is_active"`
 }
 
 type CreatePromotionRow struct {
@@ -381,11 +384,12 @@ type CreatePromotionRow struct {
 //	    usage_limit,
 //	    per_user_limit,
 //	    start_date,
-//	    end_date
+//	    end_date,
+//	    is_active
 //	  )
 //	VALUES
 //	  (
-//	    $13::uuid,
+//	    COALESCE($13::uuid, UUIDV7()),
 //	    $1,
 //	    $2,
 //	    $3,
@@ -397,7 +401,8 @@ type CreatePromotionRow struct {
 //	    $9,
 //	    $10,
 //	    $11,
-//	    $12
+//	    $12,
+//	    COALESCE($14::boolean, TRUE)
 //	  )
 //	RETURNING
 //	  id AS promotion_id,
@@ -432,6 +437,7 @@ func (q *Queries) CreatePromotion(ctx context.Context, arg *CreatePromotionParam
 		arg.StartDate,
 		arg.EndDate,
 		arg.PromotionId,
+		arg.IsActive,
 	)
 	var i CreatePromotionRow
 	err := row.Scan(

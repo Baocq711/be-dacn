@@ -480,7 +480,7 @@ INSERT INTO
   )
 VALUES
   (
-    $8::uuid,
+    COALESCE($8::uuid, UUIDV7()),
     $1,
     $2,
     $3,
@@ -543,7 +543,7 @@ type CreateProductRow struct {
 //	  )
 //	VALUES
 //	  (
-//	    $8::uuid,
+//	    COALESCE($8::uuid, UUIDV7()),
 //	    $1,
 //	    $2,
 //	    $3,

@@ -2,7 +2,7 @@ package dto
 
 type UploadImagesRequest struct {
 	Files  []*ImageFile `field:"files" validate:"required,min=1,max=10,dive"`
-	Folder string       `field:"folder" validate:"required,oneof=products variants" mod:"trim"`
+	Folder string       `field:"folder" validate:"required,oneof=products variants reviews" mod:"trim"`
 }
 
 type ImageFile struct {

@@ -8,7 +8,7 @@ type ImageFile struct {
 
 type UploadImagesForm struct {
 	Files  []*ImageFile `validate:"required,min=1,max=10,dive"`
-	Folder string       `validate:"required,oneof=products variants"`
+	Folder string       `validate:"required,oneof=products variants reviews"`
 }
 
 type UploadImagesRequest struct {

@@ -9,7 +9,7 @@ type CreateBulkDiscountTierRequest struct {
 	ProductId     *string                      `field:"productId" validate:"omitempty,uuidv7" mod:"trim"`
 	CategoryId    *string                      `field:"categoryId" validate:"omitempty,uuidv7" mod:"trim"`
 	MinQuantity   int64                        `field:"minQuantity" validate:"gt=0"`
-	DiscountType  promotionEnumV1.DiscountType `field:"discountType" validate:"required,oneof=1 2"`
+	DiscountType  promotionEnumV1.DiscountType `field:"discountType" validate:"oneof=0 1"`
 	DiscountValue int64                        `field:"discountValue" validate:"gt=0"`
 }
 

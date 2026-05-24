@@ -26,7 +26,7 @@ type CreateReviewParams struct {
 	OrderId   uuid.UUID
 	Comment   *string
 	Images    []string
-	Rating    *int64
+	Rating    int64
 }
 
 type DeleteReviewParams struct {

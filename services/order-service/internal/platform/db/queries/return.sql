@@ -12,7 +12,7 @@ INSERT INTO
   )
 VALUES
   (
-    sqlc.narg ('return_request_id')::uuid,
+    COALESCE(sqlc.narg ('return_request_id')::uuid, UUIDV7()),
     sqlc.arg ('order_id')::uuid,
     sqlc.arg ('user_id')::uuid,
     sqlc.arg ('reason_code')::return_reason_code,
@@ -46,7 +46,7 @@ INSERT INTO
   )
 VALUES
   (
-    sqlc.narg ('return_request_item_id')::uuid,
+    COALESCE(sqlc.narg ('return_request_item_id')::uuid, UUIDV7()),
     sqlc.arg ('return_request_id')::uuid,
     sqlc.arg ('order_item_id')::uuid,
     sqlc.arg ('quantity')::bigint,

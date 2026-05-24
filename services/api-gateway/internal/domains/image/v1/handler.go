@@ -12,6 +12,7 @@ import (
 
 type Handler interface {
 	UploadImages(*gin.Context)
+	UploadReviewImages(*gin.Context)
 	DeleteImages(*gin.Context)
 }
 
@@ -51,6 +52,22 @@ func (h *handler) UploadImages(c *gin.Context) {
 	response.Created(c, h.mapper.ToUploadImagesResponse(res))
 }
 
+func (h *handler) UploadReviewImages(c *gin.Context) {
+	req, err := h.parseUploadImagesRequestWithFolder(c, "reviews")
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	res, err := h.service.UploadImages(c.Request.Context(), h.mapper.ToUploadImagesInput(req))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	response.Created(c, h.mapper.ToUploadImagesResponse(res))
+}
+
 func (h *handler) DeleteImages(c *gin.Context) {
 	body, err := validate.JSON[DeleteImagesBody](c, h.validation)
 	if err != nil {
@@ -72,16 +89,25 @@ func (h *handler) DeleteImages(c *gin.Context) {
 }
 
 func (h *handler) parseUploadImagesRequest(c *gin.Context) (*UploadImagesRequest, error) {
+	return h.parseUploadImagesRequestWithFolder(c, "")
+}
+
+func (h *handler) parseUploadImagesRequestWithFolder(c *gin.Context, fixedFolder string) (*UploadImagesRequest, error) {
 	form, err := c.MultipartForm()
 	if err != nil {
 		return nil, httpErr.New().BadRequestError("Lỗi định dạng multipart form")
+	}
+
+	folder := fixedFolder
+	if folder == "" {
+		folder = c.PostForm("folder")
 	}
 
 	files := form.File["files"]
 	req := &UploadImagesRequest{
 		Form: UploadImagesForm{
 			Files:  make([]*ImageFile, 0, len(files)),
-			Folder: c.PostForm("folder"),
+			Folder: folder,
 		},
 	}
 

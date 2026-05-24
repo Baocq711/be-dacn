@@ -90,6 +90,7 @@ var permissions = []permissionSeed{
 	{"review", "list", "Danh sách đánh giá", "Cho phép xem danh sách đánh giá", true, true},
 	{"review", "moderate", "Kiểm duyệt đánh giá", "Cho phép duyệt hoặc từ chối đánh giá", true, true},
 	{"review", "delete", "Xoá đánh giá", "Cho phép xoá đánh giá", true, true},
+	{"review", "upload_image", "Tải ảnh đánh giá", "Cho phép tải ảnh kèm theo đánh giá", true, true},
 
 	{"order", "create", "Tạo đơn hàng", "Cho phép tạo đơn hàng", true, true},
 	{"order", "read", "Xem đơn hàng", "Cho phép xem đơn hàng", true, true},

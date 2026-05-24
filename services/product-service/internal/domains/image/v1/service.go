@@ -34,12 +34,13 @@ func NewService(deps ServiceDeps) Service {
 	}
 }
 
-// scopeFolders ánh xạ scope public ("products", "variants") sang đường dẫn folder
-// chuẩn trên Cloudinary. Scope đã được validate ở api-gateway (oneof=products variants),
+// scopeFolders ánh xạ scope public ("products", "variants", "reviews") sang đường dẫn folder
+// chuẩn trên Cloudinary. Scope đã được validate ở api-gateway (oneof=products variants reviews),
 // nhưng vẫn fallback an toàn nếu nhận giá trị lạ từ service khác.
 var scopeFolders = map[string]string{
 	"products": "dacn/products/images",
 	"variants": "dacn/products/variants",
+	"reviews":  "dacn/reviews/images",
 }
 
 func (s *service) UploadImages(ctx context.Context, input *dto.UploadImagesInput, md metadata.RequestMetadata) (*dto.UploadImagesResponse, error) {

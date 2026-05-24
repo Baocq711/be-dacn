@@ -351,7 +351,7 @@ type Querier interface {
 	//    )
 	//  VALUES
 	//    (
-	//      $1::uuid,
+	//      COALESCE($1::uuid, UUIDV7()),
 	//      $2::uuid,
 	//      $3::uuid,
 	//      $4::return_reason_code,
@@ -386,7 +386,7 @@ type Querier interface {
 	//    )
 	//  VALUES
 	//    (
-	//      $1::uuid,
+	//      COALESCE($1::uuid, UUIDV7()),
 	//      $2::uuid,
 	//      $3::uuid,
 	//      $4::bigint,
