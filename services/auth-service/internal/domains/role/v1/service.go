@@ -112,17 +112,8 @@ func (s *service) ListRoles(ctx context.Context, input *dto.ListRolesInput, md m
 }
 
 func (s *service) CreateRole(ctx context.Context, input *dto.CreateRoleInput, md metadata.RequestMetadata) (*dto.CreateRoleResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu role không hợp lệ")
-	}
-
-	permissionIds, err := parseUUIDs(input.PermissionIds)
-	if err != nil {
-		return nil, s.grpc.InvalidArgument("Permission ID không hợp lệ")
-	}
-
 	roleDetail := &dto.RoleDetail{}
-	err = s.tx.ExecTx(ctx, func(q *sqlc.Queries) error {
+	err := s.tx.ExecTx(ctx, func(q *sqlc.Queries) error {
 		roleRepository := NewRepository(q)
 
 		createdBy := md.UserId
@@ -141,8 +132,8 @@ func (s *service) CreateRole(ctx context.Context, input *dto.CreateRoleInput, md
 
 		roleDetail.Role = roleFromCreateResult(createRoleResult)
 
-		if len(permissionIds) > 0 {
-			_, err = roleRepository.AddRolePermissions(ctx, buildAddRolePermissionsParams(createRoleResult.RoleId, permissionIds))
+		if len(input.PermissionIds) > 0 {
+			_, err = roleRepository.AddRolePermissions(ctx, buildAddRolePermissionsParams(createRoleResult.RoleId, input.PermissionIds))
 			if err != nil {
 				return err
 			}
@@ -173,10 +164,6 @@ func (s *service) CreateRole(ctx context.Context, input *dto.CreateRoleInput, md
 }
 
 func (s *service) GetRoleById(ctx context.Context, input *dto.GetRoleByIdInput, md metadata.RequestMetadata) (*dto.GetRoleByIdResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu role không hợp lệ")
-	}
-
 	roleResult, err := s.repository.GetRoleById(ctx, &dto.GetRoleByIdParams{
 		RoleId: input.RoleId,
 	})
@@ -202,10 +189,6 @@ func (s *service) GetRoleById(ctx context.Context, input *dto.GetRoleByIdInput, 
 }
 
 func (s *service) UpdateRole(ctx context.Context, input *dto.UpdateRoleInput, md metadata.RequestMetadata) (*dto.UpdateRoleResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu role không hợp lệ")
-	}
-
 	updatedBy := md.UserId
 	res, err := s.repository.UpdateRole(ctx, &dto.UpdateRoleParams{
 		RoleId:      input.RoleId,
@@ -226,10 +209,6 @@ func (s *service) UpdateRole(ctx context.Context, input *dto.UpdateRoleInput, md
 }
 
 func (s *service) SoftDeleteRole(ctx context.Context, input *dto.SoftDeleteRoleInput, md metadata.RequestMetadata) error {
-	if input == nil {
-		return s.grpc.InvalidArgument("Dữ liệu role không hợp lệ")
-	}
-
 	role, err := s.repository.GetRoleById(ctx, &dto.GetRoleByIdParams{RoleId: input.RoleId})
 	if err != nil {
 		if errors.Is(err, ErrRoleNotFound) {
@@ -276,10 +255,6 @@ func (s *service) SoftDeleteRole(ctx context.Context, input *dto.SoftDeleteRoleI
 }
 
 func (s *service) RestoreRole(ctx context.Context, input *dto.RestoreRoleInput, md metadata.RequestMetadata) (*dto.RestoreRoleResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu role không hợp lệ")
-	}
-
 	updatedBy := md.UserId
 	res, err := s.repository.RestoreRole(ctx, &dto.RestoreRoleParams{
 		RoleId:    input.RoleId,
@@ -297,17 +272,8 @@ func (s *service) RestoreRole(ctx context.Context, input *dto.RestoreRoleInput, 
 }
 
 func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.ReplaceRolePermissionsInput, md metadata.RequestMetadata) (*dto.ReplaceRolePermissionsResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu role không hợp lệ")
-	}
-
-	permissionIds, err := parseUUIDs(input.PermissionIds)
-	if err != nil {
-		return nil, s.grpc.InvalidArgument("Permission ID không hợp lệ")
-	}
-
 	roleDetail := &dto.RoleDetail{}
-	err = s.tx.ExecTx(ctx, func(q *sqlc.Queries) error {
+	err := s.tx.ExecTx(ctx, func(q *sqlc.Queries) error {
 		roleRepository := NewRepository(q)
 
 		roleResult, err := roleRepository.GetRoleById(ctx, &dto.GetRoleByIdParams{
@@ -329,8 +295,8 @@ func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.Replace
 			return err
 		}
 
-		if len(permissionIds) > 0 {
-			_, err = roleRepository.AddRolePermissions(ctx, buildAddRolePermissionsParams(input.RoleId, permissionIds))
+		if len(input.PermissionIds) > 0 {
+			_, err = roleRepository.AddRolePermissions(ctx, buildAddRolePermissionsParams(input.RoleId, input.PermissionIds))
 			if err != nil {
 				return err
 			}
@@ -364,10 +330,6 @@ func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.Replace
 }
 
 func (s *service) ListUsersByRole(ctx context.Context, input *dto.ListUsersByRoleInput, md metadata.RequestMetadata) (*dto.ListUsersByRoleResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu role không hợp lệ")
-	}
-
 	pagination := normalizePagination(input.PaginationRequest)
 	page := max(int64(1), *pagination.Page)
 	limit := max(int64(1), *pagination.Limit)
@@ -401,10 +363,6 @@ func (s *service) ListUsersByRole(ctx context.Context, input *dto.ListUsersByRol
 }
 
 func (s *service) AssignUserRole(ctx context.Context, input *dto.AssignUserRoleInput, md metadata.RequestMetadata) (*dto.AssignUserRoleResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu gán role không hợp lệ")
-	}
-
 	targetRole, err := s.repository.GetRoleById(ctx, &dto.GetRoleByIdParams{
 		RoleId: input.RoleId,
 	})
@@ -457,10 +415,6 @@ func (s *service) AssignUserRole(ctx context.Context, input *dto.AssignUserRoleI
 }
 
 func (s *service) GetUserRole(ctx context.Context, input *dto.GetUserRoleInput, md metadata.RequestMetadata) (*dto.GetUserRoleResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu user không hợp lệ")
-	}
-
 	res, err := s.repository.GetUserRole(ctx, &dto.GetUserRoleParams{
 		UserId: input.UserId,
 	})
@@ -480,10 +434,6 @@ func (s *service) GetUserRole(ctx context.Context, input *dto.GetUserRoleInput, 
 }
 
 func (s *service) GetRolePermissions(ctx context.Context, input *dto.GetRolePermissionsInput, md metadata.RequestMetadata) (*dto.GetRolePermissionsResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu role không hợp lệ")
-	}
-
 	codes, err := s.repository.ListPermissionCodesByRoleId(ctx, &dto.ListPermissionCodesByRoleIdParams{
 		RoleId: input.RoleId,
 	})
@@ -498,10 +448,6 @@ func (s *service) GetRolePermissions(ctx context.Context, input *dto.GetRolePerm
 }
 
 func (s *service) CheckRolePermissions(ctx context.Context, input *dto.CheckRolePermissionsInput, md metadata.RequestMetadata) (*dto.CheckRolePermissionsResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu kiểm tra quyền không hợp lệ")
-	}
-
 	codes, err := s.repository.ListPermissionCodesByRoleId(ctx, &dto.ListPermissionCodesByRoleIdParams{
 		RoleId: input.RoleId,
 	})

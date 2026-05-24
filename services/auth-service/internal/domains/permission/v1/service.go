@@ -101,10 +101,6 @@ func (s *service) ListPermissions(ctx context.Context, input *dto.ListPermission
 }
 
 func (s *service) CreatePermission(ctx context.Context, input *dto.CreatePermissionInput, md metadata.RequestMetadata) (*dto.CreatePermissionResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
-	}
-
 	createdBy := md.UserId
 	res, err := s.repository.CreatePermission(ctx, &dto.CreatePermissionParams{
 		Resource:    input.Resource,
@@ -129,10 +125,6 @@ func (s *service) CreatePermission(ctx context.Context, input *dto.CreatePermiss
 }
 
 func (s *service) GetPermissionById(ctx context.Context, input *dto.GetPermissionByIdInput, md metadata.RequestMetadata) (*dto.GetPermissionByIdResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
-	}
-
 	res, err := s.repository.GetPermissionById(ctx, &dto.GetPermissionByIdParams{
 		PermissionId: input.PermissionId,
 	})
@@ -149,10 +141,6 @@ func (s *service) GetPermissionById(ctx context.Context, input *dto.GetPermissio
 }
 
 func (s *service) UpdatePermission(ctx context.Context, input *dto.UpdatePermissionInput, md metadata.RequestMetadata) (*dto.UpdatePermissionResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
-	}
-
 	updatedBy := md.UserId
 	res, err := s.repository.UpdatePermission(ctx, &dto.UpdatePermissionParams{
 		PermissionId: input.PermissionId,
@@ -175,10 +163,6 @@ func (s *service) UpdatePermission(ctx context.Context, input *dto.UpdatePermiss
 }
 
 func (s *service) SoftDeletePermission(ctx context.Context, input *dto.SoftDeletePermissionInput, md metadata.RequestMetadata) error {
-	if input == nil {
-		return s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
-	}
-
 	permission, err := s.repository.GetPermissionById(ctx, &dto.GetPermissionByIdParams{
 		PermissionId: input.PermissionId,
 	})
@@ -209,10 +193,6 @@ func (s *service) SoftDeletePermission(ctx context.Context, input *dto.SoftDelet
 }
 
 func (s *service) RestorePermission(ctx context.Context, input *dto.RestorePermissionInput, md metadata.RequestMetadata) (*dto.RestorePermissionResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
-	}
-
 	updatedBy := md.UserId
 	res, err := s.repository.RestorePermission(ctx, &dto.RestorePermissionParams{
 		PermissionId: input.PermissionId,
@@ -232,10 +212,6 @@ func (s *service) RestorePermission(ctx context.Context, input *dto.RestorePermi
 }
 
 func (s *service) GetPermissionsByCodes(ctx context.Context, input *dto.GetPermissionsByCodesInput, md metadata.RequestMetadata) (*dto.GetPermissionsByCodesResponse, error) {
-	if input == nil {
-		return nil, s.grpc.InvalidArgument("Dữ liệu quyền không hợp lệ")
-	}
-
 	res, err := s.repository.GetPermissionsByCodes(ctx, &dto.GetPermissionsByCodesParams{
 		Codes: input.Codes,
 	})

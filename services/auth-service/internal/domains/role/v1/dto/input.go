@@ -17,7 +17,7 @@ type CreateRoleInput struct {
 	Name          string
 	Description   *string
 	IsActive      bool
-	PermissionIds []string
+	PermissionIds []uuid.UUID
 }
 
 type GetRoleByIdInput struct {
@@ -42,7 +42,7 @@ type RestoreRoleInput struct {
 
 type ReplaceRolePermissionsInput struct {
 	RoleId        uuid.UUID
-	PermissionIds []string
+	PermissionIds []uuid.UUID
 }
 
 type ListUsersByRoleInput struct {

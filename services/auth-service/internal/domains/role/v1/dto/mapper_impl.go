@@ -101,9 +101,9 @@ func (c *HandlerMapperImpl) ToCreateRoleInput(source *CreateRoleRequest) *Create
 		}
 		dtoCreateRoleInput.IsActive = (*source).IsActive
 		if (*source).PermissionIds != nil {
-			dtoCreateRoleInput.PermissionIds = make([]string, len((*source).PermissionIds))
+			dtoCreateRoleInput.PermissionIds = make([]uuid.UUID, len((*source).PermissionIds))
 			for i := 0; i < len((*source).PermissionIds); i++ {
-				dtoCreateRoleInput.PermissionIds[i] = (*source).PermissionIds[i]
+				dtoCreateRoleInput.PermissionIds[i] = converter.StringToUUID((*source).PermissionIds[i])
 			}
 		}
 		pDtoCreateRoleInput = &dtoCreateRoleInput
@@ -336,9 +336,9 @@ func (c *HandlerMapperImpl) ToReplaceRolePermissionsInput(source *ReplaceRolePer
 		var dtoReplaceRolePermissionsInput ReplaceRolePermissionsInput
 		dtoReplaceRolePermissionsInput.RoleId = converter.StringToUUID((*source).RoleId)
 		if (*source).PermissionIds != nil {
-			dtoReplaceRolePermissionsInput.PermissionIds = make([]string, len((*source).PermissionIds))
+			dtoReplaceRolePermissionsInput.PermissionIds = make([]uuid.UUID, len((*source).PermissionIds))
 			for i := 0; i < len((*source).PermissionIds); i++ {
-				dtoReplaceRolePermissionsInput.PermissionIds[i] = (*source).PermissionIds[i]
+				dtoReplaceRolePermissionsInput.PermissionIds[i] = converter.StringToUUID((*source).PermissionIds[i])
 			}
 		}
 		pDtoReplaceRolePermissionsInput = &dtoReplaceRolePermissionsInput

@@ -130,10 +130,6 @@ func (s *service) GetPointHistory(ctx context.Context, input *dto.GetPointHistor
 }
 
 func (s *service) EarnPoints(ctx context.Context, input *dto.EarnPointsInput, md metadata.RequestMetadata) (*dto.EarnPointsResponse, error) {
-	if input.Points <= 0 {
-		return nil, s.grpc.InvalidArgument("Số điểm phải lớn hơn 0")
-	}
-
 	balanceAfter, err := s.repository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
 		UserId: input.UserId,
 		Points: input.Points,
@@ -164,10 +160,6 @@ func (s *service) EarnPoints(ctx context.Context, input *dto.EarnPointsInput, md
 }
 
 func (s *service) RedeemPoints(ctx context.Context, input *dto.RedeemPointsInput, md metadata.RequestMetadata) (*dto.RedeemPointsResponse, error) {
-	if input.Points <= 0 {
-		return nil, s.grpc.InvalidArgument("Số điểm phải lớn hơn 0")
-	}
-
 	balanceAfter, err := s.repository.UpdateUserLoyaltyPoints(ctx, &dto.UpdateUserLoyaltyPointsParams{
 		UserId: input.UserId,
 		Points: -input.Points,
