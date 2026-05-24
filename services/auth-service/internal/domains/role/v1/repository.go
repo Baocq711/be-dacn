@@ -203,11 +203,11 @@ func (r *repository) AddRolePermissions(ctx context.Context, params []*dto.AddRo
 	batch := r.q.AddRolePermissions(ctx, r.mapper.ToAddRolePermissionsParams(params))
 
 	var err error
-	defer func(cause error) {
-		if cause != nil {
+	defer func() {
+		if cause := batch.Close(); cause != nil {
 			err = errors.Join(cause, err)
 		}
-	}(batch.Close())
+	}()
 
 	rows := make([]*sqlc.AddRolePermissionsRow, 0, len(params))
 

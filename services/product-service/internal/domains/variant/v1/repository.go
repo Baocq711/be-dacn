@@ -181,16 +181,16 @@ func (r *repository) GetVariantsByIds(ctx context.Context, params *dto.GetVarian
 func (r *repository) CreateVariantsWithBatchOne(ctx context.Context, params []*dto.CreateVariantsWithBatchOneParams) ([]*dto.CreateVariantsWithBatchOneResult, error) {
 	batch := r.q.CreateVariantsWithBatchOne(ctx, r.mapper.ToCreateVariantsWithBatchOneParams(params))
 	var err error
-	defer func(cause error) {
-		if cause != nil {
+	defer func() {
+		if cause := batch.Close(); cause != nil {
 			err = errors.Join(cause, err)
 		}
-	}(batch.Close())
+	}()
 
 	var rows []*sqlc.CreateVariantsWithBatchOneRow = make([]*sqlc.CreateVariantsWithBatchOneRow, 0, len(params))
 
 	batch.QueryRow(func(i int, cvwbor *sqlc.CreateVariantsWithBatchOneRow, batchErr error) {
-		if err != nil {
+		if batchErr != nil {
 			err = errors.Join(err, batchErr)
 			return
 		}
@@ -203,16 +203,16 @@ func (r *repository) CreateVariantsWithBatchOne(ctx context.Context, params []*d
 func (r *repository) UpsertVariantsByProductIdBatchOne(ctx context.Context, params []*dto.UpsertVariantsByProductIdBatchOneParams) ([]*dto.UpsertVariantsByProductIdBatchOneResult, error) {
 	batch := r.q.UpsertVariantsByProductIdBatchOne(ctx, r.mapper.ToUpsertVariantsByProductIdBatchOneParams(params))
 	var err error
-	defer func(cause error) {
-		if cause != nil {
+	defer func() {
+		if cause := batch.Close(); cause != nil {
 			err = errors.Join(cause, err)
 		}
-	}(batch.Close())
+	}()
 
 	var rows []*sqlc.UpsertVariantsByProductIdBatchOneRow = make([]*sqlc.UpsertVariantsByProductIdBatchOneRow, 0, len(params))
 
 	batch.QueryRow(func(i int, uvbpbor *sqlc.UpsertVariantsByProductIdBatchOneRow, batchErr error) {
-		if err != nil {
+		if batchErr != nil {
 			err = errors.Join(err, batchErr)
 			return
 		}

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"strings"
-	"time"
 
 	"github.com/Baocq711/be-dacn/auth-service/generated/sqlc"
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/role/v1/dto"
@@ -70,17 +69,29 @@ func (s *service) ListRoles(ctx context.Context, input *dto.ListRolesInput, md m
 		input = &dto.ListRolesInput{}
 	}
 
-	pagination := normalizePagination(input.PaginationRequest)
-	page := max(int64(1), *pagination.Page)
-	limit := max(int64(1), *pagination.Limit)
+	page := int64(1)
+	limit := int64(10)
+	var search *string
+	orderDir := "desc"
+	if input.PaginationRequest != nil {
+		if input.PaginationRequest.Page != nil && *input.PaginationRequest.Page > 0 {
+			page = *input.PaginationRequest.Page
+		}
+		if input.PaginationRequest.Limit != nil && *input.PaginationRequest.Limit > 0 {
+			limit = *input.PaginationRequest.Limit
+		}
+		search = input.PaginationRequest.Search
+		if input.PaginationRequest.Order != nil && strings.ToLower(input.PaginationRequest.Order.String()) == "asc" {
+			orderDir = "asc"
+		}
+	}
 	offset := (page - 1) * limit
-	includePermissionCount := boolValue(input.IncludePermissionCount)
-	orderDir := orderDirection(pagination.Order)
+	includePermissionCount := input.IncludePermissionCount != nil && *input.IncludePermissionCount
 
 	roles, err := s.repository.ListRoles(ctx, &dto.ListRolesParams{
 		Code:                   input.Code,
 		IsActive:               input.IsActive,
-		Search:                 pagination.Search,
+		Search:                 search,
 		IncludePermissionCount: includePermissionCount,
 		OrderBy:                "created_at",
 		OrderDir:               orderDir,
@@ -94,19 +105,59 @@ func (s *service) ListRoles(ctx context.Context, input *dto.ListRolesInput, md m
 	total, err := s.repository.CountRoles(ctx, &dto.CountRolesParams{
 		Code:     input.Code,
 		IsActive: input.IsActive,
-		Search:   pagination.Search,
+		Search:   search,
 	})
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm danh sách role")
 	}
 
+	roleResponses := make([]*dto.Role, 0, len(roles))
+	for _, r := range roles {
+		if r == nil {
+			continue
+		}
+		var createdBy, updatedBy, deletedBy *string
+		if r.CreatedBy != nil {
+			str := r.CreatedBy.String()
+			createdBy = &str
+		}
+		if r.UpdatedBy != nil {
+			str := r.UpdatedBy.String()
+			updatedBy = &str
+		}
+		if r.DeletedBy != nil {
+			str := r.DeletedBy.String()
+			deletedBy = &str
+		}
+		roleResponses = append(roleResponses, &dto.Role{
+			RoleId:          r.RoleId,
+			Code:            r.Code,
+			Name:            r.Name,
+			Description:     r.Description,
+			IsSystem:        r.IsSystem,
+			IsActive:        r.IsActive,
+			CreatedAt:       &r.CreatedAt,
+			UpdatedAt:       &r.UpdatedAt,
+			DeletedAt:       r.DeletedAt,
+			CreatedBy:       createdBy,
+			UpdatedBy:       updatedBy,
+			DeletedBy:       deletedBy,
+			PermissionCount: r.PermissionCount,
+		})
+	}
+
+	totalPages := int64(0)
+	if limit > 0 {
+		totalPages = (total + limit - 1) / limit
+	}
+
 	return &dto.ListRolesResponse{
-		Roles: rolesFromListResults(roles),
+		Roles: roleResponses,
 		PaginationResponse: &sharedDto.PaginationResponse{
 			CurrentPage: page,
 			PageSize:    limit,
 			TotalItems:  total,
-			TotalPages:  totalPages(total, limit),
+			TotalPages:  totalPages,
 		},
 	}, nil
 }
@@ -130,11 +181,43 @@ func (s *service) CreateRole(ctx context.Context, input *dto.CreateRoleInput, md
 			return err
 		}
 
-		roleDetail.Role = roleFromCreateResult(createRoleResult)
+		var createdByStr, updatedByStr, deletedByStr *string
+		if createRoleResult.CreatedBy != nil {
+			str := createRoleResult.CreatedBy.String()
+			createdByStr = &str
+		}
+		if createRoleResult.UpdatedBy != nil {
+			str := createRoleResult.UpdatedBy.String()
+			updatedByStr = &str
+		}
+		if createRoleResult.DeletedBy != nil {
+			str := createRoleResult.DeletedBy.String()
+			deletedByStr = &str
+		}
+		roleDetail.Role = &dto.Role{
+			RoleId:      createRoleResult.RoleId,
+			Code:        createRoleResult.Code,
+			Name:        createRoleResult.Name,
+			Description: createRoleResult.Description,
+			IsSystem:    createRoleResult.IsSystem,
+			IsActive:    createRoleResult.IsActive,
+			CreatedAt:   &createRoleResult.CreatedAt,
+			UpdatedAt:   &createRoleResult.UpdatedAt,
+			DeletedAt:   createRoleResult.DeletedAt,
+			CreatedBy:   createdByStr,
+			UpdatedBy:   updatedByStr,
+			DeletedBy:   deletedByStr,
+		}
 
 		if len(input.PermissionIds) > 0 {
-			_, err = roleRepository.AddRolePermissions(ctx, buildAddRolePermissionsParams(createRoleResult.RoleId, input.PermissionIds))
-			if err != nil {
+			addParams := make([]*dto.AddRolePermissionsParams, 0, len(input.PermissionIds))
+			for _, pid := range input.PermissionIds {
+				addParams = append(addParams, &dto.AddRolePermissionsParams{
+					RoleId:       createRoleResult.RoleId,
+					PermissionId: pid,
+				})
+			}
+			if _, err := roleRepository.AddRolePermissions(ctx, addParams); err != nil {
 				return err
 			}
 		}
@@ -145,7 +228,30 @@ func (s *service) CreateRole(ctx context.Context, input *dto.CreateRoleInput, md
 		if err != nil {
 			return err
 		}
-		roleDetail.Permissions = rolePermissionsFromListResults(permissions)
+		perms := make([]*dto.RolePermission, 0, len(permissions))
+		for _, p := range permissions {
+			if p == nil {
+				continue
+			}
+			code := ""
+			if p.Code != nil {
+				code = *p.Code
+			}
+			perms = append(perms, &dto.RolePermission{
+				PermissionId: p.PermissionId,
+				Code:         code,
+				Resource:     p.Resource,
+				Action:       p.Action,
+				Name:         p.Name,
+				Description:  p.Description,
+				IsSystem:     p.IsSystem,
+				IsActive:     p.IsActive,
+				CreatedAt:    &p.CreatedAt,
+				UpdatedAt:    &p.UpdatedAt,
+				DeletedAt:    p.DeletedAt,
+			})
+		}
+		roleDetail.Permissions = perms
 
 		return nil
 	})
@@ -174,15 +280,65 @@ func (s *service) GetRoleById(ctx context.Context, input *dto.GetRoleByIdInput, 
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy role")
 	}
 
-	roleDetail := &dto.RoleDetail{Role: roleFromGetRoleByIdResult(roleResult)}
-	if boolValue(input.IncludePermissions) {
+	var createdBy, updatedBy, deletedBy *string
+	if roleResult.CreatedBy != nil {
+		str := roleResult.CreatedBy.String()
+		createdBy = &str
+	}
+	if roleResult.UpdatedBy != nil {
+		str := roleResult.UpdatedBy.String()
+		updatedBy = &str
+	}
+	if roleResult.DeletedBy != nil {
+		str := roleResult.DeletedBy.String()
+		deletedBy = &str
+	}
+	roleDetail := &dto.RoleDetail{Role: &dto.Role{
+		RoleId:      roleResult.RoleId,
+		Code:        roleResult.Code,
+		Name:        roleResult.Name,
+		Description: roleResult.Description,
+		IsSystem:    roleResult.IsSystem,
+		IsActive:    roleResult.IsActive,
+		CreatedAt:   &roleResult.CreatedAt,
+		UpdatedAt:   &roleResult.UpdatedAt,
+		DeletedAt:   roleResult.DeletedAt,
+		CreatedBy:   createdBy,
+		UpdatedBy:   updatedBy,
+		DeletedBy:   deletedBy,
+	}}
+
+	if input.IncludePermissions != nil && *input.IncludePermissions {
 		permissions, err := s.repository.ListPermissionsByRoleId(ctx, &dto.ListPermissionsByRoleIdParams{
 			RoleId: input.RoleId,
 		})
 		if err != nil {
 			return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy quyền của role")
 		}
-		roleDetail.Permissions = rolePermissionsFromListResults(permissions)
+		perms := make([]*dto.RolePermission, 0, len(permissions))
+		for _, p := range permissions {
+			if p == nil {
+				continue
+			}
+			code := ""
+			if p.Code != nil {
+				code = *p.Code
+			}
+			perms = append(perms, &dto.RolePermission{
+				PermissionId: p.PermissionId,
+				Code:         code,
+				Resource:     p.Resource,
+				Action:       p.Action,
+				Name:         p.Name,
+				Description:  p.Description,
+				IsSystem:     p.IsSystem,
+				IsActive:     p.IsActive,
+				CreatedAt:    &p.CreatedAt,
+				UpdatedAt:    &p.UpdatedAt,
+				DeletedAt:    p.DeletedAt,
+			})
+		}
+		roleDetail.Permissions = perms
 	}
 
 	return &dto.GetRoleByIdResponse{RoleDetail: roleDetail}, nil
@@ -205,7 +361,34 @@ func (s *service) UpdateRole(ctx context.Context, input *dto.UpdateRoleInput, md
 	}
 
 	s.invalidateRoleCache(ctx, input.RoleId)
-	return &dto.UpdateRoleResponse{Role: roleFromUpdateResult(res)}, nil
+
+	var createdByStr, updatedByStr, deletedByStr *string
+	if res.CreatedBy != nil {
+		str := res.CreatedBy.String()
+		createdByStr = &str
+	}
+	if res.UpdatedBy != nil {
+		str := res.UpdatedBy.String()
+		updatedByStr = &str
+	}
+	if res.DeletedBy != nil {
+		str := res.DeletedBy.String()
+		deletedByStr = &str
+	}
+	return &dto.UpdateRoleResponse{Role: &dto.Role{
+		RoleId:      res.RoleId,
+		Code:        res.Code,
+		Name:        res.Name,
+		Description: res.Description,
+		IsSystem:    res.IsSystem,
+		IsActive:    res.IsActive,
+		CreatedAt:   &res.CreatedAt,
+		UpdatedAt:   &res.UpdatedAt,
+		DeletedAt:   res.DeletedAt,
+		CreatedBy:   createdByStr,
+		UpdatedBy:   updatedByStr,
+		DeletedBy:   deletedByStr,
+	}}, nil
 }
 
 func (s *service) SoftDeleteRole(ctx context.Context, input *dto.SoftDeleteRoleInput, md metadata.RequestMetadata) error {
@@ -268,7 +451,34 @@ func (s *service) RestoreRole(ctx context.Context, input *dto.RestoreRoleInput, 
 	}
 
 	s.invalidateRoleCache(ctx, input.RoleId)
-	return &dto.RestoreRoleResponse{Role: roleFromRestoreResult(res)}, nil
+
+	var createdByStr, updatedByStr, deletedByStr *string
+	if res.CreatedBy != nil {
+		str := res.CreatedBy.String()
+		createdByStr = &str
+	}
+	if res.UpdatedBy != nil {
+		str := res.UpdatedBy.String()
+		updatedByStr = &str
+	}
+	if res.DeletedBy != nil {
+		str := res.DeletedBy.String()
+		deletedByStr = &str
+	}
+	return &dto.RestoreRoleResponse{Role: &dto.Role{
+		RoleId:      res.RoleId,
+		Code:        res.Code,
+		Name:        res.Name,
+		Description: res.Description,
+		IsSystem:    res.IsSystem,
+		IsActive:    res.IsActive,
+		CreatedAt:   &res.CreatedAt,
+		UpdatedAt:   &res.UpdatedAt,
+		DeletedAt:   res.DeletedAt,
+		CreatedBy:   createdByStr,
+		UpdatedBy:   updatedByStr,
+		DeletedBy:   deletedByStr,
+	}}, nil
 }
 
 func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.ReplaceRolePermissionsInput, md metadata.RequestMetadata) (*dto.ReplaceRolePermissionsResponse, error) {
@@ -286,7 +496,33 @@ func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.Replace
 			return ErrSystemRoleProtected
 		}
 
-		roleDetail.Role = roleFromGetRoleByIdResult(roleResult)
+		var createdByStr, updatedByStr, deletedByStr *string
+		if roleResult.CreatedBy != nil {
+			str := roleResult.CreatedBy.String()
+			createdByStr = &str
+		}
+		if roleResult.UpdatedBy != nil {
+			str := roleResult.UpdatedBy.String()
+			updatedByStr = &str
+		}
+		if roleResult.DeletedBy != nil {
+			str := roleResult.DeletedBy.String()
+			deletedByStr = &str
+		}
+		roleDetail.Role = &dto.Role{
+			RoleId:      roleResult.RoleId,
+			Code:        roleResult.Code,
+			Name:        roleResult.Name,
+			Description: roleResult.Description,
+			IsSystem:    roleResult.IsSystem,
+			IsActive:    roleResult.IsActive,
+			CreatedAt:   &roleResult.CreatedAt,
+			UpdatedAt:   &roleResult.UpdatedAt,
+			DeletedAt:   roleResult.DeletedAt,
+			CreatedBy:   createdByStr,
+			UpdatedBy:   updatedByStr,
+			DeletedBy:   deletedByStr,
+		}
 
 		_, err = roleRepository.DeleteRolePermissionsByRoleId(ctx, &dto.DeleteRolePermissionsByRoleIdParams{
 			RoleId: input.RoleId,
@@ -296,8 +532,14 @@ func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.Replace
 		}
 
 		if len(input.PermissionIds) > 0 {
-			_, err = roleRepository.AddRolePermissions(ctx, buildAddRolePermissionsParams(input.RoleId, input.PermissionIds))
-			if err != nil {
+			addParams := make([]*dto.AddRolePermissionsParams, 0, len(input.PermissionIds))
+			for _, pid := range input.PermissionIds {
+				addParams = append(addParams, &dto.AddRolePermissionsParams{
+					RoleId:       input.RoleId,
+					PermissionId: pid,
+				})
+			}
+			if _, err := roleRepository.AddRolePermissions(ctx, addParams); err != nil {
 				return err
 			}
 		}
@@ -308,7 +550,30 @@ func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.Replace
 		if err != nil {
 			return err
 		}
-		roleDetail.Permissions = rolePermissionsFromListResults(permissions)
+		perms := make([]*dto.RolePermission, 0, len(permissions))
+		for _, p := range permissions {
+			if p == nil {
+				continue
+			}
+			code := ""
+			if p.Code != nil {
+				code = *p.Code
+			}
+			perms = append(perms, &dto.RolePermission{
+				PermissionId: p.PermissionId,
+				Code:         code,
+				Resource:     p.Resource,
+				Action:       p.Action,
+				Name:         p.Name,
+				Description:  p.Description,
+				IsSystem:     p.IsSystem,
+				IsActive:     p.IsActive,
+				CreatedAt:    &p.CreatedAt,
+				UpdatedAt:    &p.UpdatedAt,
+				DeletedAt:    p.DeletedAt,
+			})
+		}
+		roleDetail.Permissions = perms
 
 		return nil
 	})
@@ -330,9 +595,16 @@ func (s *service) ReplaceRolePermissions(ctx context.Context, input *dto.Replace
 }
 
 func (s *service) ListUsersByRole(ctx context.Context, input *dto.ListUsersByRoleInput, md metadata.RequestMetadata) (*dto.ListUsersByRoleResponse, error) {
-	pagination := normalizePagination(input.PaginationRequest)
-	page := max(int64(1), *pagination.Page)
-	limit := max(int64(1), *pagination.Limit)
+	page := int64(1)
+	limit := int64(10)
+	if input.PaginationRequest != nil {
+		if input.PaginationRequest.Page != nil && *input.PaginationRequest.Page > 0 {
+			page = *input.PaginationRequest.Page
+		}
+		if input.PaginationRequest.Limit != nil && *input.PaginationRequest.Limit > 0 {
+			limit = *input.PaginationRequest.Limit
+		}
+	}
 	offset := (page - 1) * limit
 
 	users, err := s.repository.ListUsersByRole(ctx, &dto.ListUsersByRoleParams{
@@ -351,13 +623,35 @@ func (s *service) ListUsersByRole(ctx context.Context, input *dto.ListUsersByRol
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm user theo role")
 	}
 
+	userResponses := make([]*dto.UserRoleItem, 0, len(users))
+	for _, u := range users {
+		if u == nil {
+			continue
+		}
+		userResponses = append(userResponses, &dto.UserRoleItem{
+			UserId:    u.UserId,
+			Email:     u.Email,
+			Name:      u.Name,
+			Avatar:    u.Avatar,
+			RoleId:    u.RoleId,
+			RoleCode:  u.RoleCode,
+			CreatedAt: &u.CreatedAt,
+			UpdatedAt: &u.UpdatedAt,
+		})
+	}
+
+	totalPages := int64(0)
+	if limit > 0 {
+		totalPages = (total + limit - 1) / limit
+	}
+
 	return &dto.ListUsersByRoleResponse{
-		Users: userRoleItemsFromListResults(users),
+		Users: userResponses,
 		PaginationResponse: &sharedDto.PaginationResponse{
 			CurrentPage: page,
 			PageSize:    limit,
 			TotalItems:  total,
-			TotalPages:  totalPages(total, limit),
+			TotalPages:  totalPages,
 		},
 	}, nil
 }
@@ -411,7 +705,16 @@ func (s *service) AssignUserRole(ctx context.Context, input *dto.AssignUserRoleI
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi gán role cho user")
 	}
 
-	return &dto.AssignUserRoleResponse{User: userRoleItemFromAssignResult(res)}, nil
+	return &dto.AssignUserRoleResponse{User: &dto.UserRoleItem{
+		UserId:    res.UserId,
+		Email:     res.Email,
+		Name:      res.Name,
+		Avatar:    res.Avatar,
+		RoleId:    res.RoleId,
+		RoleCode:  res.RoleCode,
+		CreatedAt: &res.CreatedAt,
+		UpdatedAt: &res.UpdatedAt,
+	}}, nil
 }
 
 func (s *service) GetUserRole(ctx context.Context, input *dto.GetUserRoleInput, md metadata.RequestMetadata) (*dto.GetUserRoleResponse, error) {
@@ -441,9 +744,17 @@ func (s *service) GetRolePermissions(ctx context.Context, input *dto.GetRolePerm
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy danh sách quyền của role")
 	}
 
+	permissions := make([]string, 0, len(codes))
+	for _, c := range codes {
+		if c == nil {
+			continue
+		}
+		permissions = append(permissions, *c)
+	}
+
 	return &dto.GetRolePermissionsResponse{
 		RoleId:      input.RoleId,
-		Permissions: stringPointersToStrings(codes),
+		Permissions: permissions,
 	}, nil
 }
 
@@ -456,8 +767,11 @@ func (s *service) CheckRolePermissions(ctx context.Context, input *dto.CheckRole
 	}
 
 	allowedMap := make(map[string]struct{}, len(codes))
-	for _, code := range stringPointersToStrings(codes) {
-		allowedMap[code] = struct{}{}
+	for _, c := range codes {
+		if c == nil {
+			continue
+		}
+		allowedMap[*c] = struct{}{}
 	}
 
 	missing := make([]string, 0)
@@ -477,96 +791,6 @@ func (s *service) CheckRolePermissions(ctx context.Context, input *dto.CheckRole
 	}, nil
 }
 
-func normalizePagination(pagination *sharedDto.PaginationRequest) *sharedDto.PaginationRequest {
-	if pagination == nil {
-		pagination = &sharedDto.PaginationRequest{}
-	}
-	if pagination.Page == nil {
-		page := int64(1)
-		pagination.Page = &page
-	}
-	if pagination.Limit == nil {
-		limit := int64(10)
-		pagination.Limit = &limit
-	}
-	return pagination
-}
-
-func parseUUIDs(values []string) ([]uuid.UUID, error) {
-	ids := make([]uuid.UUID, 0, len(values))
-	for _, value := range values {
-		id, err := uuid.Parse(value)
-		if err != nil {
-			return nil, err
-		}
-		ids = append(ids, id)
-	}
-	return ids, nil
-}
-
-func buildAddRolePermissionsParams(roleId uuid.UUID, permissionIds []uuid.UUID) []*dto.AddRolePermissionsParams {
-	params := make([]*dto.AddRolePermissionsParams, 0, len(permissionIds))
-	for _, permissionId := range permissionIds {
-		params = append(params, &dto.AddRolePermissionsParams{
-			RoleId:       roleId,
-			PermissionId: permissionId,
-		})
-	}
-	return params
-}
-
-func orderDirection(order *sharedDto.Order) string {
-	if order == nil {
-		return "desc"
-	}
-
-	switch strings.ToLower(order.String()) {
-	case "asc":
-		return "asc"
-	default:
-		return "desc"
-	}
-}
-
-func totalPages(total, limit int64) int64 {
-	if limit <= 0 {
-		return 0
-	}
-	return (total + limit - 1) / limit
-}
-
-func boolValue(value *bool) bool {
-	return value != nil && *value
-}
-
-func timePtr(value time.Time) *time.Time {
-	return &value
-}
-
-func uuidPtrToStringPtr(value *uuid.UUID) *string {
-	if value == nil {
-		return nil
-	}
-	str := value.String()
-	return &str
-}
-
-func stringPointersToStrings(values []*string) []string {
-	if values == nil {
-		return []string{}
-	}
-
-	result := make([]string, 0, len(values))
-	for _, value := range values {
-		if value == nil {
-			continue
-		}
-		result = append(result, *value)
-	}
-
-	return result
-}
-
 // invalidateRoleCache deletes the role permission cache for a given role.
 // Redis errors are only logged as warnings and do not fail the request.
 func (s *service) invalidateRoleCache(ctx context.Context, roleId uuid.UUID) {
@@ -579,190 +803,4 @@ func (s *service) invalidateRoleCache(ctx context.Context, roleId uuid.UUID) {
 			logger.Attr("error", err),
 		)
 	}
-}
-
-func roleFromCreateResult(source *dto.CreateRoleResult) *dto.Role {
-	if source == nil {
-		return nil
-	}
-	return &dto.Role{
-		RoleId:      source.RoleId,
-		Code:        source.Code,
-		Name:        source.Name,
-		Description: source.Description,
-		IsSystem:    source.IsSystem,
-		IsActive:    source.IsActive,
-		CreatedAt:   timePtr(source.CreatedAt),
-		UpdatedAt:   timePtr(source.UpdatedAt),
-		DeletedAt:   source.DeletedAt,
-		CreatedBy:   uuidPtrToStringPtr(source.CreatedBy),
-		UpdatedBy:   uuidPtrToStringPtr(source.UpdatedBy),
-		DeletedBy:   uuidPtrToStringPtr(source.DeletedBy),
-	}
-}
-
-func roleFromGetRoleByIdResult(source *dto.GetRoleByIdResult) *dto.Role {
-	if source == nil {
-		return nil
-	}
-	return &dto.Role{
-		RoleId:      source.RoleId,
-		Code:        source.Code,
-		Name:        source.Name,
-		Description: source.Description,
-		IsSystem:    source.IsSystem,
-		IsActive:    source.IsActive,
-		CreatedAt:   timePtr(source.CreatedAt),
-		UpdatedAt:   timePtr(source.UpdatedAt),
-		DeletedAt:   source.DeletedAt,
-		CreatedBy:   uuidPtrToStringPtr(source.CreatedBy),
-		UpdatedBy:   uuidPtrToStringPtr(source.UpdatedBy),
-		DeletedBy:   uuidPtrToStringPtr(source.DeletedBy),
-	}
-}
-
-func roleFromUpdateResult(source *dto.UpdateRoleResult) *dto.Role {
-	if source == nil {
-		return nil
-	}
-	return &dto.Role{
-		RoleId:      source.RoleId,
-		Code:        source.Code,
-		Name:        source.Name,
-		Description: source.Description,
-		IsSystem:    source.IsSystem,
-		IsActive:    source.IsActive,
-		CreatedAt:   timePtr(source.CreatedAt),
-		UpdatedAt:   timePtr(source.UpdatedAt),
-		DeletedAt:   source.DeletedAt,
-		CreatedBy:   uuidPtrToStringPtr(source.CreatedBy),
-		UpdatedBy:   uuidPtrToStringPtr(source.UpdatedBy),
-		DeletedBy:   uuidPtrToStringPtr(source.DeletedBy),
-	}
-}
-
-func roleFromRestoreResult(source *dto.RestoreRoleResult) *dto.Role {
-	if source == nil {
-		return nil
-	}
-	return &dto.Role{
-		RoleId:      source.RoleId,
-		Code:        source.Code,
-		Name:        source.Name,
-		Description: source.Description,
-		IsSystem:    source.IsSystem,
-		IsActive:    source.IsActive,
-		CreatedAt:   timePtr(source.CreatedAt),
-		UpdatedAt:   timePtr(source.UpdatedAt),
-		DeletedAt:   source.DeletedAt,
-		CreatedBy:   uuidPtrToStringPtr(source.CreatedBy),
-		UpdatedBy:   uuidPtrToStringPtr(source.UpdatedBy),
-		DeletedBy:   uuidPtrToStringPtr(source.DeletedBy),
-	}
-}
-
-func rolesFromListResults(sources []*dto.ListRolesResult) []*dto.Role {
-	if sources == nil {
-		return []*dto.Role{}
-	}
-
-	roles := make([]*dto.Role, 0, len(sources))
-	for _, source := range sources {
-		if source == nil {
-			continue
-		}
-		roles = append(roles, &dto.Role{
-			RoleId:          source.RoleId,
-			Code:            source.Code,
-			Name:            source.Name,
-			Description:     source.Description,
-			IsSystem:        source.IsSystem,
-			IsActive:        source.IsActive,
-			CreatedAt:       timePtr(source.CreatedAt),
-			UpdatedAt:       timePtr(source.UpdatedAt),
-			DeletedAt:       source.DeletedAt,
-			CreatedBy:       uuidPtrToStringPtr(source.CreatedBy),
-			UpdatedBy:       uuidPtrToStringPtr(source.UpdatedBy),
-			DeletedBy:       uuidPtrToStringPtr(source.DeletedBy),
-			PermissionCount: source.PermissionCount,
-		})
-	}
-
-	return roles
-}
-
-func rolePermissionsFromListResults(sources []*dto.ListPermissionsByRoleIdResult) []*dto.RolePermission {
-	if sources == nil {
-		return []*dto.RolePermission{}
-	}
-
-	permissions := make([]*dto.RolePermission, 0, len(sources))
-	for _, source := range sources {
-		if source == nil {
-			continue
-		}
-		permissions = append(permissions, &dto.RolePermission{
-			PermissionId: source.PermissionId,
-			Code:         stringValue(source.Code),
-			Resource:     source.Resource,
-			Action:       source.Action,
-			Name:         source.Name,
-			Description:  source.Description,
-			IsSystem:     source.IsSystem,
-			IsActive:     source.IsActive,
-			CreatedAt:    timePtr(source.CreatedAt),
-			UpdatedAt:    timePtr(source.UpdatedAt),
-			DeletedAt:    source.DeletedAt,
-		})
-	}
-
-	return permissions
-}
-
-func userRoleItemsFromListResults(sources []*dto.ListUsersByRoleResult) []*dto.UserRoleItem {
-	if sources == nil {
-		return []*dto.UserRoleItem{}
-	}
-
-	users := make([]*dto.UserRoleItem, 0, len(sources))
-	for _, source := range sources {
-		if source == nil {
-			continue
-		}
-		users = append(users, &dto.UserRoleItem{
-			UserId:    source.UserId,
-			Email:     source.Email,
-			Name:      source.Name,
-			Avatar:    source.Avatar,
-			RoleId:    source.RoleId,
-			RoleCode:  source.RoleCode,
-			CreatedAt: timePtr(source.CreatedAt),
-			UpdatedAt: timePtr(source.UpdatedAt),
-		})
-	}
-
-	return users
-}
-
-func userRoleItemFromAssignResult(source *dto.AssignUserRoleResult) *dto.UserRoleItem {
-	if source == nil {
-		return nil
-	}
-	return &dto.UserRoleItem{
-		UserId:    source.UserId,
-		Email:     source.Email,
-		Name:      source.Name,
-		Avatar:    source.Avatar,
-		RoleId:    source.RoleId,
-		RoleCode:  source.RoleCode,
-		CreatedAt: timePtr(source.CreatedAt),
-		UpdatedAt: timePtr(source.UpdatedAt),
-	}
-}
-
-func stringValue(value *string) string {
-	if value == nil {
-		return ""
-	}
-	return *value
 }

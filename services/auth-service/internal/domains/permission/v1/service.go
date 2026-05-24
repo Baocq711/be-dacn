@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"strings"
-	"time"
 
 	"github.com/Baocq711/be-dacn/auth-service/internal/domains/permission/v1/dto"
 	"github.com/Baocq711/be-dacn/auth-service/internal/platform/cache"
@@ -57,18 +56,30 @@ func (s *service) ListPermissions(ctx context.Context, input *dto.ListPermission
 		input = &dto.ListPermissionsInput{}
 	}
 
-	pagination := normalizePagination(input.PaginationRequest)
-	page := max(int64(1), *pagination.Page)
-	limit := max(int64(1), *pagination.Limit)
+	page := int64(1)
+	limit := int64(10)
+	var search *string
+	orderDir := "desc"
+	if input.PaginationRequest != nil {
+		if input.PaginationRequest.Page != nil && *input.PaginationRequest.Page > 0 {
+			page = *input.PaginationRequest.Page
+		}
+		if input.PaginationRequest.Limit != nil && *input.PaginationRequest.Limit > 0 {
+			limit = *input.PaginationRequest.Limit
+		}
+		search = input.PaginationRequest.Search
+		if input.PaginationRequest.Order != nil && strings.ToLower(input.PaginationRequest.Order.String()) == "asc" {
+			orderDir = "asc"
+		}
+	}
 	offset := (page - 1) * limit
-	orderDir := orderDirection(pagination.Order)
 
 	permissions, err := s.repository.ListPermissions(ctx, &dto.ListPermissionsParams{
 		Resource:    input.Resource,
 		Action:      input.Action,
 		Code:        input.Code,
 		IsActive:    input.IsActive,
-		Search:      pagination.Search,
+		Search:      search,
 		OrderBy:     "created_at",
 		OrderDir:    orderDir,
 		LimitValue:  limit,
@@ -83,19 +94,64 @@ func (s *service) ListPermissions(ctx context.Context, input *dto.ListPermission
 		Action:   input.Action,
 		Code:     input.Code,
 		IsActive: input.IsActive,
-		Search:   pagination.Search,
+		Search:   search,
 	})
 	if err != nil {
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi đếm danh sách quyền")
 	}
 
+	permissionResponses := make([]*dto.PermissionResponse, 0, len(permissions))
+	for _, p := range permissions {
+		if p == nil {
+			continue
+		}
+		code := ""
+		if p.Code != nil {
+			code = *p.Code
+		}
+		var createdBy, updatedBy, deletedBy *string
+		if p.CreatedBy != nil {
+			str := p.CreatedBy.String()
+			createdBy = &str
+		}
+		if p.UpdatedBy != nil {
+			str := p.UpdatedBy.String()
+			updatedBy = &str
+		}
+		if p.DeletedBy != nil {
+			str := p.DeletedBy.String()
+			deletedBy = &str
+		}
+		permissionResponses = append(permissionResponses, &dto.PermissionResponse{
+			PermissionId: p.PermissionId.String(),
+			Code:         code,
+			Resource:     p.Resource,
+			Action:       p.Action,
+			Name:         p.Name,
+			Description:  p.Description,
+			IsSystem:     p.IsSystem,
+			IsActive:     p.IsActive,
+			CreatedAt:    &p.CreatedAt,
+			UpdatedAt:    &p.UpdatedAt,
+			DeletedAt:    p.DeletedAt,
+			CreatedBy:    createdBy,
+			UpdatedBy:    updatedBy,
+			DeletedBy:    deletedBy,
+		})
+	}
+
+	totalPages := int64(0)
+	if limit > 0 {
+		totalPages = (total + limit - 1) / limit
+	}
+
 	return &dto.ListPermissionsResponse{
-		Permissions: permissionsFromListResults(permissions),
+		Permissions: permissionResponses,
 		PaginationResponse: &sharedDto.PaginationResponse{
 			CurrentPage: page,
 			PageSize:    limit,
 			TotalItems:  total,
-			TotalPages:  totalPages(total, limit),
+			TotalPages:  totalPages,
 		},
 	}, nil
 }
@@ -119,8 +175,40 @@ func (s *service) CreatePermission(ctx context.Context, input *dto.CreatePermiss
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi tạo quyền")
 	}
 
+	code := ""
+	if res.Code != nil {
+		code = *res.Code
+	}
+	var createdByStr, updatedByStr, deletedByStr *string
+	if res.CreatedBy != nil {
+		str := res.CreatedBy.String()
+		createdByStr = &str
+	}
+	if res.UpdatedBy != nil {
+		str := res.UpdatedBy.String()
+		updatedByStr = &str
+	}
+	if res.DeletedBy != nil {
+		str := res.DeletedBy.String()
+		deletedByStr = &str
+	}
 	return &dto.CreatePermissionResponse{
-		Permission: permissionFromCreateResult(res),
+		Permission: &dto.PermissionResponse{
+			PermissionId: res.PermissionId.String(),
+			Code:         code,
+			Resource:     res.Resource,
+			Action:       res.Action,
+			Name:         res.Name,
+			Description:  res.Description,
+			IsSystem:     res.IsSystem,
+			IsActive:     res.IsActive,
+			CreatedAt:    &res.CreatedAt,
+			UpdatedAt:    &res.UpdatedAt,
+			DeletedAt:    res.DeletedAt,
+			CreatedBy:    createdByStr,
+			UpdatedBy:    updatedByStr,
+			DeletedBy:    deletedByStr,
+		},
 	}, nil
 }
 
@@ -135,8 +223,40 @@ func (s *service) GetPermissionById(ctx context.Context, input *dto.GetPermissio
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy quyền")
 	}
 
+	code := ""
+	if res.Code != nil {
+		code = *res.Code
+	}
+	var createdByStr, updatedByStr, deletedByStr *string
+	if res.CreatedBy != nil {
+		str := res.CreatedBy.String()
+		createdByStr = &str
+	}
+	if res.UpdatedBy != nil {
+		str := res.UpdatedBy.String()
+		updatedByStr = &str
+	}
+	if res.DeletedBy != nil {
+		str := res.DeletedBy.String()
+		deletedByStr = &str
+	}
 	return &dto.GetPermissionByIdResponse{
-		Permission: permissionFromGetByIdResult(res),
+		Permission: &dto.PermissionResponse{
+			PermissionId: res.PermissionId.String(),
+			Code:         code,
+			Resource:     res.Resource,
+			Action:       res.Action,
+			Name:         res.Name,
+			Description:  res.Description,
+			IsSystem:     res.IsSystem,
+			IsActive:     res.IsActive,
+			CreatedAt:    &res.CreatedAt,
+			UpdatedAt:    &res.UpdatedAt,
+			DeletedAt:    res.DeletedAt,
+			CreatedBy:    createdByStr,
+			UpdatedBy:    updatedByStr,
+			DeletedBy:    deletedByStr,
+		},
 	}, nil
 }
 
@@ -157,8 +277,41 @@ func (s *service) UpdatePermission(ctx context.Context, input *dto.UpdatePermiss
 	}
 
 	s.invalidatePermissionCache(ctx, input.PermissionId)
+
+	code := ""
+	if res.Code != nil {
+		code = *res.Code
+	}
+	var createdByStr, updatedByStr, deletedByStr *string
+	if res.CreatedBy != nil {
+		str := res.CreatedBy.String()
+		createdByStr = &str
+	}
+	if res.UpdatedBy != nil {
+		str := res.UpdatedBy.String()
+		updatedByStr = &str
+	}
+	if res.DeletedBy != nil {
+		str := res.DeletedBy.String()
+		deletedByStr = &str
+	}
 	return &dto.UpdatePermissionResponse{
-		Permission: permissionFromUpdateResult(res),
+		Permission: &dto.PermissionResponse{
+			PermissionId: res.PermissionId.String(),
+			Code:         code,
+			Resource:     res.Resource,
+			Action:       res.Action,
+			Name:         res.Name,
+			Description:  res.Description,
+			IsSystem:     res.IsSystem,
+			IsActive:     res.IsActive,
+			CreatedAt:    &res.CreatedAt,
+			UpdatedAt:    &res.UpdatedAt,
+			DeletedAt:    res.DeletedAt,
+			CreatedBy:    createdByStr,
+			UpdatedBy:    updatedByStr,
+			DeletedBy:    deletedByStr,
+		},
 	}, nil
 }
 
@@ -206,8 +359,41 @@ func (s *service) RestorePermission(ctx context.Context, input *dto.RestorePermi
 	}
 
 	s.invalidatePermissionCache(ctx, input.PermissionId)
+
+	code := ""
+	if res.Code != nil {
+		code = *res.Code
+	}
+	var createdByStr, updatedByStr, deletedByStr *string
+	if res.CreatedBy != nil {
+		str := res.CreatedBy.String()
+		createdByStr = &str
+	}
+	if res.UpdatedBy != nil {
+		str := res.UpdatedBy.String()
+		updatedByStr = &str
+	}
+	if res.DeletedBy != nil {
+		str := res.DeletedBy.String()
+		deletedByStr = &str
+	}
 	return &dto.RestorePermissionResponse{
-		Permission: permissionFromRestoreResult(res),
+		Permission: &dto.PermissionResponse{
+			PermissionId: res.PermissionId.String(),
+			Code:         code,
+			Resource:     res.Resource,
+			Action:       res.Action,
+			Name:         res.Name,
+			Description:  res.Description,
+			IsSystem:     res.IsSystem,
+			IsActive:     res.IsActive,
+			CreatedAt:    &res.CreatedAt,
+			UpdatedAt:    &res.UpdatedAt,
+			DeletedAt:    res.DeletedAt,
+			CreatedBy:    createdByStr,
+			UpdatedBy:    updatedByStr,
+			DeletedBy:    deletedByStr,
+		},
 	}, nil
 }
 
@@ -219,213 +405,49 @@ func (s *service) GetPermissionsByCodes(ctx context.Context, input *dto.GetPermi
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi lấy quyền theo mã")
 	}
 
+	permissions := make([]*dto.PermissionResponse, 0, len(res))
+	for _, p := range res {
+		if p == nil {
+			continue
+		}
+		code := ""
+		if p.Code != nil {
+			code = *p.Code
+		}
+		var createdBy, updatedBy, deletedBy *string
+		if p.CreatedBy != nil {
+			str := p.CreatedBy.String()
+			createdBy = &str
+		}
+		if p.UpdatedBy != nil {
+			str := p.UpdatedBy.String()
+			updatedBy = &str
+		}
+		if p.DeletedBy != nil {
+			str := p.DeletedBy.String()
+			deletedBy = &str
+		}
+		permissions = append(permissions, &dto.PermissionResponse{
+			PermissionId: p.PermissionId.String(),
+			Code:         code,
+			Resource:     p.Resource,
+			Action:       p.Action,
+			Name:         p.Name,
+			Description:  p.Description,
+			IsSystem:     p.IsSystem,
+			IsActive:     p.IsActive,
+			CreatedAt:    &p.CreatedAt,
+			UpdatedAt:    &p.UpdatedAt,
+			DeletedAt:    p.DeletedAt,
+			CreatedBy:    createdBy,
+			UpdatedBy:    updatedBy,
+			DeletedBy:    deletedBy,
+		})
+	}
+
 	return &dto.GetPermissionsByCodesResponse{
-		Permissions: permissionsFromGetByCodesResults(res),
+		Permissions: permissions,
 	}, nil
-}
-
-func normalizePagination(pagination *sharedDto.PaginationRequest) *sharedDto.PaginationRequest {
-	if pagination == nil {
-		pagination = &sharedDto.PaginationRequest{}
-	}
-	if pagination.Page == nil {
-		page := int64(1)
-		pagination.Page = &page
-	}
-	if pagination.Limit == nil {
-		limit := int64(10)
-		pagination.Limit = &limit
-	}
-	return pagination
-}
-
-func orderDirection(order *sharedDto.Order) string {
-	if order == nil {
-		return "desc"
-	}
-
-	switch strings.ToLower(order.String()) {
-	case "asc":
-		return "asc"
-	default:
-		return "desc"
-	}
-}
-
-func totalPages(total, limit int64) int64 {
-	if limit <= 0 {
-		return 0
-	}
-	return (total + limit - 1) / limit
-}
-
-func timePtr(value time.Time) *time.Time {
-	return &value
-}
-
-func uuidPtrToStringPtr(value *uuid.UUID) *string {
-	if value == nil {
-		return nil
-	}
-	str := value.String()
-	return &str
-}
-
-func stringValue(value *string) string {
-	if value == nil {
-		return ""
-	}
-	return *value
-}
-
-func permissionFromCreateResult(source *dto.CreatePermissionResult) *dto.PermissionResponse {
-	if source == nil {
-		return nil
-	}
-	return &dto.PermissionResponse{
-		PermissionId: source.PermissionId.String(),
-		Code:         stringValue(source.Code),
-		Resource:     source.Resource,
-		Action:       source.Action,
-		Name:         source.Name,
-		Description:  source.Description,
-		IsSystem:     source.IsSystem,
-		IsActive:     source.IsActive,
-		CreatedAt:    timePtr(source.CreatedAt),
-		UpdatedAt:    timePtr(source.UpdatedAt),
-		DeletedAt:    source.DeletedAt,
-		CreatedBy:    uuidPtrToStringPtr(source.CreatedBy),
-		UpdatedBy:    uuidPtrToStringPtr(source.UpdatedBy),
-		DeletedBy:    uuidPtrToStringPtr(source.DeletedBy),
-	}
-}
-
-func permissionFromGetByIdResult(source *dto.GetPermissionByIdResult) *dto.PermissionResponse {
-	if source == nil {
-		return nil
-	}
-	return &dto.PermissionResponse{
-		PermissionId: source.PermissionId.String(),
-		Code:         stringValue(source.Code),
-		Resource:     source.Resource,
-		Action:       source.Action,
-		Name:         source.Name,
-		Description:  source.Description,
-		IsSystem:     source.IsSystem,
-		IsActive:     source.IsActive,
-		CreatedAt:    timePtr(source.CreatedAt),
-		UpdatedAt:    timePtr(source.UpdatedAt),
-		DeletedAt:    source.DeletedAt,
-		CreatedBy:    uuidPtrToStringPtr(source.CreatedBy),
-		UpdatedBy:    uuidPtrToStringPtr(source.UpdatedBy),
-		DeletedBy:    uuidPtrToStringPtr(source.DeletedBy),
-	}
-}
-
-func permissionFromUpdateResult(source *dto.UpdatePermissionResult) *dto.PermissionResponse {
-	if source == nil {
-		return nil
-	}
-	return &dto.PermissionResponse{
-		PermissionId: source.PermissionId.String(),
-		Code:         stringValue(source.Code),
-		Resource:     source.Resource,
-		Action:       source.Action,
-		Name:         source.Name,
-		Description:  source.Description,
-		IsSystem:     source.IsSystem,
-		IsActive:     source.IsActive,
-		CreatedAt:    timePtr(source.CreatedAt),
-		UpdatedAt:    timePtr(source.UpdatedAt),
-		DeletedAt:    source.DeletedAt,
-		CreatedBy:    uuidPtrToStringPtr(source.CreatedBy),
-		UpdatedBy:    uuidPtrToStringPtr(source.UpdatedBy),
-		DeletedBy:    uuidPtrToStringPtr(source.DeletedBy),
-	}
-}
-
-func permissionFromRestoreResult(source *dto.RestorePermissionResult) *dto.PermissionResponse {
-	if source == nil {
-		return nil
-	}
-	return &dto.PermissionResponse{
-		PermissionId: source.PermissionId.String(),
-		Code:         stringValue(source.Code),
-		Resource:     source.Resource,
-		Action:       source.Action,
-		Name:         source.Name,
-		Description:  source.Description,
-		IsSystem:     source.IsSystem,
-		IsActive:     source.IsActive,
-		CreatedAt:    timePtr(source.CreatedAt),
-		UpdatedAt:    timePtr(source.UpdatedAt),
-		DeletedAt:    source.DeletedAt,
-		CreatedBy:    uuidPtrToStringPtr(source.CreatedBy),
-		UpdatedBy:    uuidPtrToStringPtr(source.UpdatedBy),
-		DeletedBy:    uuidPtrToStringPtr(source.DeletedBy),
-	}
-}
-
-func permissionsFromListResults(sources []*dto.ListPermissionsResult) []*dto.PermissionResponse {
-	if sources == nil {
-		return []*dto.PermissionResponse{}
-	}
-
-	permissions := make([]*dto.PermissionResponse, 0, len(sources))
-	for _, source := range sources {
-		if source == nil {
-			continue
-		}
-		permissions = append(permissions, &dto.PermissionResponse{
-			PermissionId: source.PermissionId.String(),
-			Code:         stringValue(source.Code),
-			Resource:     source.Resource,
-			Action:       source.Action,
-			Name:         source.Name,
-			Description:  source.Description,
-			IsSystem:     source.IsSystem,
-			IsActive:     source.IsActive,
-			CreatedAt:    timePtr(source.CreatedAt),
-			UpdatedAt:    timePtr(source.UpdatedAt),
-			DeletedAt:    source.DeletedAt,
-			CreatedBy:    uuidPtrToStringPtr(source.CreatedBy),
-			UpdatedBy:    uuidPtrToStringPtr(source.UpdatedBy),
-			DeletedBy:    uuidPtrToStringPtr(source.DeletedBy),
-		})
-	}
-
-	return permissions
-}
-
-func permissionsFromGetByCodesResults(sources []*dto.GetPermissionsByCodesResult) []*dto.PermissionResponse {
-	if sources == nil {
-		return []*dto.PermissionResponse{}
-	}
-
-	permissions := make([]*dto.PermissionResponse, 0, len(sources))
-	for _, source := range sources {
-		if source == nil {
-			continue
-		}
-		permissions = append(permissions, &dto.PermissionResponse{
-			PermissionId: source.PermissionId.String(),
-			Code:         stringValue(source.Code),
-			Resource:     source.Resource,
-			Action:       source.Action,
-			Name:         source.Name,
-			Description:  source.Description,
-			IsSystem:     source.IsSystem,
-			IsActive:     source.IsActive,
-			CreatedAt:    timePtr(source.CreatedAt),
-			UpdatedAt:    timePtr(source.UpdatedAt),
-			DeletedAt:    source.DeletedAt,
-			CreatedBy:    uuidPtrToStringPtr(source.CreatedBy),
-			UpdatedBy:    uuidPtrToStringPtr(source.UpdatedBy),
-			DeletedBy:    uuidPtrToStringPtr(source.DeletedBy),
-		})
-	}
-
-	return permissions
 }
 
 // invalidatePermissionCache fetches all role IDs that have the given permission
