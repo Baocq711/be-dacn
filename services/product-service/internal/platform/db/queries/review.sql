@@ -221,5 +221,6 @@ SELECT
     WHERE
       user_id = $1
       AND order_id = $2
+      AND product_id = $3
       AND deleted_at IS NULL
   );

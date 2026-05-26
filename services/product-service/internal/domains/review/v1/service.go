@@ -66,8 +66,9 @@ func (s *service) CreateReview(ctx context.Context, input *dto.CreateReviewInput
 	}
 
 	alreadyReviewed, err := s.repository.CheckUserReviewedOrder(ctx, &dto.CheckUserReviewedOrderParams{
-		UserId:  md.UserId,
-		OrderId: input.OrderId,
+		UserId:    md.UserId,
+		OrderId:   input.OrderId,
+		ProductId: input.ProductId,
 	})
 	if err != nil {
 		if errors.Is(err, ErrReviewNotFound) {
@@ -76,7 +77,7 @@ func (s *service) CreateReview(ctx context.Context, input *dto.CreateReviewInput
 		return nil, s.grpc.MapDBToGRPC(err, "Lỗi khi kiểm tra đã đánh giá")
 	}
 	if alreadyReviewed {
-		return nil, s.grpc.AlreadyExists("Bạn đã đánh giá đơn hàng này rồi")
+		return nil, s.grpc.AlreadyExists("Bạn đã đánh giá sản phẩm này trong đơn hàng rồi")
 	}
 
 	result, err := s.repository.CreateReview(ctx, &dto.CreateReviewParams{

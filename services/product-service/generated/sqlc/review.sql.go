@@ -96,13 +96,15 @@ SELECT
     WHERE
       user_id = $1
       AND order_id = $2
+      AND product_id = $3
       AND deleted_at IS NULL
   )
 `
 
 type CheckUserReviewedOrderParams struct {
-	UserId  uuid.UUID `db:"user_id"`
-	OrderId uuid.UUID `db:"order_id"`
+	UserId    uuid.UUID `db:"user_id"`
+	OrderId   uuid.UUID `db:"order_id"`
+	ProductId uuid.UUID `db:"product_id"`
 }
 
 // CheckUserReviewedOrder
@@ -116,10 +118,11 @@ type CheckUserReviewedOrderParams struct {
 //	    WHERE
 //	      user_id = $1
 //	      AND order_id = $2
+//	      AND product_id = $3
 //	      AND deleted_at IS NULL
 //	  )
 func (q *Queries) CheckUserReviewedOrder(ctx context.Context, arg *CheckUserReviewedOrderParams) (bool, error) {
-	row := q.db.QueryRow(ctx, checkUserReviewedOrder, arg.UserId, arg.OrderId)
+	row := q.db.QueryRow(ctx, checkUserReviewedOrder, arg.UserId, arg.OrderId, arg.ProductId)
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err

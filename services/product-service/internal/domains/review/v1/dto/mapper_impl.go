@@ -430,6 +430,7 @@ func (c *RepositoryMapperImpl) ToCheckUserReviewedOrderParams(source *CheckUserR
 		var sqlcCheckUserReviewedOrderParams sqlc.CheckUserReviewedOrderParams
 		sqlcCheckUserReviewedOrderParams.UserId = c.uuidUUIDToUuidUUID((*source).UserId)
 		sqlcCheckUserReviewedOrderParams.OrderId = c.uuidUUIDToUuidUUID((*source).OrderId)
+		sqlcCheckUserReviewedOrderParams.ProductId = c.uuidUUIDToUuidUUID((*source).ProductId)
 		pSqlcCheckUserReviewedOrderParams = &sqlcCheckUserReviewedOrderParams
 	}
 	return pSqlcCheckUserReviewedOrderParams

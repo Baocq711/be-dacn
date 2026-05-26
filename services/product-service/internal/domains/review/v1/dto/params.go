@@ -12,8 +12,9 @@ type ModerateReviewParams struct {
 }
 
 type CheckUserReviewedOrderParams struct {
-	UserId  uuid.UUID
-	OrderId uuid.UUID
+	UserId    uuid.UUID
+	OrderId   uuid.UUID
+	ProductId uuid.UUID
 }
 
 type CountApprovedReviewsByProductIdParams struct {
